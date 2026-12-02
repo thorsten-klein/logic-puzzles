@@ -1095,7 +1095,7 @@ svg rect.clue-bar { fill: #00e676; }
 button.icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .icon-btn .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* "Regenerate similar puzzle": teal, same size as the other buttons. */
+/* "Next": teal, same size as the other buttons. */
 button.regen-btn { border: 0; padding: 10px 22px; border-radius: 6px; font-size: 16px; color: #fff; background: #00695c; cursor: pointer; }
 button.regen-btn:hover:not(:disabled) { background: #004d40; }
 button.regen-btn:disabled { opacity: 0.6; cursor: wait; }

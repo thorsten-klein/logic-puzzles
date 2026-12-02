@@ -100,7 +100,7 @@ const PuzzleShell = (() => {
         <button id="giveup-btn" class="orange icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg>Show solution</button>
       </div>
       <div class="actions">
-        <button id="btn-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Regenerate similar puzzle</button>
+        <button id="btn-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Next</button>
       </div>
       <div class="actions">
         <button id="btn-regenerate" class="primary icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>Go back to ${cfg.name} creation page</button>
@@ -119,7 +119,7 @@ const PuzzleShell = (() => {
   <div class="actions sticky-actions"><button id="modal-continue" class="success" type="button">Continue</button>
     <button id="modal-replay" class="warning" type="button">Restart</button>
     <button id="modal-close" class="danger" type="button">Quit</button>
-    <button id="modal-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Regenerate similar puzzle</button></div>
+    <button id="modal-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Next</button></div>
 </div></div>
 <div id="modal-solution" class="modal" hidden><div class="modal-content">
   <button id="solution-x" class="modal-x" type="button" title="Close" aria-label="Close">×</button>
@@ -549,7 +549,7 @@ const PuzzleShell = (() => {
       if (leaveTo === REGEN) { leaveTo = null; regenerate(); } else if (leaveTo) location.href = leaveTo; else goMenu();
     });
 
-    // "Regenerate similar puzzle": a new board with the same size and
+    // "Next": a new board with the same size and
     // options, without the setup screen. During a game it asks first.
     const REGEN = {};
     function regenerate() {
