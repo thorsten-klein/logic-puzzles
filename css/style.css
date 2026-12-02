@@ -1050,6 +1050,9 @@ details.modal-solution.reveal > div { display: flex; justify-content: center; wi
    player has not entered yet are yellow. ("show" = an answer number in an
    empty cell, "miss" = anything else not done yet.) */
 :is(#submit-diff, #solution-mine) .cell:is(.show, .miss, .revealed) { background: #ffeb3b !important; color: var(--fg); }
+/* Fill right cells green and wrong cells red, not just the border. */
+:is(#submit-diff, #solution-mine) .cell.ok { background: #a5d6a7 !important; color: var(--fg); }
+:is(#submit-diff, #solution-mine) .cell.bad { background: #ef9a9a !important; color: var(--fg); }
 :is(#submit-diff, #solution-mine) svg :is(.miss, .show) { stroke: #fdd835; }
 :is(#submit-diff, #solution-mine) svg :is(rect, circle, polygon).miss { fill: #ffeb3b; }
 
