@@ -56,15 +56,19 @@
   // By default the board's longer side is 60% of the smaller of the app
   // width and height (height without the top bar). The buttons step from
   // there. The board never grows wider than its space. The step is kept
-  // per puzzle.
+  // per puzzle. The third button fits the board to the space: as big as
+  // the width and the height (below the top bar) allow.
   const STEPS = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3];
   const LENS = '<circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="7" y1="10" x2="13" y2="10"/>';
   function addZoom() {
     const wrap = doc.getElementById('board-wrap');
     if (!wrap || doc.getElementById('zoom-box')) return;
     const key = 'zoomstep:' + location.pathname.split('/').at(-2);
-    let i = STEPS.indexOf(1);
-    try { const z = Number(localStorage.getItem(key)); if (STEPS.includes(z)) i = STEPS.indexOf(z); } catch { /* no storage */ }
+    let i = STEPS.indexOf(1), fit = false;
+    try {
+      const v = localStorage.getItem(key), z = Number(v);
+      if (v === 'fit') fit = true; else if (STEPS.includes(z)) i = STEPS.indexOf(z);
+    } catch { /* no storage */ }
     const box = doc.createElement('div');
     box.id = 'zoom-box';
     const button = (id, title, plus) => {
@@ -78,6 +82,8 @@
     };
     const out = button('btn-zoom-out', 'Smaller board', false);
     const inn = button('btn-zoom-in', 'Bigger board', true);
+    const max = button('btn-zoom-fit', 'Fit board to screen', false);
+    max.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14 4 20 4 20 10"/><polyline points="10 20 4 20 4 14"/><line x1="20" y1="4" x2="13.5" y2="10.5"/><line x1="4" y1="20" x2="10.5" y2="13.5"/></svg>';
     // Board size without zoom, or null while it is not shown.
     const natural = () => {
       const board = wrap.firstElementChild;
@@ -86,10 +92,13 @@
       return r?.width && wrap.clientWidth ? { w: r.width / now, h: r.height / now } : null;
     };
     // Zoom at step 1: the longer side is 60% of the smaller app side.
-    const base = (n) => {
-      const bar = doc.getElementById('topbar');
-      const room = Math.min(window.innerWidth, window.innerHeight - (bar ? bar.offsetHeight : 0));
-      return (0.6 * room) / Math.max(n.w, n.h);
+    const barHeight = () => doc.getElementById('topbar')?.offsetHeight || 0;
+    const base = (n) => (0.6 * Math.min(window.innerWidth, window.innerHeight - barHeight())) / Math.max(n.w, n.h);
+    // Fit: as big as the width and the height between the sticky top bar
+    // and footer allow (8px margin).
+    const fitZoom = (n) => {
+      const room = window.innerHeight - barHeight() - (doc.getElementById('site-footer')?.offsetHeight || 0) - 8;
+      return Math.min((wrap.clientWidth + 1) / n.w, room / n.h);
     };
     // Largest step at which the board still fits the width.
     const maxStep = (n) => {
@@ -104,15 +113,40 @@
       const top = maxStep(n);
       if (i > top) i = top;  // shrink when it does not fit (new board, smaller window)
       // Never wider than the space, even at the first step.
-      const z = Math.min(base(n) * STEPS[i], (wrap.clientWidth + 1) / n.w);
+      const z = fit ? fitZoom(n) : Math.min(base(n) * STEPS[i], (wrap.clientWidth + 1) / n.w);
       wrap.style.setProperty('--board-zoom', z.toFixed(4));
-      out.disabled = i === 0;
-      inn.disabled = i >= top;
-      if (save) try { if (STEPS[i] === 1) localStorage.removeItem(key); else localStorage.setItem(key, STEPS[i]); } catch { /* no storage */ }
+      out.disabled = !fit && i === 0;
+      inn.disabled = fit || i >= top;
+      max.setAttribute('aria-pressed', String(fit));
+      if (save) {
+        try {
+          if (fit) localStorage.setItem(key, 'fit');
+          else if (STEPS[i] === 1) localStorage.removeItem(key);
+          else localStorage.setItem(key, STEPS[i]);
+        } catch { /* no storage */ }
+      }
     };
-    out.addEventListener('click', () => { i = Math.max(0, i - 1); apply(true); });
+    // Out of fit: the largest step below the fit size.
+    const leaveFit = () => {
+      const n = natural();
+      fit = false;
+      if (!n) return;
+      const f = fitZoom(n);
+      i = 0;
+      while (i < STEPS.length - 1 && base(n) * STEPS[i + 1] < f - 0.001) i++;
+    };
+    out.addEventListener('click', () => {
+      if (fit) leaveFit(); else i = Math.max(0, i - 1);
+      apply(true);
+    });
     inn.addEventListener('click', () => { i += 1; apply(true); });
-    box.append(out, inn);
+    // Fit again returns to the step from before.
+    let before = i;
+    max.addEventListener('click', () => {
+      if (fit) { fit = false; i = before; } else { before = i; fit = true; }
+      apply(true);
+    });
+    box.append(out, inn, max);
     // Inside the game screen, so it hides with it.
     (doc.getElementById('game-screen') || wrap.parentElement).appendChild(box);
     new MutationObserver(() => apply(false)).observe(wrap, { childList: true });
@@ -172,7 +206,7 @@
     if (h1 && !h1.querySelector('.fav-star')) h1.appendChild(Favs.button(slug));
   }
 
-  const init = () => { add(); addZoom(); addFooter(); addFavs(); };
+  const init = () => { add(); addFooter(); addZoom(); addFavs(); };
   // Loaded at the end of <body>, before the page is done.
   doc.addEventListener('DOMContentLoaded', init);
 })();

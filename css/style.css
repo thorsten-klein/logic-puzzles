@@ -55,6 +55,9 @@ html, body {
 #topbar:has(#topbar-game) #topbar-actions { justify-self: end; flex-wrap: nowrap; }
 /* Game name and its favourite star, in the middle of the top bar. */
 #topbar-name { justify-self: center; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+/* Rules button after the favourite star: small, icon and text. */
+#topbar-name #btn-topbar-info { order: 1; margin-left: 10px; width: auto; height: 28px; padding: 0 8px; gap: 4px; font-size: 13px; flex-shrink: 0; }
+#topbar-name #btn-topbar-info .icon { width: 16px; height: 16px; }
 #topbar-game {
   background: none;
   border: none;
@@ -1041,6 +1044,7 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 }
 #zoom-box button:hover:not(:disabled) { opacity: 1; }
 #zoom-box button:disabled { opacity: 0.35; cursor: default; }
+#zoom-box button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); opacity: 1; }
 #zoom-box .icon { flex-shrink: 0; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 /* Submit popup: the solution is folded until the player opens it. */

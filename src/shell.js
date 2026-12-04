@@ -35,7 +35,7 @@ const PuzzleShell = (() => {
 <symbol id="icon-undo" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
 <symbol id="icon-redo" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
 <symbol id="icon-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
-<symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="icon-book" viewBox="0 0 24 24"><path d="M2.5 5.5c3-1.3 6.3-1.3 9.5 1 3.2-2.3 6.5-2.3 9.5-1v13c-3-1.3-6.3-1.3-9.5 1-3.2-2.3-6.5-2.3-9.5-1z"/><line x1="12" y1="6.5" x2="12" y2="19.5"/></symbol>
 </defs></svg>`;
 
   function copyField(id, label) {
@@ -56,14 +56,14 @@ const PuzzleShell = (() => {
         <img class="topbar-logo" src="../img/logo.svg" alt="Logic Puzzles">
         <span id="topbar-title">Logic Puzzles</span></a>
     </div>
-    <div id="topbar-name"><button id="topbar-game" type="button" title="How to play">${cfg.name}</button></div>
+    <div id="topbar-name"><button id="topbar-game" type="button" title="How to play">${cfg.name}</button>
+      <button id="btn-topbar-info" class="topbar-btn" type="button" title="Rules">
+        <svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>Rules</button></div>
     <div id="topbar-actions">
       <button id="btn-topbar-undo" class="topbar-btn" title="Undo (Ctrl+Z)" hidden disabled>
         <svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg></button>
       <button id="btn-topbar-redo" class="topbar-btn" title="Redo (Ctrl+Y)" hidden disabled>
         <svg class="icon" aria-hidden="true"><use href="#icon-redo"/></svg></button>
-      <button id="btn-topbar-info" class="topbar-btn" title="How to play">
-        <svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg></button>
       <button id="btn-topbar-hint" class="topbar-btn" title="Hint" hidden>
         <svg class="icon" aria-hidden="true"><use href="#icon-bulb"/></svg></button>
       <button id="btn-topbar-share" class="topbar-btn" title="Share this puzzle" hidden>
@@ -88,9 +88,6 @@ const PuzzleShell = (() => {
       <p id="menu-status" class="status"></p>
     </div>
     <div id="game-screen" class="screen" hidden>
-      <div class="actions">
-        <button id="btn-show-rules" class="icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>Show rules of ${cfg.name}</button>
-      </div>
       ${cfg.controls ? `<p class="rules controls-help">${cfg.controls}</p>` : ''}
       <div id="board-wrap"></div>
       <div class="actions">
@@ -528,7 +525,6 @@ const PuzzleShell = (() => {
     }
     $('btn-topbar-info').addEventListener('click', () => { showModal('modal-info'); showExample('info-example'); });
     $('btn-info-close').addEventListener('click', () => hideModal('modal-info'));
-    $('btn-show-rules').addEventListener('click', () => $('btn-topbar-info').click());
     // Setup screen: back to the page with all puzzles.
     $('btn-menu-back').addEventListener('click', () => { location.href = '../index.html'; });
     // Same as the back button: asks first, then goes to the new game screen.

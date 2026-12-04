@@ -117,6 +117,9 @@ async function buttons(page) {
   await times(14, () => clickIf(page, '#btn-zoom-in'));
   await times(14, () => clickIf(page, '#btn-zoom-out'));
   await times(5, () => clickIf(page, '#btn-zoom-in'));
+  // Fit: on, off (back to the step), on, then minus leaves fit.
+  await times(3, () => clickIf(page, '#btn-zoom-fit'));
+  await clickIf(page, '#btn-zoom-out');
   await clickIf(page, '#giveup-btn');
   await clickIf(page, '#solution-x');
   await clickIf(page, '#giveup-btn');
