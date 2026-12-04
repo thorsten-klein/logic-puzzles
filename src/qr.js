@@ -173,8 +173,9 @@ const QR = (() => {
 
     // Data in a zigzag, two columns at a time, from the bottom right.
     let i = 0;
-    for (let right = n - 1; right >= 1; right -= 2) {
-      if (right === 6) right = 5;
+    // Column 6 is the timing line: pairs left of it shift one column left.
+    for (let r = n - 1; r >= 1; r -= 2) {
+      const right = r <= 6 ? r - 1 : r;
       for (let vert = 0; vert < n; vert++) {
         for (let j = 0; j < 2; j++) {
           const x = right - j;
