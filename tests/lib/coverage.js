@@ -112,6 +112,8 @@ async function buttons(page) {
   await clickIf(page, '#btn-topbar-share');
   await clickAll(page, '.modal:not([hidden]) [data-copy]');
   await clickIf(page, '#btn-share-close');
+  // QR codes: small, big (version info), level L, and too long (null).
+  await page.evaluate(() => { for (const n of [5, 300, 2500, 3000]) QR.svg('x'.repeat(n)); });
   await times(14, () => clickIf(page, '#btn-zoom-in'));
   await times(14, () => clickIf(page, '#btn-zoom-out'));
   await times(5, () => clickIf(page, '#btn-zoom-in'));

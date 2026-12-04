@@ -89,6 +89,3 @@ The report (`coverage/summary.txt`, missed lines in
 `coverage/missed.txt`) counts only runs of the current version of each
 file. `node tests/coverage-report.js masyu` lists the missed lines of one
 puzzle.
-
-Kakuro and Snake have their own pages: they are tested in the browser
-only, and their hints have no Apply button.

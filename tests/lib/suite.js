@@ -14,7 +14,7 @@
 
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
-const { root, loadGame, sizesOf, checkBoard, OWN_PAGE, isEmpty, ser, clone } = require('./games');
+const { root, loadGame, sizesOf, checkBoard, isEmpty, ser, clone } = require('./games');
 const { kindOf, CHECKS, SKIP, MARKS_STATE } = require('./kinds');
 const { workout } = require('./coverage');
 const { times } = require('./steps');
@@ -106,17 +106,10 @@ async function play(page) {
   await page.waitForFunction(() => !document.getElementById('game-screen').hidden && document.querySelector('#board-wrap > *'), null, { timeout: 30000 });
 }
 
-// One move: a hint for shell games, a typed digit or a click on own pages
-// (they have no hint Apply button).
-async function move(page, slug) {
-  if (!OWN_PAGE.has(slug)) {
-    await page.click('#btn-topbar-hint');
-    await page.click('#btn-hint-apply');
-    return;
-  }
-  const input = page.locator('#board-wrap input').first();
-  if (await input.count()) { await input.fill('1'); await input.dispatchEvent('input'); return; }
-  await page.locator('#board-wrap .cell').nth(1).click();
+// One move: open a hint and apply it.
+async function move(page) {
+  await page.click('#btn-topbar-hint');
+  await page.click('#btn-hint-apply');
 }
 
 function uiTests(slug) {
@@ -128,107 +121,103 @@ function uiTests(slug) {
     expect(errors).toEqual([]);
   });
 
-  if (!OWN_PAGE.has(slug)) {
-    test('hints solve the board and Submit says Correct @ui', async ({ page }) => {
-      const errors = [];
-      page.on('pageerror', (e) => errors.push(e.message));
-      await page.goto(url(slug));
-      await play(page);
-      const applied = await page.evaluate(async () => {
-        const $ = (s) => document.querySelector(s);
-        // Open the hint, apply it, again: until no hint is left (n = hints applied).
-        const next = async (n) => {
-          if (n >= 1000) return n;
-          $('#btn-topbar-hint').click();
-          await new Promise((r) => setTimeout(r, 0));
-          if ($('#btn-hint-apply').hidden) return n;
-          $('#btn-hint-apply').click();
-          return next(n + 1);
-        };
-        const n = await next(0);
-        $('#btn-hint-close').click();
-        return n;
-      });
-      expect(applied).toBeGreaterThan(0);
-      await page.click('#submit-btn');
-      await expect(page.locator('#modal-title')).toContainText('Correct');
-      expect(errors).toEqual([]);
+  test('hints solve the board and Submit says Correct @ui', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(url(slug));
+    await play(page);
+    const applied = await page.evaluate(async () => {
+      const $ = (s) => document.querySelector(s);
+      // Open the hint, apply it, again: until no hint is left (n = hints applied).
+      const next = async (n) => {
+        if (n >= 1000) return n;
+        $('#btn-topbar-hint').click();
+        await new Promise((r) => setTimeout(r, 0));
+        if ($('#btn-hint-apply').hidden) return n;
+        $('#btn-hint-apply').click();
+        return next(n + 1);
+      };
+      const n = await next(0);
+      $('#btn-hint-close').click();
+      return n;
     });
-  }
+    expect(applied).toBeGreaterThan(0);
+    await page.click('#submit-btn');
+    await expect(page.locator('#modal-title')).toContainText('Correct');
+    expect(errors).toEqual([]);
+  });
 
-  if (!OWN_PAGE.has(slug)) {
-    // "Show solution" and Submit: the red/green view must mark a wrong
-    // cell red, mark nothing on a correct part, and mark the missing part
-    // of a half filled board yellow.
-    test('red/green view marks mistakes and missing parts @ui', async ({ page }) => {
-      await page.goto(url(slug));
-      await page.waitForFunction(() => window.__puzzleTest);
-      const r = await page.evaluate(() => {
-        const { cfg } = window.__puzzleTest;
-        let p = null;
-        for (let t = 0; t < 2 && !p; t++) p = cfg.generate(cfg.size.min);
-        const s = cfg.newState(p);
-        for (let i = 0; i < 3000 && !cfg.check(p, s); i++) { const h = cfg.hints(p, s); if (!h.length) { break; } cfg.applyHint(p, s, h[0]); }
-        const view = (st) => cfg.render(p, st, { readonly: true, result: true });
-        const bad = (st) => (cfg.mistakes ? cfg.mistakes(p, st) : view(st).querySelectorAll('.bad, .wrong, [class*="-bad"]').length);
-        const miss = (st) => view(st).querySelectorAll('.show, .miss, [class*="-miss"]').length;
-        if (!Array.isArray(s) && !ArrayBuffer.isView(s)) return { skip: true };
-        const copy = (x) => {
-          if (typeof x[0] === 'object') return x.map((y) => y.slice());
-          if (x.slice) return x.slice();
-          return Array.from(x);
-        };
-        const empty = cfg.newState(p);
-        const pieces = typeof s[0] === 'object';
-        const half = halfOf(s, empty);
-        const out = { solvedState: bad(s) ? JSON.stringify(Array.from(s)) + ' answer ' + JSON.stringify(p.solution) : '', solved: bad(s), half: bad(half), missing: miss(half), halfDone: !!cfg.check(p, half), wrongAt: -1, wrong: 0 };
-        Object.assign(out, pieces ? shrinkOne(copy(s)) : firstWrong());
+  // "Show solution" and Submit: the red/green view must mark a wrong
+  // cell red, mark nothing on a correct part, and mark the missing part
+  // of a half filled board yellow.
+  test('red/green view marks mistakes and missing parts @ui', async ({ page }) => {
+    await page.goto(url(slug));
+    await page.waitForFunction(() => window.__puzzleTest);
+    const r = await page.evaluate(() => {
+      const { cfg } = window.__puzzleTest;
+      let p = null;
+      for (let t = 0; t < 2 && !p; t++) p = cfg.generate(cfg.size.min);
+      const s = cfg.newState(p);
+      for (let i = 0; i < 3000 && !cfg.check(p, s); i++) { const h = cfg.hints(p, s); if (!h.length) { break; } cfg.applyHint(p, s, h[0]); }
+      const view = (st) => cfg.render(p, st, { readonly: true, result: true });
+      const bad = (st) => (cfg.mistakes ? cfg.mistakes(p, st) : view(st).querySelectorAll('.bad, .wrong, [class*="-bad"]').length);
+      const miss = (st) => view(st).querySelectorAll('.show, .miss, [class*="-miss"]').length;
+      if (!Array.isArray(s) && !ArrayBuffer.isView(s)) return { skip: true };
+      const copy = (x) => {
+        if (typeof x[0] === 'object') return x.map((y) => y.slice());
+        if (x.slice) return x.slice();
+        return Array.from(x);
+      };
+      const empty = cfg.newState(p);
+      const pieces = typeof s[0] === 'object';
+      const half = halfOf(s, empty);
+      const out = { solvedState: bad(s) ? JSON.stringify(Array.from(s)) + ' answer ' + JSON.stringify(p.solution) : '', solved: bad(s), half: bad(half), missing: miss(half), halfDone: !!cfg.check(p, half), wrongAt: -1, wrong: 0 };
+      Object.assign(out, pieces ? shrinkOne(copy(s)) : firstWrong());
 
-        // Every second cell (or piece) of the answer.
-        function halfOf(full, none) {
-          if (typeof full[0] === 'object') return full.filter((_, j) => j % 2);
-          const h = copy(full);
-          h.forEach((v, i) => { if (i % 2) h[i] = none[i]; });
-          return h;
-        }
-        // A list of pieces: shrink one.
-        function shrinkOne(w) {
-          const i = w.findIndex((x) => x.length > 1 && (x.length !== 4 || x[0] !== x[2] || x[1] !== x[3]));
-          if (i < 0) return {};
-          if (w[i].length === 4 && p.R && w[i].every((v) => typeof v === 'number' && v < Math.max(p.R, p.C))) {
-            w[i] = w[i][0] < w[i][2] ? [w[i][0], w[i][1], w[i][2] - 1, w[i][3]] : [w[i][0], w[i][1], w[i][2], w[i][3] - 1];
-          } else w[i] = w[i].slice(0, -1);
-          return { wrongAt: i, wrong: bad(w) };
-        }
-        // Wrong: a cell gets a non-empty value the answer does not have there.
-        function firstWrong() {
-          const vals = [...new Set([...Array.from(s), ...Array.from(empty)])];
-          for (let i = 0; i < s.length; i++) {
-            for (const v of vals) {
-              if (v === s[i] || v === empty[i]) continue; // a change, not an emptied cell
-              const w = copy(s);
-              w[i] = v;
-              if (!cfg.check(p, w)) return { wrongAt: i, wrong: bad(w), change: `${s[i]} -> ${v}` };
-            }
+      // Every second cell (or piece) of the answer.
+      function halfOf(full, none) {
+        if (typeof full[0] === 'object') return full.filter((_, j) => j % 2);
+        const h = copy(full);
+        h.forEach((v, i) => { if (i % 2) h[i] = none[i]; });
+        return h;
+      }
+      // A list of pieces: shrink one.
+      function shrinkOne(w) {
+        const i = w.findIndex((x) => x.length > 1 && (x.length !== 4 || x[0] !== x[2] || x[1] !== x[3]));
+        if (i < 0) return {};
+        if (w[i].length === 4 && p.R && w[i].every((v) => typeof v === 'number' && v < Math.max(p.R, p.C))) {
+          w[i] = w[i][0] < w[i][2] ? [w[i][0], w[i][1], w[i][2] - 1, w[i][3]] : [w[i][0], w[i][1], w[i][2], w[i][3] - 1];
+        } else w[i] = w[i].slice(0, -1);
+        return { wrongAt: i, wrong: bad(w) };
+      }
+      // Wrong: a cell gets a non-empty value the answer does not have there.
+      function firstWrong() {
+        const vals = [...new Set([...Array.from(s), ...Array.from(empty)])];
+        for (let i = 0; i < s.length; i++) {
+          for (const v of vals) {
+            if (v === s[i] || v === empty[i]) continue; // a change, not an emptied cell
+            const w = copy(s);
+            w[i] = v;
+            if (!cfg.check(p, w)) return { wrongAt: i, wrong: bad(w), change: `${s[i]} -> ${v}` };
           }
-          return {};
         }
-        return out;
-      });
-      if (r.skip) return;
-      expect(r.solved, `red marks on the solved board ${r.solvedState || ''}`).toBe(0);
-      expect(r.half, 'red marks on a half filled correct board').toBe(0);
-      if (!r.halfDone) expect(r.missing, 'yellow marks on a half filled board').toBeGreaterThan(0);
-      if (r.wrongAt >= 0) expect(r.wrong, `red marks when cell ${r.wrongAt} is wrong (${r.change || 'piece'})`).toBeGreaterThan(0);
+        return {};
+      }
+      return out;
     });
-  }
+    if (r.skip) return;
+    expect(r.solved, `red marks on the solved board ${r.solvedState || ''}`).toBe(0);
+    expect(r.half, 'red marks on a half filled correct board').toBe(0);
+    if (!r.halfDone) expect(r.missing, 'yellow marks on a half filled board').toBeGreaterThan(0);
+    if (r.wrongAt >= 0) expect(r.wrong, `red marks when cell ${r.wrongAt} is wrong (${r.change || 'piece'})`).toBeGreaterThan(0);
+  });
 
   test('undo and redo @ui', async ({ page }) => {
     await page.goto(url(slug));
     await play(page);
     const s0 = await page.evaluate(boardSig);
     await expect(page.locator('#btn-topbar-undo')).toBeDisabled();
-    await move(page, slug);
+    await move(page);
     const s1 = await page.evaluate(boardSig);
     expect(s1).not.toBe(s0);
     await page.click('#btn-topbar-undo');
@@ -241,7 +230,7 @@ function uiTests(slug) {
   test('"Current state" share link restores the board @ui', async ({ page }) => {
     await page.goto(url(slug));
     await play(page);
-    await move(page, slug);
+    await move(page);
     const before = await page.evaluate(boardSig);
     await page.click('#btn-topbar-share');
     const link = await page.locator('#share-state-url').inputValue();
@@ -259,8 +248,7 @@ const title = (slug) => `${slug} (${kindOf(slug)})`;
 
 // Adds the tests of one puzzle (call it inside its test.describe).
 function puzzleTests(slug, extra = {}) {
-  const cfg = loadGame(slug);
-  if (cfg) logicTests(slug, cfg, extra); // own pages: browser tests only
+  logicTests(slug, loadGame(slug), extra);
   uiTests(slug);
   // Code coverage: only with COVERAGE=1 (npm run test:coverage).
   if (process.env.COVERAGE) {
