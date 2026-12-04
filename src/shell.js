@@ -28,7 +28,7 @@ const PuzzleShell = (() => {
 <symbol id="icon-back" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
 <symbol id="icon-arrow-left" viewBox="0 0 24 24"><line x1="20" y1="12" x2="4" y2="12"/><polyline points="10 18 4 12 10 6"/></symbol>
 <symbol id="icon-play" viewBox="0 0 24 24"><polygon points="7 4.5 19.5 12 7 19.5 7 4.5"/></symbol>
-<symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0 1 13.4-4.2"/><polyline points="18.5 3 18.5 7.5 14 7.5"/><path d="M19.5 13a7.5 7.5 0 0 1-13.4 4.2"/><polyline points="5.5 21 5.5 16.5 10 16.5"/></symbol>
+<symbol id="icon-next" viewBox="0 0 24 24"><polygon points="5 5 15 12 5 19 5 5"/><line x1="19" y1="5" x2="19" y2="19"/></symbol>
 <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></symbol>
 <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><polyline points="4 4 4 9 9 9"/></symbol>
 <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -94,13 +94,17 @@ const PuzzleShell = (() => {
       ${cfg.controls ? `<p class="rules controls-help">${cfg.controls}</p>` : ''}
       <div id="board-wrap"></div>
       <div class="actions">
+        <button id="undo-btn" class="icon-btn" type="button" title="Undo (Ctrl+Z)" disabled><svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg>Undo</button>
+        <button id="redo-btn" class="icon-btn" type="button" title="Redo (Ctrl+Y)" disabled><svg class="icon" aria-hidden="true"><use href="#icon-redo"/></svg>Redo</button>
+      </div>
+      <div class="actions">
         <button id="submit-btn" class="success icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>Submit</button>
         ${cfg.hints ? '<button id="hint-btn" class="warning icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-bulb"/></svg>Get Hint</button>' : ''}
         <button id="reset-btn" class="icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>Reset</button>
         <button id="giveup-btn" class="orange icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg>Show solution</button>
       </div>
       <div class="actions">
-        <button id="btn-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Next</button>
+        <button id="btn-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg>Next</button>
       </div>
       <div class="actions">
         <button id="btn-regenerate" class="primary icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>Go back to ${cfg.name} creation page</button>
@@ -119,7 +123,7 @@ const PuzzleShell = (() => {
   <div class="actions sticky-actions"><button id="modal-continue" class="success" type="button">Continue</button>
     <button id="modal-replay" class="warning" type="button">Restart</button>
     <button id="modal-close" class="danger" type="button">Quit</button>
-    <button id="modal-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Next</button></div>
+    <button id="modal-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg>Next</button></div>
 </div></div>
 <div id="modal-solution" class="modal" hidden><div class="modal-content">
   <button id="solution-x" class="modal-x" type="button" title="Close" aria-label="Close">×</button>
@@ -263,8 +267,8 @@ const PuzzleShell = (() => {
     // Undo history: one snapshot per change (from cfg.saveState).
     let history = [], histPos = -1;
     function refreshUndo() {
-      $('btn-topbar-undo').disabled = histPos <= 0;
-      $('btn-topbar-redo').disabled = histPos >= history.length - 1;
+      for (const id of ['btn-topbar-undo', 'undo-btn']) $(id).disabled = histPos <= 0;
+      for (const id of ['btn-topbar-redo', 'redo-btn']) $(id).disabled = histPos >= history.length - 1;
     }
     function record() {
       const snap = JSON.stringify(cfg.saveState(st.state));
@@ -475,8 +479,8 @@ const PuzzleShell = (() => {
       renderBoard();
       refreshUndo();
     }
-    $('btn-topbar-undo').addEventListener('click', () => stepHistory(-1));
-    $('btn-topbar-redo').addEventListener('click', () => stepHistory(1));
+    for (const id of ['btn-topbar-undo', 'undo-btn']) $(id).addEventListener('click', () => stepHistory(-1));
+    for (const id of ['btn-topbar-redo', 'redo-btn']) $(id).addEventListener('click', () => stepHistory(1));
     document.addEventListener('keydown', (ev) => {
       if (!st.puzzle || !(ev.ctrlKey || ev.metaKey) || document.querySelector('.modal:not([hidden])')) return;
       const k = ev.key.toLowerCase();
