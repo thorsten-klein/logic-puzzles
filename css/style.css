@@ -27,6 +27,19 @@ html, body {
 }
 
 /* --- Topbar --- */
+/* Fullscreen: a little room at the top and sides, so the buttons stay
+   off the curved screen edges. Fixed values: the phone's safe-area
+   inset (camera) is far too much. */
+:fullscreen #topbar {
+  padding-top: 25px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+:-webkit-full-screen #topbar {
+  padding-top: 25px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
 /* Top bar and footer stay in view; only the page between them scrolls. */
 #topbar {
   position: sticky;
