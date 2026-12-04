@@ -133,6 +133,7 @@ const PuzzleShell = (() => {
 </div></div>
 <div id="modal-share" class="modal" hidden><div class="modal-content">
   <h2>Share this puzzle</h2><p>Anyone who opens this link will play the same puzzle.</p>
+  <div id="share-qr" class="share-qr"></div>
   ${copyField('share-url', 'Shareable URL')}
   ${copyField('share-game-id', 'Game ID')}
   ${copyField('share-state-url', 'Current state (link with your filled-in board)')}
@@ -574,11 +575,25 @@ const PuzzleShell = (() => {
     $('btn-topbar-share').addEventListener('click', () => {
       const id = encodeId(st.puzzle);
       $('share-url').value = shareUrl(id);
+      // QR code of the link; hidden when the link is too long for one.
+      const qr = QR.svg(shareUrl(id));
+      $('share-qr').replaceChildren(qr || '');
+      $('share-qr').hidden = !qr;
       $('share-game-id').value = id;
       $('share-state-url').value = shareUrl(encodeId(st.puzzle, st.state));
       $('share-status').textContent = '';
       showModal('modal-share');
+      fitShareFields();
     });
+    // Share fields grow to show the full text (border-box: add the borders).
+    function fitShareFields() {
+      if ($('modal-share').hidden) return;
+      for (const ta of document.querySelectorAll('#modal-share textarea')) {
+        ta.style.height = 'auto';
+        ta.style.height = `${ta.scrollHeight + ta.offsetHeight - ta.clientHeight}px`;
+      }
+    }
+    window.addEventListener('resize', fitShareFields);
     $('btn-share-close').addEventListener('click', () => hideModal('modal-share'));
 
     function copy(text, statusEl) {

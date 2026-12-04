@@ -421,6 +421,12 @@ a.btn:hover {
   text-align: center;
 }
 
+/* QR code of the share link (src/qr.js). */
+.share-qr { width: 300px; max-width: 100%; line-height: 0; }
+.share-qr svg { width: 100%; height: auto; }
+#modal-share .modal-content { max-width: none; }
+#modal-share .field-with-copy textarea { flex: 1 1 auto; width: min(712px, 80vw); resize: none; overflow: hidden; }
+
 .share-field {
   width: 100%;
   display: flex;

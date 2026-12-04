@@ -16,14 +16,8 @@ function playableGames() {
   return manifest.filter((g) => g.status === 'available' && (!only.length || only.includes(g.slug))).map((g) => g.slug);
 }
 
-// Load a game's scripts in a sandbox and catch its PuzzleShell config
-// (null for pages with their own code, like Kakuro and Snake).
-// Pages with their own code (no PuzzleShell config): tested in the browser
-// only. None left: Kakuro and Snake use the shell too now.
-const OWN_PAGE = new Set();
-
+// Load a game's scripts in a sandbox and catch its PuzzleShell config.
 function loadGame(slug) {
-  if (OWN_PAGE.has(slug)) return null;
   const html = fs.readFileSync(path.join(root, slug, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => path.join(root, slug, m[1])).filter((f) => !f.endsWith('site.js'));
   const ctx = { console, window: { innerWidth: 900 }, Date, Math, document: undefined };
@@ -37,10 +31,12 @@ function loadGame(slug) {
   code += '\n;this.__cfg = typeof __cfg === "undefined" ? null : __cfg; this.__words = typeof Words === "undefined" ? null : Words;';
   vm.runInContext(code, ctx, { filename: slug }); // NOSONAR: loads the game's own scripts into Node for the logic tests
   const cfg = ctx.__cfg;
+  if (!cfg) throw new Error(`${slug}: no PuzzleShell config`);
+  cfg.__words = ctx.__words;
+  Object.defineProperty(cfg, "__ctx", { value: ctx });
   // Hidden answer fields. In the Parts engine `walls` is the answer too;
   // elsewhere `walls` can be part of the puzzle (Light Up).
-  if (cfg) { cfg.__words = ctx.__words; Object.defineProperty(cfg, "__ctx", { value: ctx }); }
-  if (cfg) cfg.__answerKeys = scripts.some((f) => f.endsWith('/parts.js')) ? ['solution', 'walls'] : ['solution'];
+  cfg.__answerKeys = scripts.some((f) => f.endsWith('/parts.js')) ? ['solution', 'walls'] : ['solution'];
   return cfg;
 }
 
@@ -142,4 +138,4 @@ function peeksOf(seen, s) {
   return [...peeks];
 }
 
-module.exports = { root, playableGames, loadGame, sizesOf, checkBoard, HONEST, OWN_PAGE, isEmpty, ser, clone };
+module.exports = { root, playableGames, loadGame, sizesOf, checkBoard, HONEST, isEmpty, ser, clone };

@@ -1,5 +1,4 @@
-/* Kakuro-specific board styling. Shared chrome (topbar, modals, buttons,
-   typography) lives in the root ../css/style.css, loaded before this file. */
+/* Kakuro board. Shared styles live in ../css/style.css. */
 
 .kakuro-board {
   gap: 1px;
@@ -47,12 +46,3 @@
   cursor: default;
 }
 
-
-.kakuro-board .cell.white.hint {
-  outline: 3px solid #ff9800;
-  outline-offset: -3px;
-  box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.4);
-  z-index: 1;
-}
-
-.board.readonly .cell.white { cursor: default; }
