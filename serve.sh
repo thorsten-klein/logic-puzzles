@@ -24,7 +24,8 @@ lan_ip() {
 # QR code in the terminal: two modules per character, fixed black/white
 # colours so it scans on light and dark terminals.
 print_qr() {
-  node - "$1" <<'EOF'
+  local url="$1"
+  node - "$url" <<'EOF'
 const fs = require('node:fs'), vm = require('node:vm');
 const ctx = { TextEncoder };
 vm.runInNewContext(fs.readFileSync('src/qr.js', 'utf8') + ';this.QR = QR;', ctx);
@@ -43,13 +44,14 @@ EOF
 
 IP="$(lan_ip || true)"
 echo "Logic Puzzles: http://localhost:$PORT/"
-if [ -n "$IP" ]; then
+if [[ -n "$IP" ]]; then
+  # Plain HTTP on purpose: a local test server, http.server has no TLS.
   URL="http://$IP:$PORT/"
-  echo "On your phone (same network): $URL"
-  print_qr "$URL"
+  echo "On your phone (same network): $URL"  # NOSONAR
+  print_qr "$URL"  # NOSONAR
   # WSL in NAT mode: Windows must forward the port to WSL (once, as admin).
   WSL_IP="$(hostname -I | awk '{ print $1 }')"
-  if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null && [ "$WSL_IP" != "$IP" ] \
+  if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null && [[ "$WSL_IP" != "$IP" ]] \
     && ! netsh.exe interface portproxy show v4tov4 2>/dev/null | tr -d '\r' | grep -Eq "^\S+\s+$PORT\s+$WSL_IP\s+$PORT\b"; then
     echo
     echo "WSL: the phone can not reach this server yet. Run once in an admin PowerShell"
