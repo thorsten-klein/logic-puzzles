@@ -45,7 +45,7 @@
     foot.id = 'site-footer';
     foot.innerHTML =
       '<a href="https://buymeacoffee.com/thorsten.klein" target="_blank" rel="noopener">Created and designed by Thorsten Klein</a>' +
-      '<a class="gh" href="https://github.com/thorsten-klein" target="_blank" rel="noopener" title="Thorsten Klein on GitHub" aria-label="GitHub profile">' +
+      '<a class="gh" href="https://github.com/thorsten-klein/logic-puzzles" target="_blank" rel="noopener" title="Logic Puzzles on GitHub" aria-label="Logic Puzzles source code on GitHub">' +
       `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${GITHUB}"/></svg></a>` +
       `<span aria-hidden="true">·</span><a href="${licenseUrl}">MIT License</a>`;
     (doc.getElementById('app') || doc.body).appendChild(foot);
