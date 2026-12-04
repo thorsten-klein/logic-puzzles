@@ -61,4 +61,15 @@ if [[ -n "$IP" ]]; then
   fi
 fi
 echo
-exec python3 -m http.server "$PORT" --bind 0.0.0.0
+# No caching: phones always load the current files.
+exec python3 - "$PORT" <<'PY'
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+class NoCache(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
+ThreadingHTTPServer(('0.0.0.0', int(sys.argv[1])), NoCache).serve_forever()
+PY

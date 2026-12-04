@@ -17,13 +17,17 @@ html, body {
   background: var(--bg);
   color: var(--fg);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh;
 }
+
+/* Full page height without vh: on phones 100vh also counts the space
+   under the address bar, so the page would always scroll a bit. 100% of
+   html is the visible height (with the address bar shown). */
+html, body { height: 100%; }
 
 #app {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100%;
 }
 
 /* --- Topbar --- */
@@ -158,12 +162,17 @@ html, body {
 .screen {
   max-width: 900px;
   margin: 0 auto;
-  padding: 32px 16px;
+  /* No bottom padding: the footer has its own. Else short pages scroll
+     to show only empty space. */
+  padding: 32px 16px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
 }
+/* An empty status line at the end of a screen takes no room (else the
+   page scrolls to show nothing). */
+.screen > .status:empty { display: none; }
 
 .page {
   max-width: 1100px;
@@ -1004,8 +1013,9 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .mv-board .mv-piece.show { stroke: var(--accent); stroke-width: 3; }
 .pt-board text.mv-text.light { fill: #fff; }
 
-/* Narrow game pages: only the logo, so the game name has room. */
-@media (max-width: 760px) {
+/* Narrow game pages: only the logo, so the game name has room. Phones
+   (below 561px) show the title again: the name has its own row there. */
+@media (min-width: 561px) and (max-width: 760px) {
   #topbar-left:has(~ #topbar-name) #topbar-title { display: none; }
 }
 /* Phones: the game name gets its own row below the buttons. */
@@ -1013,6 +1023,9 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
   #topbar:has(#topbar-game) { grid-template-columns: auto 1fr; }
   #topbar-name { grid-column: 1 / -1; grid-row: 2; padding-bottom: 0.2rem; }
   #topbar-game { text-align: center; font-size: 1.05rem; }
+  #topbar-title { font-size: 1rem; letter-spacing: 0.5px; white-space: nowrap; }
+  /* Room for the title: Undo and Redo are below the board too. */
+  #btn-topbar-undo, #btn-topbar-redo { display: none; }
 }
 
 /* Board zoom (buttons from site.js). */
