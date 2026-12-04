@@ -17,12 +17,11 @@ html, body {
   background: var(--bg);
   color: var(--fg);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Full page height without vh: on phones 100vh also counts the space
+     under the address bar, so the page would always scroll a bit. 100%
+     of html is the visible height (with the address bar shown). */
+  height: 100%;
 }
-
-/* Full page height without vh: on phones 100vh also counts the space
-   under the address bar, so the page would always scroll a bit. 100% of
-   html is the visible height (with the address bar shown). */
-html, body { height: 100%; }
 
 #app {
   display: flex;
