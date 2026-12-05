@@ -356,7 +356,7 @@ const PuzzleShell = (() => {
     if (!cs.content || cs.content === 'none' || cs.content === 'normal') return null;
     const span = document.createElement('span');
     copyStyle(cs, defaultsOf(span, sandbox), span);
-    const text = cs.content.match(/^["'](.*)["']$/);
+    const text = /^["'](.*)["']$/.exec(cs.content);
     span.textContent = text ? text[1].replaceAll(/\\([0-9a-f]{1,6}) ?/gi, (_, h) => String.fromCodePoint(Number.parseInt(h, 16))) : '';
     return span;
   }
@@ -446,16 +446,21 @@ const PuzzleShell = (() => {
     } finally { box.remove(); frame.remove(); }
   }
 
-  function start(cfg) {
-    prepare(cfg);
-    const previewId = new URLSearchParams(location.search).get('preview');
-    if (previewId) { showPreview(cfg, previewId); return; }
+  // Result boards get marks on wrong lines (markWrongLines).
+  function markResults(cfg) {
     const draw = cfg.render;
     cfg.render = (p, s, opts = {}) => {
       const board = draw(p, s, opts);
       if (opts.result && board?.querySelectorAll) markWrongLines(board);
       return board;
     };
+  }
+
+  function start(cfg) {
+    prepare(cfg);
+    const previewId = new URLSearchParams(location.search).get('preview');
+    if (previewId) { showPreview(cfg, previewId); return; }
+    markResults(cfg);
     document.title = `${cfg.name} — Logic Puzzles`;
     document.body.insertAdjacentHTML('afterbegin', pageHtml(cfg));
     watchLabels();
@@ -950,7 +955,8 @@ const PuzzleShell = (() => {
         name.textContent = c.name;
         const info = document.createElement('span');
         const there = Collections.has(c, cfg.id, id);
-        info.textContent = there ? '✓ Added' : `${c.items.length} puzzle${c.items.length === 1 ? '' : 's'}`;
+        const count = c.items.length === 1 ? '1 puzzle' : `${c.items.length} puzzles`;
+        info.textContent = there ? '✓ Added' : count;
         b.classList.toggle('added', there);
         b.append(name, info);
         b.addEventListener('click', () => {
