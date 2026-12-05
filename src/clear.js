@@ -11,6 +11,7 @@
     { id: 'favs', label: 'Favourites', test: (k) => k === 'logic-puzzles:favourites' },
     { id: 'games', label: 'Saved games (the open puzzle of each game)', test: (k) => k.endsWith('.savedGame') },
     { id: 'history', label: 'My recent games (list on this page)', test: (k) => k === 'logic-puzzles:history' || k === 'logic-puzzles:last-played' },
+    { id: 'collections', label: 'My collections', test: (k) => k === 'logic-puzzles:collections' },
     { id: 'settings', label: 'Game settings (board size and options)', test: (k) => k.endsWith('.settings') },
     { id: 'zoom', label: 'Board zoom', test: (k) => k.startsWith('zoomstep:') || k.startsWith('zoom:') },
     { id: 'hub', label: 'Main page view (view, sort and filters)', test: (k) => k === 'logic-puzzles:hub' },

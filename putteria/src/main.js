@@ -93,6 +93,6 @@
       else if (v === YES) el.textContent = p.sizes[p.region[k]];
     },
     noun: 'number', noNoun: 'empty cell',
-    className: 'pz-regions pt-board', yesClass: 'num', noClass: 'dot',
+    className: 'pz-regions pu-board', yesClass: 'num', noClass: 'dot',
   });
 })();

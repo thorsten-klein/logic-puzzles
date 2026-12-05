@@ -90,6 +90,7 @@ async function steps(page) {
   await page.locator('#modal-history').click({ position: { x: 2, y: 2 } });
   await expect(page.locator('#modal-history')).toBeHidden();
   await recentGames(page);
+  await collections(page);
 
   // "Clear saved data": clear one kind, then all; "Full reload of the page".
   await page.evaluate(() => { localStorage.setItem('logic-puzzles:favourites', '["masyu"]'); localStorage.setItem('zoomstep:masyu', '2'); });
@@ -158,6 +159,73 @@ async function recentGames(page) {
   await page.waitForSelector('#board-wrap > *');
   expect(await page.evaluate(() => window.__puzzleTest.cfg.check(window.__puzzleTest.st.puzzle, window.__puzzleTest.st.state))).toBe(true);
   await page.goto(url);
+}
+
+// "My collections": made in a game's share popup; then on the main page
+// open, rename, download, import (with a broken file) and remove.
+async function collections(page) {
+  await page.click('#collections-btn');
+  await expect(page.locator('#collections-empty')).toBeVisible();
+  await page.click('#btn-collections-close');
+  await page.goto('file://' + path.join(root, 'nurikabe', 'index.html') + '?start=new');
+  await page.waitForSelector('#board-wrap > *');
+  await page.click('#btn-topbar-share');
+  await page.click('#btn-share-collect');
+  await expect(page.locator('.collect-none')).toBeVisible();
+  // "+ New collection": Cancel, a name in use (stays open), new names.
+  await page.click('#btn-collect-new');
+  await page.click('#btn-collect-new-cancel');
+  await inOrder(['Weekend', 'weekend', 'Empty one'], async (name) => {
+    if (!(await page.isVisible('#collect-name'))) await page.click('#btn-collect-new');
+    await page.fill('#collect-name', name);
+    await page.press('#collect-name', 'Enter');
+  });
+  await expect(page.locator('#collect-new-status')).toBeHidden();
+  await page.locator('.collect-pick', { hasText: 'Weekend' }).click();
+  await expect(page.locator('.collect-pick.added')).toHaveText(/Weekend/);
+  await page.goto(url);
+  await page.click('#collections-btn');
+  const coll = page.locator('.coll').first();
+  await expect(page.locator('.coll')).toHaveCount(2);
+  await coll.locator('summary').click();
+  await expect(coll.locator('.history-item')).toHaveCount(1);
+  await page.locator('.coll').nth(1).locator('summary').click();
+  await expect(page.locator('.coll-none')).toBeVisible();
+  // Rename: a name in use, Escape, then a new name.
+  await inOrder([['Empty one', 'Enter'], ['Nope', 'Escape'], ['Sunday', 'Enter']], async ([name, key]) => {
+    await coll.locator('.coll-rename').click();
+    await page.locator('.coll-name-input').click();
+    await page.fill('.coll-name-input', name);
+    await page.press('.coll-name-input', key);
+  });
+  await expect(page.locator('.coll-title b').first()).toHaveText('Sunday');
+  await page.locator('.coll').nth(1).locator('.coll-rename').click();
+  await page.locator('.coll-name-input').blur();  // leaving the field saves
+  // Download, then import it back next to a broken file.
+  const [file] = await Promise.all([page.waitForEvent('download'), coll.locator('.coll-download').click()]);
+  const data = JSON.parse(require('node:fs').readFileSync(await file.path(), 'utf8'));
+  expect(data.items).toHaveLength(1);
+  await page.setInputFiles('#collections-file', [
+    { name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...data, name: 'Imported' })) },
+    { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('nope') },
+  ]);
+  await expect(page.locator('#collections-status')).toContainText('not a collection file');
+  await page.setInputFiles('#collections-file', [{ name: 'again.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) }]);
+  await expect(page.locator('.coll')).toHaveCount(3);
+  // Take the one puzzle out of the imported collection.
+  // (An import opens the collection.)
+  const imported = page.locator('.coll', { hasText: 'Imported' });
+  await imported.locator('.history-item .coll-remove').click();
+  await expect(imported.locator('.history-item')).toHaveCount(0);
+  await expect(imported.locator('.coll-title span')).toContainText('0 puzzles');
+  // Remove: Cancel, then Remove.
+  await coll.locator('summary .coll-remove').click();
+  await page.click('#btn-coll-remove-cancel');
+  await coll.locator('summary .coll-remove').click();
+  await page.click('#btn-coll-remove');
+  await expect(page.locator('.coll')).toHaveCount(2);
+  await page.locator('#modal-collections').click({ position: { x: 2, y: 2 } });
+  await expect(page.locator('#modal-collections')).toBeHidden();
 }
 
 test('main page: search, tags, sort, views, random @ui @coverage', async ({ page }) => {

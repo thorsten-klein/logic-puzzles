@@ -199,6 +199,83 @@
   };
   window.Played = Played;
 
+  // Own collections of puzzles: [{ name, created, items: [{ g, name, id, added }] }].
+  // g: game (folder name), id: game ID of the puzzle. Game pages add to
+  // them (share popup), the main page lists, downloads and imports them.
+  const COLL_KEY = 'logic-puzzles:collections';
+  const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const cleanItem = (e) => (e && /^[a-z0-9-]+$/.test(e.g) && /^[\w-]+$/.test(e.id)
+    ? { g: e.g, name: text(e.name, 80) || e.g, id: e.id, added: Number(e.added) || Date.now() } : null);
+  const cleanColl = (c) => {
+    const name = text(c?.name, 60);
+    if (!name || !Array.isArray(c.items)) return null;
+    return { name, created: Number(c.created) || Date.now(), items: c.items.map(cleanItem).filter(Boolean) };
+  };
+  const Collections = {
+    list() {
+      try {
+        const v = JSON.parse(localStorage.getItem(COLL_KEY) || '[]');
+        return Array.isArray(v) ? v.map(cleanColl).filter(Boolean) : [];
+      } catch { return []; }
+    },
+    save(list) { try { localStorage.setItem(COLL_KEY, JSON.stringify(list)); } catch { /* no storage */ } },
+    // A new, empty collection. Returns an error text, or '' when done.
+    create(name) {
+      const n = text(name, 60);
+      if (!n) return 'Please enter a name.';
+      const list = Collections.list();
+      if (list.some((c) => c.name.toLowerCase() === n.toLowerCase())) return `"${n}" already exists.`;
+      Collections.save([...list, { name: n, created: Date.now(), items: [] }]);
+      return '';
+    },
+    // New name. Returns an error text, or '' when done.
+    rename(from, to) {
+      const n = text(to, 60);
+      if (!n) return 'Please enter a name.';
+      const list = Collections.list();
+      if (list.some((c) => c.name !== from && c.name.toLowerCase() === n.toLowerCase())) return `"${n}" already exists.`;
+      const c = list.find((x) => x.name === from);
+      if (c) c.name = n;
+      Collections.save(list);
+      return '';
+    },
+    remove(name) { Collections.save(Collections.list().filter((c) => c.name !== name)); },
+    // Takes one puzzle out of a collection.
+    removeItem(name, g, id) {
+      const list = Collections.list();
+      const c = list.find((x) => x.name === name);
+      if (c) c.items = c.items.filter((x) => !(x.g === g && x.id === id));
+      Collections.save(list);
+    },
+    // Adds a puzzle; false when it is in the collection already.
+    add(name, item) {
+      const list = Collections.list();
+      const c = list.find((x) => x.name === name);
+      const e = cleanItem(item);
+      if (!c || !e || c.items.some((x) => x.g === e.g && x.id === e.id)) return false;
+      c.items.push(e);
+      Collections.save(list);
+      return true;
+    },
+    has(c, g, id) { return c.items.some((x) => x.g === g && x.id === id); },
+    // File content for a download.
+    json(c) { return JSON.stringify({ type: 'logic-puzzles-collection', v: 1, ...c }, null, 2); },
+    // Reads a downloaded file. A collection with the same name gets the
+    // new puzzles added. Returns the collection, or null if not readable.
+    import(data) {
+      let c;
+      try { c = cleanColl(JSON.parse(data)); } catch { c = null; }
+      if (!c) return null;
+      const list = Collections.list();
+      const old = list.find((x) => x.name.toLowerCase() === c.name.toLowerCase());
+      if (old) old.items.push(...c.items.filter((e) => !Collections.has(old, e.g, e.id)));
+      else list.push(c);
+      Collections.save(list);
+      return old || c;
+    },
+  };
+  window.Collections = Collections;
+
   // Game pages: a star next to the name in the top bar and on the setup screen.
   function addFavs() {
     const slug = location.pathname.split('/').at(-2);
