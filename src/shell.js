@@ -523,7 +523,8 @@ const PuzzleShell = (() => {
     document.body.insertAdjacentHTML('afterbegin', pageHtml(cfg));
     watchLabels();
     // Optional picture under the rules (setup screen and info popup).
-    if (cfg.info) for (const el of document.querySelectorAll('#menu-screen > p.rules, #modal-info h2 + p.rules')) el.after(cfg.info());
+    const rulesEls = cfg.info ? document.querySelectorAll('#menu-screen > p.rules, #modal-info h2 + p.rules') : [];
+    for (const el of rulesEls) el.after(cfg.info());
     const $ = (id) => document.getElementById(id);
     const GAME_KEY = `${cfg.id}.savedGame`;
     const SETTINGS_KEY = `${cfg.id}.settings`;
@@ -844,8 +845,9 @@ const PuzzleShell = (() => {
       renderBoard();
       refreshUndo();
     }
-    for (const id of ['btn-topbar-undo', 'undo-btn']) $(id).addEventListener('click', () => stepHistory(-1));
-    for (const id of ['btn-topbar-redo', 'redo-btn']) $(id).addEventListener('click', () => stepHistory(1));
+    // Undo and Redo: in the top bar and below the board.
+    const steps = [['btn-topbar-undo', -1], ['undo-btn', -1], ['btn-topbar-redo', 1], ['redo-btn', 1]];
+    for (const [id, step] of steps) $(id).addEventListener('click', () => stepHistory(step));
     document.addEventListener('keydown', (ev) => {
       if (!st.puzzle || !(ev.ctrlKey || ev.metaKey) || document.querySelector('.modal:not([hidden])')) return;
       const k = ev.key.toLowerCase();
