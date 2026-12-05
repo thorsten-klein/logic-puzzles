@@ -446,6 +446,64 @@ const PuzzleShell = (() => {
     } finally { box.remove(); frame.remove(); }
   }
 
+  // "Add to collection…" in the share popup (called by start()).
+  function addCollectUi({ cfg, st, encodeId, $, showModal, hideModal }) {
+    // "Add to collection…": own lists of puzzles (Collections, site.js),
+    // shown on the main page under "My collections".
+    function showCollections() {
+      const id = encodeId(st.puzzle);
+      const list = Collections.list();
+      const none = document.createElement('li');
+      none.className = 'collect-none';
+      none.textContent = 'No collections yet. Make one with "+ New collection".';
+      $('collect-list').replaceChildren(...(list.length ? list.map((c) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'collect-pick';
+        const name = document.createElement('b');
+        name.textContent = c.name;
+        const info = document.createElement('span');
+        const there = Collections.has(c, cfg.id, id);
+        const count = c.items.length === 1 ? '1 puzzle' : `${c.items.length} puzzles`;
+        info.textContent = there ? '✓ Added' : count;
+        b.classList.toggle('added', there);
+        b.append(name, info);
+        b.addEventListener('click', () => {
+          const added = Collections.add(c.name, { g: cfg.id, name: cfg.name, id, added: Date.now() });
+          $('collect-status').textContent = added ? `Added to "${c.name}".` : `This puzzle is in "${c.name}" already.`;
+          showCollections();
+        });
+        li.append(b);
+        return li;
+      }) : [none]));
+    }
+    $('btn-share-collect').addEventListener('click', () => {
+      hideModal('modal-share');
+      $('collect-status').textContent = '';
+      showCollections();
+      showModal('modal-collect');
+    });
+    // "+ New collection": a popup asks for the name, then back to the list.
+    $('btn-collect-new').addEventListener('click', () => {
+      $('collect-name').value = '';
+      $('collect-new-status').textContent = '';
+      hideModal('modal-collect');
+      showModal('modal-collect-new');
+      $('collect-name').focus();
+    });
+    const backToList = () => { hideModal('modal-collect-new'); showModal('modal-collect'); };
+    $('collect-new').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const err = Collections.create($('collect-name').value);
+      if (err) { $('collect-new-status').textContent = err; return; }
+      $('collect-status').textContent = `"${$('collect-name').value.trim()}" made. Click it to add this puzzle.`;
+      showCollections();
+      backToList();
+    });
+    $('btn-collect-new-cancel').addEventListener('click', backToList);
+  }
+
   // Result boards get marks on wrong lines (markWrongLines).
   function markResults(cfg) {
     const draw = cfg.render;
@@ -938,60 +996,7 @@ const PuzzleShell = (() => {
       }, cantImage);
     });
 
-    // "Add to collection…": own lists of puzzles (Collections, site.js),
-    // shown on the main page under "My collections".
-    function showCollections() {
-      const id = encodeId(st.puzzle);
-      const list = Collections.list();
-      const none = document.createElement('li');
-      none.className = 'collect-none';
-      none.textContent = 'No collections yet. Make one with "+ New collection".';
-      $('collect-list').replaceChildren(...(list.length ? list.map((c) => {
-        const li = document.createElement('li');
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'collect-pick';
-        const name = document.createElement('b');
-        name.textContent = c.name;
-        const info = document.createElement('span');
-        const there = Collections.has(c, cfg.id, id);
-        const count = c.items.length === 1 ? '1 puzzle' : `${c.items.length} puzzles`;
-        info.textContent = there ? '✓ Added' : count;
-        b.classList.toggle('added', there);
-        b.append(name, info);
-        b.addEventListener('click', () => {
-          const added = Collections.add(c.name, { g: cfg.id, name: cfg.name, id, added: Date.now() });
-          $('collect-status').textContent = added ? `Added to "${c.name}".` : `This puzzle is in "${c.name}" already.`;
-          showCollections();
-        });
-        li.append(b);
-        return li;
-      }) : [none]));
-    }
-    $('btn-share-collect').addEventListener('click', () => {
-      hideModal('modal-share');
-      $('collect-status').textContent = '';
-      showCollections();
-      showModal('modal-collect');
-    });
-    // "+ New collection": a popup asks for the name, then back to the list.
-    $('btn-collect-new').addEventListener('click', () => {
-      $('collect-name').value = '';
-      $('collect-new-status').textContent = '';
-      hideModal('modal-collect');
-      showModal('modal-collect-new');
-      $('collect-name').focus();
-    });
-    const backToList = () => { hideModal('modal-collect-new'); showModal('modal-collect'); };
-    $('collect-new').addEventListener('submit', (ev) => {
-      ev.preventDefault();
-      const err = Collections.create($('collect-name').value);
-      if (err) { $('collect-new-status').textContent = err; return; }
-      $('collect-status').textContent = `"${$('collect-name').value.trim()}" made. Click it to add this puzzle.`;
-      showCollections();
-      backToList();
-    });
-    $('btn-collect-new-cancel').addEventListener('click', backToList);
+    addCollectUi({ cfg, st, encodeId, $, showModal, hideModal });
     $('btn-collect-close').addEventListener('click', () => hideModal('modal-collect'));
 
     function copy(text, statusEl) {
