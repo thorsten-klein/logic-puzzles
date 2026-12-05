@@ -194,6 +194,8 @@
   const Played = {
     list() { try { const v = JSON.parse(localStorage.getItem('logic-puzzles:played') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } },
     has(slug) { return Played.list().includes(slug); },
+    // Time (ms) each game was last played: { slug: ms }.
+    times() { try { const v = JSON.parse(localStorage.getItem('logic-puzzles:last-played') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } },
   };
   window.Played = Played;
 
@@ -206,7 +208,36 @@
     if (h1 && !h1.querySelector('.fav-star')) h1.appendChild(Favs.button(slug));
   }
 
-  const init = () => { add(); addFooter(); addZoom(); addFavs(); };
+  // Popup header: the title in the middle and an X at the right, on one
+  // line. It stays at the top while the popup scrolls. Popups without an
+  // X get one that clicks their own Close or Cancel button.
+  function addModalHeads() {
+    for (const box of doc.querySelectorAll('.modal > .modal-content')) {
+      if (box.querySelector(':scope > .modal-head')) continue;
+      let x = box.querySelector(':scope > .modal-x');
+      const close = box.querySelector('[id$="-close"], [id$="-cancel"]');
+      if (!x && close) {
+        x = doc.createElement('button');
+        x.className = 'modal-x';
+        x.type = 'button';
+        x.title = 'Close';
+        x.setAttribute('aria-label', 'Close');
+        x.textContent = '×';
+        x.addEventListener('click', () => close.click());
+      }
+      const head = doc.createElement('div');
+      head.className = 'modal-head';
+      const title = box.querySelector(':scope > h2');
+      if (title) head.append(title);
+      if (x) head.append(x);
+      box.prepend(head);
+    }
+  }
+
+  const init = () => {
+    if (doc.documentElement.classList.contains('preview')) return;  // board preview only
+    add(); addFooter(); addZoom(); addFavs(); addModalHeads();
+  };
   // Loaded at the end of <body>, before the page is done.
   doc.addEventListener('DOMContentLoaded', init);
 })();

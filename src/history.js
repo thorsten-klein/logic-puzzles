@@ -1,0 +1,87 @@
+// Main page: "My recent games". A popup lists the boards played last
+// (saved by the game pages, key logic-puzzles:history): a preview of the
+// board, the game name, when it was made, and whether it was solved.
+// A click opens the board with its progress; the share button passes on
+// the puzzle link.
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="7.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="16.6"/></svg>';
+  const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>';
+
+  function entries() {
+    try {
+      const list = JSON.parse(localStorage.getItem('logic-puzzles:history') || '[]');
+      return Array.isArray(list) ? list.filter((e) => e && typeof e.g === 'string' && /^[a-z0-9-]+$/.test(e.g) && e.id && e.sid) : [];
+    } catch { return []; }
+  }
+
+  // Link to a game page; the address of this page is the base.
+  const pageUrl = (e, query) => new URL(`${e.g}/index.html?${query}`, location.href).href;
+
+  function row(e) {
+    const li = document.createElement('li');
+    li.className = 'history-item';
+    const open = document.createElement('a');
+    open.className = 'history-open';
+    open.href = pageUrl(e, `game-id=${e.sid}`);
+    const preview = document.createElement('span');
+    preview.className = 'history-preview';
+    const frame = document.createElement('iframe');
+    frame.loading = 'lazy';
+    frame.tabIndex = -1;
+    frame.title = `${e.name} board`;
+    frame.src = pageUrl(e, `preview=${e.sid}`);
+    preview.appendChild(frame);
+    if (e.solved) {
+      const tick = document.createElement('span');
+      tick.className = 'history-tick';
+      tick.innerHTML = TICK;
+      preview.appendChild(tick);
+    }
+    const text = document.createElement('span');
+    text.className = 'history-text';
+    const name = document.createElement('b');
+    name.textContent = e.name || e.g;
+    const when = document.createElement('span');
+    when.textContent = new Date(e.created).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    // The state in words too, not only the tick.
+    const state = document.createElement('span');
+    state.className = 'history-state' + (e.solved ? ' solved' : '');
+    state.textContent = e.solved ? 'Solved' : 'In progress';
+    text.append(name, when, state);
+    open.append(preview, text);
+    const share = document.createElement('button');
+    share.type = 'button';
+    share.className = 'history-share icon-btn';
+    share.title = 'Share this puzzle';
+    share.setAttribute('aria-label', `Share this ${e.name} puzzle`);
+    share.innerHTML = SHARE;
+    share.addEventListener('click', () => sharePuzzle(e));
+    li.append(open, share);
+    return li;
+  }
+
+  // The phone's share sheet where there is one, else copy the link.
+  function sharePuzzle(e) {
+    const url = pageUrl(e, `game-id=${e.id}`);
+    const status = $('history-status');
+    if (navigator.share) {
+      navigator.share({ title: `${e.name} — Logic Puzzles`, url }).catch(() => { /* closed */ });
+      return;
+    }
+    const failed = () => { status.textContent = `Copy this link: ${url}`; };
+    if (!navigator.clipboard?.writeText) { failed(); return; }
+    navigator.clipboard.writeText(url).then(() => { status.textContent = `Link to this ${e.name} puzzle copied.`; }, failed);
+  }
+
+  $('history-btn').addEventListener('click', () => {
+    const list = entries();
+    $('history-list').replaceChildren(...list.map(row));
+    $('history-empty').hidden = list.length > 0;
+    $('history-status').textContent = '';
+    $('modal-history').hidden = false;
+  });
+  $('btn-history-close').addEventListener('click', () => { $('modal-history').hidden = true; });
+  $('modal-history').addEventListener('click', (ev) => { if (ev.target === $('modal-history')) $('modal-history').hidden = true; });
+})();

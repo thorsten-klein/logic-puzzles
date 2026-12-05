@@ -26,6 +26,7 @@ const PuzzleShell = (() => {
 <symbol id="icon-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="7.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="16.6"/></symbol>
 <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 <symbol id="icon-back" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+<symbol id="icon-sliders" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/><circle cx="8" cy="6" r="2.2" fill="var(--bg, #fff)"/><circle cx="16" cy="12" r="2.2" fill="var(--bg, #fff)"/><circle cx="10" cy="18" r="2.2" fill="var(--bg, #fff)"/></symbol>
 <symbol id="icon-arrow-left" viewBox="0 0 24 24"><line x1="20" y1="12" x2="4" y2="12"/><polyline points="10 18 4 12 10 6"/></symbol>
 <symbol id="icon-play" viewBox="0 0 24 24"><polygon points="7 4.5 19.5 12 7 19.5 7 4.5"/></symbol>
 <symbol id="icon-next" viewBox="0 0 24 24"><polygon points="5 5 15 12 5 19 5 5"/><line x1="19" y1="5" x2="19" y2="19"/></symbol>
@@ -103,9 +104,6 @@ const PuzzleShell = (() => {
       <div class="actions">
         <button id="btn-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg>Next</button>
       </div>
-      <div class="actions">
-        <button id="btn-regenerate" class="primary icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>Go back to ${cfg.name} creation page</button>
-      </div>
     </div>
   </div>
 </div>
@@ -125,7 +123,8 @@ const PuzzleShell = (() => {
 <div id="modal-solution" class="modal" hidden><div class="modal-content">
   <button id="solution-x" class="modal-x" type="button" title="Close" aria-label="Close">×</button>
   <h2 id="solution-title"></h2><p id="solution-subtitle"></p>
-  <div id="solution-current" class="modal-solution"><p>Your current solution:</p><div id="solution-diff"></div></div>
+  <div id="solution-current" class="modal-solution"><p>Your current solution:</p><div id="solution-diff"></div>
+    <button id="solution-fix" class="primary" type="button">Remove wrong entries</button></div>
     <details id="solution-fold" class="modal-solution reveal"><summary>Show the final solution</summary>
       <p>Your solution versus the final solution:</p><div id="solution-mine"></div><p>Your solution:</p><div id="solution-plain"></div><p>Final solution:</p><div id="solution-board"></div></details>
   <div class="actions sticky-actions"><button id="solution-continue" class="success" type="button">Continue</button>
@@ -154,7 +153,10 @@ const PuzzleShell = (() => {
   <h2>How to play ${cfg.name}</h2><p class="rules">${cfg.rules}</p>
   ${cfg.controls ? `<p class="rules">${cfg.controls}</p>` : ''}
   <div id="info-example" class="info-example"></div>
-  <button id="btn-info-close" class="primary" type="button">Close</button>
+  <div class="actions">
+    <button id="btn-regenerate" class="icon-btn" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg>Create a customized ${cfg.name} game</button>
+    <button id="btn-info-close" class="primary" type="button">Close</button>
+  </div>
 </div></div>
 <div id="modal-back-confirm" class="modal" hidden><div class="modal-content">
   <h2>Leave the current game?</h2><p>Your progress on this puzzle will be lost.</p>
@@ -224,8 +226,67 @@ const PuzzleShell = (() => {
     return cfg;
   }
 
+  // Wrong lines of a result board: wrong lines are not told by their
+  // colour alone. Each gets a wide, half see-through red band behind it
+  // (70% of a circle's radius) and a small red x (white outline) in its
+  // middle. Wrong lines are SVG lines, polylines and
+  // straight paths with class "bad".
+  function markWrongLines(root) {
+    const NS = 'http://www.w3.org/2000/svg';
+    // Numbers of a line's ends: x1 y1 x2 y2.
+    const ends = (e) => {
+      if (e.tagName === 'line') return ['x1', 'y1', 'x2', 'y2'].map((a) => Number(e.getAttribute(a)));
+      const attr = e.tagName === 'path' ? 'd' : 'points';
+      return (String(e.getAttribute(attr)).match(/-?\d*\.?\d+/g) || []).map(Number);
+    };
+    const wrong = [...root.querySelectorAll('line.bad, polyline.bad, path.bad')]
+      .map((e) => [e, ends(e)]).filter(([, n]) => n.length === 4 && !n.some(Number.isNaN));  // only straight lines
+    if (!wrong.length) return;
+    // Band width: the radius of the board's circles (not small dots), else
+    // a third of a cell (the shortest wrong line: lines run cell to cell).
+    const radii = [...root.querySelectorAll('circle')].map((c) => Number(c.getAttribute('r'))).filter((r) => r >= 6).sort((a, b) => a - b);
+    const width = radii.length ? radii[radii.length >> 1]
+      : Math.min(...wrong.map(([, n]) => Math.hypot(n[2] - n[0], n[3] - n[1]))) / 3;
+    const make = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    };
+    for (const [e, [x1, y1, x2, y2]] of wrong) {
+      e.before(make('line', { x1, y1, x2, y2, class: 'wx-band', 'stroke-width': (width * 0.7).toFixed(1) }));
+      const x = (x1 + x2) / 2, y = (y1 + y2) / 2, d = 4;
+      const g = make('g', { class: 'wrong-x' });
+      for (const cls of ['wx-halo', 'wx-mark']) g.appendChild(make('path', { d: `M${x - d} ${y - d}L${x + d} ${y + d}M${x + d} ${y - d}L${x - d} ${y + d}`, class: cls }));
+      e.after(g);
+    }
+  }
+
+  // Board preview for "My recent games" on the main page:
+  // ?preview=<game ID with the board>. Only the board, sized to the
+  // window (a small frame there). Nothing is saved.
+  function showPreview(cfg, id) {
+    document.documentElement.classList.add('preview');
+    try {
+      const payload = JSON.parse(b64urlDecode(id));
+      const puzzle = cfg.decode(payload.d);
+      const state = payload.s == null ? cfg.newState(puzzle) : cfg.loadState(puzzle, payload.s);
+      const board = cfg.render(puzzle, state, { readonly: true });
+      document.body.replaceChildren(board);
+      const r = board.getBoundingClientRect();
+      board.style.zoom = Math.min(window.innerWidth / r.width, window.innerHeight / r.height);
+    } catch { document.body.replaceChildren(); }
+  }
+
   function start(cfg) {
     prepare(cfg);
+    const previewId = new URLSearchParams(location.search).get('preview');
+    if (previewId) { showPreview(cfg, previewId); return; }
+    const draw = cfg.render;
+    cfg.render = (p, s, opts = {}) => {
+      const board = draw(p, s, opts);
+      if (opts.result && board?.querySelectorAll) markWrongLines(board);
+      return board;
+    };
     document.title = `${cfg.name} — Logic Puzzles`;
     document.body.insertAdjacentHTML('afterbegin', pageHtml(cfg));
     watchLabels();
@@ -284,7 +345,24 @@ const PuzzleShell = (() => {
       if (!st.puzzle) return;
       if (!keepHistory) record();
       store.set(GAME_KEY, { id: encodeId(st.puzzle), s: cfg.saveState(st.state) });
+      remember();
     };
+    // "My recent games" on the main page: the last boards played, newest
+    // first. Entry: game (g), name, puzzle ID (id), ID with the board
+    // (sid), created and played (ms), solved (a correct Submit).
+    const HISTORY_KEY = 'logic-puzzles:history', LAST_KEY = 'logic-puzzles:last-played';
+    function remember(changes = {}) {
+      const id = encodeId(st.puzzle);
+      const list = store.get(HISTORY_KEY);
+      const all = Array.isArray(list) ? list : [];
+      const old = all.find((e) => e?.g === cfg.id && e.id === id);
+      const entry = { g: cfg.id, name: cfg.name, id, sid: encodeId(st.puzzle, st.state),
+        created: old?.created || Date.now(), played: Date.now(), solved: !!old?.solved, ...changes };
+      store.set(HISTORY_KEY, [entry, ...all.filter((e) => e !== old)].slice(0, 50));
+      // Last time each game was played, for "Sort: Last played" (Played in site.js).
+      const times = store.get(LAST_KEY);
+      store.set(LAST_KEY, { ...(times && typeof times === 'object' && !Array.isArray(times) ? times : {}), [cfg.id]: Date.now() });
+    }
 
     // --- screens and modals ---
     const showScreen = (id) => {
@@ -300,6 +378,7 @@ const PuzzleShell = (() => {
       $('btn-topbar-hint').hidden = !inGame || !cfg.hints;
       $('btn-topbar-undo').hidden = !inGame;
       $('btn-topbar-redo').hidden = !inGame;
+      $('btn-regenerate').hidden = !inGame;  // in the How to play popup
     }
 
     function clearUrl() {
@@ -330,6 +409,7 @@ const PuzzleShell = (() => {
     function startGame(puzzle, savedState) {
       st.puzzle = puzzle;
       st.state = savedState != null ? cfg.loadState(puzzle, savedState) : cfg.newState(puzzle);
+      st.submittedOk = null;
       resetHistory();
       renderBoard();
       saveGame();
@@ -389,6 +469,7 @@ const PuzzleShell = (() => {
       face.className = 'title-emoji';
       face.textContent = correct ? '🎉' : '😞';
       $('modal-title').replaceChildren(face, correct ? 'Correct!' : 'Not solved yet');
+      $('modal-close').textContent = correct ? 'Exit' : 'Quit';
       $('modal-subtitle').textContent = correct
         ? (cfg.solvedText || 'Puzzle solved — nicely done.')
         : 'Keep going, or open the solution below.';
@@ -430,11 +511,51 @@ const PuzzleShell = (() => {
       return plain;
     }
 
-    // Show solution: says whether the marks so far are right. The result
-    // board marks wrong ones red ("bad"); a game may count them itself.
+    // Number of mistakes in a state. The result board marks wrong ones
+    // red ("bad"); a game may count them itself.
+    function mistakes(state) {
+      if (cfg.mistakes) return cfg.mistakes(st.puzzle, state);
+      return cfg.render(st.puzzle, state, { readonly: true, result: true }).querySelectorAll('.bad, .wrong, [class*="-bad"]').length;
+    }
+    // Clears every wrong entry: each filled entry is set back to its empty
+    // value, and stays cleared only if that lowers the mistake count.
+    // List states (drawn pieces) lose the entry; from the end, so the
+    // positions of the others stay.
+    function removeWrong() {
+      const empty = cfg.newState(st.puzzle), s = st.state, list = Array.isArray(s);
+      let n = mistakes(s);
+      for (const k of Object.keys(s).reverse()) {
+        if (!n) break;
+        if (s[k] === empty[k]) continue;
+        const old = s[k], cut = empty[k] === undefined;
+        if (cut && list) s.splice(Number(k), 1);
+        else if (cut) delete s[k];
+        else s[k] = empty[k];
+        const m = mistakes(s);
+        if (m < n) n = m;
+        else if (cut && list) s.splice(Number(k), 0, old);
+        else s[k] = old;
+      }
+    }
+    // "numbers", "lines", ... from the game's hint texts ("This number is
+    // wrong."); "entries" when there are none.
+    function wrongNouns() {
+      const plural = (w) => (/^[A-Z]$/.test(w) ? w + 's' : w.replace(/(s|x|ch|sh)$/, '$1e') + 's');
+      const nouns = new Set();
+      let list = [];
+      try { list = cfg.hints ? cfg.hints(st.puzzle, st.state) : []; } catch { /* no hints */ }
+      for (const h of list) {
+        const m = /^(?:This|These) (.+?) (?:is|are) wrong/.exec(h.reason || '');
+        if (m) nouns.add(plural(m[1]));
+      }
+      return nouns.size ? [...nouns].join(' and ') : 'entries';
+    }
+
+    // Show solution: says whether the marks so far are right.
     function showSolution() {
       const diff = cfg.render(st.puzzle, st.state, { readonly: true, result: true });
-      const errors = cfg.mistakes ? cfg.mistakes(st.puzzle, st.state) : diff.querySelectorAll('.bad, .wrong, [class*="-bad"]').length;
+      const errors = mistakes(st.state);
+      if (errors) $('solution-fix').textContent = `Remove wrong ${wrongNouns()}`;
       $('solution-title').textContent = errors ? 'Your solution contains errors' : 'Everything correct until now';
       $('solution-subtitle').textContent = errors ? 'Green marks your correct cells, red your mistakes.'
         : 'Nothing you entered is wrong.';
@@ -451,8 +572,23 @@ const PuzzleShell = (() => {
     }
     // A submitted puzzle (right or not) makes the game "played": no more
     // "New" badge on the main page.
-    $('submit-btn').addEventListener('click', () => { markPlayed(cfg.id); showSubmit(cfg.check(st.puzzle, st.state)); });
+    // The board of the last correct Submit (null after a wrong one).
+    const snapshot = () => JSON.stringify(cfg.saveState(st.state));
+    $('submit-btn').addEventListener('click', () => {
+      markPlayed(cfg.id);
+      const correct = cfg.check(st.puzzle, st.state);
+      st.submittedOk = correct ? snapshot() : null;
+      if (correct) remember({ solved: true });
+      showSubmit(correct);
+    });
     $('giveup-btn').addEventListener('click', showSolution);
+    // Back to a board without mistakes (one undo step brings them back).
+    $('solution-fix').addEventListener('click', () => {
+      removeWrong();
+      saveGame();
+      renderBoard();
+      hideModal('modal-solution');
+    });
     // "Get Hint" does the same as the light bulb in the topbar.
     if ($('hint-btn')) $('hint-btn').addEventListener('click', () => $('btn-topbar-hint').click());
     $('reset-btn').addEventListener('click', () => {
@@ -528,7 +664,7 @@ const PuzzleShell = (() => {
     // Setup screen: back to the page with all puzzles.
     $('btn-menu-back').addEventListener('click', () => { location.href = '../index.html'; });
     // Same as the back button: asks first, then goes to the new game screen.
-    $('btn-regenerate').addEventListener('click', () => $('btn-topbar-back').click());
+    $('btn-regenerate').addEventListener('click', () => { hideModal('modal-info'); $('btn-topbar-back').click(); });
     $('topbar-game').addEventListener('click', () => $('btn-topbar-info').click());
 
     $('btn-topbar-back').addEventListener('click', () => {
@@ -568,7 +704,12 @@ const PuzzleShell = (() => {
         startGame(puzzle);
       }, 30);
     }
-    $('btn-regen-similar').addEventListener('click', () => { leaveTo = REGEN; showModal('modal-back-confirm'); });
+    // No question right after a correct Submit (board not changed since).
+    $('btn-regen-similar').addEventListener('click', () => {
+      if (st.submittedOk && st.submittedOk === snapshot()) { regenerate(); return; }
+      leaveTo = REGEN;
+      showModal('modal-back-confirm');
+    });
     $('modal-regen-similar').addEventListener('click', regenerate);
 
     // --- share + copy ---
