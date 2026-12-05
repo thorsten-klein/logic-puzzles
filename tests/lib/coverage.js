@@ -109,6 +109,13 @@ async function buttons(page) {
   await clickIf(page, '#btn-topbar-info');
   await page.waitForTimeout(50);
   await clickIf(page, '#btn-info-close');
+  // The X added by site.js closes the popup too.
+  await clickIf(page, '#btn-topbar-info');
+  await clickIf(page, '#modal-info .modal-x');
+  // "Create customized … game" in the How to play popup; then stay.
+  await clickIf(page, '#btn-topbar-info');
+  await clickIf(page, '#btn-regenerate');
+  await clickIf(page, '#btn-back-cancel');
   await clickIf(page, '#btn-topbar-share');
   await clickAll(page, '.modal:not([hidden]) [data-copy]');
   await clickIf(page, '#btn-share-close');
@@ -120,6 +127,8 @@ async function buttons(page) {
   // Fit: on, off (back to the step), on, then minus leaves fit.
   await times(3, () => clickIf(page, '#btn-zoom-fit'));
   await clickIf(page, '#btn-zoom-out');
+  await clickIf(page, '#giveup-btn');
+  await clickIf(page, '#solution-fix');  // "Remove wrong …" (only with mistakes)
   await clickIf(page, '#giveup-btn');
   await clickIf(page, '#solution-x');
   await clickIf(page, '#giveup-btn');
@@ -527,6 +536,11 @@ async function workout(page, slug, more) {
     await page.click('#topbar .brand', { timeout: 3000 }).catch(() => {});
     await clickIf(page, '#btn-back-cancel');
   }
+  // Board preview for "My recent games" (?preview=): a board from the
+  // list, then a broken ID.
+  const sid = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('logic-puzzles:history'))[0].sid; } catch { return ''; } });
+  if (sid) await page.goto(url(slug, '?preview=' + sid));
+  await page.goto(url(slug, '?preview=broken'));
   // Back from the setup screen leaves for all puzzles.
   await page.evaluate(() => { try { localStorage.clear(); } catch {} });
   await page.goto(url(slug));

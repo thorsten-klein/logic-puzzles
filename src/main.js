@@ -59,7 +59,18 @@
     'name-desc': (list) => list.slice().sort((a, b) => byName(b, a)),
     playable: (list) => list.slice().sort((a, b) => (a.status === 'available' ? 0 : 1) - (b.status === 'available' ? 0 : 1) || byName(a, b)),
     original: (list) => list,
+    // Newest first; never played games last, by name.
+    last: (list) => byLast(list),
   };
+  function byLast(list) {
+    const t = Played.times();
+    const time = (g) => (Number.isFinite(t[g.slug]) ? t[g.slug] : null);
+    return list.slice().sort((a, b) => {
+      const x = time(a), y = time(b);
+      if (x === null || y === null) return (x === null) - (y === null) || byName(a, b);
+      return y - x || byName(a, b);
+    });
+  }
 
   // Tag chips: "All" plus one per tag. A game must have every chosen tag.
   function renderTags(matchText) {
@@ -172,6 +183,25 @@
     b.addEventListener('click', () => { prefs.view = b.dataset.view; savePrefs(); render(); });
   }
   render();
+
+  // "Scroll down" badge: until the first game card is fully in sight (the
+  // footer hides the bottom of the screen). A click scrolls to the games.
+  const hint = document.getElementById('scroll-hint');
+  const showHint = () => {
+    const card = grid.querySelector('.game-card');
+    const footer = document.getElementById('site-footer');
+    const bottom = footer ? footer.getBoundingClientRect().top : window.innerHeight;
+    hint.hidden = !(card && card.getBoundingClientRect().bottom > bottom);
+  };
+  hint.addEventListener('click', () => {
+    document.getElementById('game-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  window.addEventListener('scroll', showHint, { passive: true });
+  window.addEventListener('resize', showHint);
+  document.addEventListener('favs-change', showHint);
+  // After each new list (search, tags, sort).
+  new MutationObserver(showHint).observe(grid, { childList: true });
+  showHint();
 
   // Intermittently shake and rotate the hero logo (1-2s every 2-5s)
   const heroLogo = document.querySelector('.hero-logo');

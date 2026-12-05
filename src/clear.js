@@ -1,6 +1,7 @@
 // Main page: "Clear data…" opens a popup to delete what this browser
 // keeps for the site (localStorage). Each kind can be cleared alone, or
 // all at once. The page reloads afterwards, so it shows the new state.
+// It can also load the newest files of the site past the browser cache.
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -9,6 +10,7 @@
     { id: 'played', label: '"New" badges (games played)', test: (k) => k === 'logic-puzzles:played' },
     { id: 'favs', label: 'Favourites', test: (k) => k === 'logic-puzzles:favourites' },
     { id: 'games', label: 'Saved games (the open puzzle of each game)', test: (k) => k.endsWith('.savedGame') },
+    { id: 'history', label: 'My recent games (list on this page)', test: (k) => k === 'logic-puzzles:history' || k === 'logic-puzzles:last-played' },
     { id: 'settings', label: 'Game settings (board size and options)', test: (k) => k.endsWith('.settings') },
     { id: 'zoom', label: 'Board zoom', test: (k) => k.startsWith('zoomstep:') || k.startsWith('zoom:') },
     { id: 'hub', label: 'Main page view (view, sort and filters)', test: (k) => k === 'logic-puzzles:hub' },
@@ -48,6 +50,37 @@
     location.reload();
   }
 
+  // "Full reload of the page": a normal reload takes scripts and styles from
+  // the browser cache. Fetch every file of the site again past the cache
+  // (that also updates the cache), then reload. Files: this page's, and
+  // those of each game page.
+  const fresh = (url) => fetch(url, { cache: 'reload' });
+  const filesOf = (doc, base) => [...doc.querySelectorAll('script[src], link[rel="stylesheet"][href], img[src]')]
+    .map((el) => new URL(el.getAttribute('src') || el.getAttribute('href'), base).href);
+  async function loadNewest() {
+    const status = $('clear-files-status');
+    $('btn-clear-files').disabled = true;
+    const pages = GAMES.filter((g) => g.status === 'available')
+      .map((g) => new URL(`${g.slug}/index.html`, location.href).href);
+    const done = new Set();
+    const get = (url) => (done.has(url) ? null : (done.add(url), fresh(url).catch(() => null)));
+    let n = 0;
+    const page = async (url) => {
+      const res = await get(url);
+      if (res?.ok) {
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        await Promise.all(filesOf(doc, url).map(get));
+      }
+      status.textContent = `Loading the newest files… ${++n} of ${pages.length + 1} pages`;
+    };
+    await page(location.href.split('#')[0]);
+    // A few pages at a time.
+    const queue = pages.slice();
+    await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await page(queue.shift()); }));
+    location.reload();
+  }
+
+  $('btn-clear-files').addEventListener('click', loadNewest);
   $('clear-btn').addEventListener('click', () => { fill(); $('modal-clear').hidden = false; });
   $('btn-clear-cancel').addEventListener('click', () => { $('modal-clear').hidden = true; });
   $('modal-clear').addEventListener('click', (ev) => { if (ev.target === $('modal-clear')) $('modal-clear').hidden = true; });
