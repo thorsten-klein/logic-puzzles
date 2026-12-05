@@ -1226,7 +1226,8 @@ html.preview body { display: flex; align-items: center; justify-content: center;
 /* The badge scrolls the games to just below the top bar (48px). */
 #game-grid { scroll-margin-top: 64px; }
 /* Main page: "Scroll down to see all games" badge, a diagonal ribbon
-   across the top left corner, tucked under the top bar (48px high). */
+   across the top left corner, tucked under the top bar. top: 26px below
+   the bar (main.js sets it; the bar is taller in fullscreen). */
 .scroll-hint {
   position: fixed; z-index: 9; top: 74px; left: -84px; width: 280px;
   transform: rotate(-45deg);

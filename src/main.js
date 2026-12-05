@@ -192,12 +192,16 @@
     const footer = document.getElementById('site-footer');
     const bottom = footer ? footer.getBoundingClientRect().top : window.innerHeight;
     hint.hidden = !(card && card.getBoundingClientRect().bottom > bottom);
+    // Below the top bar, which is taller in fullscreen (26px: see CSS).
+    const bar = document.getElementById('topbar');
+    if (bar) hint.style.top = `${Math.round(bar.getBoundingClientRect().bottom) + 26}px`;
   };
   hint.addEventListener('click', () => {
     document.getElementById('game-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   window.addEventListener('scroll', showHint, { passive: true });
   window.addEventListener('resize', showHint);
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, showHint);
   document.addEventListener('favs-change', showHint);
   // After each new list (search, tags, sort).
   new MutationObserver(showHint).observe(grid, { childList: true });
