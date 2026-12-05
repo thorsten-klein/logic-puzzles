@@ -118,7 +118,52 @@ async function buttons(page) {
   await clickIf(page, '#btn-back-cancel');
   await clickIf(page, '#btn-topbar-share');
   await clickAll(page, '.modal:not([hidden]) [data-copy]');
+  // The QR code copies the link: click, Enter, another key.
+  await clickIf(page, '#share-qr');
+  await page.locator('#share-qr').press('Enter').catch(() => {});
+  await page.locator('#share-qr').press('a').catch(() => {});
   await clickIf(page, '#btn-share-close');
+  // Board as an image, then share buttons with a share menu that works,
+  // that the user closes, and that fails; image errors last.
+  await clickIf(page, '#btn-topbar-share');
+  await clickIf(page, '#btn-share-image');
+  await page.waitForTimeout(300);
+  await clickIf(page, '#btn-share-close');
+  await inOrder(['ok', 'AbortError', 'Error'], async (how) => {
+    await page.evaluate((how) => {
+      navigator.canShare = () => true;
+      navigator.share = () => (how === 'ok' ? Promise.resolve() : Promise.reject(Object.assign(new Error('no'), { name: how })));
+    }, how);
+    await clickIf(page, '#btn-topbar-share');
+    await clickAll(page, '.modal:not([hidden]) [data-share]');
+    await clickIf(page, '#btn-share-image-send');
+    await page.waitForTimeout(300);
+    await clickIf(page, '#btn-share-close');
+  });
+  await page.evaluate(() => { HTMLCanvasElement.prototype.toBlob = function (cb) { cb(null); }; });
+  await clickIf(page, '#btn-topbar-share');
+  await clickIf(page, '#btn-share-image');
+  await page.evaluate(() => { HTMLCanvasElement.prototype.toBlob = () => { throw new Error('tainted'); }; });
+  await clickIf(page, '#btn-share-image-send');
+  await page.evaluate(() => { window.Image = class { set src(v) { setTimeout(() => this.onerror()); } }; });
+  await clickIf(page, '#btn-share-image');
+  await page.waitForTimeout(300);
+  await clickIf(page, '#btn-share-close');
+  // No QR code (no link given).
+  await page.evaluate(() => window.__puzzleTest.boardImage(document.createElement('div')).catch(() => {}));
+  // "Add to collection…": none yet, an empty name, a new one, add twice.
+  await page.evaluate(() => { try { localStorage.removeItem('logic-puzzles:collections'); } catch {} });
+  await clickIf(page, '#btn-topbar-share');
+  await clickIf(page, '#btn-share-collect');
+  await clickIf(page, '#btn-collect-new');
+  await clickIf(page, '#btn-collect-new-cancel');
+  await clickIf(page, '#btn-collect-new');
+  await clickIf(page, '#collect-new button[type="submit"]');
+  if (await page.isVisible('#collect-name')) await page.fill('#collect-name', 'Test');
+  await clickIf(page, '#collect-new button[type="submit"]');
+  await clickIf(page, '.collect-pick');
+  await clickIf(page, '.collect-pick');
+  await clickIf(page, '#btn-collect-close');
   // QR codes: small, big (version info), level L, and too long (null).
   await page.evaluate(() => { for (const n of [5, 300, 2500, 3000]) QR.svg('x'.repeat(n)); });
   await times(14, () => clickIf(page, '#btn-zoom-in'));

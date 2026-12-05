@@ -462,7 +462,7 @@ a.btn:hover {
 }
 
 /* QR code of the share link (src/qr.js). */
-.share-qr { width: 300px; max-width: 100%; line-height: 0; }
+.share-qr { width: 300px; max-width: 100%; line-height: 0; cursor: copy; }
 .share-qr svg { width: 100%; height: auto; }
 #modal-share .modal-content { max-width: none; }
 #modal-share .field-with-copy textarea { flex: 1 1 auto; width: min(712px, 80vw); resize: none; overflow: hidden; }
@@ -954,7 +954,14 @@ a.btn:hover {
 .pz-fig3 { clip-path: polygon(50% 4%, 100% 96%, 0 96%); width: 54%; }
 
 /* Hub: support badge under the search field */
-.hub-intro p.random-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; color: var(--fg); margin: 14px 0; }
+.hub-intro p.random-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; color: var(--fg); margin: 14px 0; max-width: none; }
+/* "My recent games" and "My collections" stay on one line together. */
+.pick-buttons { display: flex; gap: 10px; }
+.pick-buttons > button { white-space: nowrap; }
+@media (max-width: 400px) {
+  .pick-buttons { gap: 6px; }
+  .hub-intro .pick-buttons > button.icon-btn { padding: 8px 9px; font-size: 14px; gap: 5px; }
+}
 .hub-intro p.coffee { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; color: var(--fg); margin: 14px 0; }
 .coffee-badge { display: inline-flex; line-height: 0; }
 .coffee-badge img { height: 40px; width: auto; }
@@ -993,6 +1000,8 @@ button.success { background: #2e7d32; }
 button.success:hover:not(:disabled) { background: #1b5e20; }
 button.warning { background: #f9c80e; color: #263238; }
 button.warning:hover:not(:disabled) { background: #f2b705; }
+/* White: same size as the coloured ones (1px border instead). */
+button.white { background: #fff; color: var(--fg); border: 1px solid var(--line); padding: 9px 21px; border-radius: 6px; font-size: 16px; }
 button.danger { background: #c62828; }
 button.danger:hover:not(:disabled) { background: #a51d1d; }
 button.orange { background: #ef6c00; }
@@ -1250,3 +1259,35 @@ html.preview body { display: flex; align-items: center; justify-content: center;
 .clear-files p { margin: 0; }
 #btn-clear-files { display: inline-flex; align-items: center; gap: 6px; }
 #btn-clear-files .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Collections: "Add to collection" (game share popup) and "My
+   collections" (main page, src/collections.js). */
+.collect-list { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.collect-pick { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; }
+.collect-pick span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.collect-pick.added span { color: #2e7d32; font-weight: 600; }
+.collect-none, .coll-none { color: var(--muted); margin: 0; }
+.collect-new { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.collect-new input { width: min(320px, 80vw); font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.collect-new { align-items: center; }
+#modal-collections .modal-content { width: min(600px, 95vw); }
+.collections-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.coll { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-align: left; }
+.coll > summary { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; cursor: pointer; }
+.coll > summary::-webkit-details-marker { display: none; }
+.coll > summary::before { content: '▸'; color: var(--muted); transition: transform 0.15s; }
+.coll[open] > summary::before { transform: rotate(90deg); }
+.coll-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.coll-title b { font-size: 16px; overflow-wrap: anywhere; }
+.coll-title span { font-size: 13px; color: var(--muted); }
+.coll-name-input { font-size: 16px; font-weight: 600; width: 100%; }
+.coll-rename, .coll-download, .coll-remove { flex-shrink: 0; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.coll .icon, #btn-collections-import .icon, #btn-share-collect .icon, #btn-share-image .icon, #btn-share-image-send .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.coll > .history-list { padding: 0 8px 8px; }
+#btn-collections-import, #btn-share-collect, #btn-share-image, #btn-share-image-send { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Share popup: two sections, "Share as image" and "Share via link". */
+.share-section { align-self: stretch; margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 18px; text-align: center; }
+.modal-head + .share-section { border-top: 0; padding-top: 0; margin-top: 0; }
+/* Share popup: image buttons above the QR code. */
+.share-image { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

@@ -43,7 +43,9 @@ const PuzzleShell = (() => {
     return `<label class="share-field"><span>${label}</span><div class="field-with-copy">
       <textarea id="${id}" rows="2" readonly></textarea>
       <button class="copy-btn" type="button" data-copy="${id}" title="Copy">
-        <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg></button></div></label>`;
+        <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg></button>
+      <button class="copy-btn share-btn" type="button" data-share="${id}" title="Share with an app" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg></button></div></label>`;
   }
 
   function pageHtml(cfg) {
@@ -132,13 +134,48 @@ const PuzzleShell = (() => {
     <button id="solution-close" class="danger" type="button">Quit</button></div>
 </div></div>
 <div id="modal-share" class="modal" hidden><div class="modal-content">
-  <h2>Share this puzzle</h2><p>Anyone who opens this link will play the same puzzle.</p>
-  <div id="share-qr" class="share-qr"></div>
+  <h2>Share this puzzle</h2>
+  <h3 class="share-section">Share as image</h3>
+  <p>The board with a QR code below it: scan it to play.</p>
+  <div class="share-image">
+    <button id="btn-share-image" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><polyline points="21 17 15 11 5 20"/></svg>
+      Download board as image</button>
+    <button id="btn-share-image-send" type="button" hidden>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="7.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="16.6"/></svg>
+      Share board as image</button>
+  </div>
+  <h3 class="share-section">Share via link</h3>
+  <p>Anyone who opens this link will play the same puzzle.</p>
+  <div id="share-qr" class="share-qr" role="button" tabindex="0" title="Copy the link"></div>
   ${copyField('share-url', 'Shareable URL')}
   ${copyField('share-game-id', 'Game ID')}
   ${copyField('share-state-url', 'Current state (link with your filled-in board)')}
   <p id="share-status" class="status"></p>
-  <button id="btn-share-close" type="button">Close</button>
+  <div class="actions sticky-actions">
+    <button id="btn-share-collect" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v11H4z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+      Add to collection…</button>
+    <button id="btn-share-close" type="button">Close</button>
+  </div>
+</div></div>
+<div id="modal-collect" class="modal" hidden><div class="modal-content">
+  <h2>Add to collection</h2><p>Click a collection to add this puzzle to it.</p>
+  <ul id="collect-list" class="collect-list"></ul>
+  <button id="btn-collect-new" type="button">+ New collection</button>
+  <p id="collect-status" class="status"></p>
+  <button id="btn-collect-close" type="button">Close</button>
+</div></div>
+<div id="modal-collect-new" class="modal" hidden><div class="modal-content">
+  <h2>New collection</h2>
+  <form id="collect-new" class="collect-new">
+    <input id="collect-name" type="text" maxlength="60" placeholder="Name" aria-label="Name of the new collection" autocomplete="off">
+    <p id="collect-new-status" class="status"></p>
+    <div class="actions">
+      <button type="submit" class="primary">Create</button>
+      <button id="btn-collect-new-cancel" type="button">Cancel</button>
+    </div>
+  </form>
 </div></div>
 <div id="modal-hint" class="modal" hidden><div class="modal-content">
   <h2>Next deduction</h2>
@@ -272,9 +309,141 @@ const PuzzleShell = (() => {
       const state = payload.s == null ? cfg.newState(puzzle) : cfg.loadState(puzzle, payload.s);
       const board = cfg.render(puzzle, state, { readonly: true });
       document.body.replaceChildren(board);
-      const r = board.getBoundingClientRect();
-      board.style.zoom = Math.min(window.innerWidth / r.width, window.innerHeight / r.height);
+      // Again when the frame changes size (e.g. it was in a closed box).
+      const fit = () => {
+        board.style.zoom = 1;
+        const r = board.getBoundingClientRect();
+        if (r.width && window.innerWidth) board.style.zoom = Math.min(window.innerWidth / r.width, window.innerHeight / r.height);
+      };
+      fit();
+      window.addEventListener('resize', fit);
     } catch { document.body.replaceChildren(); }
+  }
+
+  // Board as a picture: a copy of the board with every style written on
+  // it (also ::before and ::after, as spans), drawn as an SVG image onto
+  // a white canvas (1000 x 1500 px). Below it the QR code of the puzzle link with a
+  // short text (left out when the link is too long for a QR code).
+  // Returns a promise of a JPG blob.
+  // Defaults: a blank element in an empty frame (no site CSS), so styles
+  // the site sets on every element (e.g. box-sizing) are written too.
+  const styleDefaults = new Map();
+  function defaultsOf(el, sandbox) {
+    const key = `${el.namespaceURI} ${el.localName}`;
+    if (!styleDefaults.has(key)) {
+      const blank = sandbox.ownerDocument.createElementNS(el.namespaceURI, el.localName);
+      sandbox.appendChild(blank);
+      const cs = getComputedStyle(blank), d = {};
+      for (const prop of cs) d[prop] = cs.getPropertyValue(prop);
+      blank.remove();
+      styleDefaults.set(key, d);
+    }
+    return styleDefaults.get(key);
+  }
+  // Writes the styles that differ from a blank element of the same kind.
+  // Widths always: "border: 0 solid" has the default width 0, but a
+  // solid border without a width would be 3px.
+  function copyStyle(cs, defaults, target) {
+    const out = [];
+    for (const prop of cs) {
+      const v = cs.getPropertyValue(prop);
+      if (v !== defaults[prop] || prop.endsWith('-width')) out.push(`${prop}:${v}`);
+    }
+    target.setAttribute('style', out.join(';'));
+  }
+  function pseudo(el, where, sandbox) {
+    const cs = getComputedStyle(el, where);
+    if (!cs.content || cs.content === 'none' || cs.content === 'normal') return null;
+    const span = document.createElement('span');
+    copyStyle(cs, defaultsOf(span, sandbox), span);
+    const text = cs.content.match(/^["'](.*)["']$/);
+    span.textContent = text ? text[1].replaceAll(/\\([0-9a-f]{1,6}) ?/gi, (_, h) => String.fromCodePoint(Number.parseInt(h, 16))) : '';
+    return span;
+  }
+  function inlineStyles(src, copy, sandbox) {
+    if (src.nodeType !== 1) return;
+    copyStyle(getComputedStyle(src), defaultsOf(src, sandbox), copy);
+    const copies = [...copy.childNodes];
+    [...src.childNodes].forEach((k, i) => inlineStyles(k, copies[i], sandbox));
+    if (src.namespaceURI !== 'http://www.w3.org/2000/svg') {
+      const before = pseudo(src, '::before', sandbox), after = pseudo(src, '::after', sandbox);
+      if (before) copy.prepend(before);
+      if (after) copy.append(after);
+    }
+    if (src.tagName === 'INPUT') copy.setAttribute('value', src.value);
+  }
+  // QR code and its text, centred at the bottom of the canvas.
+  const QR_SIZE = 320;
+  function drawQr(ctx, grid, width, top, name) {
+    const font = getComputedStyle(document.body).fontFamily;  // the site's font
+    const lines = [[`bold 46px ${font}`, '#222', name],
+      [`30px ${font}`, '#555', 'Scan to play this puzzle'], [`30px ${font}`, '#555', 'or to see its solution.']];
+    const textW = Math.max(...lines.map(([font, , t]) => { ctx.font = font; return ctx.measureText(t).width; }));
+    const left = Math.round((width - QR_SIZE - 36 - textW) / 2);
+    const n = grid.length, at = (i) => Math.round((i * QR_SIZE) / n);
+    ctx.fillStyle = '#000';
+    grid.forEach((row, y) => row.forEach((dark, x) => {
+      if (dark) ctx.fillRect(left + at(x), top + at(y), at(x + 1) - at(x), at(y + 1) - at(y));
+    }));
+    ctx.textBaseline = 'middle';
+    lines.forEach(([font, color, t], i) => {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.fillText(t, left + QR_SIZE + 36, top + QR_SIZE / 2 + (i - 1) * 56);
+    });
+  }
+
+  function boardImage(board, { qr = null, name = '', width = 1000, height = 1500, pad = 40 } = {}) {
+    // Laid out like on the page: in a box as wide as the board area.
+    const box = document.createElement('div');
+    box.style.cssText = `position:fixed;left:-20000px;top:0;display:flex;justify-content:center;width:${document.getElementById('board-wrap')?.clientWidth || 800}px;`;
+    box.appendChild(board);
+    document.body.appendChild(box);
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:-20000px;top:0;width:10px;height:10px;';
+    document.body.appendChild(frame);
+    const sandbox = frame.contentDocument.body;
+    try {
+      const copy = board.cloneNode(true);
+      inlineStyles(board, copy, sandbox);
+      copy.style.margin = '0';
+      // The wrapper gets the inherited styles of the page around the
+      // board, so fonts and colours are as on the page.
+      const wrap = document.createElement('div');
+      const around = getComputedStyle(box);
+      wrap.setAttribute('style', ['font-family', 'font-size', 'font-weight', 'line-height', 'color', 'letter-spacing']
+        .map((k) => `${k}:${around.getPropertyValue(k)}`).join(';') + ';display:inline-block');
+      wrap.appendChild(copy);
+      // Size of the copy as it really lays out (no site CSS, like the image).
+      sandbox.appendChild(wrap);
+      const r = { width: Math.ceil(Math.max(wrap.scrollWidth, wrap.getBoundingClientRect().width)),
+        height: Math.ceil(Math.max(wrap.scrollHeight, wrap.getBoundingClientRect().height)) };
+      wrap.remove();
+      const xml = new XMLSerializer().serializeToString(wrap);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${r.width}" height="${r.height}" viewBox="0 0 ${r.width} ${r.height}">`
+        + `<foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+      // Room for the board: above the QR code (and a gap) when there is one.
+      const grid = qr && QR.matrix(qr);
+      const room = { w: width - 2 * pad, h: height - 2 * pad - (grid ? QR_SIZE + 60 : 0) };
+      const scale = Math.min(room.w / r.width, room.h / r.height);
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, width, height);
+          const w = r.width * scale, h = r.height * scale;
+          ctx.drawImage(img, (width - w) / 2, pad + (room.h - h) / 2, w, h);
+          if (grid) drawQr(ctx, grid, width, height - pad - QR_SIZE, name);
+          try { canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/jpeg', 0.92); } catch (e) { reject(e); }
+        };
+        img.onerror = () => reject(new Error('no image'));
+        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      });
+    } finally { box.remove(); frame.remove(); }
   }
 
   function start(cfg) {
@@ -736,6 +905,88 @@ const PuzzleShell = (() => {
     }
     window.addEventListener('resize', fitShareFields);
     $('btn-share-close').addEventListener('click', () => hideModal('modal-share'));
+    // Board as an image: as it is now, with a QR code of the puzzle link
+    // below it, 1000 x 1500 px JPG. Download, or (phones) share it with
+    // an app.
+    const makeImage = () => boardImage(cfg.render(st.puzzle, st.state, { readonly: true }),
+      { qr: shareUrl(encodeId(st.puzzle)), name: cfg.name });
+    const imageFile = (blob) => new File([blob], `${cfg.id}.jpg`, { type: 'image/jpeg' });
+    const cantImage = () => { $('share-status').textContent = 'This browser can not make an image of the board.'; };
+    $('btn-share-image-send').hidden = !navigator.canShare?.({ files: [imageFile(new Blob([], { type: 'image/jpeg' }))] });
+    $('btn-share-image-send').addEventListener('click', () => {
+      makeImage().then((blob) => navigator.share({
+        files: [imageFile(blob)], title: `${cfg.name} — Logic Puzzles`,
+        text: `Can you solve this ${cfg.name} puzzle? ${shareUrl(encodeId(st.puzzle))}`,
+      }).catch(() => { /* closed */ }), cantImage);
+    });
+    $('btn-share-image').addEventListener('click', () => {
+      makeImage().then((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${cfg.id}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        $('share-status').textContent = 'Image saved.';
+      }, cantImage);
+    });
+
+    // "Add to collection…": own lists of puzzles (Collections, site.js),
+    // shown on the main page under "My collections".
+    function showCollections() {
+      const id = encodeId(st.puzzle);
+      const list = Collections.list();
+      const none = document.createElement('li');
+      none.className = 'collect-none';
+      none.textContent = 'No collections yet. Make one with "+ New collection".';
+      $('collect-list').replaceChildren(...(list.length ? list.map((c) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'collect-pick';
+        const name = document.createElement('b');
+        name.textContent = c.name;
+        const info = document.createElement('span');
+        const there = Collections.has(c, cfg.id, id);
+        info.textContent = there ? '✓ Added' : `${c.items.length} puzzle${c.items.length === 1 ? '' : 's'}`;
+        b.classList.toggle('added', there);
+        b.append(name, info);
+        b.addEventListener('click', () => {
+          const added = Collections.add(c.name, { g: cfg.id, name: cfg.name, id, added: Date.now() });
+          $('collect-status').textContent = added ? `Added to "${c.name}".` : `This puzzle is in "${c.name}" already.`;
+          showCollections();
+        });
+        li.append(b);
+        return li;
+      }) : [none]));
+    }
+    $('btn-share-collect').addEventListener('click', () => {
+      hideModal('modal-share');
+      $('collect-status').textContent = '';
+      showCollections();
+      showModal('modal-collect');
+    });
+    // "+ New collection": a popup asks for the name, then back to the list.
+    $('btn-collect-new').addEventListener('click', () => {
+      $('collect-name').value = '';
+      $('collect-new-status').textContent = '';
+      hideModal('modal-collect');
+      showModal('modal-collect-new');
+      $('collect-name').focus();
+    });
+    const backToList = () => { hideModal('modal-collect-new'); showModal('modal-collect'); };
+    $('collect-new').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const err = Collections.create($('collect-name').value);
+      if (err) { $('collect-new-status').textContent = err; return; }
+      $('collect-status').textContent = `"${$('collect-name').value.trim()}" made. Click it to add this puzzle.`;
+      showCollections();
+      backToList();
+    });
+    $('btn-collect-new-cancel').addEventListener('click', backToList);
+    $('btn-collect-close').addEventListener('click', () => hideModal('modal-collect'));
 
     function copy(text, statusEl) {
       const fallback = () => {
@@ -756,10 +1007,30 @@ const PuzzleShell = (() => {
           .catch(fallback);
       } else fallback();
     }
+    // A click on the QR code copies the link.
+    const copyQr = () => copy($('share-url').value, $('share-status'));
+    $('share-qr').addEventListener('click', copyQr);
+    $('share-qr').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); copyQr(); } });
     for (const btn of document.querySelectorAll('[data-copy]')) {
       btn.addEventListener('click', () => {
         const status = btn.closest('.modal-content').querySelector('.status');
         copy($(btn.dataset.copy).value, status);
+      });
+    }
+    // Share buttons next to the copy buttons (where the browser can share):
+    // the phone's share menu with a short text.
+    const SHARE_TEXT = {
+      'share-url': () => ({ text: `Can you solve this ${cfg.name} puzzle?`, url: $('share-url').value }),
+      'share-game-id': () => ({ text: `Can you solve this ${cfg.name} puzzle? Open ${new URL('../', location.href).href}, click "Play shared puzzle…" and paste this game ID: ${$('share-game-id').value}` }),
+      'share-state-url': () => ({ text: `Here is how far I got with this ${cfg.name} puzzle:`, url: $('share-state-url').value }),
+    };
+    for (const btn of document.querySelectorAll('[data-share]')) {
+      btn.hidden = !navigator.share;
+      btn.addEventListener('click', () => {
+        const status = btn.closest('.modal-content').querySelector('.status');
+        navigator.share({ title: `${cfg.name} — Logic Puzzles`, ...SHARE_TEXT[btn.dataset.share]() }).catch((err) => {
+          if (err?.name !== 'AbortError') status.textContent = 'Sharing did not work. Copy the text instead.';
+        });
       });
     }
 
@@ -830,7 +1101,7 @@ const PuzzleShell = (() => {
 
     // --- init: settings, then URL game, then saved game ---
     loadSettings();
-    window.__puzzleTest = { st, cfg, encodeId, decodeId };
+    window.__puzzleTest = { st, cfg, encodeId, decodeId, boardImage };
     boot();
 
     // Board size and options from the last visit.

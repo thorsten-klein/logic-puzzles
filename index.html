@@ -73,9 +73,12 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
             Play shared puzzle…</button></p>
         <p class="random-pick"><b>Want to pick up where you left off?</b>
-          <button id="history-btn" class="success icon-btn" type="button">
+          <span class="pick-buttons"><button id="history-btn" class="white icon-btn" type="button">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-            My recent games</button></p>
+            My recent games</button>
+          <button id="collections-btn" class="warning icon-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v11H4z"/><line x1="4" y1="11" x2="20" y2="11"/></svg>
+            My collections</button></span></p>
       </div>
 
       <div id="game-grid" class="game-grid"></div>
@@ -120,10 +123,34 @@
   <div class="actions"><button id="btn-history-close" class="primary" type="button">Close</button></div>
 </div></div>
 
+<div id="modal-collections" class="modal" hidden><div class="modal-content">
+  <h2>My collections</h2>
+  <p id="collections-empty" hidden>No collections yet. Open a puzzle, click Share, then "Add to collection…". Or import a collection file.</p>
+  <div id="collections-list" class="collections-list"></div>
+  <p id="collections-status" class="status"></p>
+  <div class="actions">
+    <button id="btn-collections-import" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 15v5h16v-5"/></svg>
+      Import…</button>
+    <input id="collections-file" type="file" accept=".json,application/json" multiple hidden>
+    <button id="btn-collections-close" class="primary" type="button">Close</button>
+  </div>
+</div></div>
+
+<div id="modal-coll-remove" class="modal" hidden><div class="modal-content">
+  <h2>Remove collection?</h2>
+  <p id="coll-remove-text"></p>
+  <div class="actions">
+    <button id="btn-coll-remove" class="danger" type="button">Remove</button>
+    <button id="btn-coll-remove-cancel" type="button">Cancel</button>
+  </div>
+</div></div>
+
 <script src="src/games-data.js"></script>
 <script src="src/site.js"></script>
 <script src="src/main.js"></script>
 <script src="src/clear.js"></script>
 <script src="src/history.js"></script>
+<script src="src/collections.js"></script>
 </body>
 </html>

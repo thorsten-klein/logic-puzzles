@@ -2,7 +2,8 @@
 // (saved by the game pages, key logic-puzzles:history): a preview of the
 // board, the game name, when it was made, and whether it was solved.
 // A click opens the board with its progress; the share button passes on
-// the puzzle link.
+// the puzzle link. The same rows show the puzzles of a collection
+// (window.PuzzleRow, used by collections.js).
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -19,7 +20,10 @@
   // Link to a game page; the address of this page is the base.
   const pageUrl = (e, query) => new URL(`${e.g}/index.html?${query}`, location.href).href;
 
-  function row(e) {
+  // One puzzle: e = { g, name, id (puzzle), sid (with the board, or the
+  // puzzle), when (ms), state ('Solved', 'In progress' or none), solved }.
+  // status: where the share button reports.
+  function row(e, status) {
     const li = document.createElement('li');
     li.className = 'history-item';
     const open = document.createElement('a');
@@ -44,12 +48,15 @@
     const name = document.createElement('b');
     name.textContent = e.name || e.g;
     const when = document.createElement('span');
-    when.textContent = new Date(e.created).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    when.textContent = new Date(e.when).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    text.append(name, when);
     // The state in words too, not only the tick.
-    const state = document.createElement('span');
-    state.className = 'history-state' + (e.solved ? ' solved' : '');
-    state.textContent = e.solved ? 'Solved' : 'In progress';
-    text.append(name, when, state);
+    if (e.state) {
+      const state = document.createElement('span');
+      state.className = 'history-state' + (e.solved ? ' solved' : '');
+      state.textContent = e.state;
+      text.append(state);
+    }
     open.append(preview, text);
     const share = document.createElement('button');
     share.type = 'button';
@@ -57,15 +64,14 @@
     share.title = 'Share this puzzle';
     share.setAttribute('aria-label', `Share this ${e.name} puzzle`);
     share.innerHTML = SHARE;
-    share.addEventListener('click', () => sharePuzzle(e));
+    share.addEventListener('click', () => sharePuzzle(e, status));
     li.append(open, share);
     return li;
   }
 
   // The phone's share sheet where there is one, else copy the link.
-  function sharePuzzle(e) {
+  function sharePuzzle(e, status) {
     const url = pageUrl(e, `game-id=${e.id}`);
-    const status = $('history-status');
     if (navigator.share) {
       navigator.share({ title: `${e.name} — Logic Puzzles`, url }).catch(() => { /* closed */ });
       return;
@@ -77,11 +83,14 @@
 
   $('history-btn').addEventListener('click', () => {
     const list = entries();
-    $('history-list').replaceChildren(...list.map(row));
+    const status = $('history-status');
+    $('history-list').replaceChildren(...list.map((e) => row(
+      { ...e, when: e.created, state: e.solved ? 'Solved' : 'In progress' }, status)));
     $('history-empty').hidden = list.length > 0;
     $('history-status').textContent = '';
     $('modal-history').hidden = false;
   });
   $('btn-history-close').addEventListener('click', () => { $('modal-history').hidden = true; });
   $('modal-history').addEventListener('click', (ev) => { if (ev.target === $('modal-history')) $('modal-history').hidden = true; });
+  window.PuzzleRow = row;
 })();
