@@ -74,9 +74,10 @@
       status.textContent = `Loading the newest files… ${++n} of ${pages.length + 1} pages`;
     };
     await page(location.href.split('#')[0]);
-    // A few pages at a time.
+    // A few pages at a time: each worker takes the next page when done.
     const queue = pages.slice();
-    await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await page(queue.shift()); }));
+    const worker = () => (queue.length ? page(queue.shift()).then(worker) : null);
+    await Promise.all(Array.from({ length: 6 }, worker));
     location.reload();
   }
 

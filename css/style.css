@@ -1225,11 +1225,12 @@ html.preview body { display: flex; align-items: center; justify-content: center;
   padding: 6px 0 2px; border: none; border-radius: 0;
   background: var(--accent); color: #fff; line-height: 1.2;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); cursor: pointer;
+  /* No tap flash on phones: it would show the whole ribbon, also the
+     part under the top bar. */
+  -webkit-tap-highlight-color: transparent;
 }
 .scroll-hint[hidden] { display: none; }
-/* No tap flash on phones: it would show the whole ribbon, also the part
-   under the top bar. Mouse or touch focus: no outline either. */
-.scroll-hint { -webkit-tap-highlight-color: transparent; }
+/* Mouse or touch focus: no outline. */
 .scroll-hint:focus:not(:focus-visible) { outline: none; }
 /* Mouse only: a tap on a phone keeps the hover state. */
 @media (any-hover: hover) { .scroll-hint:hover { background: #0d47a1; } }

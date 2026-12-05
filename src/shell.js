@@ -233,8 +233,12 @@ const PuzzleShell = (() => {
   // straight paths with class "bad".
   function markWrongLines(root) {
     const NS = 'http://www.w3.org/2000/svg';
-    const ends = (e) => (e.tagName === 'line' ? ['x1', 'y1', 'x2', 'y2'].map((a) => e.getAttribute(a))
-      : String(e.getAttribute(e.tagName === 'path' ? 'd' : 'points')).match(/-?\d*\.?\d+/g) || []).map(Number);
+    // Numbers of a line's ends: x1 y1 x2 y2.
+    const ends = (e) => {
+      if (e.tagName === 'line') return ['x1', 'y1', 'x2', 'y2'].map((a) => Number(e.getAttribute(a)));
+      const attr = e.tagName === 'path' ? 'd' : 'points';
+      return (String(e.getAttribute(attr)).match(/-?\d*\.?\d+/g) || []).map(Number);
+    };
     const wrong = [...root.querySelectorAll('line.bad, polyline.bad, path.bad')]
       .map((e) => [e, ends(e)]).filter(([, n]) => n.length === 4 && !n.some(Number.isNaN));  // only straight lines
     if (!wrong.length) return;
