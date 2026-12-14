@@ -1,7 +1,8 @@
 # Tests
 
 The tests use [Playwright Test](https://playwright.dev) with the installed
-Google Chrome (no browser download).
+Google Chrome (no browser download). A few tests also need WebKit (Safari);
+they are skipped if it is missing: `npx playwright install webkit`.
 
     npm install                    # once
     npm test                       # all tests
@@ -22,6 +23,8 @@ Run one test command at a time: each browser is heavy.
 - `<slug>/<slug>.checks.js`: only for puzzles that need more. It exports
   `extra`: the rules that only fit this puzzle (`extra.answer`) and extra
   coverage steps (`extra.workout`).
+- `arofuro/arofuro.spec.js`: position (Chrome and WebKit) and color of the
+  arrows.
 - `hub/hub.spec.js`: the main page (search, tags, sort, views, random).
 - `lib/suite.js`: the tests every puzzle gets.
 - `lib/coverage.js`: the coverage workout per puzzle.

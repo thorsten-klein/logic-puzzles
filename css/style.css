@@ -835,7 +835,8 @@ a.btn:hover {
 
 /* Grid labels outside the board frame (see addLabels in src/shell.js). */
 .grid-labels { position: relative; display: inline-block; padding: 18px 18px 0; }
-#modal-board .grid-labels, #hint-board .grid-labels { display: table; margin: 0 auto; }
+/* Not display: table: in Safari the arrows (height in percent) then leave their cells. */
+#modal-board .grid-labels, #hint-board .grid-labels { display: block; width: fit-content; margin: 0 auto; }
 .grid-labels .gl {
   position: absolute;
   display: flex;
