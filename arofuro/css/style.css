@@ -1,3 +1,4 @@
 /* Arofuro board. Shared styles live in ../css/style.css. */
+.af-board .cell { color: var(--accent); }
+.af-board .cell.given { color: var(--fg); }
 .af-board .cell.af-num { background: #37474f; color: #fff; font-weight: 700; }
-.af-board .cell { color: #37474f; }

@@ -27,6 +27,8 @@ jobs:
       # Tests use the installed Chrome. Install it only if it is missing.
       # Uses the playwright from package-lock.json, never a download by npx.
       - run: google-chrome --version || ./node_modules/.bin/playwright install --with-deps chrome
+      # WebKit (Safari) for the tests of the arrow positions.
+      - run: ./node_modules/.bin/playwright install --with-deps webkit
       # Two workers: each generator gets more of the slow CI machine.
       - run: npm test -- --shard=${{ matrix.shard }}/4
         env:
