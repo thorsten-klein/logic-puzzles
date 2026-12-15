@@ -578,18 +578,22 @@ const Parts = (() => {
     return { changed, stop: false };
   }
 
+  // Owners of each cell c (bit masks): the cells y whose room surely
+  // holds c.
+  function ownersOf(m, masks) {
+    const ownLo = new Uint32Array(m.N), ownHi = new Uint32Array(m.N);
+    const add = (c, y) => { if (y < 32) ownLo[c] |= 1 << y; else ownHi[c] |= 1 << (y - 32); };
+    for (let y = 0; y < m.N; y++) {
+      if (!m.live(y)) continue;
+      for (let c = 0; c < m.N; c++) if (masks.core(y, c)) add(c, y);
+    }
+    return { ownLo, ownHi };
+  }
+
   // Kill a room that takes a cell surely in the room of y, without y.
   function dropByOwners(m, alive, masks) {
-    const { N, lo, hi, live, rooms } = m;
-    // owners of c: the cells y whose room surely holds c.
-    const ownLo = new Uint32Array(N), ownHi = new Uint32Array(N);
-    for (let y = 0; y < N; y++) {
-      if (!live(y)) continue;
-      for (let c = 0; c < N; c++) {
-        if (!masks.core(y, c)) continue;
-        if (y < 32) ownLo[c] |= 1 << y; else ownHi[c] |= 1 << (y - 32);
-      }
-    }
+    const { lo, hi, rooms } = m;
+    const { ownLo, ownHi } = ownersOf(m, masks);
     let changed = false;
     for (let i = 0; i < rooms.length; i++) {
       if (!alive[i]) continue;
@@ -629,14 +633,22 @@ const Parts = (() => {
     const fact = (x, j) => facts[edgeOf(C, R, Math.min(x, j), Math.max(x, j))];
     // A lone cell walled in all round that can not be a room stays outside.
     const outside = (k) => cfg.skip?.(p, k) && nbs(R, C, k).every((j) => fact(k, j) === 1) && !rooms1(m, k);
+    // The cells joined to k by same-room facts get number g.
+    const fill = (k, g) => {
+      const group = [k];
+      id[k] = g;
+      for (const x of group) {
+        for (const j of nbs(R, C, x)) {
+          if (id[j] === -1 && fact(x, j) === 2) { id[j] = g; group.push(j); }
+        }
+      }
+      return group.length;
+    };
     let next = 0;
     for (let k = 0; k < N; k++) {
       if (id[k] !== -1) continue;
-      if (cfg.blocked?.(p, k)) { id[k] = -2; continue; }
-      const group = [k];
-      id[k] = next;
-      for (const x of group) for (const j of nbs(R, C, x)) if (id[j] === -1 && fact(x, j) === 2) { id[j] = next; group.push(j); }
-      if (group.length === 1 && outside(k)) id[k] = -2;
+      if (cfg.blocked?.(p, k)) id[k] = -2;
+      else if (fill(k, next) === 1 && outside(k)) id[k] = -2;
       else next++;
     }
     return id;
