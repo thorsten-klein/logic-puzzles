@@ -109,18 +109,16 @@
   // Strikes numbers until stuck. Log entries { k, text }. Returns a
   // reason if a cell has no number left, else ''.
   function settle(p, cand, log, stop = () => false) {
+    const steps = lines(p.n).flatMap((line) => line.cells.map((k) => [line, k]));
     for (let changed = true; changed;) {
       changed = false;
-      for (const line of lines(p.n)) {
-        for (const k of line.cells) {
-          if (cand[k].length < 2) continue;
-          const text = lineStep(p, cand, line, k);
-          if (!text) continue;
-          if (!cand[k].length) return `Now ${PuzzleShell.cellName(k, p.n)} can hold no number.`;
-          log.push({ k, text });
-          changed = true;
-          if (stop(cand)) return '';
-        }
+      for (const [line, k] of steps) {
+        const text = cand[k].length > 1 && lineStep(p, cand, line, k);
+        if (!text) continue;
+        if (!cand[k].length) return `Now ${PuzzleShell.cellName(k, p.n)} can hold no number.`;
+        log.push({ k, text });
+        changed = true;
+        if (stop(cand)) return '';
       }
     }
     return '';

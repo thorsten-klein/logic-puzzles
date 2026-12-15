@@ -128,14 +128,20 @@ const Moves = (() => {
   // closed to the others. True when a way was struck.
   function trackStep(p, ways, api, state) {
     for (let i = 0; i < ways.length && !state.bad; i++) {
-      const core = new Set(ways[i][0].cells);
-      for (const w of ways[i].slice(1)) for (const x of [...core]) if (!w.cells.includes(x)) core.delete(x);
-      for (let j = 0; j < ways.length; j++) {
-        const x = j === i ? undefined : ways[j].flatMap((w) => w.cells).find((y) => core.has(y));
-        if (x === undefined) continue;
-        const why = ways[i].length === 1 ? `it would cross the track of ${api.at(i)}.` : `every way of ${api.at(i)} uses ${nameOf(p, x)}.`;
-        if (api.strike(j, (w) => w.cells.some((y) => core.has(y)), why, [i])) return true;
-      }
+      if (trackOf(p, ways, api, i)) return true;
+    }
+    return false;
+  }
+
+  // The cells every way of piece i uses are closed to the other pieces.
+  // True when a way was struck.
+  function trackOf(p, ways, api, i) {
+    const core = new Set(ways[i][0].cells.filter((x) => ways[i].every((w) => w.cells.includes(x))));
+    for (let j = 0; j < ways.length; j++) {
+      const x = j === i ? undefined : ways[j].flatMap((w) => w.cells).find((y) => core.has(y));
+      if (x === undefined) continue;
+      const why = ways[i].length === 1 ? `it would cross the track of ${api.at(i)}.` : `every way of ${api.at(i)} uses ${nameOf(p, x)}.`;
+      if (api.strike(j, (w) => w.cells.some((y) => core.has(y)), why, [i])) return true;
     }
     return false;
   }
@@ -183,7 +189,8 @@ const Moves = (() => {
   function startWhy(cfg, p, i) {
     const q = p.pieces[i];
     if (q.num === 0) return '';
-    const moves = q.num > 0 ? `It moves exactly ${q.num} cell${q.num === 1 ? '' : 's'}` : 'It moves in a straight line';
+    const cells = q.num === 1 ? 'cell' : 'cells';
+    const moves = q.num > 0 ? `It moves exactly ${q.num} ${cells}` : 'It moves in a straight line';
     return `${moves}, and the edge and the other ${cfg.noun}s block every other way.`;
   }
   // Try each way of a piece: if it breaks the rules, strike it and log

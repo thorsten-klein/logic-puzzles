@@ -108,7 +108,7 @@ const Fillo = (() => {
   // Adds a given wherever the hint logic gets stuck, until it solves the
   // whole board: then a person can solve it by deduction alone.
   function addGivensForLogic(p) {
-    for (const _ of p.given) {
+    for (let left = p.given.length; left > 0; left--) {
       const k = stuckAt(p);
       if (k < 0) return;
       p.given[k] = p.solution[k];
