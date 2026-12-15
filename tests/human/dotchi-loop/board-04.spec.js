@@ -5,9 +5,10 @@
 // propose exactly this change. The player makes the change by hand.
 // set: [state index, value] pairs; add / remove: whole pieces.
 
+const { test } = require('@playwright/test');
 const { boardSpec } = require('../../lib/human');
 
-boardSpec('dotchi-loop', 4, {
+const board = boardSpec('dotchi-loop', 4, {
   size: 9,
   id: 'eyJ2IjoxLCJnIjoiZG90Y2hpLWxvb3AiLCJkIjp7Im4iOjksImciOiIwMzAzMDMwMzAzMDMwMTA5MDkwMzAzMDMwMzA0MDQwMTA5MDkwMzAzMDMwYTBhMGEwMTA5MDkwZTBlMGUwYTBhMGEwYTA5MGQwZTAwMDAwMDAwMDUwZDBkMGQwZTAwMDAwMDA1MDUwZDBkMGQwNzA3MDAwMDA1MDUwNTA4MDgwNzA3MDIwMjBjMGMwNjA2MGIwNzBmMGYwZjBmMGMwNjA2MDYiLCJtIjoiMjEwMDAwMDAwMDAyMDIwMDEyMTAwMDAyMDIwMDIwMDAwMDEwMDEyMDIwMDAwMDAwMjAwMjAyMTAwMDAyMDIwMDIwMjAwMDAwMjAwMjAwMDAwIn19',
   steps: [
@@ -250,3 +251,5 @@ boardSpec('dotchi-loop', 4, {
       set: [[121,1]] },
   ],
 });
+
+test.describe(board.title, board.tests);

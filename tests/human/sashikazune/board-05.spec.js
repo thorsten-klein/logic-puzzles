@@ -5,9 +5,10 @@
 // propose exactly this change. The player makes the change by hand.
 // set: [state index, value] pairs; add / remove: whole pieces.
 
+const { test } = require('@playwright/test');
 const { boardSpec } = require('../../lib/human');
 
-boardSpec('sashikazune', 5, {
+const board = boardSpec('sashikazune', 5, {
   size: 7,
   id: 'eyJ2IjoxLCJnIjoic2FzaGlrYXp1bmUiLCJkIjp7InIiOjcsImMiOjcsImciOiI0LDIsMCwwLDIsMCwwLDMsMCwyLDIsMCwwLDEsMCwwLDAsMyw0LDAsMiwwLDAsMyw0LDMsMCwwLDIsMywwLDAsMiwwLDIsMSwyLDAsMCwyLDAsMiwwLDIsMCwyLDAsMCwwIn19',
   steps: [
@@ -154,3 +155,5 @@ boardSpec('sashikazune', 5, {
       set: [[82,1]] },
   ],
 });
+
+test.describe(board.title, board.tests);

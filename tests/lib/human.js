@@ -25,11 +25,13 @@ const { kindOf } = require('./kinds');
 function pageHelpers() {
   const add = EventTarget.prototype.addEventListener;
   EventTarget.prototype.addEventListener = function (type, fn, o) {
-    if (this instanceof Element) (this.__hx ||= new Set()).add(type);
+    if (this instanceof Element) {
+      this.__hx ||= new Set();
+      this.__hx.add(type);
+    }
     return add.call(this, type, fn, o);
   };
   const ACTIVE = ['click', 'contextmenu', 'pointerdown', 'mousedown', 'touchstart'];
-  const clone = (cfg, p, s) => cfg.loadState(p, JSON.parse(JSON.stringify(cfg.saveState(s))));
   // The state as a flat list, or null for a list of pieces.
   const flat = (p, s) => {
     if (ArrayBuffer.isView(s) || (Array.isArray(s) && (!s.length || typeof s[0] !== 'object'))) return Array.from(s);
@@ -117,7 +119,7 @@ function pageHelpers() {
     },
     // The first of the named buttons that is shown.
     button(ids) {
-      const e = ids.split(',').map((id) => document.getElementById(id)).find((b) => b && b.getClientRects().length);
+      const e = ids.split(',').map((id) => document.getElementById(id)).find((b) => b?.getClientRects().length);
       return window.__human.spotOf(e);
     },
   };
@@ -145,16 +147,17 @@ function walkOf(cells, C) {
 }
 
 class Player {
+  map = new Map(); // state index -> target element number
+  probed = new Set();
+  count = -1;
+  taps = 0;
+  ms = { load: 0, hint: 0, learn: 0, moves: 0 }; // time per part
+
   constructor(page, touch, kind, slug) {
     this.page = page;
     this.touch = touch;
     this.kind = kind;
     this.slug = slug;
-    this.map = new Map(); // state index -> target element number
-    this.probed = new Set();
-    this.count = -1;
-    this.taps = 0;
-    this.ms = { load: 0, hint: 0, learn: 0, moves: 0 }; // time per part
   }
 
   ev(fn, arg) { return this.page.evaluate(fn, arg); }
@@ -210,35 +213,56 @@ class Player {
     this.probed.add(j);
     const before = await this.flat();
     const list = await this.targets();
-    let input = list[j] === 'input' || list[j] === 'select' || list[j] === 'textarea';
-    await this.tapTarget(j, input ? '1' : undefined);
-    let after = await this.flat();
-    if (input && after.every((v, i) => v === before[i])) {
-      await this.tapTarget(j, '2');
-      after = await this.flat();
-    }
-    if (input && after.every((v, i) => v === before[i])) {
-      // Not a digit cell: type what the board shows, like "B3".
-      const text = await this.ev((x) => window.__human.sampleText(x), j);
-      if (text) { await this.tapTarget(j, text); after = await this.flat(); }
-    }
+    const input = ['input', 'select', 'textarea'].includes(list[j]);
+    const after = input ? await this.typeSample(j, before) : await this.tapOnce(j);
     const changedIn = (now) => now.map((v, i) => (v === before[i] ? -1 : i)).filter((i) => i >= 0);
-    let changed = changedIn(after);
+    const changed = changedIn(after);
+    this.learn(changed, j);
+    const taps = changed.length && !input ? await this.cycle(j, changedIn) : Number(changed.length > 0);
+    for (let t = 0; t < taps && (await this.flat()).some((v, i) => v !== before[i]); t++) await this.tapButton('btn-topbar-undo,undo-btn');
+    if (taps) expect(await this.flat(), 'Undo brings back the board').toEqual(before);
+    await this.targets();
+  }
+
+  // Notes that element j changes the values at `changed`.
+  learn(changed, j) {
     for (const i of changed) if (!this.map.has(i)) this.map.set(i, j);
-    // An element may cycle through several values (one per tap): tap on
-    // while new values change, until it is back where it started.
-    let taps = changed.length ? 1 : 0;
-    while (!input && changed.length && taps < 8) {
+  }
+
+  async tapOnce(j) {
+    await this.tapTarget(j);
+    return this.flat();
+  }
+
+  // Types into input j until the board changes: 1, 2, then a text the
+  // board shows (like "B3"). Returns the board after it.
+  async typeSample(j, before) {
+    const same = (now) => now.every((v, i) => v === before[i]);
+    await this.tapTarget(j, '1');
+    let after = await this.flat();
+    if (!same(after)) return after;
+    await this.tapTarget(j, '2');
+    after = await this.flat();
+    if (!same(after)) return after;
+    const text = await this.ev((x) => window.__human.sampleText(x), j);
+    if (!text) return after;
+    await this.tapTarget(j, text);
+    return this.flat();
+  }
+
+  // An element may cycle through several values (one per tap): tap on
+  // while new values change, until it is back where it started. Returns
+  // the number of taps made in all.
+  async cycle(j, changedIn) {
+    let taps = 1;
+    while (taps < 8) {
       await this.tapTarget(j);
       taps++;
       const now = changedIn(await this.flat());
       if (!now.length || now.every((i) => this.map.get(i) === j)) break;
-      for (const i of now) if (!this.map.has(i)) this.map.set(i, j);
-      changed = now;
+      this.learn(now, j);
     }
-    for (let t = 0; t < taps && (await this.flat()).some((v, i) => v !== before[i]); t++) await this.tapButton('btn-topbar-undo,undo-btn');
-    if (taps) expect(await this.flat(), 'Undo brings back the board').toEqual(before);
-    await this.targets();
+    return taps;
   }
 
   // Finds the element that changes state value i.
@@ -379,7 +403,10 @@ class Player {
     // them look like a fast swipe, and a phone takes the next tap as
     // "stop the swipe" instead of a click.
     let time = Date.now() / 1000;
-    const touch = (type, s) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: (time += 0.016), touchPoints: s ? [{ x: s.x, y: s.y }] : [] });
+    const touch = (type, s) => {
+      time += 0.016;
+      return cdp.send('Input.dispatchTouchEvent', { type, timestamp: time, touchPoints: s ? [{ x: s.x, y: s.y }] : [] });
+    };
     await touch('touchStart', spots[0]);
     let last = spots[0];
     for (const s of spots.slice(1)) {
@@ -473,12 +500,15 @@ function boardTests(slug, kind, url, board, nr) {
 
 // The test file of one board (tests/human/<slug>/board-NN.spec.js).
 // GAMES=a,b runs only those puzzles.
+// The tests of one board file: { title, tests } for test.describe (the
+// file calls it, so tools see the tests in it). With GAMES set, other
+// puzzles get no tests.
 function boardSpec(slug, nr, board) {
-  const only = (process.env.GAMES || '').split(',').filter(Boolean);
-  if (only.length && !only.includes(slug)) return;
   const kind = kindOf(slug);
+  const only = (process.env.GAMES || '').split(',').filter(Boolean);
   const url = 'file://' + path.join(root, slug, 'index.html');
-  test.describe(`${slug} (${kind})`, () => boardTests(slug, kind, url, board, nr));
+  const skip = only.length && !only.includes(slug);
+  return { title: `${slug} (${kind})`, tests: () => { if (!skip) boardTests(slug, kind, url, board, nr); } };
 }
 
 module.exports = { boardSpec };

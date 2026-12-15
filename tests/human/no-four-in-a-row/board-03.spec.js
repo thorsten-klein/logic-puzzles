@@ -5,9 +5,10 @@
 // propose exactly this change. The player makes the change by hand.
 // set: [state index, value] pairs; add / remove: whole pieces.
 
+const { test } = require('@playwright/test');
 const { boardSpec } = require('../../lib/human');
 
-boardSpec('no-four-in-a-row', 3, {
+const board = boardSpec('no-four-in-a-row', 3, {
   size: 8,
   id: 'eyJ2IjoxLCJnIjoibm8tZm91ci1pbi1hLXJvdyIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAyMjAwMjAwMTIyMTEwMTAwMDAwMDAwMjAwMDAwMDAwMTAwMDIwMDIxMDAwMDAxMDAyMDAxMTAxMjAxMDIwMjIifX0',
   steps: [
@@ -133,3 +134,5 @@ boardSpec('no-four-in-a-row', 3, {
       set: [[57,1]] },
   ],
 });
+
+test.describe(board.title, board.tests);

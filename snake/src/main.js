@@ -8,6 +8,8 @@
 
 (() => {
   const OPEN = 0, FILL = 1, MARK = 2;
+  // A click cycles open -> snake -> X -> open.
+  const NEXT = { [OPEN]: FILL, [FILL]: MARK, [MARK]: OPEN };
 
   // Full puzzle from the solution path.
   function build(size, path, noTouch) {
@@ -74,7 +76,7 @@
         const k = R * n + C;
         if (isEnd(p, k)) return;
         if (ev.button === 2) s[k] = s[k] === MARK ? OPEN : MARK;
-        else s[k] = s[k] === OPEN ? FILL : s[k] === FILL ? MARK : OPEN;
+        else s[k] = NEXT[s[k]];
         onChange();
       },
     });

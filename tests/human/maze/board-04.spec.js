@@ -5,9 +5,10 @@
 // propose exactly this change. The player makes the change by hand.
 // set: [state index, value] pairs; add / remove: whole pieces.
 
+const { test } = require('@playwright/test');
 const { boardSpec } = require('../../lib/human');
 
-boardSpec('maze', 4, {
+const board = boardSpec('maze', 4, {
   size: 20,
   id: 'eyJ2IjoxLCJnIjoibWF6ZSIsImQiOnsibiI6MjAsInciOiIyMTIwMDIxMTAwMjIyMTAyMTIwMTEyMTExMTEyMzExMDEyMzEyMjMxMTAzMTExMTAyMzIzMDAyMzAyMjMwMzIxMTExMTEwMDIzMzAyMzAyMTIyMTExMTIzMTEyMTAxMTIyMTAxMTAzMzEwMTAyMzEyMzIzMDEzMTExMjIxMTMyMjEwMDIxMjIxMjExMTIwMTEyMjEwMzMxMTIyMjMxMjMxMDMxMjIyMzEwMjMwMjIyMTAyMjMwMTIyMzAxMTExMDIxMDEzMjIxMTEyMjIyMzIzMTEwMzExMjIwMzIxMTIwMjIwMjIzMTEwMzEwMzIyMjMyMTIyMTEwMTIxMTIxMTAwMzAyMTExMjIxMTEyMDMxMTIzMzEwMzAxMTIyMTExMTIzMDMwMDIxMjMwMzEwMjExMzEyMjEyMTMyMTIyMjMxMTEwMzIxMjEwMjMxMDIzMjEwMjExMTMwMTIyMzAyMjMyMjAxMTIxMjMwMTExMDIxMTAxMDIxMzEwMTIxMTMyMzIyMzIyMzIzMjIyMzMyMjIzIn19',
   steps: [
@@ -730,3 +731,5 @@ boardSpec('maze', 4, {
       set: [[398,1]] },
   ],
 });
+
+test.describe(board.title, board.tests);

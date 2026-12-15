@@ -5,9 +5,10 @@
 // propose exactly this change. The player makes the change by hand.
 // set: [state index, value] pairs; add / remove: whole pieces.
 
+const { test } = require('@playwright/test');
 const { boardSpec } = require('../../lib/human');
 
-boardSpec('hakyuu', 5, {
+const board = boardSpec('hakyuu', 5, {
   size: 10,
   id: 'eyJ2IjoxLCJnIjoiaGFreXV1IiwiZCI6eyJyIjoxMCwiYyI6MTAsImciOiIwMDAwMDAwMTAxMDEwMjAyMDMwMzA0MDQwMDAxMDUwNTA1MDUwMzAzMDQwNDA2MDcwNzA4MDUwOTBhMGIwYzBjMDYwNzA3MGQwZTA5MGEwYjBmMGYwNjA3MGQwZDBkMGcwZzBiMGYwZjA2MGgwaTBkMGowZzBnMGswZjBsMGwwbTBpMG4wbzBnMGswazBwMGwwcTBtMHIwbjBvMG8wazBzMHAwbDBxMG0wcjBvMG8wdDBrMHMwcDBwMHAwdTByMHYwdDB0MHQwdCIsInYiOiIwMDAwMTAwMDAwMDAwMDAwMDA0MDAzMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA1MDAwMDAwMDAwMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn19',
   steps: [
@@ -298,3 +299,5 @@ boardSpec('hakyuu', 5, {
       set: [[99,4]] },
   ],
 });
+
+test.describe(board.title, board.tests);

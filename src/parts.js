@@ -327,52 +327,61 @@ const Parts = (() => {
     const { R, C } = p, N = R * C;
     const id = new Int32Array(N).fill(-1);
     const wall = (a, b) => state[edgeOf(C, R, Math.min(a, b), Math.max(a, b))] === 1;
-    const crosses = (cells) => {
-      const set = new Set(cells);
-      return cells.some((x) => nbs(R, C, x).some((j) => set.has(j) && wall(x, j)));
-    };
-    const rooms = [];
     const fits = (cells) => {
       cells.forEach((x) => { id[x] = 0; });
       const ok = cfg.region(p, cells, id);
       cells.forEach((x) => { id[x] = -1; });
       return ok;
     };
-    let nodes = 0;
+    const ctx = { cfg, p, R, C, id, wall, fits, rooms: [], nodes: 0, limit };
     for (let k = 0; k < N; k++) {
       if (cfg.blocked?.(p, k)) continue;
-      if (cfg.skip?.(p, k)) rooms.push({ cells: [k], out: true });
-      if (cfg.candidates) {
-        for (const cells of cfg.candidates(p, k, id)) {
-          if (++nodes > limit) return null;
-          if (cells.some((x) => cfg.blocked?.(p, x)) || crosses(cells)) continue;
-          if (fits(cells)) rooms.push({ cells: cells.slice().sort((a, b) => a - b) });
-        }
-        continue;
-      }
-      // Grow rooms whose first cell is k, along sides without a wall.
-      const seen = new Set(), max = cfg.maxSize(p);
-      const growRoom = (cells) => {
-        const key = cells.slice().sort((a, b) => a - b).join(',');
-        if (seen.has(key)) return true;
-        seen.add(key);
-        if (++nodes > limit) return false;
-        if (cfg.grow && !cfg.grow(p, cells)) return true;
-        if (fits(cells)) rooms.push({ cells: key.split(',').map(Number) });
-        if (cells.length >= max) return true;
-        const front = new Set();
-        for (const x of cells) for (const j of nbs(R, C, x)) if (j > k && !cells.includes(j) && !cfg.blocked?.(p, j) && !wall(x, j)) front.add(j);
-        for (const j of front) {
-          cells.push(j);
-          const ok = growRoom(cells);
-          cells.pop();
-          if (!ok) return false;
-        }
-        return true;
-      };
-      if (!growRoom([k])) return null;
+      if (cfg.skip?.(p, k)) ctx.rooms.push({ cells: [k], out: true });
+      const ok = cfg.candidates ? listedRooms(ctx, k) : grownRooms(ctx, k);
+      if (!ok) return null;
     }
-    return rooms;
+    return ctx.rooms;
+  }
+
+  // Rooms of cell k from the game's own list. False when over the limit.
+  function listedRooms(ctx, k) {
+    const { cfg, p, R, C, wall } = ctx;
+    const crosses = (cells) => {
+      const set = new Set(cells);
+      return cells.some((x) => nbs(R, C, x).some((j) => set.has(j) && wall(x, j)));
+    };
+    for (const cells of cfg.candidates(p, k, ctx.id)) {
+      if (++ctx.nodes > ctx.limit) return false;
+      if (cells.some((x) => cfg.blocked?.(p, x)) || crosses(cells)) continue;
+      if (ctx.fits(cells)) ctx.rooms.push({ cells: cells.slice().sort((a, b) => a - b) });
+    }
+    return true;
+  }
+
+  // Rooms whose first cell is k, grown along sides without a wall.
+  // False when over the limit.
+  function grownRooms(ctx, k) {
+    const { cfg, p, R, C, wall } = ctx;
+    const seen = new Set(), max = cfg.maxSize(p);
+    const open = (x, j, cells) => j > k && !cells.includes(j) && !cfg.blocked?.(p, j) && !wall(x, j);
+    const growRoom = (cells) => {
+      const key = cells.slice().sort((a, b) => a - b).join(',');
+      if (seen.has(key)) return true;
+      seen.add(key);
+      if (++ctx.nodes > ctx.limit) return false;
+      if (cfg.grow && !cfg.grow(p, cells)) return true;
+      if (ctx.fits(cells)) ctx.rooms.push({ cells: key.split(',').map(Number) });
+      if (cells.length >= max) return true;
+      const front = new Set();
+      for (const x of cells) for (const j of nbs(R, C, x)) if (open(x, j, cells)) front.add(j);
+      return [...front].every((j) => {
+        cells.push(j);
+        const ok = growRoom(cells);
+        cells.pop();
+        return ok;
+      });
+    };
+    return growRoom([k]);
   }
 
   // Room logic from the drawn walls only (boards up to 64 cells). Each
@@ -385,19 +394,10 @@ const Parts = (() => {
     if (!rooms) return null;
     const n = rooms.length;
     const lo = new Uint32Array(n), hi = new Uint32Array(n);
-    const inner = [], rim = [];
     rooms.forEach((rm, i) => {
       for (const x of rm.cells) { if (x < 32) lo[i] |= 1 << x; else hi[i] |= 1 << (x - 32); }
-      const set = new Set(rm.cells), inE = [], rimE = [];
-      for (const x of rm.cells) for (const j of nbs(R, C, x)) {
-        const e = edgeOf(C, R, Math.min(x, j), Math.max(x, j));
-        if (!set.has(j)) rimE.push(e);
-        else if (x < j) inE.push(e);
-      }
-      // A cell left outside has walls all round: no edge may join it.
-      inner.push(inE);
-      rim.push(rimE);
     });
+    const { inner, rim } = roomEdges(R, C, rooms);
     const byCell = Array.from({ length: N }, () => []);
     rooms.forEach((rm, i) => { for (const x of rm.cells) byCell[x].push(i); });
     const ends = [];
@@ -410,6 +410,23 @@ const Parts = (() => {
       return [...out];
     });
     return { cfg, p, R, C, N, rooms, lo, hi, inner, rim, byCell, ends, live, side, pairs: new Map(), base: new Int32Array(N).fill(-1), baseRoom: new Int32Array(N).fill(-1), baseKey: '' };
+  }
+
+  // Per room: its edges inside (inner) and on its border (rim). A cell
+  // left outside has walls all round: no edge may join it.
+  function roomEdges(R, C, rooms) {
+    const inner = [], rim = [];
+    for (const rm of rooms) {
+      const set = new Set(rm.cells), inE = [], rimE = [];
+      for (const x of rm.cells) for (const j of nbs(R, C, x)) {
+        const e = edgeOf(C, R, Math.min(x, j), Math.max(x, j));
+        if (!set.has(j)) rimE.push(e);
+        else if (x < j) inE.push(e);
+      }
+      inner.push(inE);
+      rim.push(rimE);
+    }
+    return { inner, rim };
   }
 
   // Places every fixed room (the only room left for one of its cells)
@@ -486,96 +503,140 @@ const Parts = (() => {
     return v;
   }
 
-  const has = (m, i, x) => (x < 32 ? (m.lo[i] >>> x) & 1 : (m.hi[i] >>> (x - 32)) & 1) === 1;
-
   // Applies the facts until nothing changes. Returns { log, bad }: log
   // lists new facts in order ([edge, fact]); bad names a cell with no
   // room left (or -1 for a broken whole-board rule).
   // opts: stopAtWall (stop at the first wall), alive (rooms still
   // possible, changed in place), maxLog (give up after that many facts).
   function settleRooms(m, facts, opts = {}) {
-    const { N, rooms, lo, hi, inner, rim, byCell, ends, live } = m;
     const { stopAtWall = false, maxLog = Infinity } = opts;
-    const alive = opts.alive || new Uint8Array(rooms.length).fill(1);
+    const alive = opts.alive || new Uint8Array(m.rooms.length).fill(1);
     const log = [];
     for (let round = 0; round < 50; round++) {
       if (log.length > maxLog) return { log, bad: null };
-      let changed = false;
-      for (let i = 0; i < rooms.length; i++) {
-        if (!alive[i]) continue;
-        if (inner[i].some((e) => facts[e] === 1) || rim[i].some((e) => facts[e] === 2)) { alive[i] = 0; changed = true; }
-      }
-      // Cells surely in the room of x (core) and cells it may reach (reach).
-      const coreLo = new Uint32Array(N).fill(0xffffffff), coreHi = new Uint32Array(N).fill(0xffffffff);
-      const reachLo = new Uint32Array(N), reachHi = new Uint32Array(N);
-      for (let x = 0; x < N; x++) {
-        if (!live(x)) continue;
-        let any = false;
-        for (const i of byCell[x]) {
-          if (!alive[i]) continue;
-          any = true;
-          coreLo[x] &= lo[i]; coreHi[x] &= hi[i];
-          reachLo[x] |= lo[i]; reachHi[x] |= hi[i];
-        }
-        if (!any) return { log, bad: x };
-      }
-      const bit = (L, H, x, y) => (y < 32 ? (L[x] >>> y) & 1 : (H[x] >>> (y - 32)) & 1) === 1;
-      for (let e = 0; e < facts.length; e++) {
-        if (facts[e] || !ends[e]) continue;
-        const [a, b] = ends[e];
-        if (!live(a) || !live(b)) continue;
-        if (!bit(reachLo, reachHi, a, b)) { facts[e] = 1; log.push([e, 1]); changed = true; if (stopAtWall) return { log, bad: null }; }
-        else if (bit(coreLo, coreHi, a, b)) { facts[e] = 2; log.push([e, 2]); changed = true; }
-      }
-      // A room that takes a cell surely in the room of y, without y.
-      // owners of c: the cells y whose room surely holds c.
-      const ownLo = new Uint32Array(N), ownHi = new Uint32Array(N);
-      for (let y = 0; y < N; y++) {
-        if (!live(y)) continue;
-        for (let c = 0; c < N; c++) {
-          if (!bit(coreLo, coreHi, y, c)) continue;
-          if (y < 32) ownLo[c] |= 1 << y; else ownHi[c] |= 1 << (y - 32);
-        }
-      }
-      for (let i = 0; i < rooms.length; i++) {
-        if (!alive[i]) continue;
-        if (rooms[i].cells.some((c) => (ownLo[c] & ~lo[i]) || (ownHi[c] & ~hi[i]))) { alive[i] = 0; changed = true; }
-      }
+      let changed = dropByFacts(m, facts, alive);
+      const masks = cellMasks(m, alive);
+      if (masks.bad !== null) return { log, bad: masks.bad };
+      const edges = edgeFacts(m, facts, masks, log, stopAtWall);
+      if (edges.stop) return { log, bad: null };
+      changed = edges.changed || changed;
+      changed = dropByOwners(m, alive, masks) || changed;
       // Rooms that are the only one left for a cell are fixed.
       setBase(m, alive);
-      // A room next to a cell that has no room left beside it (rules
-      // between neighbour rooms).
-      for (let i = 0; i < rooms.length; i++) {
-        if (!alive[i]) continue;
-        if (!pairOk(m, i, i)) { alive[i] = 0; changed = true; continue; }
-        for (const y of m.side[i]) {
-          if (!byCell[y].some((j) => alive[j] && apart(m, i, j) && pairOk(m, i, j))) { alive[i] = 0; changed = true; break; }
-        }
-      }
-      // The same with all side cells at once (rules that count neighbours).
-      for (let i = 0; i < rooms.length; i++) {
-        if (alive[i] && !hoodOk(m, i, alive)) { alive[i] = 0; changed = true; }
-      }
+      changed = dropByNeighbours(m, alive) || changed;
       if (!changed) break;
     }
-    if (m.cfg.final && facts.every((f, e) => f || !ends[e] || !live(ends[e][0]) || !live(ends[e][1]))) {
-      if (!m.cfg.final(m.p, idFromFacts(m, facts))) return { log, bad: -1 };
+    return { log, bad: finalBroken(m, facts) ? -1 : null };
+  }
+
+  // Kill rooms that cross a wall fact or leave out a same-room fact.
+  function dropByFacts(m, facts, alive) {
+    let changed = false;
+    for (let i = 0; i < m.rooms.length; i++) {
+      if (!alive[i]) continue;
+      if (m.inner[i].some((e) => facts[e] === 1) || m.rim[i].some((e) => facts[e] === 2)) { alive[i] = 0; changed = true; }
     }
-    return { log, bad: null };
+    return changed;
+  }
+
+  // Per cell x: cells surely in its room (core) and cells it may reach
+  // (reach), as bit masks. bad: a cell with no room left, else null.
+  function cellMasks(m, alive) {
+    const { N, lo, hi, byCell, live } = m;
+    const coreLo = new Uint32Array(N).fill(0xffffffff), coreHi = new Uint32Array(N).fill(0xffffffff);
+    const reachLo = new Uint32Array(N), reachHi = new Uint32Array(N);
+    for (let x = 0; x < N; x++) {
+      if (!live(x)) continue;
+      const left = byCell[x].filter((i) => alive[i]);
+      if (!left.length) return { bad: x };
+      for (const i of left) {
+        coreLo[x] &= lo[i]; coreHi[x] &= hi[i];
+        reachLo[x] |= lo[i]; reachHi[x] |= hi[i];
+      }
+    }
+    const bit = (L, H, x, y) => (y < 32 ? (L[x] >>> y) & 1 : (H[x] >>> (y - 32)) & 1) === 1;
+    return { bad: null, core: (x, y) => bit(coreLo, coreHi, x, y), reach: (x, y) => bit(reachLo, reachHi, x, y) };
+  }
+
+  // New edge facts: a wall where no room joins the two cells, same room
+  // where every room does. { changed, stop }.
+  function edgeFacts(m, facts, masks, log, stopAtWall) {
+    let changed = false;
+    for (let e = 0; e < facts.length; e++) {
+      if (facts[e] || !m.ends[e]) continue;
+      const [a, b] = m.ends[e];
+      if (!m.live(a) || !m.live(b)) continue;
+      let f = 0;
+      if (!masks.reach(a, b)) f = 1;
+      else if (masks.core(a, b)) f = 2;
+      if (!f) continue;
+      facts[e] = f;
+      log.push([e, f]);
+      changed = true;
+      if (f === 1 && stopAtWall) return { changed, stop: true };
+    }
+    return { changed, stop: false };
+  }
+
+  // Kill a room that takes a cell surely in the room of y, without y.
+  function dropByOwners(m, alive, masks) {
+    const { N, lo, hi, live, rooms } = m;
+    // owners of c: the cells y whose room surely holds c.
+    const ownLo = new Uint32Array(N), ownHi = new Uint32Array(N);
+    for (let y = 0; y < N; y++) {
+      if (!live(y)) continue;
+      for (let c = 0; c < N; c++) {
+        if (!masks.core(y, c)) continue;
+        if (y < 32) ownLo[c] |= 1 << y; else ownHi[c] |= 1 << (y - 32);
+      }
+    }
+    let changed = false;
+    for (let i = 0; i < rooms.length; i++) {
+      if (!alive[i]) continue;
+      if (rooms[i].cells.some((c) => (ownLo[c] & ~lo[i]) || (ownHi[c] & ~hi[i]))) { alive[i] = 0; changed = true; }
+    }
+    return changed;
+  }
+
+  // Kill a room when a side cell has no room left beside it (rules
+  // between neighbour rooms), or when all side cells can not get rooms
+  // at once (rules that count neighbours).
+  function dropByNeighbours(m, alive) {
+    let changed = false;
+    const besideOk = (i, y) => m.byCell[y].some((j) => alive[j] && apart(m, i, j) && pairOk(m, i, j));
+    for (let i = 0; i < m.rooms.length; i++) {
+      if (alive[i] && (!pairOk(m, i, i) || !m.side[i].every((y) => besideOk(i, y)))) { alive[i] = 0; changed = true; }
+    }
+    for (let i = 0; i < m.rooms.length; i++) {
+      if (alive[i] && !hoodOk(m, i, alive)) { alive[i] = 0; changed = true; }
+    }
+    return changed;
+  }
+
+  // True when every edge is decided and the whole board breaks the
+  // game's final rule.
+  function finalBroken(m, facts) {
+    if (!m.cfg.final) return false;
+    const open = (f, e) => !f && m.ends[e] && m.live(m.ends[e][0]) && m.live(m.ends[e][1]);
+    if (facts.some(open)) return false;
+    return !m.cfg.final(m.p, idFromFacts(m, facts));
   }
 
   // Region number per cell from decided edge facts (-2 = outside).
   function idFromFacts(m, facts) {
     const { R, C, N, p, cfg } = m;
     const id = new Int32Array(N).fill(-1);
+    const fact = (x, j) => facts[edgeOf(C, R, Math.min(x, j), Math.max(x, j))];
+    // A lone cell walled in all round that can not be a room stays outside.
+    const outside = (k) => cfg.skip?.(p, k) && nbs(R, C, k).every((j) => fact(k, j) === 1) && !rooms1(m, k);
     let next = 0;
     for (let k = 0; k < N; k++) {
       if (id[k] !== -1) continue;
       if (cfg.blocked?.(p, k)) { id[k] = -2; continue; }
       const group = [k];
       id[k] = next;
-      for (const x of group) for (const j of nbs(R, C, x)) if (id[j] === -1 && facts[edgeOf(C, R, Math.min(x, j), Math.max(x, j))] === 2) { id[j] = next; group.push(j); }
-      if (group.length === 1 && cfg.skip?.(p, k) && nbs(R, C, k).every((j) => facts[edgeOf(C, R, Math.min(k, j), Math.max(k, j))] === 1) && !rooms1(m, k)) id[k] = -2;
+      for (const x of group) for (const j of nbs(R, C, x)) if (id[j] === -1 && fact(x, j) === 2) { id[j] = next; group.push(j); }
+      if (group.length === 1 && outside(k)) id[k] = -2;
       else next++;
     }
     return id;
@@ -606,31 +667,43 @@ const Parts = (() => {
     for (let round = 0; round < 3; round++) {
       const known = settleRooms(m, facts, { alive });
       if (known.bad !== null) return null;
-      // A wall that follows from what is known, with the steps to it.
-      const w = known.log.findIndex(([, f]) => f === 1);
-      if (w >= 0) {
-        const steps = known.log.slice(0, w + 1).filter(([, f], i) => f === 2 || i === w);
-        if (steps.length > 10) lines.push(`(${steps.length - 10} steps: pairs that share a room)`);
-        lines.push(...steps.slice(-10).map((x) => factLine(m, x)));
-        return { edges: [known.log[w][0]], v: 1, reason: lines.join('\n') };
-      }
-      if (known.log.length) {
-        lines.push(round ? 'Then:' : 'From the walls so far:', ...known.log.slice(0, 6).map((x) => factLine(m, x)));
-        if (known.log.length > 6) lines.push(`(${known.log.length - 6} more pairs that share a room)`);
-      }
-      const join = tryFact(m, facts, alive, 2);
-      if (join) {
-        const [a, b] = m.ends[join.e].map((k) => PuzzleShell.cellName(k, m.C));
-        lines.push(`Suppose ${a} and ${b} share a room. Then:`, ...chainLines(m, join), `So a wall goes between ${a} and ${b}.`);
-        return { edges: [join.e], v: 1, reason: lines.join('\n') };
-      }
-      const wall = tryFact(m, facts, alive, 1);
-      if (!wall) return null;
-      const [a, b] = m.ends[wall.e].map((k) => PuzzleShell.cellName(k, m.C));
-      lines.push(`Suppose there is a wall between ${a} and ${b}. Then:`, ...chainLines(m, wall), `So ${a} and ${b} share a room.`);
-      facts[wall.e] = 2;
+      const step = wallFromLog(m, known.log, lines) || roomRound(m, facts, alive, known.log, lines, round);
+      if (step !== undefined) return step;
     }
     return null;
+  }
+
+  // A wall that follows from what is known, with the steps to it.
+  function wallFromLog(m, log, lines) {
+    const w = log.findIndex(([, f]) => f === 1);
+    if (w < 0) return null;
+    const steps = log.slice(0, w + 1).filter(([, f], i) => f === 2 || i === w);
+    if (steps.length > 10) lines.push(`(${steps.length - 10} steps: pairs that share a room)`);
+    lines.push(...steps.slice(-10).map((x) => factLine(m, x)));
+    return { edges: [log[w][0]], v: 1, reason: lines.join('\n') };
+  }
+
+  // One round of tries: a wall from "suppose they share a room", or a
+  // same-room fact from "suppose a wall" (then undefined: go on), or
+  // null when no try fails.
+  function roomRound(m, facts, alive, log, lines, round) {
+    if (log.length) {
+      lines.push(round ? 'Then:' : 'From the walls so far:', ...log.slice(0, 6).map((x) => factLine(m, x)));
+      if (log.length > 6) lines.push(`(${log.length - 6} more pairs that share a room)`);
+    }
+    const names = (e) => m.ends[e].map((k) => PuzzleShell.cellName(k, m.C));
+    const join = tryFact(m, facts, alive, 2);
+    if (join) {
+      const [a, b] = names(join.e);
+      lines.push(`Suppose ${a} and ${b} share a room. Then:`, ...chainLines(m, join), `So a wall goes between ${a} and ${b}.`);
+      return { edges: [join.e], v: 1, reason: lines.join('\n') };
+    }
+    const wall = tryFact(m, facts, alive, 1);
+    if (!wall) return null;
+    const [a, b] = names(wall.e);
+    lines.push(`Suppose there is a wall between ${a} and ${b}. Then:`, ...chainLines(m, wall), `So ${a} and ${b} share a room.`);
+    facts[wall.e] = 2;
+    return undefined;
   }
 
   // Supposes fact f on each open edge; returns the shortest one that

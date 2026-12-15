@@ -5,9 +5,10 @@
 // propose exactly this change. The player makes the change by hand.
 // set: [state index, value] pairs; add / remove: whole pieces.
 
+const { test } = require('@playwright/test');
 const { boardSpec } = require('../../lib/human');
 
-boardSpec('makaro', 4, {
+const board = boardSpec('makaro', 4, {
   size: 9,
   id: 'eyJ2IjoxLCJnIjoibWFrYXJvIiwiZCI6eyJuIjo5LCJnIjoiMGYwMTAxMGcwcTBhMGMuLjBtMGYwZjAxMGcwZzBhMGMwNDBtMDkwbjAwMDAwODBjMGMwNDBtMDkwOTAwMDAwODBpMGkwMzBlLi4wOTA3MGwwODBpMDMwMy4uLi4uLjA3Li4waDA2Li4wMy4uMGswazA3MGgwaDA2MHAwNTA1MGswazA3MGgwZDBkMGIwYjAyMHIuLjBqMGQwZDBkMG8uLjAyIiwiYSI6Ii4uLi4uLi4yLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLjMuLi4uLi4uMjExLjEuLjMuMi4uLi4uLi4uLi4uLi4uLi4uLi4wLi4uLi40LiIsInYiOiIwMDIwMDAwMDAwMDAwMDAwMDAwMDAyMDMwMDAwMjAwMDAwMDAwMDAwMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMjQxMDUwMDAwMDA0MDAwMDAifX0',
   steps: [
@@ -196,3 +197,5 @@ boardSpec('makaro', 4, {
       set: [[80,1]] },
   ],
 });
+
+test.describe(board.title, board.tests);
