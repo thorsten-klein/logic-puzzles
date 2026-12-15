@@ -430,6 +430,8 @@ const Binary = (() => {
       check: isSolved,
       hints: (p, s) => hints(cfg.model(p), full(p, s), p.solution, cfg.noun, cfg.noNoun, (k) => PuzzleShell.cellName(k, p.C)),
       applyHint(p, s, h) { for (const k of h.cells) if (!fixed(p, k)) s[k] = h.v; },
+      // For tests: the rules model and the full state (givens filled in).
+      binary: { model: cfg.model, full, logicSolve, settle },
     });
   }
 

@@ -486,10 +486,8 @@ function boardRuns(slug, kind, url, board, nr) {
     const r = await playLikeAPerson(page, slug, kind, touch, board.steps);
     test.info().annotations.push({ type: 'play', description: `${board.steps.length} steps, ${r.taps} taps, ${r.reveals.length} reveals; ms: ${JSON.stringify(r.ms)}` });
     expect(errors, 'page errors').toEqual([]);
-    // Reveals are known hint gaps, being fixed game by game. They are
-    // listed as a note; HUMAN_STRICT=1 makes them fail the test.
-    for (const text of r.reveals) test.info().annotations.push({ type: 'reveal', description: text });
-    if (process.env.HUMAN_STRICT) expect(r.reveals, 'steps a person can not deduce from the board').toEqual([]);
+    // A person can not make a step the hint only reveals.
+    expect(r.reveals, 'steps a person can not deduce from the board').toEqual([]);
   };
   const both = !!process.env.HUMAN_BOTH;
   const { defaultBrowserType, ...phone } = devices['Pixel 7'];

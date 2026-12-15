@@ -102,9 +102,9 @@ Human play (`@human`, in Chrome, `human/<slug>/board-NN.spec.js`):
   their corners too. In a text box it types what the board shows (like
   "B3"), over what is there. Rectangles and pieces are dragged; sliding pieces are
   tapped, then their new cell; words are tapped letter by letter.
-- Each step should be a deduction a person can make. A step that
-  reveals the answer ("No simple step is left") is a known hint gap: it
-  shows as a `reveal` note on the test. `HUMAN_STRICT=1` makes it fail.
+- Each step must be a deduction a person can make. A step that reveals
+  the answer ("No simple step is left") fails the test. The board maker
+  does not take such boards.
 - At the end Submit must say "Correct".
 - New boards: `node tests/human/make-boards.js <slug>`. After a change to
   hint texts, write the steps again for the same boards:

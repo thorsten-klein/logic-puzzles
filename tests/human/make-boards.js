@@ -9,13 +9,17 @@
 //                                                    (after hint texts changed)
 //
 // A game ID is what the Share popup shows: it opens with ?game-id=<id>.
+//
+// Every step must be a deduction. A new board whose hints reveal a step
+// ("No simple step is left") is not taken; another one is tried.
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadGame, playableGames, clone } = require('../lib/games');
+const { loadGame, playableGames, clone, HONEST } = require('../lib/games');
 
 const COUNT = 5;
 const MAX_STEPS = 3000;
+const TRIES = 20;
 
 // The same text as the page's game ID (base64url of the JSON).
 const gameId = (cfg, p) => Buffer.from(JSON.stringify({ v: 1, g: cfg.id, d: cfg.encode(p) })).toString('base64url');
@@ -104,17 +108,24 @@ function makeBoards(slug, keep) {
     const text = fs.readFileSync(path.join(dir(slug), f), 'utf8');
     return { size: Number(/size: (\d+),/.exec(text)[1]), id: /id: '([^']+)'/.exec(text)[1] };
   }) : null;
-  const boards = old || sizes(cfg.size).map((n) => {
-    let p = null;
-    for (let t = 0; t < 4 && !p; t++) p = cfg.generate(n);
-    if (!p) throw new Error(`no board of size ${n}`);
-    return { size: n, id: gameId(cfg, p) };
+  // The page solves the shared board again from its data.
+  const stepsOfId = (id) => stepsOf(cfg, cfg.decode(clone(readId(id))));
+  const reveals = (steps) => steps.filter((st) => HONEST.test(st.hint)).length;
+  const boards = old ? old.map((b) => ({ ...b, steps: stepsOfId(b.id) })) : sizes(cfg.size).map((n) => {
+    for (let t = 0; t < TRIES; t++) {
+      const p = cfg.generate(n);
+      if (!p) continue;
+      const id = gameId(cfg, p);
+      const steps = stepsOfId(id);
+      if (!reveals(steps)) return { size: n, id, steps };
+    }
+    throw new Error(`${slug}: no board of size ${n} without reveals in ${TRIES} tries`);
   });
+  const bad = boards.map((b) => reveals(b.steps)).reduce((a, x) => a + x, 0);
+  if (bad) throw new Error(`${slug}: ${bad} steps are reveals`);
   const files = boards.map((b, i) => {
-    // The page solves the shared board again from its data.
-    const q = cfg.decode(clone(readId(b.id)));
     const name = `board-${String(i + 1).padStart(2, '0')}.spec.js`;
-    return [name, specText(cfg.name, slug, i + 1, b.size, b.id, stepsOf(cfg, q))];
+    return [name, specText(cfg.name, slug, i + 1, b.size, b.id, b.steps)];
   });
   fs.mkdirSync(dir(slug), { recursive: true });
   for (const f of boardFiles(slug)) fs.unlinkSync(path.join(dir(slug), f));
