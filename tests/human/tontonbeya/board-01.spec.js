@@ -15,10 +15,10 @@ const board = boardSpec('tontonbeya', 1, {
     { hint: "The room at B1 can not follow the rules with a circle or a triangle at B1. So B1 is a square.",
       set: [[1,1]] },
     // 2
-    { hint: "The room at B1 can not follow the rules with a circle at A2. A2 is a square or a triangle.\nThe room at B1 can not follow the rules with a circle at C2. C2 is a square or a triangle.\nThe room at B1 can not follow the rules with a circle at A3. A3 is a square or a triangle.\nThe room at B1 can not follow the rules with a circle at C3. C3 is a square or a triangle.\nThe room at B1 can not follow the rules with a circle at A4. A4 is a square or a triangle.\nThe room at B1 can not follow the rules with a square or a circle at B4. So B4 is a triangle.",
+    { hint: "The room at B1 can not follow the rules with a square or a circle at B4. So B4 is a triangle.",
       set: [[13,3]] },
     // 3
-    { hint: "The room at B1 can not follow the rules with a circle at A2. A2 is a square or a triangle.\nSuppose A2 is a square. Then:\nThe room at A1 can not follow the rules with a circle or a triangle at A1. So A1 is a square.\nNow the room at B1 can not be filled by the rules.\nSo A2 is not a square.\nSo A2 is a triangle.",
+    { hint: "Suppose A2 is a square. Then:\nThe room at A1 can not follow the rules with a circle or a triangle at A1. So A1 is a square.\nNow the room at B1 can not be filled by the rules.\nSo A2 is not a square.\nSo A2 is a triangle.",
       set: [[4,3]] },
     // 4
     { hint: "The room at B1 can not follow the rules with a circle or a triangle at C2. So C2 is a square.",
@@ -42,10 +42,10 @@ const board = boardSpec('tontonbeya', 1, {
     { hint: "The room at D2 can not follow the rules with a square or a triangle at D4. So D4 is a circle.",
       set: [[15,2]] },
     // 11
-    { hint: "The room at A1 can not follow the rules with a circle at A1. A1 is a square or a triangle.\nSuppose A1 is a square. Then:\nNow the room at B1 can not be filled by the rules.\nSo A1 is not a square.\nSo A1 is a triangle.",
+    { hint: "Suppose A1 is a square. Then:\nNow the room at B1 can not be filled by the rules.\nSo A1 is not a square.\nSo A1 is a triangle.",
       set: [[0,3]] },
     // 12
-    { hint: "The room at C1 can not follow the rules with a triangle at D1. D1 is a square or a circle.\nSuppose D1 is a square. Then:\nNow the room at D2 can not be filled by the rules.\nSo D1 is not a square.\nSo D1 is a circle.",
+    { hint: "Suppose D1 is a square. Then:\nNow the room at D2 can not be filled by the rules.\nSo D1 is not a square.\nSo D1 is a circle.",
       set: [[3,2]] },
   ],
 });

@@ -54,7 +54,7 @@ const board = boardSpec('tontonbeya', 2, {
     { hint: "The room at C3 can not follow the rules with a circle or a triangle at E4. So E4 is a square.",
       set: [[19,1]] },
     // 15
-    { hint: "The room at B5 can not follow the rules with a triangle at B5. B5 is a square or a circle.\nSuppose B5 is a square. Then:\nNow the room at B4 can not be filled by the rules.\nSo B5 is not a square.\nSo B5 is a circle.",
+    { hint: "Suppose B5 is a square. Then:\nNow the room at B4 can not be filled by the rules.\nSo B5 is not a square.\nSo B5 is a circle.",
       set: [[21,2]] },
     // 16
     { hint: "Suppose B1 is a square. Then:\nThe room at B1 can not follow the rules with a circle or a triangle at C1. So C1 is a square.\nThe room at B1 can not follow the rules with a circle or a triangle at C2. So C2 is a square.\nNow the room at C3 can not be filled by the rules.\nSo B1 is not a square.\nSuppose B1 is a circle. Then:\nNow the room at A1 can not be filled by the rules.\nSo B1 is not a circle.\nSo B1 is a triangle.",
@@ -75,7 +75,7 @@ const board = boardSpec('tontonbeya', 2, {
     { hint: "The room at B1 can not follow the rules with a square or a circle at D2. So D2 is a triangle.",
       set: [[8,3]] },
     // 22
-    { hint: "The room at E2 can not follow the rules with a circle at E2. E2 is a square or a triangle.\nSuppose E2 is a square. Then:\nNow the room at B1 can not be filled by the rules.\nSo E2 is not a square.\nSo E2 is a triangle.",
+    { hint: "Suppose E2 is a square. Then:\nNow the room at B1 can not be filled by the rules.\nSo E2 is not a square.\nSo E2 is a triangle.",
       set: [[9,3]] },
   ],
 });

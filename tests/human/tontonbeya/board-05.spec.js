@@ -123,7 +123,7 @@ const board = boardSpec('tontonbeya', 5, {
     { hint: "The room at G3 can not follow the rules with a square or a triangle at G4. So G4 is a circle.",
       set: [[30,2]] },
     // 38
-    { hint: "The room at E5 can not follow the rules with a triangle at E5. E5 is a square or a circle.\nSuppose E5 is a circle. Then:\nNow the room at D5 can not be filled by the rules.\nSo E5 is not a circle.\nSo E5 is a square.",
+    { hint: "Suppose E5 is a circle. Then:\nNow the room at D5 can not be filled by the rules.\nSo E5 is not a circle.\nSo E5 is a square.",
       set: [[36,1]] },
     // 39
     { hint: "The room at E5 can not follow the rules with a circle or a triangle at F5. So F5 is a square.",
@@ -141,16 +141,16 @@ const board = boardSpec('tontonbeya', 5, {
     { hint: "The room at B6 can not follow the rules with a circle or a triangle at C6. So C6 is a square.",
       set: [[42,1]] },
     // 44
-    { hint: "The room at B6 can not follow the rules with a triangle at C7. C7 is a square or a circle.\nSuppose C7 is a square. Then:\nThe room at B6 can not follow the rules with a circle at D7. So D7 is a triangle.\nThe room at C8 can not follow the rules with a square or a triangle at C8. So C8 is a circle.\nThe room at C8 can not follow the rules with a square at D8. So D8 is a circle.\nThe room at C8 can not follow the rules with a square or a triangle at E8. So E8 is a circle.\nNow the room at G6 can not be filled by the rules.\nSo C7 is not a square.\nSo C7 is a circle.",
+    { hint: "Suppose C7 is a square. Then:\nThe room at B6 can not follow the rules with a circle at D7. So D7 is a triangle.\nThe room at C8 can not follow the rules with a square or a triangle at C8. So C8 is a circle.\nThe room at C8 can not follow the rules with a square at D8. So D8 is a circle.\nThe room at C8 can not follow the rules with a square or a triangle at E8. So E8 is a circle.\nNow the room at G6 can not be filled by the rules.\nSo C7 is not a square.\nSo C7 is a circle.",
       set: [[50,2]] },
     // 45
     { hint: "The room at B6 can not follow the rules with a square or a triangle at D7. So D7 is a circle.",
       set: [[51,2]] },
     // 46
-    { hint: "Suppose C8 is a circle. Then:\nThe room at C8 can not follow the rules with a square or a triangle at D8. So D8 is a circle.\nThe room at C8 can not follow the rules with a square or a triangle at E8. So E8 is a circle.\nNow the room at G6 can not be filled by the rules.\nSo C8 is not a circle.\nThe room at C8 can not follow the rules with a circle at E8. E8 is a square or a triangle.\nSuppose E8 is a triangle. Then:\nThe room at C8 can not follow the rules with a square at D8. D8 is a circle or a triangle.\nNow the room at G6 can not be filled by the rules.\nSo E8 is not a triangle.\nSo E8 is a square.",
+    { hint: "Suppose C8 is a circle. Then:\nThe room at C8 can not follow the rules with a square or a triangle at D8. So D8 is a circle.\nThe room at C8 can not follow the rules with a square or a triangle at E8. So E8 is a circle.\nNow the room at G6 can not be filled by the rules.\nSo C8 is not a circle.\nSuppose E8 is a triangle. Then:\nThe room at C8 can not follow the rules with a square at D8. D8 is a circle or a triangle.\nNow the room at G6 can not be filled by the rules.\nSo E8 is not a triangle.\nSo E8 is a square.",
       set: [[60,1]] },
     // 47
-    { hint: "The room at C8 can not follow the rules with a circle at C8. C8 is a square or a triangle.\nSuppose C8 is a triangle. Then:\nThe room at A8 can not follow the rules with a triangle at B8. So B8 is a circle.\nThe room at B7 can not follow the rules with a circle at B7. B7 is a square or a triangle.\nNow the room at C8 can not be filled by the rules.\nSo C8 is not a triangle.\nSo C8 is a square.",
+    { hint: "Suppose C8 is a triangle. Then:\nThe room at A8 can not follow the rules with a triangle at B8. So B8 is a circle.\nThe room at B7 can not follow the rules with a circle at B7. B7 is a square or a triangle.\nNow the room at C8 can not be filled by the rules.\nSo C8 is not a triangle.\nSo C8 is a square.",
       set: [[58,1]] },
     // 48
     { hint: "The room at C8 can not follow the rules with a circle or a triangle at D8. So D8 is a square.",

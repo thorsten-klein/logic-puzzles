@@ -1880,8 +1880,13 @@ const PuzzleShell = (() => {
       keep.unshift(e.text);
       if (e.unit) for (const j of e.unit.cells) want.add(j);
     }
-    const shown = keep.length > 8 ? [`(${keep.length - 8} steps before)`, ...keep.slice(-8)] : keep;
-    if (!shown.at(-1)?.endsWith(`So ${o.name(k)} is ${o.say(cand[k][0])}.`)) shown.push(`So ${o.name(k)} is ${o.say(cand[k][0])}.`);
+    // Short, like a person would say it: the line that settles the cell,
+    // and only the tries ("Suppose ...") before it; plain steps of one
+    // unit each are easy to see on the board.
+    const last = keep.at(-1);
+    const tries = keep.slice(0, -1).filter((t) => t.startsWith('Suppose'));
+    const shown = [...(tries.length > 3 ? tries.slice(-3) : tries), last];
+    if (!last?.endsWith(`So ${o.name(k)} is ${o.say(cand[k][0])}.`)) shown.push(`So ${o.name(k)} is ${o.say(cand[k][0])}.`);
     return { k, v: cand[k][0], reason: shown.join('\n') };
   }
 

@@ -21,16 +21,16 @@ const board = boardSpec('factorism', 3, {
     { hint: "30 = 6 × 5, so A6 (left of the 30) is 5.",
       set: [[10,5]] },
     // 4
-    { hint: "(1 steps before)\nThe product 20 at E2 can not follow the rules with 1, 2, 3 or 6 at A2. A2 is 4 or 5.\nThe product 6 at C4 can not follow the rules with 4 or 5 at C1. C1 is 1, 2, 3 or 6.\nThe product 6 at C4 can not follow the rules with 4 or 5 at A4. A4 is 1, 2, 3 or 6.\nThe product 4 at F4 can not follow the rules with 1, 3, 5 or 6 at F1. F1 is 2 or 4.\nThe product 4 at F4 can not follow the rules with 3 or 6 at A4. A4 is 1 or 2.\nThe product 4 at B5 can not follow the rules with 3, 5 or 6 at B1. B1 is 1, 2 or 4.\nThe product 4 at B5 can not follow the rules with 3, 5 or 6 at A5. A5 is 1, 2 or 4.\nThe left numbers (each once) can not follow the rules with 5 at A2. So A2 is 4.",
+    { hint: "The left numbers (each once) can not follow the rules with 5 at A2. So A2 is 4.",
       set: [[6,4]] },
     // 5
     { hint: "20 = 4 × 5, so E1 (above the 20) is 5.",
       set: [[3,5]] },
     // 6
-    { hint: "The product 6 at C4 can not follow the rules with 4 or 5 at C1. C1 is 1, 2, 3 or 6.\nThe product 6 at C4 can not follow the rules with 4 or 5 at A4. A4 is 1, 2, 3 or 6.\nThe product 4 at F4 can not follow the rules with 1, 3, 5 or 6 at F1. F1 is 2 or 4.\nThe product 4 at F4 can not follow the rules with 3 or 6 at A4. A4 is 1 or 2.\nThe product 4 at B5 can not follow the rules with 3, 5 or 6 at B1. B1 is 1, 2 or 4.\nThe product 4 at B5 can not follow the rules with 3, 5 or 6 at A5. A5 is 1, 2 or 4.\nThe left numbers (each once) can not follow the rules with 4 at A5. A5 is 1 or 2.\nThe left numbers (each once) can not follow the rules with 1, 2, 4, 5 or 6 at A7. So A7 is 3.",
+    { hint: "The left numbers (each once) can not follow the rules with 1, 2, 4, 5 or 6 at A7. So A7 is 3.",
       set: [[11,3]] },
     // 7
-    { hint: "The product 6 at C4 can not follow the rules with 4 or 5 at C1. C1 is 1, 2, 3 or 6.\nThe product 6 at C4 can not follow the rules with 4 or 5 at A4. A4 is 1, 2, 3 or 6.\nThe product 4 at F4 can not follow the rules with 1, 3, 5 or 6 at F1. F1 is 2 or 4.\nThe product 4 at F4 can not follow the rules with 3 or 6 at A4. A4 is 1 or 2.\nThe product 4 at B5 can not follow the rules with 3, 5 or 6 at B1. B1 is 1, 2 or 4.\nThe top numbers (each once) can not follow the rules with 6 at C1. C1 is 1, 2 or 3.\nThe product 6 at C4 can not follow the rules with 1 or 2 at C1. So C1 is 3.",
+    { hint: "The product 6 at C4 can not follow the rules with 1 or 2 at C1. So C1 is 3.",
       set: [[1,3]] },
     // 8
     { hint: "6 = 3 × 2, so A4 (left of the 6) is 2.",
@@ -39,7 +39,7 @@ const board = boardSpec('factorism', 3, {
     { hint: "4 = 2 × 2, so F1 (above the 4) is 2.",
       set: [[4,2]] },
     // 10
-    { hint: "The product 4 at B5 can not follow the rules with 3, 5 or 6 at B1. B1 is 1, 2 or 4.\nThe product 4 at B5 can not follow the rules with 3, 5 or 6 at A5. A5 is 1, 2 or 4.\nThe left numbers (each once) can not follow the rules with 2 or 4 at A5. So A5 is 1.",
+    { hint: "The left numbers (each once) can not follow the rules with 2 or 4 at A5. So A5 is 1.",
       set: [[9,1]] },
     // 11
     { hint: "4 = 1 × 4, so B1 (above the 4) is 4.",

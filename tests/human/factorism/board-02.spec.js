@@ -30,7 +30,7 @@ const board = boardSpec('factorism', 2, {
     { hint: "8 = 4 × 2, so F1 (above the 8) is 2.",
       set: [[4,2]] },
     // 7
-    { hint: "The product 20 at E2 can not follow the rules with 1, 2 or 3 at E1. E1 is 4 or 5.\nThe product 20 at E2 can not follow the rules with 1, 2 or 3 at A2. A2 is 4 or 5.\nThe left numbers (each once) can not follow the rules with 4 at A2. So A2 is 5.",
+    { hint: "The left numbers (each once) can not follow the rules with 4 at A2. So A2 is 5.",
       set: [[5,5]] },
     // 8
     { hint: "20 = 5 × 4, so E1 (above the 20) is 4.",
