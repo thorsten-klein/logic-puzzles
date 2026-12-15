@@ -1314,13 +1314,13 @@ html[data-theme="dark"] {
   --accent-hover: #7db6f0;
 }
 html[data-theme="dark"] :is(button, a.btn, .stepper, .stepper button, #paste-input, .copy-btn, #game-search,
-  .view-switch, .sort-pick select, .tag-filter .chip, button.white, .cell-ref) {
+  .view-switch, .sort-pick select, .tag-filter .chip, button.white, .cell-ref):not(.board *, .board) {
   background: var(--surface);
   color: var(--fg);
 }
-/* Text boxes and lists (share links, search, …). Inside boards the
-   light colours come back (see below). */
-html[data-theme="dark"] :is(textarea, select, input:not([type="checkbox"]):not([type="radio"])) {
+/* Text boxes and lists (share links, search, …), but not the boxes of
+   a board: they keep the board's own colours. */
+html[data-theme="dark"] :is(textarea, select, input:not([type="checkbox"]):not([type="radio"])):not(.board *) {
   background: var(--surface);
   color: var(--fg);
   border-color: var(--line);
