@@ -15,6 +15,7 @@
     { id: 'settings', label: 'Game settings (board size and options)', test: (k) => k.endsWith('.settings') },
     { id: 'zoom', label: 'Board zoom', test: (k) => k.startsWith('zoomstep:') || k.startsWith('zoom:') },
     { id: 'hub', label: 'Main page view (view, sort and filters)', test: (k) => k === 'logic-puzzles:hub' },
+    { id: 'theme', label: 'Dark mode choice', test: (k) => k === 'logic-puzzles:theme' },
   ];
 
   const keys = () => { try { return Object.keys(localStorage); } catch { return []; } };

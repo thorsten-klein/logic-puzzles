@@ -3,6 +3,49 @@
 // buttons for the game board, and the author footer with the license link.
 
 (() => {
+  // Dark mode: html[data-theme] from the saved choice, else from the
+  // system setting. A button in the top bar switches it.
+  const THEME = 'logic-puzzles:theme';
+  const saved = () => { try { return localStorage.getItem(THEME); } catch { return null; } };
+  const systemDark = () => !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const isDark = () => (saved() ? saved() === 'dark' : systemDark());
+  const applyTheme = () => { document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; };
+  applyTheme();
+  const MOON = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  let showTheme = () => {};
+  // The main page has the button next to "Clear saved data"; on other
+  // pages it is made here, at the end of the top bar.
+  function themeButton() {
+    let btn = document.getElementById('theme-btn');
+    const actions = document.getElementById('topbar-actions');
+    if (!btn && !actions) return;
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'theme-btn';
+      btn.className = 'topbar-btn';
+      btn.type = 'button';
+      actions.appendChild(btn);
+    }
+    const show = showTheme = () => {
+      const dark = isDark();
+      btn.title = dark ? 'Light mode' : 'Dark mode';
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('aria-pressed', String(dark));
+      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${dark ? SUN : MOON}</svg>`;
+    };
+    btn.addEventListener('click', () => {
+      try { localStorage.setItem(THEME, isDark() ? 'light' : 'dark'); } catch { /* no storage */ }
+      applyTheme();
+      show();
+    });
+    show();
+  }
+  // Other tabs and a changed system setting follow along.
+  const follow = () => { applyTheme(); showTheme(); };
+  window.addEventListener('storage', (e) => { if (e.key === THEME || e.key === null) follow(); });
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', follow);
+
   const ENTER = '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>';
   const EXIT = '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>';
   const doc = document;
@@ -313,7 +356,7 @@
 
   const init = () => {
     if (doc.documentElement.classList.contains('preview')) return;  // board preview only
-    add(); addFooter(); addZoom(); addFavs(); addModalHeads();
+    themeButton(); add(); addFooter(); addZoom(); addFavs(); addModalHeads();
   };
   // Loaded at the end of <body>, before the page is done.
   doc.addEventListener('DOMContentLoaded', init);
