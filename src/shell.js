@@ -1079,6 +1079,18 @@ const PuzzleShell = (() => {
     }
 
     // --- hints ---
+    // The board with the hint done, so the marked cells show the new
+    // value. Falls back to the board as it is.
+    function hintedState(h) {
+      if (!cfg.applyHint) return st.state;
+      try {
+        const copy = cfg.loadState(st.puzzle, cfg.saveState(st.state));
+        cfg.applyHint(st.puzzle, copy, h);
+        return copy;
+      } catch {
+        return st.state;
+      }
+    }
     let hintList = [];
     let hintIndex = 0;
     function renderHint() {
@@ -1097,7 +1109,7 @@ const PuzzleShell = (() => {
       $('hint-reason').replaceChildren(...withCellRefs(h.reason));
       // Several lines: a step-by-step list.
       $('hint-reason').classList.toggle('steps', h.reason.includes('\n'));
-      $('hint-board').replaceChildren(cfg.render(st.puzzle, st.state, { readonly: true, hint: h }));
+      $('hint-board').replaceChildren(cfg.render(st.puzzle, hintedState(h), { readonly: true, hint: h }));
       $('btn-hint-prev').disabled = hintIndex === 0;
       $('btn-hint-next').disabled = hintIndex === hintList.length - 1;
     }
