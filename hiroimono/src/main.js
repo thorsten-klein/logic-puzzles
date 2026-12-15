@@ -93,14 +93,90 @@
     return null;
   }
 
+  // --- Hints: which stone comes next ----------------------------------
+  // From the stones picked so far, each stone in sight is tried: the
+  // trip goes on while only one move is left. If it then gets stuck, or a
+  // stone can never be reached, that stone is not next.
+  const WAY = ['up', 'right', 'down', 'left'];
+  function nextStone(p, entries, v) {
+    const { n, stone } = p;
+    const N = n * n, name = (k) => PuzzleShell.cellName(k, n);
+    const taken = Uint8Array.from({ length: N }, (_, k) => (entries[k] > 0 && entries[k] < v ? 1 : 0));
+    const at = v > 1 ? entries.indexOf(v - 1) : -1;
+    const before = v > 2 ? entries.indexOf(v - 2) : -1;
+    const dirOf = (a, b) => {
+      if (a < 0) return -1;
+      const dr = Math.sign(Math.floor(b / n) - Math.floor(a / n)), dc = Math.sign((b % n) - (a % n));
+      return STEP.findIndex(([x, y]) => x === dr && y === dc);
+    };
+    const next = (t, k, d) => {
+      for (let r = Math.floor(k / n) + STEP[d][0], c = (k % n) + STEP[d][1]; r >= 0 && c >= 0 && r < n && c < n; r += STEP[d][0], c += STEP[d][1]) {
+        const j = r * n + c;
+        if (stone[j] && !t[j]) return j;
+      }
+      return -1;
+    };
+    const moves = (t, k, dir) => [0, 1, 2, 3].filter((d) => dir < 0 || d !== (dir + 2) % 4).map((d) => [d, next(t, k, d)]).filter(([, j]) => j >= 0);
+    // A stone with no other stone left in its row or column, and not in
+    // line with where the trip is, can never be reached.
+    const lonely = (t, k) => {
+      for (let j = 0; j < N; j++) {
+        if (!stone[j] || t[j] || j === k) continue;
+        const r = Math.floor(j / n), c = j % n;
+        const mates = [...new Array(N).keys()].some((x) => x !== j && stone[x] && !t[x] && (Math.floor(x / n) === r || x % n === c));
+        if (!mates && Math.floor(k / n) !== r && k % n !== c) return j;
+      }
+      return -1;
+    };
+    const left = (t) => [...new Array(N).keys()].filter((j) => stone[j] && !t[j]).length;
+    // Follows the forced moves after picking c. Returns the lines and why
+    // it fails, or null if it does not fail.
+    const follow = (c, dir) => {
+      const t = Uint8Array.from(taken);
+      t[c] = 1;
+      const lines = [];
+      let k = c, d = dir;
+      for (let i = 0; i < N; i++) {
+        if (!left(t)) return null;
+        const lost = lonely(t, k);
+        if (lost >= 0) return { lines, bad: `Then the stone at ${name(lost)} can never be reached.` };
+        const m = moves(t, k, d);
+        if (!m.length) return { lines, bad: `Then no stone is in sight from ${name(k)}, but ${left(t)} stone${left(t) > 1 ? 's are' : ' is'} left.` };
+        if (m.length > 1) return null;
+        [d, k] = m[0];
+        t[k] = 1;
+        lines.push(`From there the only stone in sight is ${name(k)} (${WAY[d]}).`);
+      }
+      return null;
+    };
+    const cands = at < 0 ? [...new Array(N).keys()].filter((j) => stone[j]).map((j) => [-1, j]) : moves(taken, at, dirOf(before, at));
+    const ok = [], out = [];
+    for (const [d, c] of cands) {
+      const f = follow(c, d);
+      if (f) out.push([c, f]); else ok.push(c);
+      if (ok.length > 1) return null;
+    }
+    if (ok.length !== 1) return null;
+    const what = v === 1 ? 'the trip starts at' : `stone ${v} is`;
+    const lines = [];
+    if (at >= 0 && cands.length === 1) return { k: ok[0], reason: `From ${name(at)} the only stone in sight is ${name(ok[0])}. So ${what} ${name(ok[0])}.` };
+    for (const [c, f] of out) {
+      lines.push(`Suppose ${what} ${name(c)}.${f.lines.length ? ' ' + f.lines.slice(0, 4).join(' ') + (f.lines.length > 4 ? ' …' : '') : ''} ${f.bad}`);
+    }
+    lines.push(`So ${what} ${name(ok[0])}.`);
+    return { k: ok[0], reason: lines.join('\n') };
+  }
+
   function hints(p, entries) {
     const N = p.n * p.n;
     for (let k = 0; k < N; k++) if (entries[k] && entries[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This number is wrong.' }];
     // The next number after the highest correct run from 1.
     let v = 1;
     while ([...entries].includes(v)) v++;
+    if (v > p.stone.reduce((a, b) => a + b, 0)) return [];
+    const step = nextStone(p, entries, v);
+    if (step) return [{ cells: [step.k], v, reason: step.reason }];
     const k = p.solution.indexOf(v);
-    if (k < 0) return [];
     return [{ cells: [k], v, reason: v === 1 ? 'No simple step is left. The trip starts at this stone.' : `No simple step is left. Stone ${v} comes next.` }];
   }
 

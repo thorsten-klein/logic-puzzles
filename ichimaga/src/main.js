@@ -45,7 +45,7 @@
     return p;
   }
 
-  function checkClosedPairs(p, lo, hi) {
+  function checkClosedPairs(p, lo, hi, log) {
     if (p.isl.length <= 2) return 0;
     for (let j = 0; j < p.pairs.length; j++) {
       const { a, b } = p.pairs[j];
@@ -53,16 +53,25 @@
       if (na === 1 && nb === 1 && hi[j] >= 1) {
         hi[j] = 0;
         if (lo[j] > hi[j]) return -1;
+        if (log) log.push({ pairs: [j], reason: 'Two 1s joined by a line would form a closed group. So they are not joined.' });
         return 1;
       }
     }
     return 0;
   }
 
-  function checkCrossings(p, lo, hi) {
-    const res = PuzzleShell.checkCrossingPairs(p, lo, hi);
-    return res !== 0 ? res : checkClosedPairs(p, lo, hi);
+  function checkCrossings(p, lo, hi, log) {
+    const res = PuzzleShell.checkCrossingPairs(p, lo, hi, log, 'Lines');
+    return res !== 0 ? res : checkClosedPairs(p, lo, hi, log);
   }
+
+  const formatIslandReason = (n, sumLo, sumHi) => {
+    const need = n < 0 ? 1 : n;
+    if (n < 0) return 'This circle needs at least one line, and only this one is left.';
+    if (sumHi === need) return `This ${need} needs every line it can still get.`;
+    if (sumLo === need) return `This ${need} already has all its lines.`;
+    return `This ${need} can only reach its number with these lines.`;
+  };
 
   // One round of forced moves. Returns false on contradiction, else the
   // number of changes.
@@ -208,6 +217,22 @@
     const { LINE, CROSS } = Loop;
     for (let e = 0; e < state.length; e++) {
       if (state[e] === LINE && p.edges[e] !== LINE) return [{ edges: [e], v: CROSS, reason: 'No line goes here.' }];
+    }
+    // A deduction: line options (pairs) from what is drawn. An option is
+    // in when all its edges are drawn, out when one is crossed.
+    const opt = p.pairs.map((_, j) => edgesOf(p, Int8Array.from(p.pairs, (q, i) => (i === j ? 1 : 0))));
+    const lo = Int8Array.from(opt, (one) => (one.every((v, e) => v !== LINE || state[e] === LINE) ? 1 : 0));
+    const hi = Int8Array.from(opt, (one, j) => (lo[j] || !one.some((v, e) => v === LINE && state[e] === CROSS) ? 1 : 0));
+    const lo0 = Int8Array.from(lo);
+    const log = [];
+    for (let i = 0; i < 50 && !log.some((x) => x.pairs.some((j) => lo[j] > lo0[j])); i++) {
+      if (PuzzleShell.runIslandStep(p, lo, hi, log, formatIslandReason, checkCrossings) <= 0) break;
+    }
+    const first = log.find((x) => x.pairs.some((j) => lo[j] > lo0[j]));
+    if (first) {
+      const j = first.pairs.find((i) => lo[i] > lo0[i]);
+      const missing = [...opt[j].keys()].filter((e) => opt[j][e] === LINE && state[e] !== LINE);
+      if (missing.length) return [{ edges: missing, v: LINE, reason: first.reason }];
     }
     // Next: a whole line of the answer that is not drawn yet.
     for (let j = 0; j < p.pairs.length; j++) {

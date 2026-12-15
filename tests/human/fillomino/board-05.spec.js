@@ -9,113 +9,77 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('fillomino', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoiZmlsbG9taW5vIiwiZCI6eyJyIjo4LCJjIjo4LCJnIjoiMDAyMDAwMjAwNTA1MDEwMzIwNDE1MDUwNTAwMDAzMzUyMDUwNDQwMDAwNDA0MDAwMDAwNTUzMjA1NDAwMDAyMyJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiZmlsbG9taW5vIiwiZCI6eyJyIjo4LCJjIjo4LCJnIjoiMTAwNDE1NTA1NTE0MDA1MTE1NDQ1MjUyMDAzNTU1NDA0MzUwMzQ0MDAyNTMwMTMyMDAwMDUyMDAwMDMzMTAwMCJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[1,5]] },
+    { hint: "The region of 2 at F3 needs more cells, and F2 is its only way out.",
+      set: [[13,2]] },
     // 2
-    { hint: "No simple step is left. This cell belongs to a region of 1.",
-      set: [[0,1]] },
+    { hint: "The region of 5 at F1 needs more cells, and H1 is its only way out.",
+      set: [[7,5]] },
     // 3
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[3,2]] },
+    { hint: "The region of 2 at H3 needs more cells, and H4 is its only way out.",
+      set: [[31,2]] },
     // 4
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[4,5]] },
+    { hint: "The region of 3 at C4 needs more cells, and B4 is its only way out.",
+      set: [[25,3]] },
     // 5
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[5,2]] },
+    { hint: "The region of 5 at A2 needs more cells, and B1 is its only way out.",
+      set: [[1,5]] },
     // 6
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[7,3]] },
+    { hint: "The region of 5 at B1 needs more cells, and C1 is its only way out.",
+      set: [[2,5]] },
     // 7
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[8,2]] },
+    { hint: "The region of 4 at G4 needs more cells, and H5 is its only way out.",
+      set: [[39,4]] },
     // 8
-    { hint: "No simple step is left. This cell belongs to a region of 4.",
-      set: [[10,4]] },
+    { hint: "The region of 3 at G6 needs more cells, and G7 is its only way out.",
+      set: [[54,3]] },
     // 9
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[12,5]] },
+    { hint: "The region of 2 at H6 needs more cells, and H7 is its only way out.",
+      set: [[55,2]] },
     // 10
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[14,3]] },
+    { hint: "The region of 3 at G6 needs more cells, and G8 is its only way out.",
+      set: [[62,3]] },
     // 11
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[17,5]] },
+    { hint: "The region of 2 at F7 needs more cells, and F8 is its only way out.",
+      set: [[61,2]] },
     // 12
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[21,3]] },
+    { hint: "The region of 4 at A5 needs 4 cells. Without A6 it can not reach that many, so A6 belongs to it.",
+      set: [[40,4]] },
     // 13
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[23,5]] },
+    { hint: "The region of 2 at B6 needs more cells, and B7 is its only way out.",
+      set: [[49,2]] },
     // 14
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[25,5]] },
+    { hint: "The region of 4 at A5 needs 4 cells. Without A7 it can not reach that many, so A7 belongs to it.",
+      set: [[48,4]] },
     // 15
-    { hint: "No simple step is left. This cell belongs to a region of 4.",
-      set: [[26,4]] },
+    { hint: "The region of 5 at E7 needs 5 cells. Without D7 it can not reach that many, so D7 belongs to it.",
+      set: [[51,5]] },
     // 16
-    { hint: "No simple step is left. This cell belongs to a region of 4.",
-      set: [[27,4]] },
+    { hint: "The region of 5 at D7 needs 5 cells. Without C7 it can not reach that many, so C7 belongs to it.",
+      set: [[50,5]] },
     // 17
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[28,5]] },
+    { hint: "The region of 3 at C8 needs more cells, and B8 is its only way out.",
+      set: [[57,3]] },
     // 18
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[33,2]] },
+    { hint: "E2 can only hold 5. With 1, 2 and 4 it would join a region of the same size next to it and make it too big. For 3, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[12,5]] },
     // 19
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[35,5]] },
+    { hint: "A4 can only hold 4. With 1 and 3 it would join a region of the same size next to it and make it too big. For 2, 5, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[24,4]] },
     // 20
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[38,5]] },
+    { hint: "E6 can only hold 3. With 1 and 5 it would join a region of the same size next to it and make it too big. For 2, 4, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[44,3]] },
     // 21
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[39,5]] },
+    { hint: "D5 can only hold 1. With 3 and 5 it would join a region of the same size next to it and make it too big. For 2, 4, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[35,1]] },
     // 22
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[40,5]] },
+    { hint: "A8 can only hold 1. With 3 and 4 it would join a region of the same size next to it and make it too big. For 2, 5, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[56,1]] },
     // 23
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[41,5]] },
-    // 24
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[43,5]] },
-    // 25
-    { hint: "No simple step is left. This cell belongs to a region of 4.",
-      set: [[45,4]] },
-    // 26
-    { hint: "No simple step is left. This cell belongs to a region of 1.",
-      set: [[46,1]] },
-    // 27
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[47,3]] },
-    // 28
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[48,5]] },
-    // 29
-    { hint: "No simple step is left. This cell belongs to a region of 5.",
-      set: [[49,5]] },
-    // 30
-    { hint: "No simple step is left. This cell belongs to a region of 4.",
-      set: [[50,4]] },
-    // 31
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[55,3]] },
-    // 32
-    { hint: "No simple step is left. This cell belongs to a region of 4.",
-      set: [[58,4]] },
-    // 33
-    { hint: "No simple step is left. This cell belongs to a region of 1.",
-      set: [[59,1]] },
-    // 34
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[60,3]] },
-    // 35
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[61,3]] },
+    { hint: "H8 can only hold 1. With 2 and 3 it would join a region of the same size next to it and make it too big. For 4, 5, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[63,1]] },
   ],
 });
 

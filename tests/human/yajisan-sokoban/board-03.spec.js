@@ -9,17 +9,14 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yajisan-sokoban', 3, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoieWFqaXNhbi1zb2tvYmFuIiwiZCI6eyJyIjo1LCJjIjo1LCJwIjpbWzEsLTEsMF0sWzE2LC0xLDBdLFs3LC0xLDBdLFs1LC0xLDBdXSwieCI6IjAsMCwwLDAsMCwwLDAsMCwxMywwLDAsMCwwLDAsMCwwLDAsMCw0LDMzLDAsMCwwLDAsMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoieWFqaXNhbi1zb2tvYmFuIiwiZCI6eyJyIjo1LCJjIjo1LCJwIjpbWzExLC0xLDBdLFs0LC0xLDBdLFsxMiwtMSwwXSxbMTQsLTEsMF1dLCJ4IjoiMCwwLDAsMjMsMCwwLDAsMCw0LDAsMCwwLDAsMCwwLDAsMCwwLDQsMiwwLDAsMCwwLDIxIn19',
   steps: [
     // 1
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[0,6]] },
+    { hint: "The square at E1 can not go to E2: the clue 0→ at D2 already sees 0 squares.\nThe square at E3 can not go to E2: the clue 0→ at D2 already sees 0 squares.\nThe square at E3 can not go to E4: the clue 0→ at D4 already sees 0 squares.\nThe square at E3 can not go to E5: the clue 0↓ at E4 already sees 0 squares.\nThe square at E3 can not go to D3: the clue 2↑ at E5 needs a square on every cell that is left, and only this square can reach E3.\nThe square at E1 can not go to D1, C1, B1 or A1: the clue 2↑ at E5 needs a square on every cell that is left, and only this square can reach E1.\nThe square at C3 can not stay or go to C2, C4, C5 or D3: the clue 2← at D1 needs a square on every cell that is left, and only this square can reach C1.\nSo the square at C3 goes to C1.",
+      set: [[2,2]] },
     // 2
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[2,17]] },
-    // 3
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[3,15]] },
+    { hint: "The square at E1 can not go to C1, B1 or A1: it would cross the track of the square at C3.\nThe square at E1 can not go to E2: the clue 0→ at D2 already sees 0 squares.\nThe square at E3 can not go to E2: the clue 0→ at D2 already sees 0 squares.\nThe square at E3 can not go to E4: the clue 0→ at D4 already sees 0 squares.\nThe square at E3 can not go to E5: the clue 0↓ at E4 already sees 0 squares.\nThe square at E3 can not go to D3: the clue 2↑ at E5 needs a square on every cell that is left, and only this square can reach E3.\nThe square at E1 can not go to D1: the clue 2↑ at E5 needs a square on every cell that is left, and only this square can reach E1.\nThe square at B3 can not stay or go to B2, B4, B5 or A3: the clue 2← at D1 needs a square on every cell that is left, and only this square can reach B1.\nSo the square at B3 goes to B1.",
+      set: [[0,1]] },
   ],
 });
 

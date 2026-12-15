@@ -9,14 +9,11 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('satogaeri', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic2F0b2dhZXJpIiwiZCI6eyJyIjo0LCJjIjo0LCJwIjpbWzE0LDMsMF0sWzMsMCwwXSxbMSwzLDBdXSwieCI6IjAyMDIwMDAxMDIwMjAwMDEwMjAyMDIwMTAyMDIwMjAxIn19',
+  id: 'eyJ2IjoxLCJnIjoic2F0b2dhZXJpIiwiZCI6eyJyIjo0LCJjIjo0LCJwIjpbWzMsMCwwXSxbMSwwLDBdLFsxMiwzLDBdXSwieCI6IjAxMDEwMTAwMDEwMTAwMDAwMTAwMDAwMDAwMDAwMjAyIn19',
   steps: [
     // 1
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[0,2]] },
-    // 2
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[2,13]] },
+    { hint: "The circle at A4 can not go to A1: the circle at B1 ends in the room at A1, and a room holds one circle.\nSo the circle at A4 goes to D4.",
+      set: [[2,15]] },
   ],
 });
 

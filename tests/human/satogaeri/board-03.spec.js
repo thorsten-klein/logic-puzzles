@@ -9,23 +9,17 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('satogaeri', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoic2F0b2dhZXJpIiwiZCI6eyJyIjo2LCJjIjo2LCJwIjpbWzIzLDAsMF0sWzIyLDAsMF0sWzE1LDIsMF0sWzE5LDIsMF0sWzcsLTEsMF0sWzM1LDIsMF0sWzE2LDEsMF1dLCJ4IjoiMDEwMTAxMDEwNjA2MDEwMTAxMDQwNjA2MDIwMjAxMDEwNjAwMDMwMzAxMDEwMTAwMDMwMzAxMDEwMTAwMDMwMzAzMDUwNTA1In19',
+  id: 'eyJ2IjoxLCJnIjoic2F0b2dhZXJpIiwiZCI6eyJyIjo2LCJjIjo2LCJwIjpbWzgsMCwwXSxbMTIsMCwwXSxbMTAsLTEsMF0sWzE5LDIsMF0sWzI2LDEsMF0sWzksMCwwXSxbMjEsMiwwXV0sIngiOiIwMTAxMDAwMDAwMDYwMTAxMDAwNTAyMDYwMTAxMDEwNTA2MDYwMTAxMDEwNTA2MDYwNDA0MDQwNDA2MDYwNDAzMDMwNjA2MDYifX0',
   steps: [
     // 1
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[2,13]] },
-    // 2
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
+    { hint: "The circle at B4 can not go to B2: the circle at A3 ends in the room at A1, and a room holds one circle.\nSo the circle at B4 goes to B6.",
       set: [[3,31]] },
+    // 2
+    { hint: "The circle at C5 can not go to B5: it would cross the track of the circle at B4.\nThe circle at C5 can not go to C4: the circle at A3 ends in the room at A1, and a room holds one circle.\nThe circle at C5 can not go to C6: the circle at B4 ends in the room at B6, and a room holds one circle.\nSo the circle at C5 goes to D5.",
+      set: [[4,27]] },
     // 3
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[4,9]] },
-    // 4
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[5,33]] },
-    // 5
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[6,10]] },
+    { hint: "The circle at D4 can not go to D6: it would cross the track of the circle at C5.\nSo the circle at D4 goes to F4.",
+      set: [[6,23]] },
   ],
 });
 

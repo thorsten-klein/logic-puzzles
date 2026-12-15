@@ -57,6 +57,39 @@
     return p;
   }
 
+  // Hints. Units: each product (its column's top number times its row's
+  // left number), and the top and the left numbers (1 to N once each).
+  // Slots are named like the board labels: top B1.., left A2...
+  function logicStep(p, s) {
+    const { n, prod } = p;
+    const W = n + 1;
+    const name = (i) => PuzzleShell.cellName(i < n ? i + 1 : (i - n + 1) * W, W);
+    const all = Array.from({ length: n }, (_, v) => v + 1);
+    const cand = Array.from({ length: 2 * n }, (_, i) => (s[i] ? [s[i]] : all.slice()));
+    const units = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const x = prod[r * n + c];
+      if (!x) continue;
+      units.push({
+        name: `the product ${x} at ${PuzzleShell.cellName((r + 1) * W + c + 1, W)}`,
+        cells: [c, n + r],
+        ok: (get) => { const a = get(c), b = get(n + r); return a && b ? a * b === x : !(a && x % a) && !(b && x % b); },
+      });
+    }
+    const once = (cells) => (get) => {
+      const seen = new Set();
+      for (const i of cells) { const v = get(i); if (!v) continue; if (seen.has(v)) return false; seen.add(v); }
+      return true;
+    };
+    const top = all.map((_, c) => c), left = all.map((_, r) => n + r);
+    units.push({ name: 'the top numbers (each once)', cells: top, ok: once(top) });
+    units.push({ name: 'the left numbers (each once)', cells: left, ok: once(left) });
+    return PuzzleShell.unitHint({
+      cand, units, name, say: String, maxWays: 50000,
+      want: (i, c) => c.length === 1 && !s[i],
+    });
+  }
+
   function hints(p, s) {
     const n = p.n;
     for (let i = 0; i < 2 * n; i++) if (s[i] && s[i] !== p.solution[i]) return [{ slot: i, v: 0, reason: 'This number is wrong.' }];
@@ -64,9 +97,12 @@
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const x = p.prod[r * n + c];
       if (!x) continue;
-      if (s[c] && !s[n + r]) return [{ slot: n + r, v: x / s[c], reason: `${x} = ${s[c]} × ${x / s[c]}, so row ${r + 1} starts with ${x / s[c]}.` }];
-      if (s[n + r] && !s[c]) return [{ slot: c, v: x / s[n + r], reason: `${x} = ${s[n + r]} × ${x / s[n + r]}, so column ${c + 1} has ${x / s[n + r]} on top.` }];
+      const name = (K) => PuzzleShell.cellName(K, n + 1);
+      if (s[c] && !s[n + r]) return [{ slot: n + r, v: x / s[c], reason: `${x} = ${s[c]} × ${x / s[c]}, so ${name((r + 1) * (n + 1))} (left of the ${x}) is ${x / s[c]}.` }];
+      if (s[n + r] && !s[c]) return [{ slot: c, v: x / s[n + r], reason: `${x} = ${s[n + r]} × ${x / s[n + r]}, so ${name(c + 1)} (above the ${x}) is ${x / s[n + r]}.` }];
     }
+    const step = logicStep(p, s);
+    if (step) return [{ slot: step.k, v: step.v, reason: step.reason }];
     const i = [...s.keys()].find((j) => !s[j]);
     return i === undefined ? [] : [{ slot: i, v: p.solution[i], reason: `No simple step is left. This number is ${p.solution[i]}.` }];
   }

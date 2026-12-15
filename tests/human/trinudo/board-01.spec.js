@@ -9,47 +9,41 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('trinudo', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoidHJpbnVkbyIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMzAwMzAwMDAwMDAxMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoidHJpbnVkbyIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMDIwMDAwMTAxMDAzMzAifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[1,2]] },
+    { hint: "A4 can only hold 3. With 1 it would join a region of the same size next to it and make it too big. For 2 there is not enough room around it.",
+      set: [[12,3]] },
     // 2
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[0,2]] },
+    { hint: "B3 can only hold 2. With 1 and 3 it would join a region of the same size next to it and make it too big.",
+      set: [[9,2]] },
     // 3
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[3,3]] },
+    { hint: "The region of 2 at B3 needs more cells, and B2 is its only way out.",
+      set: [[5,2]] },
     // 4
-    { hint: "No simple step is left. This cell belongs to a region of 1.",
-      set: [[4,1]] },
+    { hint: "A2 can only hold 3. With 1 and 2 it would join a region of the same size next to it and make it too big.",
+      set: [[4,3]] },
     // 5
-    { hint: "No simple step is left. This cell belongs to a region of 1.",
-      set: [[6,1]] },
+    { hint: "The region of 3 at A2 needs more cells, and A1 is its only way out.",
+      set: [[0,3]] },
     // 6
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[7,3]] },
+    { hint: "The region of 3 at A1 needs more cells, and B1 is its only way out.",
+      set: [[1,3]] },
     // 7
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[8,2]] },
+    { hint: "C2 can only hold 3. With 1 and 2 it would join a region of the same size next to it and make it too big.",
+      set: [[6,3]] },
     // 8
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[9,3]] },
+    { hint: "Suppose C1 is 1. Then:\nD2 is 2: The region of 2 at D1 needs more cells, and D2 is its only way out.\nNow the region of 3 at C2 can not grow to 3 cells.\nSuppose C1 is 3. Then:\nNow the region of 3 at A1 has too many cells.\nSo C1 is 2.",
+      set: [[2,2]] },
     // 9
-    { hint: "No simple step is left. This cell belongs to a region of 3.",
-      set: [[10,3]] },
+    { hint: "The region of 3 at C2 needs more cells, and D2 is its only way out.",
+      set: [[7,3]] },
     // 10
-    { hint: "No simple step is left. This cell belongs to a region of 1.",
-      set: [[11,1]] },
+    { hint: "The region of 3 at C2 needs more cells, and D3 is its only way out.",
+      set: [[11,3]] },
     // 11
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[12,2]] },
-    // 12
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[14,2]] },
-    // 13
-    { hint: "No simple step is left. This cell belongs to a region of 2.",
-      set: [[15,2]] },
+    { hint: "D4 can only hold 1. With 3 it would join a region of the same size next to it and make it too big. For 2 there is not enough room around it.",
+      set: [[15,1]] },
   ],
 });
 
