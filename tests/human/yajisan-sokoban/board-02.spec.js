@@ -1,0 +1,18 @@
+// Yajisan-Sokoban, board 02 (size 5), played like a person: with a mouse and on a phone.
+// Made by tests/human/make-boards.js. The steps are in tests/lib/human.js.
+//
+// Each step: the player taps Hint, which must show exactly this text and
+// propose exactly this change. The player makes the change by hand.
+// set: [state index, value] pairs; add / remove: whole pieces.
+
+const { boardSpec } = require('../../lib/human');
+
+boardSpec('yajisan-sokoban', 2, {
+  size: 5,
+  id: 'eyJ2IjoxLCJnIjoieWFqaXNhbi1zb2tvYmFuIiwiZCI6eyJyIjo1LCJjIjo1LCJwIjpbWzIyLC0xLDBdLFszLC0xLDBdLFsxOSwtMSwwXSxbMjAsLTEsMF1dLCJ4IjoiMCwwLDI0LDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDEyLDQsMTIsMTEsMCwwLDEzLDAsMCwwIn19',
+  steps: [
+    // 1
+    { hint: "No simple step is shown here. This piece goes to the marked place.",
+      set: [[2,4]] },
+  ],
+});

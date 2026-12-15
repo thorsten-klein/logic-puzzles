@@ -1,0 +1,96 @@
+// Bodaburokku, board 05 (size 6), played like a person: with a mouse and on a phone.
+// Made by tests/human/make-boards.js. The steps are in tests/lib/human.js.
+//
+// Each step: the player taps Hint, which must show exactly this text and
+// propose exactly this change. The player makes the change by hand.
+// set: [state index, value] pairs; add / remove: whole pieces.
+
+const { boardSpec } = require('../../lib/human');
+
+boardSpec('bodaburokku', 5, {
+  size: 6,
+  id: 'eyJ2IjoxLCJnIjoiYm9kYWJ1cm9ra3UiLCJkIjp7Im4iOjYsIm0iOiIwLDAsMCwwLDcsMCwwLDYsMCw0LDAsMCwwLDAsNywwLDAsMCw1LDAsMCwwLDAsMCwwLDAsMCwwLDEsMiwwLDAsMCwzLDAsMCIsImQiOiIwMTAwMTAwMDAwMDAwMDAwMTAwMDExMDAwMDEwMTAwMDAxMDAwMDEwMTEwMTAwMDAwIn19',
+  steps: [
+    // 1
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[0,1]] },
+    // 2
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[3,1]] },
+    // 3
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[6,1]] },
+    // 4
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[13,1]] },
+    // 5
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[16,1]] },
+    // 6
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[17,1]] },
+    // 7
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[18,1]] },
+    // 8
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[21,1]] },
+    // 9
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[23,1]] },
+    // 10
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[24,1]] },
+    // 11
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[27,1]] },
+    // 12
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[29,1]] },
+    // 13
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[30,1]] },
+    // 14
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[31,1]] },
+    // 15
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[33,1]] },
+    // 16
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[34,1]] },
+    // 17
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[40,1]] },
+    // 18
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[41,1]] },
+    // 19
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[42,1]] },
+    // 20
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[47,1]] },
+    // 21
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[48,1]] },
+    // 22
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[49,1]] },
+    // 23
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[51,1]] },
+    // 24
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[52,1]] },
+    // 25
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[53,1]] },
+    // 26
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[54,1]] },
+    // 27
+    { hint: "No one-step deduction is left; this needs a longer chain. A wall goes here.",
+      set: [[55,1]] },
+  ],
+});

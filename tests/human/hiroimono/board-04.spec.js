@@ -1,0 +1,48 @@
+// Hiroimono, board 04 (size 7), played like a person: with a mouse and on a phone.
+// Made by tests/human/make-boards.js. The steps are in tests/lib/human.js.
+//
+// Each step: the player taps Hint, which must show exactly this text and
+// propose exactly this change. The player makes the change by hand.
+// set: [state index, value] pairs; add / remove: whole pieces.
+
+const { boardSpec } = require('../../lib/human');
+
+boardSpec('hiroimono', 4, {
+  size: 7,
+  id: 'eyJ2IjoxLCJnIjoiaGlyb2ltb25vIiwiZCI6eyJuIjo3LCJzIjoiMDExMTAwMTAwMDAwMDAwMDAwMDAwMTAwMDAwMTAwMDAwMDAwMDAxMDExMDAwMTAwMSJ9fQ',
+  steps: [
+    // 1
+    { hint: "No simple step is left. The trip starts at this stone.",
+      set: [[21,1]] },
+    // 2
+    { hint: "No simple step is left. Stone 2 comes next.",
+      set: [[27,2]] },
+    // 3
+    { hint: "No simple step is left. Stone 3 comes next.",
+      set: [[41,3]] },
+    // 4
+    { hint: "No simple step is left. Stone 4 comes next.",
+      set: [[40,4]] },
+    // 5
+    { hint: "No simple step is left. Stone 5 comes next.",
+      set: [[38,5]] },
+    // 6
+    { hint: "No simple step is left. Stone 6 comes next.",
+      set: [[45,6]] },
+    // 7
+    { hint: "No simple step is left. Stone 7 comes next.",
+      set: [[48,7]] },
+    // 8
+    { hint: "No simple step is left. Stone 8 comes next.",
+      set: [[6,8]] },
+    // 9
+    { hint: "No simple step is left. Stone 9 comes next.",
+      set: [[3,9]] },
+    // 10
+    { hint: "No simple step is left. Stone 10 comes next.",
+      set: [[2,10]] },
+    // 11
+    { hint: "No simple step is left. Stone 11 comes next.",
+      set: [[1,11]] },
+  ],
+});

@@ -1,0 +1,36 @@
+// Shirokuro, board 01 (size 5), played like a person: with a mouse and on a phone.
+// Made by tests/human/make-boards.js. The steps are in tests/lib/human.js.
+//
+// Each step: the player taps Hint, which must show exactly this text and
+// propose exactly this change. The player makes the change by hand.
+// set: [state index, value] pairs; add / remove: whole pieces.
+
+const { boardSpec } = require('../../lib/human');
+
+boardSpec('shirokuro', 1, {
+  size: 5,
+  id: 'eyJ2IjoxLCJnIjoic2hpcm9rdXJvIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMjEwMjEwMDEwMDIyMjAwMDEwMTAxMTIwMiJ9fQ',
+  steps: [
+    // 1
+    { hint: "This circle can only be joined one way.",
+      set: [[0,1]] },
+    // 2
+    { hint: "This circle can only be joined one way.",
+      set: [[8,1]] },
+    // 3
+    { hint: "This circle can only be joined one way.",
+      set: [[4,1]] },
+    // 4
+    { hint: "This circle can only be joined one way.",
+      set: [[5,1]] },
+    // 5
+    { hint: "This circle can only be joined one way.",
+      set: [[6,1]] },
+    // 6
+    { hint: "This circle can only be joined one way.",
+      set: [[7,1]] },
+    // 7
+    { hint: "This circle can only be joined one way.",
+      set: [[9,1]] },
+  ],
+});

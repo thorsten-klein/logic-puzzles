@@ -27,6 +27,8 @@
     size: { min: 4, max: 8, def: 6 },
     solvedText: 'Good neighbours all around — nicely done.',
     maxSize: () => 2,
+    // Hints check all dominoes around a domino at once (counts).
+    hoodCap: 400,
     skip: (p, k) => !p.clues[k],
     candidates: (p, k) => [k % p.C < p.C - 1 ? [k, k + 1] : null, k + p.C < p.R * p.C ? [k, k + p.C] : null].filter(Boolean),
     // Prune: no full 2×2 square; each numbered domino's count must stay
@@ -42,16 +44,26 @@
       }
       const doms = new Map();
       id.forEach((g, k) => { if (g >= 0) { if (!doms.has(g)) { doms.set(g, []); } doms.get(g).push(k); } });
+      // Count of a placed domino when it is known: its number, or the
+      // dominoes around it when no open cell is left there.
+      const known = new Map(), near = new Map();
       for (const [g, dc] of doms) {
         const num = dc.map((x) => p.clues[x]).find(Boolean);
-        if (!num) continue;
         const sure = new Set();
         let open = 0;
         for (const x of dc) for (const j of Parts.nbs(R, C, x)) {
           if (id[j] >= 0 && id[j] !== g) sure.add(id[j]);
           else if (id[j] === -1) open++;
         }
-        if (sure.size > num - 1 || sure.size + open < num - 1) return false;
+        if (num && (sure.size > num - 1 || sure.size + open < num - 1)) return false;
+        near.set(g, sure);
+        if (num) known.set(g, num - 1);
+        else if (!open) known.set(g, sure.size);
+      }
+      // Dominoes with the same count never touch.
+      for (const [g, sure] of near) {
+        if (!known.has(g)) continue;
+        for (const h of sure) if (known.get(h) === known.get(g)) return false;
       }
       return true;
     },

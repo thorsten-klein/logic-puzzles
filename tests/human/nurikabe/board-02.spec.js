@@ -1,0 +1,75 @@
+// Nurikabe, board 02 (size 6), played like a person: with a mouse and on a phone.
+// Made by tests/human/make-boards.js. The steps are in tests/lib/human.js.
+//
+// Each step: the player taps Hint, which must show exactly this text and
+// propose exactly this change. The player makes the change by hand.
+// set: [state index, value] pairs; add / remove: whole pieces.
+
+const { boardSpec } = require('../../lib/human');
+
+boardSpec('nurikabe', 2, {
+  size: 6,
+  id: 'eyJ2IjoxLCJnIjoibnVyaWthYmUiLCJkIjp7Im4iOjYsImciOiIzMDAwMDAwMDAxMDIwMDAwMDA2MDAyMDIwMDAwMDAwMDAxMDAifX0',
+  steps: [
+    // 1
+    { hint: "This island of 1 is complete. The cells around it are sea.",
+      set: [[3,1],[15,1],[8,1],[10,1]] },
+    // 2
+    { hint: "This island of 1 is complete. The cells around it are sea.",
+      set: [[27,1],[32,1],[34,1]] },
+    // 3
+    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
+      set: [[17,1]] },
+    // 4
+    { hint: "This island of 2 needs more cells, and this is its only way out.",
+      set: [[5,2]] },
+    // 5
+    { hint: "This island of 2 is complete. The cells around it are sea.",
+      set: [[4,1]] },
+    // 6
+    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
+      set: [[16,1]] },
+    // 7
+    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
+      set: [[22,1]] },
+    // 8
+    { hint: "This island of 2 needs more cells, and this is its only way out.",
+      set: [[20,2]] },
+    // 9
+    { hint: "This island of 2 is complete. The cells around it are sea.",
+      set: [[14,1],[26,1],[19,1]] },
+    // 10
+    { hint: "This island of 2 needs more cells, and this is its only way out.",
+      set: [[29,2]] },
+    // 11
+    { hint: "This island of 2 is complete. The cells around it are sea.",
+      set: [[35,1],[28,1]] },
+    // 12
+    { hint: "Suppose A5 is a sea cell.\nThen A3 is an island cell, since this island of 6 needs more cells, and this is its only way out.\nThen A2 is a sea cell, since this cell touches two numbered islands. It must be sea to keep them apart.\nThen B1 is an island cell, since this island of 3 needs more cells, and this is its only way out.\nThen B3 and B2 are island cells, since this island of 6 needs more cells, and this is its only way out.\nNow a rule is broken.\nThat is not possible, so A5 must be an island cell.",
+      set: [[24,2]] },
+    // 13
+    { hint: "Suppose A6 is a sea cell.\nThen B6 is a sea cell, since this part of the sea must connect to the rest, and this is its only way out.\nThen B5 is an island cell, since the sea may not fill a 2×2 block. The last cell must be island.\nThen A3 is an island cell, since this island of 6 needs more cells, and this is its only way out.\nThen B3 is a sea cell, since this part of the sea must connect to the rest, and this is its only way out.\nThen B2 is an island cell, since the sea may not fill a 2×2 block. The last cell must be island.\nThen A2 is an island cell, since this island of 6 needs more cells, and this is its only way out.\nNow a rule is broken.\nThat is not possible, so A6 must be an island cell.",
+      set: [[30,2]] },
+    // 14
+    { hint: "Suppose B6 is a sea cell.\nThen B5 is an island cell, since the sea may not fill a 2×2 block. The last cell must be island.\nThen A3 is an island cell, since this island of 6 needs more cells, and this is its only way out.\nThen B3 is a sea cell, since this part of the sea must connect to the rest, and this is its only way out.\nThen B2 is an island cell, since the sea may not fill a 2×2 block. The last cell must be island.\nThen A2 is an island cell, since this island of 6 needs more cells, and this is its only way out.\nNow a rule is broken.\nThat is not possible, so B6 must be an island cell.",
+      set: [[31,2]] },
+    // 15
+    { hint: "Suppose A3 is a sea cell.\nThen B5 is an island cell, since this island of 6 needs more cells, and this is its only way out.\nNow a rule is broken.\nThat is not possible, so A3 must be an island cell.",
+      set: [[12,2]] },
+    // 16
+    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
+      set: [[6,1]] },
+    // 17
+    { hint: "This island of 3 needs more cells, and this is its only way out.",
+      set: [[1,2]] },
+    // 18
+    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
+      set: [[7,1]] },
+    // 19
+    { hint: "The sea may not fill a 2×2 block. The last cell must be island.",
+      set: [[13,2]] },
+    // 20
+    { hint: "This island of 6 is complete. The cells around it are sea.",
+      set: [[25,1]] },
+  ],
+});
