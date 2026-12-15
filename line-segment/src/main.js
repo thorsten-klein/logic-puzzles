@@ -91,88 +91,96 @@
   }
 
   // --- Hints: which segments can still cover each cell ---------------
-  const WAY = ['', 'across', 'down', 'diagonal (\\)', 'diagonal (/)'];
+  const WAY = ['', 'across', 'down', String.raw`diagonal (\)`, 'diagonal (/)'];
+
+  // The cells of a segment from (r, c) in direction d, or null when it
+  // leaves the board.
+  function segCells(n, r, c, d, len) {
+    const cells = [];
+    for (let i = 0; i < len; i++) {
+      const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
+      if (a < 0 || b < 0 || a >= n || b >= n) return null;
+      cells.push(a * n + b);
+    }
+    return cells;
+  }
+
   function segments(p, state) {
     const { n, clue } = p;
     const out = [];
     for (let k = 0; k < n * n; k++) {
-      const r = Math.floor(k / n), c = k % n;
       for (let d = 1; d <= 4; d++) for (const len of [3, 4]) {
-        const cells = [];
-        for (let i = 0; i < len; i++) {
-          const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
-          if (a < 0 || b < 0 || a >= n || b >= n) break;
-          cells.push(a * n + b);
-        }
-        if (cells.length !== len) continue;
+        const cells = segCells(n, Math.floor(k / n), k % n, d, len);
         const fits = (x) => (state[x] ? state[x] === d : !clue[x] || clue[x] === d || (clue[x] === 3 && d === 4));
-        if (cells.every(fits)) out.push({ d, cells });
+        if (cells?.every(fits)) out.push({ d, cells });
       }
     }
     return out;
   }
 
+  // Rule: a cell that only one segment can cover takes it; segments
+  // that overlap it go. Returns { segs, bad }: bad is a reason when a
+  // cell has none left.
+  function settleSegs(ctx, segs, log, stop) {
+    const fixed = new Set();
+    for (let again = true; again;) {
+      again = false;
+      for (let k = 0; k < ctx.N; k++) {
+        const cover = segs.filter((g) => g.cells.includes(k));
+        if (!cover.length) return { segs, bad: `Now no segment can cover ${ctx.name(k)}.` };
+        if (cover.length !== 1 || fixed.has(cover[0])) continue;
+        const g = cover[0];
+        fixed.add(g);
+        const gone = segs.filter((h) => h !== g && h.cells.some((x) => g.cells.includes(x)));
+        if (!gone.length) continue;
+        segs = segs.filter((h) => !gone.includes(h));
+        log.push({ cells: g.cells, text: `Only one segment can cover ${ctx.name(k)}: ${ctx.segName(g)}, ${WAY[g.d]}.` });
+        again = true;
+        if (stop(segs)) return { segs, bad: '' };
+      }
+    }
+    return { segs, bad: '' };
+  }
+
+  // Suppose a segment is there: if a cell then has no cover, it is not.
+  // Returns that segment (and logs why), or null.
+  function trySeg(ctx, segs, log) {
+    for (const g of segs) {
+      const rest = segs.filter((h) => h === g || !h.cells.some((x) => g.cells.includes(x)));
+      const lines = [];
+      const t = settleSegs(ctx, rest, lines, () => false);
+      if (!t.bad) continue;
+      const shown = lines.map((e) => e.text);
+      if (shown.length > 5) shown.splice(0, shown.length - 5, `(${shown.length - 5} steps before)`);
+      log.push({ cells: g.cells, tried: true, text: [`Suppose ${ctx.segName(g)} is one segment, ${WAY[g.d]}. Then:`, ...shown, t.bad, 'So it is not.'].join('\n') });
+      return g;
+    }
+    return null;
+  }
+
   function logicStep(p, state) {
     const { n } = p;
     const N = n * n, name = (k) => PuzzleShell.cellName(k, n);
-    const segName = (g) => `${name(g.cells[0])}–${name(g.cells.at(-1))}`;
+    const ctx = { N, name, segName: (g) => `${name(g.cells[0])}–${name(g.cells.at(-1))}` };
     // Directions still open per cell; a step is a cell with one left.
     const dirs = (segs, k) => [...new Set(segs.filter((g) => g.cells.includes(k)).map((g) => g.d))];
-    const want = (segs) => { for (let k = 0; k < N; k++) if (!state[k]) { const d = dirs(segs, k); if (d.length === 1) return k; } return -1; };
-    // Rule: a cell that only one segment can cover takes it; segments
-    // that overlap it go. Returns a reason if a cell has none left.
-    const settle = (segs, log, stop) => {
-      const fixed = new Set();
-      for (let again = true; again;) {
-        again = false;
-        for (let k = 0; k < N; k++) {
-          const cover = segs.filter((g) => g.cells.includes(k));
-          if (!cover.length) return { segs, bad: `Now no segment can cover ${name(k)}.` };
-          if (cover.length !== 1 || fixed.has(cover[0])) continue;
-          const g = cover[0];
-          fixed.add(g);
-          const gone = segs.filter((h) => h !== g && h.cells.some((x) => g.cells.includes(x)));
-          if (!gone.length) continue;
-          segs = segs.filter((h) => !gone.includes(h));
-          log.push({ cells: g.cells, text: `Only one segment can cover ${name(k)}: ${segName(g)}, ${WAY[g.d]}.` });
-          again = true;
-          if (stop(segs)) return { segs, bad: '' };
-        }
-      }
-      return { segs, bad: '' };
-    };
-    let segs = segments(p, state);
+    const want = (segs) => [...new Array(N).keys()].find((k) => !state[k] && dirs(segs, k).length === 1) ?? -1;
+    const stop = (x) => want(x) >= 0;
     const log = [];
-    let r = settle(segs, log, (x) => want(x) >= 0);
-    if (r.bad) return null;
-    segs = r.segs;
-    // Suppose a segment is there: if a cell then has no cover, it is not.
-    for (let round = 0; round < 60 && want(segs) < 0; round++) {
-      let hit = null;
-      for (const g of segs) {
-        const rest = segs.filter((h) => h === g || !h.cells.some((x) => g.cells.includes(x)));
-        const lines = [];
-        const t = settle(rest, lines, () => false);
-        if (!t.bad) continue;
-        const chain = lines.map((e) => e.text);
-        const shown = chain.length > 5 ? [`(${chain.length - 5} steps before)`, ...chain.slice(-5)] : chain;
-        log.push({ cells: g.cells, text: [`Suppose ${segName(g)} is one segment, ${WAY[g.d]}. Then:`, ...shown, t.bad, 'So it is not.'].join('\n') });
-        hit = g;
-        break;
-      }
+    let r = settleSegs(ctx, segments(p, state), log, stop);
+    for (let round = 0; round < 60 && !r.bad && want(r.segs) < 0; round++) {
+      const hit = trySeg(ctx, r.segs, log);
       if (!hit) return null;
-      segs = segs.filter((h) => h !== hit);
-      r = settle(segs, log, (x) => want(x) >= 0);
-      if (r.bad) return null;
-      segs = r.segs;
+      r = settleSegs(ctx, r.segs.filter((h) => h !== hit), log, stop);
     }
-    const k = want(segs);
+    if (r.bad) return null;
+    const k = want(r.segs);
     if (k < 0) return null;
-    const d = dirs(segs, k)[0];
-    // Keep the lines about segments that touch this cell's segments.
-    const near = new Set(segs.filter((g) => g.cells.includes(k)).flatMap((g) => g.cells));
-    let lines = log.filter((e) => e.cells.some((x) => near.has(x))).map((e) => e.text);
-    if (lines.length > 8) lines = [`(${lines.length - 8} steps before)`, ...lines.slice(-8)];
+    const d = dirs(r.segs, k)[0];
+    // Short: the tries it needs, then why the cell is settled.
+    const lines = log.filter((e) => e.tried).slice(-3).map((e) => e.text);
+    const last = log.at(-1);
+    if (last && !last.tried) lines.push(last.text);
     lines.push(`${lines.length ? 'So every' : 'Every'} segment that can still cover ${name(k)} runs ${WAY[d]}.`);
     return { k, v: d, reason: lines.join('\n') };
   }

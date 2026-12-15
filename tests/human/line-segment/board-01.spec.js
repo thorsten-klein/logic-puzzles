@@ -18,13 +18,13 @@ const board = boardSpec('line-segment', 1, {
     { hint: "Only one segment can cover D1: D1–D3, down.\nSo every segment that can still cover D2 runs down.",
       set: [[7,2]] },
     // 3
-    { hint: "Every segment that can still cover A3 runs across.",
+    { hint: "Only one segment can cover D1: D1–D3, down.\nSo every segment that can still cover A3 runs across.",
       set: [[8,1]] },
     // 4
     { hint: "Only one segment can cover D1: D1–D3, down.\nSo every segment that can still cover D3 runs down.",
       set: [[11,2]] },
     // 5
-    { hint: "Every segment that can still cover A1 runs across.",
+    { hint: "Only one segment can cover A3: A3–C3, across.\nSo every segment that can still cover A1 runs across.",
       set: [[0,1]] },
     // 6
     { hint: "Only one segment can cover A1: A1–C1, across.\nSo every segment that can still cover B1 runs across.",
@@ -33,7 +33,7 @@ const board = boardSpec('line-segment', 1, {
     { hint: "Only one segment can cover A1: A1–C1, across.\nSo every segment that can still cover C1 runs across.",
       set: [[2,1]] },
     // 8
-    { hint: "Every segment that can still cover A2 runs across.",
+    { hint: "Only one segment can cover A3: A3–C3, across.\nSo every segment that can still cover A2 runs across.",
       set: [[4,1]] },
     // 9
     { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover B2 runs across.",

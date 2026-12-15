@@ -108,9 +108,9 @@
     const ways = [from - n, from + n, from - 1, from + 1]
       .filter((j) => j >= 0 && j < n * n && open(n, walls, from, j) && j !== path[i - 2]);
     const where = from === 0 ? 'the start' : 'the end of your path';
-    const reason = ways.length === 1
-      ? `From ${where} there is only one way on.`
-      : `From ${where} the way splits. ${ways.length === 2 ? 'The other branch ends' : 'The other branches end'} in dead ends, so the path goes this way.`;
+    const others = ways.length === 2 ? 'The other branch ends' : 'The other branches end';
+    let reason = `From ${where} the way splits. ${others} in dead ends, so the path goes this way.`;
+    if (ways.length === 1) reason = `From ${where} there is only one way on.`;
     return [{ k, v: 1, reason }];
   }
 

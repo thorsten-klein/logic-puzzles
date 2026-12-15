@@ -21,7 +21,7 @@ const board = boardSpec('satogaeri', 4, {
     { hint: "The circle at C6 can not go to F6: the circle at F2 ends in the room at E3, and a room holds one circle.\nSo the circle at C6 goes to C3.",
       set: [[2,16]] },
     // 4
-    { hint: "The circle at E2 can not go to D2: the circle at C6 ends in the room at D2, and a room holds one circle.\nThe circle at E2 can not go to E3: the circle at F2 ends in the room at E3, and a room holds one circle.\nSo the circle at E2 goes to E1.",
+    { hint: "The circle at E2 can not go to E3: the circle at F2 ends in the room at E3, and a room holds one circle.\nSo the circle at E2 goes to E1.",
       set: [[7,4]] },
   ],
 });

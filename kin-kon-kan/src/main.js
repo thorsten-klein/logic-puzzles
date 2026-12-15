@@ -202,7 +202,26 @@
   // Hints: each room is a unit with one mirror. Beams are traced as far
   // as the cells are known: a beam that ends at the wrong spot, or that
   // bounces too often, breaks the rules. In the hint search 3 = no mirror.
-  const SAY = ['', 'a / mirror', 'a \\ mirror', 'empty'];
+  const SAY = ['', 'a / mirror', String.raw`a \ mirror`, 'empty'];
+
+  // Walks the beam sent in at spot i as far as the cells are known
+  // (mir: 1 = /, 2 = \, else none). Returns the spot it leaves at (or
+  // -1 when it runs into an unknown cell) and its bounces.
+  function walkBeam(n, i, mir, known) {
+    let [r, c, dr, dc] = entry(n, i);
+    let b = 0;
+    for (;;) {
+      if (r < 0) return { out: c, b };
+      if (r >= n) return { out: n + c, b };
+      if (c < 0) return { out: 2 * n + r, b };
+      if (c >= n) return { out: 3 * n + r, b };
+      const k = r * n + c;
+      if (!known(k)) return { out: -1, b };
+      if (mir[k] === 1) { [dr, dc] = [-dc, -dr]; b++; } else if (mir[k] === 2) { [dr, dc] = [dc, dr]; b++; }
+      r += dr; c += dc;
+    }
+  }
+
   function logicStep(p, state) {
     const { n, rooms, clues, partner } = p;
     const N = n * n;
@@ -212,19 +231,7 @@
       const known = (k) => get(k) > 0;
       for (let i = 0; i < 4 * n; i++) {
         if (!clues[i] || partner[i] < i) continue;
-        // Walk as far as known; count bounces on the way.
-        let [r, c, dr, dc] = entry(n, i);
-        let b = 0, out = -1;
-        for (;;) {
-          if (r < 0) { out = c; break; }
-          if (r >= n) { out = n + c; break; }
-          if (c < 0) { out = 2 * n + r; break; }
-          if (c >= n) { out = 3 * n + r; break; }
-          const k = r * n + c;
-          if (!known(k)) break;
-          if (mir[k] === 1) { [dr, dc] = [-dc, -dr]; b++; } else if (mir[k] === 2) { [dr, dc] = [dc, dr]; b++; }
-          r += dr; c += dc;
-        }
+        const { out, b } = walkBeam(n, i, mir, known);
         if (b > clues[i][1]) return false;
         if (out >= 0 && (out !== partner[i] || b !== clues[i][1])) return false;
       }

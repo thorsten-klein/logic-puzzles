@@ -18,7 +18,7 @@ const board = boardSpec('satogaeri', 2, {
     { hint: "The circle at B5 can not go to A5: it is the only circle that can reach the room at B4.\nSo the circle at B5 goes to C5.",
       set: [[1,22]] },
     // 3
-    { hint: "The circle at C3 can not go to C4: it would cross the track of the circle at B4.\nThe circle at C3 can not go to C2: it is the only circle that can reach the room at D1.\nSo the circle at C3 goes to D3.",
+    { hint: "The circle at C3 can not go to C2: it is the only circle that can reach the room at D1.\nSo the circle at C3 goes to D3.",
       set: [[2,13]] },
   ],
 });

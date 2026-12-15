@@ -218,8 +218,23 @@
     for (let e = 0; e < state.length; e++) {
       if (state[e] === LINE && p.edges[e] !== LINE) return [{ edges: [e], v: CROSS, reason: 'No line goes here.' }];
     }
-    // A deduction: line options (pairs) from what is drawn. An option is
-    // in when all its edges are drawn, out when one is crossed.
+    const step = deducedLine(p, state);
+    if (step) return [step];
+    // Next: a whole line of the answer that is not drawn yet.
+    for (let j = 0; j < p.pairs.length; j++) {
+      if (!p.solution[j]) continue;
+      const one = edgesOf(p, Int8Array.from(p.solution, (v, i) => (i === j ? 1 : 0)));
+      const missing = [...one.keys()].filter((e) => one[e] === LINE && state[e] !== LINE);
+      if (missing.length) return [{ edges: missing, v: LINE, reason: 'No simple step is left. This line from circle to circle belongs to the answer.' }];
+    }
+    return [];
+  }
+
+  // A deduction: line options (pairs) from what is drawn. An option is
+  // in when all its edges are drawn, out when one is crossed. Returns a
+  // hint for the first new line, or null.
+  function deducedLine(p, state) {
+    const { LINE, CROSS } = Loop;
     const opt = p.pairs.map((_, j) => edgesOf(p, Int8Array.from(p.pairs, (q, i) => (i === j ? 1 : 0))));
     const lo = Int8Array.from(opt, (one) => (one.every((v, e) => v !== LINE || state[e] === LINE) ? 1 : 0));
     const hi = Int8Array.from(opt, (one, j) => (lo[j] || !one.some((v, e) => v === LINE && state[e] === CROSS) ? 1 : 0));
@@ -232,16 +247,9 @@
     if (first) {
       const j = first.pairs.find((i) => lo[i] > lo0[i]);
       const missing = [...opt[j].keys()].filter((e) => opt[j][e] === LINE && state[e] !== LINE);
-      if (missing.length) return [{ edges: missing, v: LINE, reason: first.reason }];
+      if (missing.length) return { edges: missing, v: LINE, reason: first.reason };
     }
-    // Next: a whole line of the answer that is not drawn yet.
-    for (let j = 0; j < p.pairs.length; j++) {
-      if (!p.solution[j]) continue;
-      const one = edgesOf(p, Int8Array.from(p.solution, (v, i) => (i === j ? 1 : 0)));
-      const missing = [...one.keys()].filter((e) => one[e] === LINE && state[e] !== LINE);
-      if (missing.length) return [{ edges: missing, v: LINE, reason: 'No simple step is left. This line from circle to circle belongs to the answer.' }];
-    }
-    return [];
+    return null;
   }
 
   PuzzleShell.start({

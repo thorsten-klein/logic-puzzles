@@ -77,13 +77,14 @@
       });
     }
     const once = (cells) => (get) => {
-      const seen = new Set();
-      for (const i of cells) { const v = get(i); if (!v) continue; if (seen.has(v)) return false; seen.add(v); }
-      return true;
+      const vs = cells.map(get).filter(Boolean);
+      return new Set(vs).size === vs.length;
     };
     const top = all.map((_, c) => c), left = all.map((_, r) => n + r);
-    units.push({ name: 'the top numbers (each once)', cells: top, ok: once(top) });
-    units.push({ name: 'the left numbers (each once)', cells: left, ok: once(left) });
+    units.push(
+      { name: 'the top numbers (each once)', cells: top, ok: once(top) },
+      { name: 'the left numbers (each once)', cells: left, ok: once(left) },
+    );
     return PuzzleShell.unitHint({
       cand, units, name, say: String, maxWays: 50000,
       want: (i, c) => c.length === 1 && !s[i],

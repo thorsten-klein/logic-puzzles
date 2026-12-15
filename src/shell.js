@@ -267,29 +267,31 @@ const PuzzleShell = (() => {
   // the hints can not solve by deduction alone, while time is left (else
   // the board with the fewest reveals is kept). Used by start(), and by
   // the tests that load a game's cfg without a page.
+  // Makes boards until one has no reveal step (or time runs out); keeps
+  // the one with the fewest. Boards solved at the start are skipped.
+  function fewestReveals(cfg, raw, n, opts) {
+    const until = Date.now() + (cfg.logicTime ?? 3000);
+    let best = null, fewest = Infinity;
+    const safe = (f) => { try { return f(); } catch { return null; } };
+    for (let i = 0; i < 20; i++) {
+      const p = raw(n, opts);
+      if (!p) return best;
+      if (safe(() => cfg.check(p, cfg.newState(p)))) continue;
+      const r = safe(() => revealsOf(cfg, p, until));
+      if (!r?.reveals) return p;
+      // Mostly reveals: this game's hints can not do it, trying again
+      // will not help.
+      if (2 * r.reveals > r.steps) return best || p;
+      if (r.reveals < fewest) { best = p; fewest = r.reveals; }
+      if (Date.now() > until) break;
+    }
+    return best;
+  }
+
   function prepare(cfg) {
     if (cfg.generate.prepared) return cfg;
     const raw = cfg.generate;
-    cfg.generate = (n, opts) => {
-      const until = Date.now() + (cfg.logicTime ?? 3000);
-      let best = null, fewest = Infinity;
-      for (let i = 0; i < 20; i++) {
-        const p = raw(n, opts);
-        if (!p) return best;
-        let done = false;
-        try { done = !!cfg.check(p, cfg.newState(p)); } catch { /* keep the board */ }
-        if (done) continue;
-        let r = null;
-        try { r = revealsOf(cfg, p, until); } catch { /* keep the board */ }
-        if (!r || !r.reveals) return p;
-        // Mostly reveals: this game's hints can not do it, trying again
-        // will not help.
-        if (2 * r.reveals > r.steps) return best || p;
-        if (r.reveals < fewest) { best = p; fewest = r.reveals; }
-        if (Date.now() > until) break;
-      }
-      return best;
-    };
+    cfg.generate = (n, opts) => fewestReveals(cfg, raw, n, opts);
     cfg.generate.prepared = true;
     return cfg;
   }
@@ -1803,85 +1805,116 @@ const PuzzleShell = (() => {
   //    maxWays (per unit, default 20000), ms (time limit, default 2000).
   // Returns { k, v, reason } or null.
   function unitHint(o) {
-    const or = (vs) => { const t = vs.map(o.say); return t.length > 1 ? `${t.slice(0, -1).join(', ')} or ${t.at(-1)}` : t[0]; };
     const until = Date.now() + (o.ms || 2000);
     const cand = o.cand.map((c) => c.slice());
     const found = () => cand.findIndex((c, k) => o.want(k, c));
-    // Narrows the candidates of one unit. Returns false if no way works.
-    const narrow = (cand, unit, log) => {
-      const { cells } = unit;
-      const at = new Map(cells.map((k, i) => [k, i]));
-      const val = new Array(cells.length).fill(0);
-      const get = (k) => (at.has(k) ? val[at.get(k)] : cand[k].length === 1 ? cand[k][0] : 0);
-      const seen = cells.map(() => new Set());
-      let nodes = 0, any = false;
-      const rec = (i) => {
-        if (++nodes > (o.maxWays || 20000)) return;
-        if (i === cells.length) {
-          if (!unit.ok(get, true)) return;
-          any = true;
-          val.forEach((v, j) => seen[j].add(v));
-          return;
-        }
-        for (const v of cand[cells[i]]) {
-          val[i] = v;
-          if (unit.ok(get, false)) rec(i + 1);
-        }
-        val[i] = 0;
-      };
-      rec(0);
-      if (nodes > (o.maxWays || 20000)) return { changed: false };
-      if (!any) return { bad: `Now ${unit.name} can not be filled by the rules.` };
-      let changed = false;
-      cells.forEach((k, j) => {
-        const out = cand[k].filter((v) => !seen[j].has(v));
-        if (!out.length) return;
-        cand[k] = cand[k].filter((v) => seen[j].has(v));
-        changed = true;
-        const left = cand[k].length === 1 ? `So ${o.name(k)} is ${o.say(cand[k][0])}` : `${o.name(k)} is ${or(cand[k])}`;
-        const Unit = unit.name.charAt(0).toUpperCase() + unit.name.slice(1);
-        log.push({ k, unit, text: `${Unit} can not follow the rules with ${or(out)} at ${o.name(k)}. ${left}.` });
-      });
-      return { changed };
-    };
-    // Narrows all units until stuck or stop() is true.
-    const settle = (cand, log, stop) => {
-      for (let again = true; again;) {
-        again = false;
-        for (const unit of o.units) {
-          const r = narrow(cand, unit, log);
-          if (r.bad) return r.bad;
-          if (r.changed) { again = true; if (stop()) return ''; }
-        }
-      }
-      return '';
-    };
     const log = [];
-    if (settle(cand, log, () => found() >= 0)) return null;
+    if (settleUnits(o, cand, log, () => found() >= 0)) return null;
     for (let round = 0; round < 10 && found() < 0; round++) {
-      let hit = false;
-      const order = [...cand.keys()].filter((k) => cand[k].length === 2).concat([...cand.keys()].filter((k) => cand[k].length === 3));
-      for (const k of order) {
-        for (const v of cand[k]) {
-          if (Date.now() > until) return null;
-          const copy = cand.map((c) => c.slice());
-          copy[k] = [v];
-          const lines = [];
-          const bad = settle(copy, lines, () => false);
-          if (!bad) continue;
-          const chain = lines.map((e) => e.text);
-          const shown = chain.length > 6 ? [`(${chain.length - 6} steps before)`, ...chain.slice(-6)] : chain;
-          cand[k] = cand[k].filter((x) => x !== v);
-          log.push({ k, text: [`Suppose ${o.name(k)} is ${o.say(v)}. Then:`, ...shown, bad, `So ${o.name(k)} is not ${o.say(v)}.`].join('\n') });
-          hit = true;
-          break;
-        }
-        if (hit) break;
-      }
-      if (!hit || settle(cand, log, () => found() >= 0)) return null;
+      if (!tryUnitCell(o, cand, log, until) || settleUnits(o, cand, log, () => found() >= 0)) return null;
     }
     const k = found();
     if (k < 0) return null;
+    return { k, v: cand[k][0], reason: unitReason(o, log, k, cand[k][0]) };
+  }
+
+  // "a, b or c" with o.say for each value.
+  const sayOr = (o, vs) => {
+    const t = vs.map(o.say);
+    return t.length > 1 ? `${t.slice(0, -1).join(', ')} or ${t.at(-1)}` : t[0];
+  };
+
+  // Every way to fill the cells of a unit by the rules: per cell, the
+  // values some way uses (seen), whether any way works, and whether the
+  // search ran over its limit (capped).
+  function unitWays(o, cand, unit) {
+    const { cells } = unit;
+    const at = new Map(cells.map((k, i) => [k, i]));
+    const val = new Array(cells.length).fill(0);
+    const get = (k) => {
+      if (at.has(k)) return val[at.get(k)];
+      return cand[k].length === 1 ? cand[k][0] : 0;
+    };
+    const seen = cells.map(() => new Set());
+    const max = o.maxWays || 20000;
+    let nodes = 0, any = false;
+    const rec = (i) => {
+      if (++nodes > max) return;
+      if (i === cells.length) {
+        if (!unit.ok(get, true)) return;
+        any = true;
+        val.forEach((v, j) => seen[j].add(v));
+        return;
+      }
+      for (const v of cand[cells[i]]) {
+        val[i] = v;
+        if (unit.ok(get, false)) rec(i + 1);
+      }
+      val[i] = 0;
+    };
+    rec(0);
+    return { seen, any, capped: nodes > max };
+  }
+
+  // Narrows the candidates of one unit: values no way uses go. Returns
+  // { changed } or { bad } when no way works.
+  function narrowUnit(o, cand, unit, log) {
+    const w = unitWays(o, cand, unit);
+    if (w.capped) return { changed: false };
+    if (!w.any) return { bad: `Now ${unit.name} can not be filled by the rules.` };
+    let changed = false;
+    const Unit = unit.name.charAt(0).toUpperCase() + unit.name.slice(1);
+    unit.cells.forEach((k, j) => {
+      const out = cand[k].filter((v) => !w.seen[j].has(v));
+      if (!out.length) return;
+      cand[k] = cand[k].filter((v) => w.seen[j].has(v));
+      changed = true;
+      const left = cand[k].length === 1 ? `So ${o.name(k)} is ${o.say(cand[k][0])}` : `${o.name(k)} is ${sayOr(o, cand[k])}`;
+      log.push({ k, unit, text: `${Unit} can not follow the rules with ${sayOr(o, out)} at ${o.name(k)}. ${left}.` });
+    });
+    return { changed };
+  }
+
+  // Narrows all units until stuck or stop() is true. Returns a reason
+  // when the board breaks, else ''.
+  function settleUnits(o, cand, log, stop) {
+    for (let again = true; again;) {
+      again = false;
+      for (const unit of o.units) {
+        const r = narrowUnit(o, cand, unit, log);
+        if (r.bad) return r.bad;
+        if (r.changed) { again = true; if (stop()) return ''; }
+      }
+    }
+    return '';
+  }
+
+  // Suppose a value in a cell with 2 or 3 left: if the units then break,
+  // the value goes (logged). False when no try fails or time is up.
+  function tryUnitCell(o, cand, log, until) {
+    const order = [2, 3].flatMap((n) => [...cand.keys()].filter((k) => cand[k].length === n));
+    for (const k of order) {
+      for (const v of cand[k]) {
+        if (Date.now() > until) return false;
+        const copy = cand.map((c) => c.slice());
+        copy[k] = [v];
+        const lines = [];
+        const bad = settleUnits(o, copy, lines, () => false);
+        if (!bad) continue;
+        const shown = lines.map((e) => e.text);
+        if (shown.length > 6) shown.splice(0, shown.length - 6, `(${shown.length - 6} steps before)`);
+        cand[k] = cand[k].filter((x) => x !== v);
+        log.push({ k, text: [`Suppose ${o.name(k)} is ${o.say(v)}. Then:`, ...shown, bad, `So ${o.name(k)} is not ${o.say(v)}.`].join('\n') });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // The hint text for cell k (value v). Short, like a person would say
+  // it: the line that settles the cell, and only the tries ("Suppose
+  // ...") before it; plain steps of one unit each are easy to see.
+  function unitReason(o, log, k, v) {
     // Lines this step rests on: back from the end, the lines about cells
     // of the units that the kept lines used.
     const want = new Set([k]);
@@ -1892,14 +1925,12 @@ const PuzzleShell = (() => {
       keep.unshift(e.text);
       if (e.unit) for (const j of e.unit.cells) want.add(j);
     }
-    // Short, like a person would say it: the line that settles the cell,
-    // and only the tries ("Suppose ...") before it; plain steps of one
-    // unit each are easy to see on the board.
     const last = keep.at(-1);
-    const tries = keep.slice(0, -1).filter((t) => t.startsWith('Suppose'));
-    const shown = [...(tries.length > 3 ? tries.slice(-3) : tries), last];
-    if (!last?.endsWith(`So ${o.name(k)} is ${o.say(cand[k][0])}.`)) shown.push(`So ${o.name(k)} is ${o.say(cand[k][0])}.`);
-    return { k, v: cand[k][0], reason: shown.join('\n') };
+    const shown = keep.slice(0, -1).filter((t) => t.startsWith('Suppose')).slice(-3);
+    shown.push(last);
+    const end = `So ${o.name(k)} is ${o.say(v)}.`;
+    if (!last?.endsWith(end)) shown.push(end);
+    return shown.filter(Boolean).join('\n');
   }
 
   return { start, prepare, plural, unitHint, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
