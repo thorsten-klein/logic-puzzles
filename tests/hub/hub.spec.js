@@ -235,3 +235,40 @@ test('main page: search, tags, sort, views, random @ui @coverage', async ({ page
   else await steps(page);
   expect(errors).toEqual([]);
 });
+
+// Dark mode: the button next to "Clear saved data" switches it. The choice
+// is kept, also for the game pages; "Clear saved data" can remove it.
+test('main page: dark mode button @ui', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto(url);
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const btn = page.locator('#theme-btn');
+  // It sits right before the clear button.
+  expect(await page.evaluate(() => document.getElementById('theme-btn').nextElementSibling.id)).toBe('clear-btn');
+  expect(await theme()).toBe('light');
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await btn.click();
+  expect(await theme()).toBe('dark');
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  await expect(btn).toHaveAttribute('title', 'Light mode');
+  // The page is dark; a game board stays light.
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await bg()).toBe('rgb(22, 24, 28)');
+  await page.reload();
+  expect(await theme()).toBe('dark');
+  // A game page has the button too, before the fullscreen button.
+  await page.goto(url.replace('index.html', 'nurikabe/index.html'));
+  expect(await theme()).toBe('dark');
+  expect(await page.evaluate(() => document.getElementById('theme-btn').nextElementSibling.id)).toBe('btn-topbar-fullscreen');
+  await page.click('#theme-btn');
+  expect(await theme()).toBe('light');
+  await page.click('#theme-btn');
+  await page.goto(url);
+  await btn.click();
+  expect(await theme()).toBe('light');
+  // Without a saved choice, the system setting counts.
+  await page.evaluate(() => localStorage.removeItem('logic-puzzles:theme'));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  expect(await theme()).toBe('dark');
+});

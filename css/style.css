@@ -735,11 +735,17 @@ a.btn:hover {
 .game-grid.is-details { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .game-grid.is-details .game-card p { -webkit-line-clamp: 4; }
 .card-pic {
-  margin: -4px -6px 4px; border-radius: 6px; background: #f7f7f4; border: 1px solid var(--line);
+  margin: -4px -6px 4px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line);
   aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  padding: 6px;
 }
-.card-pic img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.card-pic.none img { display: none; }
+/* Example and solution, side by side, each with its title. The pictures
+   have a clear background. */
+.card-pic { gap: 10px; }
+.card-pic figure { margin: 0; flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.card-pic figcaption { font-size: 13px; font-weight: 600; color: var(--muted); }
+.card-pic img { max-width: 100%; min-height: 0; flex: 1; object-fit: contain; display: block; }
+.card-pic.none figure { display: none; }
 .card-pic.none { aspect-ratio: auto; height: 44px; }
 .card-pic.none::after { content: 'No example yet'; font-size: 13px; color: var(--muted); }
 
@@ -1292,3 +1298,52 @@ html.preview body { display: flex; align-items: center; justify-content: center;
 .modal-head + .share-section { border-top: 0; padding-top: 0; margin-top: 0; }
 /* Share popup: image buttons above the QR code. */
 .share-image { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* --- Dark mode ---
+   html[data-theme="dark"] (set by src/site.js). The page turns dark. Puzzle
+   boards stay light, like paper on a dark desk: their many colours were
+   made for a light ground, so they get the light colours back. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16181c;
+  --surface: #23262c;
+  --fg: #e6e6e6;
+  --muted: #9aa0a6;
+  --line: #3d424a;
+  --accent: #5aa2ec;
+  --accent-hover: #7db6f0;
+}
+html[data-theme="dark"] :is(button, a.btn, .stepper, .stepper button, #paste-input, .copy-btn, #game-search,
+  .view-switch, .sort-pick select, .tag-filter .chip, button.white, .cell-ref) {
+  background: var(--surface);
+  color: var(--fg);
+}
+/* Text boxes and lists (share links, search, …). Inside boards the
+   light colours come back (see below). */
+html[data-theme="dark"] :is(textarea, select, input:not([type="checkbox"]):not([type="radio"])) {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--line);
+}
+html[data-theme="dark"] :is(button.primary, a.primary) { background: var(--accent); color: #111; }
+html[data-theme="dark"] :is(button.primary:hover:not(:disabled), a.primary:hover) { background: var(--accent-hover); }
+html[data-theme="dark"] :is(.view-switch button[aria-pressed="true"], .tag-filter .chip[aria-pressed="true"],
+  #zoom-box button[aria-pressed="true"]) { background: var(--accent); color: #111; }
+html[data-theme="dark"] :is(button:hover:not(:disabled):not(.primary):not(.topbar-btn):not(.copy-btn):not(.success):not(.warning):not(.danger):not(.orange):not(.scroll-hint),
+  a.btn:hover, .stepper button:hover:not(:disabled), .modal-x:hover) { background: #31353c; }
+html[data-theme="dark"] :is(button.success, button.danger, button.orange, button.regen-btn) { color: #fff; }
+html[data-theme="dark"] :is(button.warning) { background: #f9c80e; color: #263238; }
+html[data-theme="dark"] .modal { background: rgba(0, 0, 0, 0.6); }
+/* Boards: the light colours again. */
+html[data-theme="dark"] :is(#board-wrap > *, #hint-board, #modal-board, #solution-diff, .history-preview,
+  .shape-fig, .info-example .board, .info-example svg, .info-example .pz-board) {
+  color-scheme: light;
+  --bg: #f5f5f0;
+  --surface: #fff;
+  --fg: #222;
+  --muted: #888;
+  --line: #bbb;
+  --accent: #1976d2;
+  --accent-hover: #115ca0;
+  color: var(--fg);
+}

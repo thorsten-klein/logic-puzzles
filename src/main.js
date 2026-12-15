@@ -1,6 +1,7 @@
 // Hub page: renders the game grid from GAMES (see games-data.js) and wires
 // up search, tag filter, view mode (icons, list or details) and sorting.
-// Details cards show thumbs/<slug>.webp: an example and its solution. Works fully offline /
+// Details cards show thumbs/<slug>-example.webp and -solution.webp
+// (made by tests/make-thumbs.js), each with its title above. Works fully offline /
 // from a file:// URL.
 
 (() => {
@@ -38,7 +39,11 @@
     const badgeText = isAvailable ? 'Play' : 'Coming soon';
     let pic;
     if (prefs.view !== 'details') pic = '';
-    else if (isAvailable) pic = `<div class="card-pic"><img src="thumbs/${game.slug}.webp" alt="Example of ${game.name} and its solution" loading="lazy" onerror="this.parentNode.classList.add('none')"></div>`;
+    else if (isAvailable) {
+      const part = (kind, title) => `<figure><figcaption>${title}</figcaption><img src="thumbs/${game.slug}-${kind}.webp" `
+        + `alt="${title} of ${game.name}" loading="lazy" onerror="this.closest('.card-pic').classList.add('none')"></figure>`;
+      pic = `<div class="card-pic">${part('example', 'Example')}${part('solution', 'Solution')}</div>`;
+    }
     else pic = '<div class="card-pic none"></div>';
     return `
       <a class="game-card${isAvailable ? '' : ' is-placeholder'}" href="${game.slug}/index.html">
