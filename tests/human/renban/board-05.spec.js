@@ -9,131 +9,131 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('renban', 5, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoicmVuYmFuIiwiZCI6eyJuIjo3LCJnIjoiMCwwLDAsMCwwLDAsMiwwLDAsMCwwLDAsMCw1LDAsMCwyLDAsMCwwLDAsMCwwLDAsMCw2LDAsMCwwLDAsNSw3LDAsMCwwLDAsMCwwLDAsMSwwLDAsNiwwLDAsMCwwLDAsMCIsIngiOiIwaDBqMG0wZjA0MDkwOTBlMDIwMjAyMGIwYjBiMGQwcDBjMDIwbjA3MGkwZDBkMGMwNjA2MHEwMTAzMGQwMDA2MDgwODBrMDMwYTAwMG8wODA4MGcwMzByMDAwNTA1MDUwbCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoicmVuYmFuIiwiZCI6eyJuIjo3LCJnIjoiNSwwLDEsMCwwLDAsMCwwLDMsMCwwLDAsMCw1LDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDcsNCwwLDAsMCwwLDAsMiwwLDAsMCwwLDAsMywwLDAsMCwwLDAsMCwwLDAsMCIsIngiOiIwdzBoMDAwMDBzMGEwYzBlMDgwMDAwMGcwajBjMDIwMjAyMDQwNDBrMHEwOTA5MDIwNDBwMGswbjA3MDcwcjBtMDUwZjBiMGkwdDB1MDMwNTBkMGwwbzB2MDMwMzAxMDYwNiJ9fQ',
   steps: [
     // 1
-    { hint: "Only 5 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[24,5]] },
+    { hint: "Only 3 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[3,3]] },
     // 2
-    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[28,4]] },
+    { hint: "Only 6 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[6,6]] },
     // 3
-    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[22,4]] },
+    { hint: "Row 1 has 1, 3, 5, 6. Column F has 2, 7. Together that is 1, 2, 3, 5, 6, 7, so only 4 is left.",
+      set: [[5,4]] },
     // 4
-    { hint: "Only 5 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[35,5]] },
+    { hint: "Only 6 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[19,6]] },
     // 5
-    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[40,4]] },
+    { hint: "Row 2 has 3, 5. Column F has 2, 4, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[12,1]] },
     // 6
-    { hint: "Row 2 still needs a 6. By row and column alone it could go in cells B2, C2, D2 or F2. Using its region, cells B2, C2 and D2 drop out. So it must go here.",
-      set: [[12,6]] },
+    { hint: "Row 6 has 3. Column F has 1, 2, 4, 6, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
+      set: [[40,5]] },
     // 7
-    { hint: "Row 5 still needs a 6. By row and column alone it could go in cells B5 or G5. Using its region, cells B5 drop out. So it must go here.",
-      set: [[34,6]] },
+    { hint: "Row 7 has nothing yet. Column F has 1, 2, 4, 5, 6, 7. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
+      set: [[47,3]] },
     // 8
-    { hint: "Row 3 still needs a 6. By row and column alone it could go in cells B3 or D3. Using its region, cells D3 drop out. So it must go here.",
-      set: [[15,6]] },
+    { hint: "Only 6 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[24,6]] },
     // 9
-    { hint: "Row 5 still needs a 1. By row and column alone it could go in cells B5 or F5. Using its region, cells F5 drop out. So it must go here.",
-      set: [[29,1]] },
+    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[32,4]] },
     // 10
-    { hint: "Only 3 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[14,3]] },
+    { hint: "Only 6 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[44,6]] },
     // 11
-    { hint: "Only 2 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[21,2]] },
+    { hint: "Column E still needs a 6, and this is the only cell where it can go.",
+      set: [[11,6]] },
     // 12
-    { hint: "No one-step deduction is left from what is on the board; this needs a longer chain of steps. This cell is 1.",
-      set: [[0,1]] },
+    { hint: "Only 5 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[45,5]] },
     // 13
-    { hint: "Row 2 has 5, 6. Column A has 1, 2, 3, 4, 5, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
-      set: [[7,7]] },
+    { hint: "Only 5 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[18,5]] },
     // 14
-    { hint: "Only 3 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[5,3]] },
+    { hint: "Only 2 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[48,2]] },
     // 15
-    { hint: "Row 5 has 1, 4, 5, 6, 7. Column F has 3, 4, 6. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
-      set: [[33,2]] },
+    { hint: "Row 2 still needs a 7. By row and column alone it could go in cells A2, C2 or D2. Using its region, cells C2 and D2 drop out. So it must go here.",
+      set: [[7,7]] },
     // 16
-    { hint: "Row 5 has 1, 2, 4, 5, 6, 7. Column E has 1, 6. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
-      set: [[32,3]] },
+    { hint: "Only 6 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[28,6]] },
     // 17
-    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[11,4]] },
-    // 18
-    { hint: "Column E still needs a 2, and this is the only cell where it can go.",
-      set: [[46,2]] },
-    // 19
-    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[17,4]] },
-    // 20
-    { hint: "Row 1 has 1, 2, 3. Column D has 4, 5, 7. Together that is 1, 2, 3, 4, 5, 7, so only 6 is left.",
-      set: [[3,6]] },
-    // 21
-    { hint: "Row 1 still needs a 4, and this is the only cell where it can go.",
-      set: [[2,4]] },
-    // 22
     { hint: "Row 6 still needs a 6, and this is the only cell where it can go.",
-      set: [[37,6]] },
-    // 23
-    { hint: "Row 7 still needs a 4, and this is the only cell where it can go.",
-      set: [[48,4]] },
-    // 24
-    { hint: "Only 7 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[44,7]] },
-    // 25
+      set: [[36,6]] },
+    // 18
+    { hint: "Row 4 still needs a 5. By row and column alone it could go in cells B4 or C4. Using its region, cells B4 drop out. So it must go here.",
+      set: [[23,5]] },
+    // 19
+    { hint: "Row 4 still needs a 3, and this is the only cell where it can go.",
+      set: [[21,3]] },
+    // 20
+    { hint: "Row 5 still needs a 5, and this is the only cell where it can go.",
+      set: [[29,5]] },
+    // 21
     { hint: "Only 3 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
-      set: [[45,3]] },
+      set: [[16,3]] },
+    // 22
+    { hint: "Row 5 has 2, 4, 5, 6. Column C has 1, 3, 5, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
+      set: [[30,7]] },
+    // 23
+    { hint: "Row 5 has 2, 4, 5, 6, 7. Column D has 3, 5, 6. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[31,1]] },
+    // 24
+    { hint: "Row 5 has 1, 2, 4, 5, 6, 7. Column G has 2, 4, 5, 6. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
+      set: [[34,3]] },
+    // 25
+    { hint: "Only 2 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[22,2]] },
     // 26
-    { hint: "Row 6 has 1, 4, 5, 6. Column D has 3, 4, 5, 6, 7. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
-      set: [[38,2]] },
-    // 27
-    { hint: "Row 2 has 4, 5, 6, 7. Column D has 2, 3, 4, 5, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
-      set: [[10,1]] },
-    // 28
-    { hint: "Row 2 has 1, 4, 5, 6, 7. Column C has 2, 4, 5, 6, 7. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
-      set: [[9,3]] },
-    // 29
-    { hint: "Row 2 has 1, 3, 4, 5, 6, 7. Column B has 1, 4, 6. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
-      set: [[8,2]] },
-    // 30
-    { hint: "Row 4 has 2, 4, 5, 6. Column C has 2, 3, 4, 5, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
-      set: [[23,1]] },
-    // 31
-    { hint: "Row 4 has 1, 2, 4, 5, 6. Column F has 2, 3, 4, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
-      set: [[26,7]] },
-    // 32
-    { hint: "Row 4 has 1, 2, 4, 5, 6, 7. Column G has 2, 4, 5, 6. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
-      set: [[27,3]] },
-    // 33
-    { hint: "Row 6 has 1, 2, 4, 5, 6. Column G has 2, 3, 4, 5, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
-      set: [[41,7]] },
-    // 34
-    { hint: "Row 3 has 2, 3, 4, 6. Column G has 2, 3, 4, 5, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
-      set: [[20,1]] },
-    // 35
-    { hint: "Row 3 has 1, 2, 3, 4, 6. Column F has 2, 3, 4, 6, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
-      set: [[19,5]] },
-    // 36
-    { hint: "Row 3 has 1, 2, 3, 4, 5, 6. Column E has 1, 2, 3, 4, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
-      set: [[18,7]] },
-    // 37
-    { hint: "Row 1 has 1, 2, 3, 4, 6. Column E has 1, 2, 3, 4, 6, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
-      set: [[4,5]] },
-    // 38
-    { hint: "Row 1 has 1, 2, 3, 4, 5, 6. Column B has 1, 2, 4, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
+    { hint: "Row 1 has 1, 3, 4, 5, 6. Column B has 2, 3, 5, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
       set: [[1,7]] },
+    // 27
+    { hint: "Row 1 has 1, 3, 4, 5, 6, 7. Column E has 3, 4, 5, 6. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
+      set: [[4,2]] },
+    // 28
+    { hint: "Row 4 has 2, 3, 4, 5, 6, 7. Column E has 2, 3, 4, 5, 6. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[25,1]] },
+    // 29
+    { hint: "Row 7 has 2, 3, 5, 6. Column E has 1, 2, 3, 4, 5, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
+      set: [[46,7]] },
+    // 30
+    { hint: "Only 2 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[14,2]] },
+    // 31
+    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[15,4]] },
+    // 32
+    { hint: "Row 3 has 2, 3, 4, 5, 6. Column D has 1, 3, 5, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
+      set: [[17,7]] },
+    // 33
+    { hint: "Row 3 has 2, 3, 4, 5, 6, 7. Column G has 2, 3, 4, 5, 6. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[20,1]] },
+    // 34
+    { hint: "Row 6 has 3, 5, 6. Column G has 1, 2, 3, 4, 5, 6. Together that is 1, 2, 3, 4, 5, 6, so only 7 is left.",
+      set: [[41,7]] },
+    // 35
+    { hint: "Row 7 has 2, 3, 5, 6, 7. Column B has 2, 3, 4, 5, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[43,1]] },
+    // 36
+    { hint: "Row 7 has 1, 2, 3, 5, 6, 7. Column A has 2, 3, 5, 6, 7. Together that is 1, 2, 3, 5, 6, 7, so only 4 is left.",
+      set: [[42,4]] },
+    // 37
+    { hint: "Row 6 has 3, 5, 6, 7. Column A has 2, 3, 4, 5, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[35,1]] },
+    // 38
+    { hint: "Only 4 fits here. Look at its region: with the numbers its row and column already hold, no other number works.",
+      set: [[38,4]] },
     // 39
-    { hint: "Row 6 has 1, 2, 4, 5, 6, 7. Column B has 1, 2, 4, 6, 7. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
-      set: [[36,3]] },
+    { hint: "Row 2 has 1, 3, 5, 6, 7. Column D has 1, 3, 4, 5, 6, 7. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
+      set: [[10,2]] },
     // 40
-    { hint: "Row 7 has 2, 3, 4, 6, 7. Column B has 1, 2, 3, 4, 6, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
-      set: [[43,5]] },
+    { hint: "Row 2 has 1, 2, 3, 5, 6, 7. Column C has 1, 3, 5, 6, 7. Together that is 1, 2, 3, 5, 6, 7, so only 4 is left.",
+      set: [[9,4]] },
     // 41
-    { hint: "Row 7 has 2, 3, 4, 5, 6, 7. Column F has 2, 3, 4, 5, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
-      set: [[47,1]] },
+    { hint: "Row 6 has 1, 3, 4, 5, 6, 7. Column C has 1, 3, 4, 5, 6, 7. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
+      set: [[37,2]] },
   ],
 });
 

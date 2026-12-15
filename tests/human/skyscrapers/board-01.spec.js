@@ -9,50 +9,56 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('skyscrapers', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic2t5c2NyYXBlcnMiLCJkIjp7Im4iOjQsImMiOiIyMDAwMDIyMDAwMDAwMDAwIiwiZyI6IjAwMDAwMDIwMDAwMDAwMDIifX0',
+  id: 'eyJ2IjoxLCJnIjoic2t5c2NyYXBlcnMiLCJkIjp7Im4iOjQsImMiOiIwMzAyMDAwMDAyMDAwMDAxIiwiZyI6IjAwMDAwMDAwMDAwMDAwMDAifX0',
   steps: [
     // 1
-    { hint: "Row 4 still needs a 4. By row and column alone it could go in cells A4, B4 or C4. Using the view clues, cells B4 and C4 drop out. So it must go here.",
-      set: [[12,4]] },
+    { hint: "Only 3 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[4,3]] },
     // 2
     { hint: "Only 3 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[0,3]] },
+      set: [[13,3]] },
     // 3
-    { hint: "Row 2 has 2. Column A has 3, 4. Together that is 2, 3, 4, so only 1 is left.",
-      set: [[4,1]] },
+    { hint: "Only 1 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[1,1]] },
     // 4
-    { hint: "Row 3 has nothing yet. Column A has 1, 3, 4. Together that is 1, 3, 4, so only 2 is left.",
-      set: [[8,2]] },
+    { hint: "Only 2 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[5,2]] },
     // 5
-    { hint: "Row 1 still needs a 2, and this is the only cell where it can go.",
-      set: [[1,2]] },
-    // 6
-    { hint: "Only 3 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[14,3]] },
-    // 7
-    { hint: "Row 4 has 2, 3, 4. Column B has 2. Together that is 2, 3, 4, so only 1 is left.",
-      set: [[13,1]] },
-    // 8
-    { hint: "Only 3 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[5,3]] },
-    // 9
-    { hint: "Row 2 has 1, 2, 3. Column D has 2. Together that is 1, 2, 3, so only 4 is left.",
-      set: [[7,4]] },
-    // 10
-    { hint: "Row 1 has 2, 3. Column D has 2, 4. Together that is 2, 3, 4, so only 1 is left.",
-      set: [[3,1]] },
-    // 11
-    { hint: "Row 1 has 1, 2, 3. Column C has 2, 3. Together that is 1, 2, 3, so only 4 is left.",
-      set: [[2,4]] },
-    // 12
-    { hint: "Row 3 has 2. Column B has 1, 2, 3. Together that is 1, 2, 3, so only 4 is left.",
+    { hint: "Row 3 has nothing yet. Column B has 1, 2, 3. Together that is 1, 2, 3, so only 4 is left.",
       set: [[9,4]] },
+    // 6
+    { hint: "Only 4 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[15,4]] },
+    // 7
+    { hint: "Row 2 has 2, 3. Column D has 4. Together that is 2, 3, 4, so only 1 is left.",
+      set: [[7,1]] },
+    // 8
+    { hint: "Row 2 has 1, 2, 3. Column C has nothing yet. Together that is 1, 2, 3, so only 4 is left.",
+      set: [[6,4]] },
+    // 9
+    { hint: "Row 1 still needs a 4, and this is the only cell where it can go.",
+      set: [[0,4]] },
+    // 10
+    { hint: "Only 3 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[3,3]] },
+    // 11
+    { hint: "Row 1 has 1, 3, 4. Column C has 4. Together that is 1, 3, 4, so only 2 is left.",
+      set: [[2,2]] },
+    // 12
+    { hint: "Row 3 has 4. Column D has 1, 3, 4. Together that is 1, 3, 4, so only 2 is left.",
+      set: [[11,2]] },
     // 13
-    { hint: "Row 3 has 2, 4. Column C has 2, 3, 4. Together that is 2, 3, 4, so only 1 is left.",
-      set: [[10,1]] },
+    { hint: "Row 3 has 2, 4. Column A has 3, 4. Together that is 2, 3, 4, so only 1 is left.",
+      set: [[8,1]] },
     // 14
-    { hint: "Row 3 has 1, 2, 4. Column D has 1, 2, 4. Together that is 1, 2, 4, so only 3 is left.",
-      set: [[11,3]] },
+    { hint: "Row 3 has 1, 2, 4. Column C has 2, 4. Together that is 1, 2, 4, so only 3 is left.",
+      set: [[10,3]] },
+    // 15
+    { hint: "Row 4 has 3, 4. Column A has 1, 3, 4. Together that is 1, 3, 4, so only 2 is left.",
+      set: [[12,2]] },
+    // 16
+    { hint: "Row 4 has 2, 3, 4. Column C has 2, 3, 4. Together that is 2, 3, 4, so only 1 is left.",
+      set: [[14,1]] },
   ],
 });
 

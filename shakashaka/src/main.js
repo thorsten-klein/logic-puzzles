@@ -110,6 +110,7 @@
         if (Date.now() > deadline + 3000) break;
       }
       p.solution = sol;
+      if (!byLogic(p)) continue;
       return p;
     }
     return null;
@@ -128,8 +129,11 @@
     const { readonly, result, hint, onChange } = opts;
     const s = Math.max(28, Math.min(48, Math.floor((Math.min(window.innerWidth, 900) - 40) / n)));
     const W = n * s;
-    const svg = el('svg', { width: W + 4, height: W + 4, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
-    const g = el('g', { transform: 'translate(2 2)' }, svg);
+    // Labels on top and left: the hints name cells like "B2".
+    const L = PuzzleShell.SVG_LABEL;
+    const svg = el('svg', { width: W + 4 + L, height: W + 4 + L, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
+    PuzzleShell.svgLabels(svg, n, n, s);
+    const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
     const hintSet = new Set(hint ? hint.cells : []);
     for (let k = 0; k < n * n; k++) {
       const x = (k % n) * s, y = Math.floor(k / n) * s;
@@ -178,10 +182,70 @@
     return svg;
   }
 
+  // --- Hints: what each white cell can still hold --------------------
+  // Units: each number (its triangles), each grid point (its white part
+  // makes corners or straight sides). In the search a cell value is
+  // shifted by one: 1 empty, 2..5 triangles (0 = not known yet).
+  const SAY = ['', 'empty', 'a triangle at its top left', 'a triangle at its top right', 'a triangle at its bottom right', 'a triangle at its bottom left'];
+  function logicStep(p, state) {
+    const { n, black } = p;
+    const N = n * n;
+    const nbs = (k) => { const r = Math.floor(k / n), c = k % n; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b); };
+    const cand = Array.from({ length: N }, (_, k) => {
+      if (black[k]) return [1];
+      return state[k] ? [state[k] + 1] : [1, 2, 3, 4, 5];
+    });
+    const units = [];
+    for (let k = 0; k < N; k++) {
+      if (black[k] < 2) continue;
+      const cells = nbs(k).filter((j) => !black[j]);
+      const want = black[k] - 2;
+      units.push({
+        name: `the ${want} at ${PuzzleShell.cellName(k, n)}`,
+        cells,
+        ok(get) {
+          const tri = cells.filter((j) => get(j) > 1).length, open = cells.filter((j) => !get(j)).length;
+          return tri <= want && tri + open >= want;
+        },
+      });
+    }
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+      const cells = [[i - 1, j], [i, j], [i, j - 1], [i - 1, j - 1]].filter(([r, c]) => r >= 0 && c >= 0 && r < n && c < n && !black[r * n + c]).map(([r, c]) => r * n + c);
+      if (!cells.length) continue;
+      units.push({
+        name: `the corner point between ${cells.map((k) => PuzzleShell.cellName(k, n)).join(', ')}`,
+        cells,
+        ok(get) {
+          const v = Int8Array.from({ length: N }, (_, k) => (get(k) ? get(k) - 1 : -1));
+          return pointOk(slices(p, v, i, j));
+        },
+      });
+    }
+    return PuzzleShell.unitHint({
+      cand, units,
+      name: (k) => PuzzleShell.cellName(k, n),
+      say: (v) => SAY[v],
+      want: (k, c) => c.length === 1 && c[0] > 1 && !black[k] && !state[k],
+    });
+  }
+
   function hints(p, state) {
     for (let k = 0; k < state.length; k++) if (state[k] && state[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: p.solution[k] ? 'This triangle points the wrong way.' : 'This cell stays white.' }];
+    const step = logicStep(p, state);
+    if (step) return [{ cells: [step.k], v: step.v - 1, reason: step.reason }];
     const k = p.solution.findIndex((v, i) => v && !state[i]);
     return k < 0 ? [] : [{ cells: [k], v: p.solution[k], reason: 'No simple step is shown here. A triangle goes in this cell.' }];
+  }
+
+  // True if the hints alone place every triangle.
+  function byLogic(p) {
+    const s = new Int8Array(p.n * p.n);
+    for (let i = 0; i < s.length; i++) {
+      const step = logicStep(p, s);
+      if (!step) break;
+      s[step.k] = step.v - 1;
+    }
+    return s.every((v, k) => v === p.solution[k]);
   }
 
   PuzzleShell.start({

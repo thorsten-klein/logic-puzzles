@@ -1290,6 +1290,21 @@ const PuzzleShell = (() => {
   // Cell name like "D2" for cell k of a grid with C columns.
   const cellName = (k, C) => colName(k % C) + (Math.floor(k / C) + 1);
 
+  // Labels for an SVG grid board (A, B, … on top; 1, 2, … on the left),
+  // so hints can name cells like "B2". The board keeps a margin of
+  // SVG_LABEL px on the top and left for them. s: cell size in px.
+  const SVG_LABEL = 18;
+  function svgLabels(svg, R, C, s, pad = 2) {
+    const add = (x, y, text) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      for (const [a, v] of Object.entries({ x, y, class: 'svg-label', 'text-anchor': 'middle' })) t.setAttribute(a, v);
+      t.textContent = text;
+      svg.appendChild(t);
+    };
+    for (let c = 0; c < C; c++) add(SVG_LABEL + pad + (c + 0.5) * s, 13, colName(c));
+    for (let r = 0; r < R; r++) add(9, SVG_LABEL + pad + (r + 0.5) * s + 4, r + 1);
+  }
+
   // Notes which grid rows and columns hold real cells (class "cell").
   function markLabels(board, rows, cols) {
     const real = (r, c) => board.children[r * cols + c].classList.contains('cell');
@@ -1890,25 +1905,33 @@ const PuzzleShell = (() => {
   }
 
   // Suppose a value in a cell with 2 or 3 left: if the units then break,
-  // the value goes (logged). False when no try fails or time is up.
+  // the value goes (logged). Takes the try with the shortest chain, so a
+  // person can follow it. False when no try fails or time is up.
   function tryUnitCell(o, cand, log, until) {
     const order = [2, 3].flatMap((n) => [...cand.keys()].filter((k) => cand[k].length === n));
+    let best = null, stopAt = until;
     for (const k of order) {
       for (const v of cand[k]) {
-        if (Date.now() > until) return false;
+        if (Date.now() > stopAt) break;
         const copy = cand.map((c) => c.slice());
         copy[k] = [v];
         const lines = [];
         const bad = settleUnits(o, copy, lines, () => false);
-        if (!bad) continue;
-        const shown = lines.map((e) => e.text);
-        if (shown.length > 6) shown.splice(0, shown.length - 6, `(${shown.length - 6} steps before)`);
-        cand[k] = cand[k].filter((x) => x !== v);
-        log.push({ k, text: [`Suppose ${o.name(k)} is ${o.say(v)}. Then:`, ...shown, bad, `So ${o.name(k)} is not ${o.say(v)}.`].join('\n') });
-        return true;
+        if (bad && (!best || lines.length < best.lines.length)) {
+          // A shorter try is looked for a little longer only.
+          if (!best) stopAt = Math.min(until, Date.now() + 300);
+          best = { k, v, lines, bad };
+        }
       }
+      if (best && (best.lines.length <= 1 || Date.now() > stopAt)) break;
     }
-    return false;
+    if (!best) return false;
+    const { k, v, bad } = best;
+    const shown = best.lines.map((e) => e.text);
+    if (shown.length > 6) shown.splice(0, shown.length - 6, `(${shown.length - 6} steps before)`);
+    cand[k] = cand[k].filter((x) => x !== v);
+    log.push({ k, text: [`Suppose ${o.name(k)} is ${o.say(v)}. Then:`, ...shown, bad, `So ${o.name(k)} is not ${o.say(v)}.`].join('\n') });
+    return true;
   }
 
   // The hint text for cell k (value v). Short, like a person would say
@@ -1933,5 +1956,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, plural, unitHint, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, plural, unitHint, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

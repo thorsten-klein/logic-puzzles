@@ -9,116 +9,116 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('sign-in', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoic2lnbi1pbiIsImQiOnsibiI6NiwiZyI6IjAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwIiwieCI6eyJoIjoiLS4rKy4uKy4uLi4uLi4uLi4tLi4uLisuLi0uLi4uIiwidiI6IistLi0uLi4uLi4tLSsuLi0uLi4uLi0rLisuLi0uLSJ9fX0',
+  id: 'eyJ2IjoxLCJnIjoic2lnbi1pbiIsImQiOnsibiI6NiwiZyI6IjAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwIiwieCI6eyJoIjoiLisuLisuLi4tLi4tLi0tLS4uLS4uLi4uLisuLisuIiwidiI6Ii4tLi0rLi4tKy4uLSsuKy0tLi4rLi4uLisuLSsuLiJ9fX0',
   steps: [
     // 1
-    { hint: "Column D still needs a 6. By row and column alone it could go in cells D1, D2, D3, D4, D5 or D6. Using the signs, cells D1, D2, D4, D5 and D6 drop out. So it must go here.",
-      set: [[15,6]] },
+    { hint: "Row 2 still needs a 6. By row and column alone it could go in cells A2, B2, C2, D2, E2 or F2. Using the signs, cells B2, C2, D2, E2 and F2 drop out. So it must go here.",
+      set: [[6,6]] },
     // 2
-    { hint: "Only 5 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[21,5]] },
+    { hint: "Row 2 still needs a 1. By row and column alone it could go in cells B2, C2, D2, E2 or F2. Using the signs, cells B2, D2, E2 and F2 drop out. So it must go here.",
+      set: [[8,1]] },
     // 3
-    { hint: "Only 6 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[20,6]] },
+    { hint: "Only 4 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[7,4]] },
     // 4
-    { hint: "Only 4 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[27,4]] },
-    // 5
-    { hint: "Only 1 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[22,1]] },
-    // 6
-    { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[26,3]] },
-    // 7
-    { hint: "Only 2 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[28,2]] },
-    // 8
-    { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[33,3]] },
-    // 9
-    { hint: "Only 1 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[2,1]] },
-    // 10
-    { hint: "Row 1 has 1. Column D has 3, 4, 5, 6. Together that is 1, 3, 4, 5, 6, so only 2 is left.",
-      set: [[3,2]] },
-    // 11
-    { hint: "Row 2 has nothing yet. Column D has 2, 3, 4, 5, 6. Together that is 2, 3, 4, 5, 6, so only 1 is left.",
-      set: [[9,1]] },
-    // 12
-    { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[4,3]] },
-    // 13
     { hint: "Only 5 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[0,5]] },
-    // 14
+      set: [[1,5]] },
+    // 5
+    { hint: "Only 6 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[2,6]] },
+    // 6
     { hint: "Only 4 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[1,4]] },
+      set: [[3,4]] },
+    // 7
+    { hint: "Only 1 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[4,1]] },
+    // 8
+    { hint: "Only 2 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[5,2]] },
+    // 9
+    { hint: "Row 1 has 1, 2, 4, 5, 6. Column A has 6. Together that is 1, 2, 4, 5, 6, so only 3 is left.",
+      set: [[0,3]] },
+    // 10
+    { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[9,3]] },
+    // 11
+    { hint: "Row 2 has 1, 3, 4, 6. Column F has 2. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
+      set: [[11,5]] },
+    // 12
+    { hint: "Row 2 has 1, 3, 4, 5, 6. Column E has 1. Together that is 1, 3, 4, 5, 6, so only 2 is left.",
+      set: [[10,2]] },
+    // 13
+    { hint: "Only 1 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[12,1]] },
+    // 14
+    { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[13,3]] },
     // 15
-    { hint: "Row 1 has 1, 2, 3, 4, 5. Column F has nothing yet. Together that is 1, 2, 3, 4, 5, so only 6 is left.",
-      set: [[5,6]] },
+    { hint: "Only 2 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[14,2]] },
     // 16
     { hint: "Only 6 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[6,6]] },
+      set: [[15,6]] },
     // 17
-    { hint: "Row 5 has 2, 3, 4. Column A has 5, 6. Together that is 2, 3, 4, 5, 6, so only 1 is left.",
-      set: [[24,1]] },
+    { hint: "Row 3 has 1, 2, 3, 6. Column F has 2, 5. Together that is 1, 2, 3, 5, 6, so only 4 is left.",
+      set: [[17,4]] },
     // 18
-    { hint: "Row 5 has 1, 2, 3, 4. Column F has 6. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
-      set: [[29,5]] },
+    { hint: "Row 3 has 1, 2, 3, 4, 6. Column E has 1, 2. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
+      set: [[16,5]] },
     // 19
-    { hint: "Row 5 has 1, 2, 3, 4, 5. Column B has 4. Together that is 1, 2, 3, 4, 5, so only 6 is left.",
-      set: [[25,6]] },
+    { hint: "Only 2 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[18,2]] },
     // 20
-    { hint: "Row 6 still needs a 6, and this is the only cell where it can go.",
-      set: [[34,6]] },
+    { hint: "Only 1 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[19,1]] },
     // 21
-    { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[7,3]] },
+    { hint: "Row 4 has 1, 2. Column D has 3, 4, 6. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
+      set: [[21,5]] },
     // 22
-    { hint: "Row 4 has 1, 5, 6. Column B has 3, 4, 6. Together that is 1, 3, 4, 5, 6, so only 2 is left.",
-      set: [[19,2]] },
-    // 23
-    { hint: "Only 4 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[8,4]] },
-    // 24
-    { hint: "Row 2 has 1, 3, 4, 6. Column E has 1, 2, 3, 6. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
-      set: [[10,5]] },
-    // 25
-    { hint: "Row 2 has 1, 3, 4, 5, 6. Column F has 5, 6. Together that is 1, 3, 4, 5, 6, so only 2 is left.",
-      set: [[11,2]] },
-    // 26
-    { hint: "Row 3 has 6. Column E has 1, 2, 3, 5, 6. Together that is 1, 2, 3, 5, 6, so only 4 is left.",
-      set: [[16,4]] },
-    // 27
     { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[12,3]] },
+      set: [[20,3]] },
+    // 23
+    { hint: "Row 4 has 1, 2, 3, 5. Column F has 2, 4, 5. Together that is 1, 2, 3, 4, 5, so only 6 is left.",
+      set: [[23,6]] },
+    // 24
+    { hint: "Row 4 has 1, 2, 3, 5, 6. Column E has 1, 2, 5. Together that is 1, 2, 3, 5, 6, so only 4 is left.",
+      set: [[22,4]] },
+    // 25
+    { hint: "Only 4 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[24,4]] },
+    // 26
+    { hint: "Row 5 has 4. Column C has 1, 2, 3, 6. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
+      set: [[26,5]] },
+    // 27
+    { hint: "Row 6 has nothing yet. Column A has 1, 2, 3, 4, 6. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
+      set: [[30,5]] },
     // 28
-    { hint: "Row 3 has 3, 4, 6. Column F has 2, 5, 6. Together that is 2, 3, 4, 5, 6, so only 1 is left.",
-      set: [[17,1]] },
+    { hint: "Row 6 has 5. Column C has 1, 2, 3, 5, 6. Together that is 1, 2, 3, 5, 6, so only 4 is left.",
+      set: [[32,4]] },
     // 29
-    { hint: "Row 3 has 1, 3, 4, 6. Column B has 2, 3, 4, 6. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
-      set: [[13,5]] },
+    { hint: "Only 2 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[25,2]] },
     // 30
-    { hint: "Row 3 has 1, 3, 4, 5, 6. Column C has 1, 3, 4, 6. Together that is 1, 3, 4, 5, 6, so only 2 is left.",
-      set: [[14,2]] },
+    { hint: "Row 5 has 2, 4, 5. Column D has 3, 4, 5, 6. Together that is 2, 3, 4, 5, 6, so only 1 is left.",
+      set: [[27,1]] },
     // 31
-    { hint: "Row 4 has 1, 2, 5, 6. Column A has 1, 3, 5, 6. Together that is 1, 2, 3, 5, 6, so only 4 is left.",
-      set: [[18,4]] },
+    { hint: "Row 5 has 1, 2, 4, 5. Column F has 2, 4, 5, 6. Together that is 1, 2, 4, 5, 6, so only 3 is left.",
+      set: [[29,3]] },
     // 32
-    { hint: "Row 4 has 1, 2, 4, 5, 6. Column F has 1, 2, 5, 6. Together that is 1, 2, 4, 5, 6, so only 3 is left.",
-      set: [[23,3]] },
+    { hint: "Row 5 has 1, 2, 3, 4, 5. Column E has 1, 2, 4, 5. Together that is 1, 2, 3, 4, 5, so only 6 is left.",
+      set: [[28,6]] },
     // 33
-    { hint: "Row 6 has 3, 6. Column A has 1, 3, 4, 5, 6. Together that is 1, 3, 4, 5, 6, so only 2 is left.",
-      set: [[30,2]] },
+    { hint: "Row 6 has 4, 5. Column B has 1, 2, 3, 4, 5. Together that is 1, 2, 3, 4, 5, so only 6 is left.",
+      set: [[31,6]] },
     // 34
-    { hint: "Row 6 has 2, 3, 6. Column B has 2, 3, 4, 5, 6. Together that is 2, 3, 4, 5, 6, so only 1 is left.",
-      set: [[31,1]] },
+    { hint: "Row 6 has 4, 5, 6. Column D has 1, 3, 4, 5, 6. Together that is 1, 3, 4, 5, 6, so only 2 is left.",
+      set: [[33,2]] },
     // 35
-    { hint: "Row 6 has 1, 2, 3, 6. Column C has 1, 2, 3, 4, 6. Together that is 1, 2, 3, 4, 6, so only 5 is left.",
-      set: [[32,5]] },
+    { hint: "Row 6 has 2, 4, 5, 6. Column E has 1, 2, 4, 5, 6. Together that is 1, 2, 4, 5, 6, so only 3 is left.",
+      set: [[34,3]] },
     // 36
-    { hint: "Row 6 has 1, 2, 3, 5, 6. Column F has 1, 2, 3, 5, 6. Together that is 1, 2, 3, 5, 6, so only 4 is left.",
-      set: [[35,4]] },
+    { hint: "Row 6 has 2, 3, 4, 5, 6. Column F has 2, 3, 4, 5, 6. Together that is 2, 3, 4, 5, 6, so only 1 is left.",
+      set: [[35,1]] },
   ],
 });
 

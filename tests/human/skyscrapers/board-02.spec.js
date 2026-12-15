@@ -9,83 +9,83 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('skyscrapers', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoic2t5c2NyYXBlcnMiLCJkIjp7Im4iOjUsImMiOiIwMDIwMzQzMjAwMDEwMDMwMzMwMCIsImciOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn19',
+  id: 'eyJ2IjoxLCJnIjoic2t5c2NyYXBlcnMiLCJkIjp7Im4iOjUsImMiOiIwMDAwNTA0MzAwMDAzMDUwMDAwMCIsImciOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn19',
   steps: [
     // 1
-    { hint: "Only 5 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[5,5]] },
+    { hint: "Only 1 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[4,1]] },
     // 2
-    { hint: "No one-step deduction is left from what is on the board; this needs a longer chain of steps. This cell is 1.",
-      set: [[0,1]] },
+    { hint: "Only 2 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[9,2]] },
     // 3
-    { hint: "Only 4 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[10,4]] },
-    // 4
     { hint: "Only 3 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[15,3]] },
+      set: [[14,3]] },
+    // 4
+    { hint: "Only 4 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[19,4]] },
     // 5
-    { hint: "Row 5 has nothing yet. Column A has 1, 3, 4, 5. Together that is 1, 3, 4, 5, so only 2 is left.",
-      set: [[20,2]] },
+    { hint: "Row 5 has nothing yet. Column E has 1, 2, 3, 4. Together that is 1, 2, 3, 4, so only 5 is left.",
+      set: [[24,5]] },
     // 6
-    { hint: "No one-step deduction is left from what is on the board; this needs a longer chain of steps. This cell is 5.",
-      set: [[1,5]] },
+    { hint: "Only 1 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[20,1]] },
     // 7
     { hint: "Only 5 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[12,5]] },
+      set: [[1,5]] },
     // 8
-    { hint: "Only 1 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[21,1]] },
-    // 9
-    { hint: "Only 4 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[8,4]] },
-    // 10
-    { hint: "Column B still needs a 4, and this is the only cell where it can go.",
-      set: [[16,4]] },
-    // 11
     { hint: "Only 2 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[4,2]] },
-    // 12
-    { hint: "Row 1 has 1, 2, 5. Column D has 4. Together that is 1, 2, 4, 5, so only 3 is left.",
-      set: [[3,3]] },
-    // 13
-    { hint: "Row 1 has 1, 2, 3, 5. Column C has 5. Together that is 1, 2, 3, 5, so only 4 is left.",
-      set: [[2,4]] },
-    // 14
-    { hint: "Row 5 has 1, 2. Column C has 4, 5. Together that is 1, 2, 4, 5, so only 3 is left.",
-      set: [[22,3]] },
-    // 15
-    { hint: "Row 5 has 1, 2, 3. Column D has 3, 4. Together that is 1, 2, 3, 4, so only 5 is left.",
-      set: [[23,5]] },
-    // 16
-    { hint: "Row 5 has 1, 2, 3, 5. Column E has 2. Together that is 1, 2, 3, 5, so only 4 is left.",
-      set: [[24,4]] },
-    // 17
-    { hint: "Row 4 still needs a 5, and this is the only cell where it can go.",
-      set: [[19,5]] },
-    // 18
+      set: [[10,2]] },
+    // 9
     { hint: "Only 3 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
-      set: [[11,3]] },
+      set: [[16,3]] },
+    // 10
+    { hint: "Row 4 has 3, 4. Column A has 1, 2. Together that is 1, 2, 3, 4, so only 5 is left.",
+      set: [[15,5]] },
+    // 11
+    { hint: "Column B still needs a 2, and this is the only cell where it can go.",
+      set: [[21,2]] },
+    // 12
+    { hint: "Only 2 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[2,2]] },
+    // 13
+    { hint: "Row 4 has 3, 4, 5. Column C has 2. Together that is 2, 3, 4, 5, so only 1 is left.",
+      set: [[17,1]] },
+    // 14
+    { hint: "Row 4 has 1, 3, 4, 5. Column D has nothing yet. Together that is 1, 3, 4, 5, so only 2 is left.",
+      set: [[18,2]] },
+    // 15
+    { hint: "Only 5 fits here. Look at the view clues: with the numbers its row and column already hold, no other number works.",
+      set: [[7,5]] },
+    // 16
+    { hint: "Row 3 has 2, 3. Column C has 1, 2, 5. Together that is 1, 2, 3, 5, so only 4 is left.",
+      set: [[12,4]] },
+    // 17
+    { hint: "Row 3 has 2, 3, 4. Column B has 2, 3, 5. Together that is 2, 3, 4, 5, so only 1 is left.",
+      set: [[11,1]] },
+    // 18
+    { hint: "Row 2 has 2, 5. Column B has 1, 2, 3, 5. Together that is 1, 2, 3, 5, so only 4 is left.",
+      set: [[6,4]] },
     // 19
-    { hint: "Row 2 has 4, 5. Column B has 1, 3, 4, 5. Together that is 1, 3, 4, 5, so only 2 is left.",
-      set: [[6,2]] },
+    { hint: "Row 2 has 2, 4, 5. Column A has 1, 2, 5. Together that is 1, 2, 4, 5, so only 3 is left.",
+      set: [[5,3]] },
     // 20
-    { hint: "Row 2 has 2, 4, 5. Column C has 3, 4, 5. Together that is 2, 3, 4, 5, so only 1 is left.",
-      set: [[7,1]] },
+    { hint: "Row 1 has 1, 2, 5. Column A has 1, 2, 3, 5. Together that is 1, 2, 3, 5, so only 4 is left.",
+      set: [[0,4]] },
     // 21
-    { hint: "Row 2 has 1, 2, 4, 5. Column E has 2, 4, 5. Together that is 1, 2, 4, 5, so only 3 is left.",
-      set: [[9,3]] },
+    { hint: "Row 1 has 1, 2, 4, 5. Column D has 2. Together that is 1, 2, 4, 5, so only 3 is left.",
+      set: [[3,3]] },
     // 22
-    { hint: "Row 3 has 3, 4, 5. Column E has 2, 3, 4, 5. Together that is 2, 3, 4, 5, so only 1 is left.",
-      set: [[14,1]] },
+    { hint: "Row 2 has 2, 3, 4, 5. Column D has 2, 3. Together that is 2, 3, 4, 5, so only 1 is left.",
+      set: [[8,1]] },
     // 23
-    { hint: "Row 3 has 1, 3, 4, 5. Column D has 3, 4, 5. Together that is 1, 3, 4, 5, so only 2 is left.",
-      set: [[13,2]] },
+    { hint: "Row 3 has 1, 2, 3, 4. Column D has 1, 2, 3. Together that is 1, 2, 3, 4, so only 5 is left.",
+      set: [[13,5]] },
     // 24
-    { hint: "Row 4 has 3, 4, 5. Column C has 1, 3, 4, 5. Together that is 1, 3, 4, 5, so only 2 is left.",
-      set: [[17,2]] },
+    { hint: "Row 5 has 1, 2, 5. Column C has 1, 2, 4, 5. Together that is 1, 2, 4, 5, so only 3 is left.",
+      set: [[22,3]] },
     // 25
-    { hint: "Row 4 has 2, 3, 4, 5. Column D has 2, 3, 4, 5. Together that is 2, 3, 4, 5, so only 1 is left.",
-      set: [[18,1]] },
+    { hint: "Row 5 has 1, 2, 3, 5. Column D has 1, 2, 3, 5. Together that is 1, 2, 3, 5, so only 4 is left.",
+      set: [[23,4]] },
   ],
 });
 
