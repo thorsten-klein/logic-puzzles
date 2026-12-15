@@ -157,7 +157,8 @@
       else if (result && solution[i] === YES) cls = state[i] ? ' bad' : ' miss'; // marked "no", or not entered yet
       if (hintSet.has(i)) cls += ' hint';
       // The answer's lines; on the result view also wrong lines (red).
-      if (show[i] === YES || cls.includes('bad')) el('line', { x1, y1, x2, y2, class: 'kg-line' + cls }, g);
+      // A hinted line shows in the hint colour, also before it is drawn.
+      if (show[i] === YES || cls.includes('bad') || hintSet.has(i)) el('line', { x1, y1, x2, y2, class: 'kg-line' + cls }, g);
       else if (state[i] === NO && !result) {
         const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, d = s * 0.09;
         el('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, class: 'lp-cross' }, g);

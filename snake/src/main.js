@@ -67,14 +67,14 @@
         if (s[k] === FILL) el.classList.add('filled');
         if (s[k] === MARK) el.classList.add('marked');
       },
-      // Left click: snake or open. Right click: X or open.
+      // Click (or tap): open, snake, X, open again. Right click: X or open.
       onCell(K, ev) {
         const R = Math.floor(K / W) - 1, C = (K % W) - 1;
         if (R < 0 || C < 0) return;
         const k = R * n + C;
         if (isEnd(p, k)) return;
-        const v = ev.button === 2 ? MARK : FILL;
-        s[k] = s[k] === v ? OPEN : v;
+        if (ev.button === 2) s[k] = s[k] === MARK ? OPEN : MARK;
+        else s[k] = s[k] === OPEN ? FILL : s[k] === FILL ? MARK : OPEN;
         onChange();
       },
     });
@@ -100,7 +100,7 @@
     name: 'Snake',
     rules: 'Draw a snake from H to T. The numbers count the snake cells in each row and column. ' +
       'The snake is one cell wide and never branches. With the classic rule it never touches itself, not even by a side.',
-    controls: 'Click a cell to fill it with snake, click again to clear it. Right click marks a cell with an X (no snake).',
+    controls: 'Click a cell to fill it with snake, again to mark it with an X (no snake), again to clear it. Right click marks a cell with an X.',
     size: { min: 5, max: 15, def: 8 },
     options: [{ id: 'noTouch', label: 'Snake may not touch itself (classic rule)', def: true }],
     solvedText: 'The snake is complete — nicely done.',

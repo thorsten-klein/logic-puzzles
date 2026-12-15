@@ -54,7 +54,7 @@ function pageHelpers() {
       return {
         text: document.getElementById('hint-reason').textContent,
         counter: document.getElementById('hint-counter').textContent,
-        marks: document.querySelectorAll('#hint-board [class*="hint"], #hint-board .area').length,
+        marks: document.querySelectorAll('#hint-board :is([class*="hint"], [class*="ghost"], .area)').length,
       };
     },
     // Board elements that react to a tap, in page order.
@@ -65,7 +65,7 @@ function pageHelpers() {
       return window.__targets.map((e) => e.tagName.toLowerCase());
     },
     // Where to tap element j (scrolled into view); ok = nothing covers it.
-    spot(j) { window.__human.targets(); return window.__human.spotOf(window.__targets[j]); },
+    spot([j, aim]) { window.__human.targets(); return window.__human.spotOf(window.__targets[j], aim); },
     cell(k) {
       const board = document.querySelector('#board-wrap .board');
       return window.__human.spotOf(board.querySelector(`.cell[data-k="${k}"]`));
@@ -82,17 +82,38 @@ function pageHelpers() {
         return { x, y, ok: !!at && (at === e || e.contains(at)) };
       });
     },
-    spotOf(e) {
+    // aim: where in the element to tap, as parts of its width and height
+    // (default the centre). Else the free spot nearest to it (lines can cross).
+    spotOf(e, aim = [0.5, 0.5]) {
       e.scrollIntoView({ block: 'center', inline: 'center' });
       const r = e.getBoundingClientRect();
       const hits = (x, y) => { const at = document.elementFromPoint(x, y); return at && (at === e || e.contains(at)); };
-      // The centre, else the free spot nearest to it (lines can cross).
+      const ax = r.left + r.width * aim[0], ay = r.top + r.height * aim[1];
       const spots = [];
       for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) spots.push([r.left + (r.width * i) / 10, r.top + (r.height * j) / 10]);
-      spots.sort((a, b) => Math.hypot(a[0] - r.left - r.width / 2, a[1] - r.top - r.height / 2) - Math.hypot(b[0] - r.left - r.width / 2, b[1] - r.top - r.height / 2));
+      spots.sort((a, b) => Math.hypot(a[0] - ax, a[1] - ay) - Math.hypot(b[0] - ax, b[1] - ay));
       const [x, y] = spots.find(([sx, sy]) => hits(sx, sy)) || spots[0];
       const at = document.elementFromPoint(x, y);
       return { x, y, ok: !!hits(x, y), input: e.matches('input, select, textarea'), at: at ? at.outerHTML.slice(0, 80) : null };
+    },
+    // The text the board shows for value v in state cell i (what a
+    // person would type), or '' if it can not tell.
+    textFor([i, v]) {
+      const { st, cfg } = window.__puzzleTest;
+      const s = cfg.loadState(st.puzzle, cfg.saveState(st.state));
+      if (!(Array.isArray(s) || ArrayBuffer.isView(s))) return '';
+      s[i] = v;
+      const board = cfg.render(st.puzzle, s, { readonly: true });
+      return board.querySelector(`[data-k="${i}"]`)?.textContent.trim() || '';
+    },
+    // For the input of target j: the state cell it is in, and a text it
+    // can take (one the board shows for a value of that cell).
+    sampleText(j) {
+      window.__human.targets();
+      const k = Number(window.__targets[j]?.closest('[data-k]')?.dataset.k);
+      if (!Number.isInteger(k)) return '';
+      for (let v = 0; v < 40; v++) { const t = window.__human.textFor([k, v]); if (t) return t; }
+      return '';
     },
     // The first of the named buttons that is shown.
     button(ids) {
@@ -150,12 +171,15 @@ class Player {
     await this.tapAt(s);
   }
 
-  // Taps board element j; types `text` into it when it is an input.
-  async tapTarget(j, text) {
-    const s = await this.ev((x) => window.__human.spot(x), j);
+  // Taps board element j (at `aim`, see spotOf); types `text` into it
+  // when it is an input.
+  async tapTarget(j, text, aim) {
+    const s = await this.ev((x) => window.__human.spot(x), [j, aim]);
     expect(s.ok, `board element ${j} can be tapped (covered by ${s.at})`).toBe(true);
     await this.tapAt(s);
     if (s.input && text !== undefined) {
+      // Like a person: select what is in the box, then type over it.
+      await this.page.keyboard.press('ControlOrMeta+A');
       if (text === '') await this.page.keyboard.press('Backspace');
       else await this.page.keyboard.type(text);
     }
@@ -193,12 +217,27 @@ class Player {
       await this.tapTarget(j, '2');
       after = await this.flat();
     }
-    const changed = after.map((v, i) => (v === before[i] ? -1 : i)).filter((i) => i >= 0);
-    for (const i of changed) if (!this.map.has(i)) this.map.set(i, j);
-    if (changed.length) {
-      await this.tapButton('btn-topbar-undo,undo-btn');
-      expect(await this.flat(), 'Undo brings back the board').toEqual(before);
+    if (input && after.every((v, i) => v === before[i])) {
+      // Not a digit cell: type what the board shows, like "B3".
+      const text = await this.ev((x) => window.__human.sampleText(x), j);
+      if (text) { await this.tapTarget(j, text); after = await this.flat(); }
     }
+    const changedIn = (now) => now.map((v, i) => (v === before[i] ? -1 : i)).filter((i) => i >= 0);
+    let changed = changedIn(after);
+    for (const i of changed) if (!this.map.has(i)) this.map.set(i, j);
+    // An element may cycle through several values (one per tap): tap on
+    // while new values change, until it is back where it started.
+    let taps = changed.length ? 1 : 0;
+    while (!input && changed.length && taps < 8) {
+      await this.tapTarget(j);
+      taps++;
+      const now = changedIn(await this.flat());
+      if (!now.length || now.every((i) => this.map.get(i) === j)) break;
+      for (const i of now) if (!this.map.has(i)) this.map.set(i, j);
+      changed = now;
+    }
+    for (let t = 0; t < taps && (await this.flat()).some((v, i) => v !== before[i]); t++) await this.tapButton('btn-topbar-undo,undo-btn');
+    if (taps) expect(await this.flat(), 'Undo brings back the board').toEqual(before);
     await this.targets();
   }
 
@@ -214,23 +253,27 @@ class Player {
   // Board elements mostly follow the order of the values. From the
   // nearest element already known, guess the one for value i and tap it:
   // if right, that tap is the move itself. Else undo it (and learn).
+  // Only for boards with one element per value (else an element may set
+  // just one of the values, like a corner of a cell).
   async guess(i, v) {
     if (!this.map.size) return undefined;
+    const before = await this.flat();
+    await this.targets();
+    if (this.count !== before.length) return undefined;
     let near = null;
     for (const [i0, j0] of this.map) if (!near || Math.abs(i0 - i) < Math.abs(near[0] - i)) near = [i0, j0];
     const j = near[1] + (i - near[0]);
     if (j < 0 || j >= this.count || this.probed.has(j)) return undefined;
-    this.probed.add(j);
-    const before = await this.flat();
     await this.tapTarget(j, String(v || ''));
     const after = await this.flat();
     const changed = after.map((x, k) => (x === before[k] ? -1 : k)).filter((k) => k >= 0);
+    if (!changed.length) return undefined;
+    this.probed.add(j);
     for (const k of changed) if (!this.map.has(k)) this.map.set(k, j);
     if (changed.includes(i)) return j;
-    if (changed.length) {
-      await this.tapButton('btn-topbar-undo,undo-btn');
-      expect(await this.flat(), 'Undo brings back the board').toEqual(before);
-    }
+    // Typed numbers of two digits are two steps for Undo.
+    for (let t = 0; t < 3 && (await this.flat()).some((x, k) => x !== before[k]); t++) await this.tapButton('btn-topbar-undo,undo-btn');
+    expect(await this.flat(), 'Undo brings back the board').toEqual(before);
     return undefined;
   }
 
@@ -239,11 +282,16 @@ class Player {
     if (j === undefined) j = await this.guess(i, v);
     if (j === undefined) j = await this.finder(i);
     expect(j, `a board element changes value ${i}`).not.toBeUndefined();
-    for (let t = 0; t < 16; t++) {
+    // Some cells take a value by where they are tapped (a corner picks a
+    // triangle): after a few taps in the middle, try the corners.
+    const AIMS = [undefined, [0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]];
+    for (let t = 0; t < 20; t++) {
       if ((await this.flat())[i] === v) return;
-      const input = await this.tapTarget(j, String(v || ''));
+      const input = await this.tapTarget(j, String(v || ''), AIMS[Math.floor(t / 4)]);
       if (input && (await this.flat())[i] !== v) {
-        // Typed text did not take: maybe a select or a letter input.
+        // Typed digits did not take: type what the board shows for v.
+        const text = await this.ev((x) => window.__human.textFor(x), [i, v]);
+        if (text) await this.tapTarget(j, text);
         break;
       }
     }

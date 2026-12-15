@@ -96,7 +96,11 @@ Human play (`@human`, in Chrome, `human/<slug>/board-NN.spec.js`):
   cells or edges. Then the player closes the hint and makes the change by
   hand; the board must then match.
 - The player learns what a board element does by tapping it once and
-  pressing Undo. It guesses the element from the ones it knows first. Rectangles and pieces are dragged; sliding pieces are
+  pressing Undo. It guesses the element from the ones it knows first.
+  An element that cycles through several values is tapped on until it is
+  back. Cells that take a value by where they are tapped get taps near
+  their corners too. In a text box it types what the board shows (like
+  "B3"), over what is there. Rectangles and pieces are dragged; sliding pieces are
   tapped, then their new cell; words are tapped letter by letter.
 - Each step should be a deduction a person can make. A step that
   reveals the answer ("No simple step is left") is a known hint gap: it
