@@ -5,7 +5,7 @@
 // propose exactly this change. The player makes the change by hand.
 // set: [state index, value] pairs; add / remove: whole pieces.
 
-const { boardSpec, describe } = require('../../lib/human');
+const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yunikumaka', 2, {
   size: 5,
@@ -38,4 +38,9 @@ const board = boardSpec('yunikumaka', 2, {
   ],
 });
 
-describe(board.title, board.tests);
+for (const run of board.runs) {
+  test.describe(board.title, () => {
+    test.use(run.use);
+    test(run.name, run.play);
+  });
+}

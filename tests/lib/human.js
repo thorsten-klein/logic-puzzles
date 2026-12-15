@@ -473,9 +473,11 @@ async function playLikeAPerson(page, slug, kind, touch, steps) {
 // The tests of one board. Odd boards are played with a mouse, even ones
 // on a phone, so each puzzle gets both; HUMAN_BOTH=1 plays every board
 // both ways. The board opens from its ID.
-function boardTests(slug, kind, url, board, nr) {
+// The runs of one board: with a mouse (odd boards) or on a phone (even
+// boards); HUMAN_BOTH=1 runs both. Each run: { name, use, play }.
+function boardRuns(slug, kind, url, board, nr) {
   const name = `board ${String(nr).padStart(2, '0')} (size ${board.size})`;
-  const run = (touch) => async ({ page }) => {
+  const play = (touch) => async ({ page }) => {
     test.setTimeout(600000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -490,28 +492,22 @@ function boardTests(slug, kind, url, board, nr) {
     if (process.env.HUMAN_STRICT) expect(r.reveals, 'steps a person can not deduce from the board').toEqual([]);
   };
   const both = !!process.env.HUMAN_BOTH;
-  if (both || nr % 2) test(`${name} with a mouse @human`, run(false));
-  if (both || !(nr % 2)) test.describe('phone', () => {
-    const { defaultBrowserType, ...phone } = devices['Pixel 7'];
-    test.use(phone);
-    test(`${name} on a phone @human`, run(true));
-  });
+  const { defaultBrowserType, ...phone } = devices['Pixel 7'];
+  const runs = [];
+  if (both || nr % 2) runs.push({ name: `${name} with a mouse @human`, use: {}, play: play(false) });
+  if (both || !(nr % 2)) runs.push({ name: `${name} on a phone @human`, use: phone, play: play(true) });
+  return runs;
 }
 
-// The test file of one board (tests/human/<slug>/board-NN.spec.js).
-// GAMES=a,b runs only those puzzles.
-// The tests of one board file: { title, tests } for test.describe (the
-// file calls it, so tools see the tests in it). With GAMES set, other
-// puzzles get no tests.
+// One board file (tests/human/<slug>/board-NN.spec.js): its group title
+// and its runs. The file declares the tests itself (see make-boards.js).
+// GAMES=a,b runs only those puzzles: others get no runs.
 function boardSpec(slug, nr, board) {
   const kind = kindOf(slug);
   const only = (process.env.GAMES || '').split(',').filter(Boolean);
   const url = 'file://' + path.join(root, slug, 'index.html');
-  const skip = only.length && !only.includes(slug);
-  return { title: `${slug} (${kind})`, tests: () => { if (!skip) boardTests(slug, kind, url, board, nr); } };
+  const runs = only.length && !only.includes(slug) ? [] : boardRuns(slug, kind, url, board, nr);
+  return { title: `${slug} (${kind})`, runs };
 }
 
-// Playwright's test.describe, for the board files.
-const describe = test.describe;
-
-module.exports = { boardSpec, describe };
+module.exports = { test, boardSpec };
