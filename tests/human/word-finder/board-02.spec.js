@@ -9,23 +9,23 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('word-finder', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjUsImwiOiJBV1lCT0lUQ0FCTE9PQkpLRVRDRUFUU0lNIiwidyI6Ik1JU1RBS0UsT0JKRUNULEJBQlksQ09PTCxXQUlUIn19',
+  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjUsImwiOiJTSEFSUEZOTVVMVU5FQk9OREFUQ09JR0VSIiwidyI6IlJFR0lPTixTSEFSUCxDT0xVTU4sRlVORCxCRUFUIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. Look for MISTAKE here.",
-      set: [[24,1],[23,1],[22,1],[21,1],[20,1],[15,1],[16,1]] },
+    { hint: "So REGION goes here.",
+      set: [[24,1],[23,1],[22,1],[21,1],[20,1],[15,1]] },
     // 2
-    { hint: "No simple step is left. Look for OBJECT here.",
-      set: [[4,2],[9,2],[14,2],[19,2],[18,2],[17,2]] },
+    { hint: "SHARP fits in only one place.",
+      set: [[0,2],[1,2],[2,2],[3,2],[4,2]] },
     // 3
-    { hint: "No simple step is left. Look for BABY here.",
-      set: [[13,3],[8,3],[3,3],[2,3]] },
+    { hint: "COLUMN fits in only one place.",
+      set: [[19,3],[14,3],[9,3],[8,3],[7,3],[6,3]] },
     // 4
-    { hint: "No simple step is left. Look for COOL here.",
-      set: [[7,4],[12,4],[11,4],[10,4]] },
+    { hint: "FUND fits in only one place.",
+      set: [[5,4],[10,4],[11,4],[16,4]] },
     // 5
-    { hint: "No simple step is left. Look for WAIT here.",
-      set: [[1,5],[0,5],[5,5],[6,5]] },
+    { hint: "BEAT fits in only one place.",
+      set: [[13,5],[12,5],[17,5],[18,5]] },
   ],
 });
 

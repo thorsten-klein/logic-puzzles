@@ -9,14 +9,14 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('mirukuti', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoibWlydWt1dGkiLCJkIjp7InIiOjUsImMiOjUsImciOiIwMDAwMDAyMDAwMTAwMDExMDEwMDAyMDAwIn19',
+  id: 'eyJ2IjoxLCJnIjoibWlydWt1dGkiLCJkIjp7InIiOjUsImMiOjUsImciOiIwMDAwMTAwMDAwMDEwMTAwMDAyMDAwMjAxIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. Here is one T.",
+    { hint: "This circle can only be joined in one way.",
       set: [[0,1]] },
     // 2
     { hint: "This circle can only be joined in one way.",
-      set: [[2,1]] },
+      set: [[1,1]] },
   ],
 });
 

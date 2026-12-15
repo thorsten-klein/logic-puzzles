@@ -9,83 +9,71 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('shimaguni', 4, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDMwMzAzMDMwNDAxMDEwMTAzMDQwMTAxMDMwMzAzMDIwMTAzMDMwMzAxMDEwMzAwMDMiLCJuIjoiMCw0LDAsMywwIn19',
+  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDEwMTAxMDEwMTAxMDMwNDA0MDQwMzAzMDQwNDA0MDAwMzAzMDIwMjAwMDMwMzAyMDIiLCJuIjoiMiw0LDQsMCwwIn19',
   steps: [
     // 1
-    { hint: "Every room has at least one shaded cell.",
-      set: [[23,1]] },
+    { hint: "This room needs 2 shaded cells.",
+      set: [[15,1],[20,1]] },
     // 2
-    { hint: "Every room has at least one shaded cell.",
-      set: [[15,1]] },
+    { hint: "This room needs 4 shaded cells.",
+      set: [[18,1],[19,1],[23,1],[24,1]] },
     // 3
     { hint: "Shaded cells in different rooms never share a side.",
       set: [[10,2]] },
     // 4
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[16,2]] },
+      set: [[13,2]] },
     // 5
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[20,2]] },
+      set: [[14,2]] },
     // 6
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[18,2]] },
+      set: [[16,2]] },
     // 7
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[22,2]] },
+      set: [[17,2]] },
     // 8
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[24,2]] },
+      set: [[21,2]] },
     // 9
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[5,1]] },
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[22,2]] },
     // 10
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[0,2]] },
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[1,1]] },
     // 11
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[6,1]] },
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[6,2]] },
     // 12
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[1,2]] },
+    { hint: "Every room has at least one shaded cell.",
+      set: [[11,1]] },
     // 13
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[7,1]] },
-    // 14
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[2,2]] },
-    // 15
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[8,2]] },
-    // 16
     { hint: "Shaded cells in different rooms never share a side.",
       set: [[12,2]] },
+    // 14
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[2,1]] },
+    // 15
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[7,2]] },
+    // 16
+    { hint: "Suppose E1 is a shaded cell.\nThen E2 is a white cell, since shaded cells in different rooms never share a side.\nThen D2 is a shaded cell, since every room has at least one shaded cell.\nThen D1 is a white cell, since shaded cells in different rooms never share a side.\nNow a rule is broken.\nThat is not possible, so E1 must be a white cell.",
+      set: [[4,2]] },
     // 17
     { hint: "Every block that still fits this room covers this cell.",
-      set: [[11,1]] },
+      set: [[0,1]] },
     // 18
-    { hint: "This room already has its 4 shaded cells.",
-      set: [[21,2]] },
+    { hint: "Suppose D2 is a white cell.\nThen E2 is a shaded cell, since every room has at least one shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
+      set: [[8,1]] },
     // 19
-    { hint: "No block that still fits this room covers this cell.",
+    { hint: "Shaded cells in different rooms never share a side.",
       set: [[3,2]] },
     // 20
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[13,1]] },
+    { hint: "This room needs 4 shaded cells.",
+      set: [[5,1]] },
     // 21
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[14,1]] },
-    // 22
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[9,2]] },
-    // 23
-    { hint: "Every room has at least one shaded cell.",
-      set: [[4,1]] },
-    // 24
-    { hint: "No block that still fits this room covers this cell.",
-      set: [[17,2]] },
-    // 25
-    { hint: "This room needs 3 shaded cells.",
-      set: [[19,1]] },
+    { hint: "Suppose E2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a shaded cell.",
+      set: [[9,1]] },
   ],
 });
 

@@ -9,35 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('mirukuti', 4, {
   size: 9,
-  id: 'eyJ2IjoxLCJnIjoibWlydWt1dGkiLCJkIjp7InIiOjksImMiOjksImciOiIwMDAxMDAwMDAwMjIwMjAxMDExMDExMDAwMDAwMDEwMDEwMjAxMDAwMTAwMTAxMjAxMDAxMDAwMjAwMDIwMDAxMDIwMjAwMTAwMTAwMTAwMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoibWlydWt1dGkiLCJkIjp7InIiOjksImMiOjksImciOiIwMDAwMDAyMDAxMDAxMDEwMTAwMDAxMDAwMTEwMTAwMTIwMjAwMDIwMDAwMjEwMDAyMTIxMDEwMTAyMDAwMDAwMDEwMTAwMjAwMDAwMTAwMTAifX0',
   steps: [
     // 1
     { hint: "This circle can only be joined in one way.",
-      set: [[2,1]] },
+      set: [[0,1]] },
     // 2
     { hint: "This circle can only be joined in one way.",
-      set: [[3,1]] },
+      set: [[2,1]] },
     // 3
     { hint: "This circle can only be joined in one way.",
-      set: [[5,1]] },
+      set: [[3,1]] },
     // 4
     { hint: "This circle can only be joined in one way.",
-      set: [[9,1]] },
+      set: [[5,1]] },
     // 5
     { hint: "This circle can only be joined in one way.",
       set: [[12,1]] },
     // 6
     { hint: "This circle can only be joined in one way.",
-      set: [[14,1]] },
+      set: [[13,1]] },
     // 7
     { hint: "This circle can only be joined in one way.",
       set: [[15,1]] },
     // 8
-    { hint: "No simple step is left. Here is one T.",
-      set: [[0,1]] },
+    { hint: "This circle can only be joined in one way.",
+      set: [[11,1]] },
     // 9
     { hint: "This circle can only be joined in one way.",
-      set: [[7,1]] },
+      set: [[9,1]] },
   ],
 });
 

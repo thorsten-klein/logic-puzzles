@@ -9,26 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('spider-web', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NSwibCI6Ik5PTlRBRUVFT1BLV05GUExZTk5HQUxWSUkiLCJlIjoiMTAtMTUsMTUtMjAsMjAtMjEsMjEtMjIsMjItMTcsMTctMTIsMTItNyw3LTgsOC05LDktMTQsMTQtMTMsMTMtMTgsMTgtMjMsMjMtMjQsMjQtMTksOS00LDQtMywzLTIsMi0xLDEtMCwwLTUsNS02LDYtMTEsMTEtMTYsMi03LDMtOCw1LTEwLDEyLTEzLDE1LTE2LDE2LTE3LDItOCwzLTksNy0xMywxMi0xNiwxNS0yMSwxNi0yMiwxNy0yMywxOS0yMyIsIm4iOjZ9fQ',
+  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NSwibCI6IkVXVFRPSU5URU9HTkdMTFBFVEFJUk1BTkgiLCJlIjoiMS0wLDAtNSw1LTYsNi0xMSwxMS0xNiwxNi0yMSwyMS0yMCwyMC0xNSwxNS0xMCwyMS0yMiwyMi0xNywxNy0xOCwxOC0yMywyMy0yNCwyNC0xOSwxOS0xNCwxNC0xMywxMy0xMiwxMi03LDctOCw4LTksOS00LDQtMywzLTIsMS0yLDMtOCw4LTEzLDktMTQsMTAtMTEsMTMtMTgsMTYtMTcsMjItMjMsMS03LDUtMTEsNi0xMiw4LTEyLDEyLTE4LDE0LTE4IiwibiI6Nn19',
   steps: [
     // 1
-    { hint: "No simple step is left. The word starts here, with W.",
-      set: [[0,11]] },
+    { hint: "From every other circle no word of 6 letters can be traced, so the word starts with this M.",
+      set: [[0,21]] },
     // 2
-    { hint: "No simple step is left. The next letter is E.",
-      set: [[1,6]] },
+    { hint: "From the M, the other lines lead to no word of 6 letters, so the word goes on to this A.",
+      set: [[1,22]] },
     // 3
-    { hint: "No simple step is left. The next letter is E.",
-      set: [[2,5]] },
+    { hint: "From the A, the other lines lead to no word of 6 letters, so the word goes on to this N.",
+      set: [[2,23]] },
     // 4
-    { hint: "No simple step is left. The next letter is K.",
-      set: [[3,10]] },
+    { hint: "From the N, the other lines lead to no word of 6 letters, so the word goes on to this A.",
+      set: [[3,18]] },
     // 5
-    { hint: "No simple step is left. The next letter is L.",
-      set: [[4,15]] },
+    { hint: "From the A, the other lines lead to no word of 6 letters, so the word goes on to this G.",
+      set: [[4,12]] },
     // 6
-    { hint: "No simple step is left. The next letter is Y.",
-      set: [[5,16]] },
+    { hint: "From the G, the other lines lead to no word of 6 letters, so the word goes on to this E.",
+      set: [[5,8]] },
   ],
 });
 

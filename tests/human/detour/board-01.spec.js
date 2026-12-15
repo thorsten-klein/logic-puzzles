@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('detour', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoiZGV0b3VyIiwiZCI6eyJuIjo0LCJnIjoiMDAwMDAwMDIwMDAwMDEwMjAwMDAwMjAyMDAwMjAyMDIiLCJjIjoiNCwxLC0xIn19',
+  id: 'eyJ2IjoxLCJnIjoiZGV0b3VyIiwiZCI6eyJuIjo0LCJnIjoiMDAwMDAwMDAwMjAwMDAwMDAyMDEwMTAxMDIwMjAxMDEiLCJjIjoiMywtMSwtMSJ9fQ',
   steps: [
     // 1
     { hint: "The loop must pass through this cell, and only these sides are open.",
@@ -24,7 +24,7 @@ const board = boardSpec('detour', 1, {
     { hint: "The loop must pass through this cell, and only these sides are open.",
       set: [[11,1],[23,1]] },
     // 5
-    { hint: "No simple step is left. Here is one line of the loop.",
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
       set: [[1,1]] },
     // 6
     { hint: "This cell already has two lines. No more lines can touch it.",

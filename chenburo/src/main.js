@@ -138,7 +138,7 @@
       const p = { R: n, C: n, clues };
       if (!model(p).check(sol, true)) continue;
       // Unique: by logic alone, else proven by the full solver.
-      const unique = () => Binary.isUnique(model(p), 4000);
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       hideNumbers(clues, unique, deadline + 3000);
       p.solution = sol;

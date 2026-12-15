@@ -115,21 +115,21 @@
       rows.push(a); cols.push(b);
     }
     const p = { R: n, C: n, rows, cols, fleet, given: new Uint8Array(n * n) };
-    // Reveal cells where another answer differs, until unique.
+    // Reveal cells where logic gets stuck, until logic solves it all
+    // (then the hints can too).
     for (let guard = 0; guard < n * n; guard++) {
-      const res = Binary.solve(model(p), 2, 20000);
-      if (res.solutions.length === 1 && !res.capped) break;
-      const other = res.solutions.find((x) => x.some((v, k) => v !== sol[k]));
-      const diff = [...sol.keys()].filter((k) => !p.given[k] && (other?.[k] !== sol[k]));
-      const k = diff[Math.floor(Math.random() * diff.length)];
+      const t = Binary.logicSolve(model(p));
+      if (t && !t.includes(Binary.UNKNOWN) && Binary.isUnique(model(p))) break;
+      const open = [...sol.keys()].filter((k) => !p.given[k] && (!t || t[k] === Binary.UNKNOWN));
+      if (!open.length) return null;
+      const k = open[Math.floor(Math.random() * open.length)];
       p.given[k] = sol[k];
     }
     // Drop reveals that are not needed.
     for (const k of PuzzleShell.shuffle([...sol.keys()])) {
       if (!p.given[k]) continue;
       p.given[k] = 0;
-      const res = Binary.solve(model(p), 2, 20000);
-      if (res.solutions.length !== 1 || res.capped) p.given[k] = sol[k];
+      if (!Binary.isUnique(model(p))) p.given[k] = sol[k];
     }
     p.solution = sol;
     return p;

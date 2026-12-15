@@ -141,16 +141,11 @@
     return svg;
   }
 
+  // Hints: rule steps, then tries ("Suppose ... then a rule breaks").
+  // A step names the pair of cells, like "B2–B3".
   function hints(p, state) {
-    for (let i = 0; i < state.length; i++) if (state[i] !== UNKNOWN && state[i] !== p.solution[i]) return [{ cells: [i], v: UNKNOWN, reason: state[i] === YES ? 'No stitch goes here.' : 'A stitch goes here.' }];
-    const m = model(p);
-    const s = Uint8Array.from(state);
-    const log = [];
-    Binary.settle(m, s, log);
-    const step = log.find((x) => x.cells.some((i) => state[i] === UNKNOWN));
-    if (step) return [{ cells: step.cells, v: step.v, reason: step.con?.why ? step.con.why(step.v) : 'This follows from the rules.' }];
-    const i = p.solution.findIndex((v, j) => state[j] === UNKNOWN && v === YES);
-    return i < 0 ? [] : [{ cells: [i], v: YES, reason: 'No simple step is left. A stitch goes here.' }];
+    const name = (i) => p.cands[i].map((k) => PuzzleShell.cellName(k, p.n)).join('–');
+    return Binary.hints(model(p), state, p.solution, 'stitch', 'cross', name);
   }
 
   PuzzleShell.start({

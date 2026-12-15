@@ -9,35 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yonmasu', 3, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAwMTAwMTEwMDEwMTEwMTAwMDAwMDAwMTAwMDAwMDAxMDAwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjEwMTAwMTEwMDAwMTAwMDAwMTAwMDAxMDEwMDAwMDAwMDAwMSJ9fQ',
   steps: [
     // 1
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[23,28,29,35]], remove: [] },
+      add: [[24,25,30,31]], remove: [] },
     // 2
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[31,32,33,34]], remove: [] },
+      add: [[6,12,18,19]], remove: [] },
     // 3
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[12,18,24,30]], remove: [] },
+      add: [[32,33,34,35]], remove: [] },
     // 4
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[14,20,25,26]], remove: [] },
+      add: [[21,22,26,27]], remove: [] },
     // 5
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[6,7,13,19]], remove: [] },
+      add: [[2,8,14,20]], remove: [] },
     // 6
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[9,15,21,27]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[0,1,7,13]], remove: [] },
     // 7
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[0,1,2,8]], remove: [] },
+      add: [[17,23,28,29]], remove: [] },
     // 8
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[3,4,5,10]], remove: [] },
+      add: [[10,11,15,16]], remove: [] },
     // 9
     { hint: "This clue fits in only one piece.",
-      add: [[11,16,17,22]], remove: [] },
+      add: [[3,4,5,9]], remove: [] },
   ],
 });
 

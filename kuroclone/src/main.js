@@ -149,12 +149,15 @@
     return opts;
   }
 
+  // Arrows at every free spot next to every area, in random order (a
+  // cell holds one). The thinning later drops the ones logic does not
+  // need.
   function placeClueArrows(pairs, C, N, sol, clues) {
-    for (const area of pairs) {
-      const opts = findArrowOpts(area, C, N, sol, clues);
-      if (!opts.length) continue;
-      const pick = opts[Math.floor(Math.random() * opts.length)];
-      clues[Math.floor(pick / 10)] = 10 * area.length + (pick % 10) + 1;
+    for (const area of PuzzleShell.shuffle(pairs.slice())) {
+      for (const pick of PuzzleShell.shuffle(findArrowOpts(area, C, N, sol, clues))) {
+        const k = Math.floor(pick / 10);
+        if (!clues[k]) clues[k] = 10 * area.length + (pick % 10) + 1;
+      }
     }
   }
 
@@ -166,7 +169,7 @@
   }
 
   function thinClueArrows(p, clues, N, deadline) {
-    const unique = () => Binary.isUnique(model(p));
+    const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
     if (!unique()) return false;
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
       if (!clues[k]) continue;

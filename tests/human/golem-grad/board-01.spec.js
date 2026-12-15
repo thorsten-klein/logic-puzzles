@@ -9,41 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('golem-grad', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiZ29sZW0tZ3JhZCIsImQiOnsiciI6NSwiYyI6NSwiZyI6Ii4uLi4uLi4uLi4uNC4uLi4uLjEuLi4uLi4iLCJvIjoiMDExMTAwMDAwMTAwMDEwMTExMDAwMTAxMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiZ29sZW0tZ3JhZCIsImQiOnsiciI6NSwiYyI6NSwiZyI6Ii4uLi4uLi4uLi41Li4uLi4uLi4uLi4uLjIiLCJvIjoiMDAwMTAwMDEwMTAxMDEwMTAxMDExMTAwMCJ9fQ',
   steps: [
     // 1
     { hint: "No 2×2 block may be all shaded.",
-      set: [[20,2]] },
+      set: [[16,2]] },
     // 2
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[22,2]] },
+    { hint: "Suppose A2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white cell.",
+      set: [[5,2]] },
     // 3
-    { hint: "A snake end needs a shaded neighbour.",
-      set: [[24,1]] },
+    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
+      set: [[0,2]] },
     // 4
-    { hint: "Suppose E3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a shaded cell.",
-      set: [[14,1]] },
+    { hint: "Suppose C5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a shaded cell.",
+      set: [[22,1]] },
     // 5
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[8,2]] },
+    { hint: "Suppose D5 is a shaded cell.\nThen D4 is a white cell, since no 2×2 block may be all shaded.\nThen E3 is a shaded cell, since a snake end needs a shaded neighbour.\nThen D2 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a white cell.",
+      set: [[23,2]] },
     // 6
-    { hint: "Suppose E4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a shaded cell.",
-      set: [[19,1]] },
+    { hint: "Suppose E3 is a shaded cell.\nThen D2 and D4 are white cells, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a white cell.",
+      set: [[14,2]] },
     // 7
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[0,1]] },
+    { hint: "A snake end needs a shaded neighbour.",
+      set: [[18,1]] },
     // 8
-    { hint: "Suppose A2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a shaded cell.",
-      set: [[5,1]] },
-    // 9
     { hint: "No 2×2 block may be all shaded.",
-      set: [[6,2]] },
+      set: [[12,2]] },
+    // 9
+    { hint: "A snake end needs a shaded neighbour.",
+      set: [[6,1]] },
     // 10
-    { hint: "Suppose A3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
-      set: [[10,1]] },
+    { hint: "Suppose B1 is a shaded cell.\nThen C1 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
+      set: [[1,2]] },
     // 11
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[12,1]] },
+    { hint: "Suppose E1 is a shaded cell.\nThen D2 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a white cell.",
+      set: [[4,2]] },
+    // 12
+    { hint: "A snake end needs a shaded neighbour.",
+      set: [[8,1]] },
   ],
 });
 

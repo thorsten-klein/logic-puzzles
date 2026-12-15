@@ -9,20 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('area-division', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiYXJlYS1kaXZpc2lvbiIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMTExMDAwMDAxMDAwMDAiLCJ4IjoiNDMxMTEzMjIyMjEzMzQ0NCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiYXJlYS1kaXZpc2lvbiIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAxMDAwMDAwMDEwMDAxMDEiLCJ4IjoiNDEzMzIzMjIyMTM0NDE0MSJ9fQ',
   steps: [
     // 1
     { hint: "This clue fits in only one piece.",
-      add: [[0,1,2,6]], remove: [] },
+      add: [[6,10,13,14]], remove: [] },
     // 2
     { hint: "This clue fits in only one piece.",
       add: [[3,7,11,15]], remove: [] },
     // 3
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[4,8,12,13]], remove: [] },
+      add: [[0,1,2,4]], remove: [] },
     // 4
     { hint: "This clue fits in only one piece.",
-      add: [[5,9,10,14]], remove: [] },
+      add: [[5,8,9,12]], remove: [] },
   ],
 });
 

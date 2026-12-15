@@ -9,86 +9,89 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('lits', 5, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoibGl0cyIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAzMDQwNDA0MDQwNDAzMDMwMDAwMDAwNDAzMDMwMTAwMDQwNDAxMDEwMTAxMDEwNDAxMDUwMTAyMDIwNDA1MDUwNTA1MDIwMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibGl0cyIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjA1MDEwMTAxMDAwMDA1MDUwMTAwMDAwMDA1MDMwMTAxMDEwNDAzMDMwMzAxMDQwNDAzMDMwMzAxMDEwNDAzMDIwMjAyMDIwMiJ9fQ',
   steps: [
     // 1
     { hint: "Each room needs four shaded cells.",
-      set: [[8,1],[9,1],[10,1],[15,1]] },
+      set: [[17,1],[22,1],[23,1],[29,1]] },
     // 2
     { hint: "Each room needs four shaded cells.",
-      set: [[27,1],[28,1],[34,1],[35,1]] },
+      set: [[0,1],[6,1],[7,1],[12,1]] },
     // 3
     { hint: "No 2×2 block may be all shaded.",
-      set: [[14,2]] },
+      set: [[1,2]] },
     // 4
     { hint: "No 2×2 block may be all shaded.",
-      set: [[16,2]] },
+      set: [[13,2]] },
     // 5
     { hint: "No 2×2 block may be all shaded.",
-      set: [[33,2]] },
+      set: [[16,2]] },
     // 6
-    { hint: "Each room needs four shaded cells.",
-      set: [[25,1],[30,1],[31,1],[32,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[28,2]] },
     // 7
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[24,2]] },
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[9,1]] },
     // 8
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[26,2]] },
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[10,1]] },
     // 9
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[29,2]] },
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[14,1]] },
     // 10
     { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[19,1]] },
+      set: [[32,1]] },
     // 11
     { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[20,1]] },
+      set: [[33,1]] },
     // 12
     { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[21,1]] },
+      set: [[34,1]] },
     // 13
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[22,2]] },
-    // 14
-    { hint: "Each room needs four shaded cells.",
-      set: [[18,1]] },
-    // 15
-    { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[0,1]] },
-    // 16
-    { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[6,1]] },
-    // 17
-    { hint: "Suppose C1 is a shaded cell.\nThen D1 is a white cell, since no 2×2 block may be all shaded.\nNow a rule is broken.\nThat is not possible, so C1 must be a white cell.",
+    { hint: "Suppose C1 is a shaded cell.\nThen C2 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen D1 and D3 are white cells, since no 2×2 block may be all shaded.\nNow a rule is broken.\nThat is not possible, so C1 must be a white cell.",
       set: [[2,2]] },
-    // 18
-    { hint: "No L, I, T or S that still fits this room covers this cell.",
-      set: [[1,2]] },
-    // 19
-    { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[5,1]] },
-    // 20
-    { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[11,1]] },
-    // 21
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[4,2]] },
-    // 22
+    // 14
     { hint: "No L, I, T or S that still fits this room covers this cell.",
       set: [[3,2]] },
+    // 15
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[15,1]] },
+    // 16
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[8,2]] },
+    // 17
+    { hint: "Each room needs four shaded cells.",
+      set: [[21,1],[27,1]] },
+    // 18
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[20,2]] },
+    // 19
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[26,2]] },
+    // 20
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[24,1]] },
+    // 21
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[30,1]] },
+    // 22
+    { hint: "Suppose B6 is a white cell.\nThen F6 is a shaded cell, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B6 must be a shaded cell.",
+      set: [[31,1]] },
     // 23
-    { hint: "Each room needs four shaded cells.",
-      set: [[17,1],[23,1]] },
+    { hint: "This room already has its four shaded cells.",
+      set: [[35,2]] },
     // 24
-    { hint: "Suppose B2 is a white cell.\nThen A3 and B3 are shaded cells, since each room needs four shaded cells.\nNow a rule is broken at A3, B3, A4 and B4: No 2×2 block may be all shaded.\nThat is not possible, so B2 must be a shaded cell.",
-      set: [[7,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[25,2]] },
     // 25
-    { hint: "Suppose A3 is a shaded cell.\nThen B3 is a white cell, since the room at A1 already has its four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a white cell.",
-      set: [[12,2]] },
-    // 26
     { hint: "Each room needs four shaded cells.",
-      set: [[13,1]] },
+      set: [[18,1],[19,1]] },
+    // 26
+    { hint: "Suppose E1 is a white cell.\nThen F1 and F2 are shaded cells, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
+      set: [[4,1]] },
+    // 27
+    { hint: "Suppose F1 is a white cell.\nThen F2 is a shaded cell, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a shaded cell.",
+      set: [[5,1]] },
   ],
 });
 

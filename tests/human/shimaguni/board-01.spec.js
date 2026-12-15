@@ -9,14 +9,14 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('shimaguni', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDIwMjAxMDEwMjAyMDEwMDAyMDEwMTAwMDIwMTAxMDAiLCJuIjoiMywyLDMifX0',
+  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDIwMjAxMDAwMjAyMDEwMDAyMDEwMTAwMDIwMjAxMDAiLCJuIjoiNCwwLDMifX0',
   steps: [
     // 1
-    { hint: "This room needs 3 shaded cells.",
-      set: [[7,1],[11,1],[15,1]] },
+    { hint: "This room needs 4 shaded cells.",
+      set: [[3,1],[7,1],[11,1],[15,1]] },
     // 2
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[3,2]] },
+      set: [[2,2]] },
     // 3
     { hint: "Shaded cells in different rooms never share a side.",
       set: [[6,2]] },
@@ -27,23 +27,26 @@ const board = boardSpec('shimaguni', 1, {
     { hint: "Shaded cells in different rooms never share a side.",
       set: [[14,2]] },
     // 6
-    { hint: "No block that still fits this room covers this cell.",
-      set: [[2,2]] },
+    { hint: "Every room has at least one shaded cell.",
+      set: [[9,1]] },
     // 7
-    { hint: "This room needs 2 shaded cells.",
-      set: [[9,1],[13,1]] },
-    // 8
     { hint: "Shaded cells in different rooms never share a side.",
       set: [[5,2]] },
-    // 9
+    // 8
     { hint: "Shaded cells in different rooms never share a side.",
       set: [[8,2]] },
-    // 10
+    // 9
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[12,2]] },
+      set: [[13,2]] },
+    // 10
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[0,1]] },
     // 11
-    { hint: "This room needs 3 shaded cells.",
-      set: [[0,1],[1,1],[4,1]] },
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[1,1]] },
+    // 12
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[4,1]] },
   ],
 });
 

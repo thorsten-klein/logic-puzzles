@@ -111,7 +111,7 @@
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const N = n * n;
-      const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));
+      const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 3));
       const room = PuzzleShell.growRegions(n, n, seeds.map((k) => [k]));
       const lines = randomCover(n, room, Math.min(deadline, Date.now() + 1000));
       if (!lines) continue;
@@ -124,7 +124,7 @@
         p.clues[room[cells.at(-1)]]++;
         for (let i = 0; i + 1 < cells.length; i++) sol[key.get(cells[i] + ',' + cells[i + 1])] = YES;
       }
-      const unique = () => Binary.isUnique(model(p));
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       for (const g of PuzzleShell.shuffle([...new Array(count).keys()])) {
         const keep = p.clues[g];
@@ -196,15 +196,11 @@
     return svg;
   }
 
+  // Hints: rule steps, then tries ("Suppose ... then a rule breaks").
+  // A step names the pair of cells, like "B2–B3".
   function hints(p, state) {
-    for (let i = 0; i < state.length; i++) if (state[i] !== UNKNOWN && state[i] !== p.solution[i]) return [{ cells: [i], v: UNKNOWN, reason: state[i] === YES ? 'These two cells are not joined.' : 'These two cells are joined.' }];
-    const s = Uint8Array.from(state);
-    const log = [];
-    Binary.settle(model(p), s, log);
-    const step = log.find((x) => x.cells.some((i) => state[i] === UNKNOWN));
-    if (step) return [{ cells: step.cells, v: step.v, reason: step.con?.why ? step.con.why(step.v) : 'This follows from the rules.' }];
-    const i = p.solution.findIndex((v, j) => state[j] === UNKNOWN && v === YES);
-    return i < 0 ? [] : [{ cells: [i], v: YES, reason: 'No simple step is left. These two cells are joined.' }];
+    const name = (i) => p.cands[i].map((k) => PuzzleShell.cellName(k, p.n)).join('–');
+    return Binary.hints(model(p), state, p.solution, 'line', 'cross', name);
   }
 
   PuzzleShell.start({

@@ -97,11 +97,12 @@
       };
       for (const cells of regions) {
         clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
-        // Extra count clues help logic.
-        for (const k of cells) if (!clues[k] && white(k) && Math.random() < 0.6) clues[k] = white(k);
+        // Count clues everywhere at first; the thinning below drops the
+        // ones logic does not need.
+        for (const k of cells) if (!clues[k] && white(k)) clues[k] = white(k);
       }
       const p = { R, C, clues };
-      const unique = () => Binary.isUnique(model(p));
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       const sizeClue = new Set(regions.map((cells) => cells.find((k) => clues[k] === cells.length)));
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {

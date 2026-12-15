@@ -9,29 +9,56 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('stitches', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoic3RpdGNoZXMiLCJkIjp7Im4iOjUsImciOiIwMjAyMDMwMzAzMDIwMzAzMDMwMzAxMDEwMzAzMDMwMTAxMDEwMDAwMDQwNDA0MDAwMCIsInIiOiIyLC0xLC0xLC0xLC0xIiwiYyI6Ii0xLDUsLTEsLTEsLTEifX0',
+  id: 'eyJ2IjoxLCJnIjoic3RpdGNoZXMiLCJkIjp7Im4iOjUsImciOiIwMzAzMDMwMDAwMDMwMTAxMDAwMDAxMDEwNDA0MDQwNDA0MDQwMjA0MDQwNDA0MDIwMiIsInIiOiItMSwtMSwyLDEsLTEiLCJjIjoiLTEsMiwtMSwtMSwtMSJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. A stitch goes here.",
-      set: [[0,1]] },
+    { hint: "These two rooms need one stitch, and only this place is left.",
+      set: [[1,1]] },
     // 2
-    { hint: "No simple step is left. A stitch goes here.",
-      set: [[3,1]] },
+    { hint: "These two rooms need one stitch, and only this place is left.",
+      set: [[5,1]] },
     // 3
-    { hint: "No simple step is left. A stitch goes here.",
-      set: [[4,1]] },
+    { hint: "A cell holds at most one stitch end.",
+      set: [[2,2]] },
     // 4
-    { hint: "No simple step is left. A stitch goes here.",
-      set: [[8,1]] },
+    { hint: "A cell holds at most one stitch end.",
+      set: [[6,2]] },
     // 5
-    { hint: "No simple step is left. A stitch goes here.",
-      set: [[10,1]] },
+    { hint: "A cell holds at most one stitch end.",
+      set: [[7,2]] },
     // 6
-    { hint: "No simple step is left. A stitch goes here.",
-      set: [[11,1]] },
+    { hint: "These two rooms need one stitch, and only this place is left.",
+      set: [[8,1]] },
     // 7
-    { hint: "No simple step is left. A stitch goes here.",
-      set: [[13,1]] },
+    { hint: "Row 3 needs 2 stitch ends.",
+      set: [[10,2]] },
+    // 8
+    { hint: "Row 4 needs 1 stitch ends.",
+      set: [[13,2],[14,2]] },
+    // 9
+    { hint: "Suppose A2–B2 is a stitch.\nThen B1–B2 and A2–A3 are crosss, since these two rooms already have their stitch.\nNow a rule is broken at B1–B2, A2–B2, B3–C3 and B3–B4: Column 2 needs 2 stitch ends.\nThat is not possible, so A2–B2 must be a cross.",
+      set: [[3,2]] },
+    // 10
+    { hint: "Suppose B1–B2 is a cross.\nThen A2–A3 is a stitch, since these two rooms need one stitch, and only this place is left.\nThen A3–A4 is a cross, since a cell holds at most one stitch end.\nThen B3–B4 is a stitch, since column 2 needs 2 stitch ends.\nNow a rule is broken at A2–A3, C2–C3, D2–D3, E2–E3, A3–A4, B3–C3, B3–B4 and D3–D4: Row 3 needs 2 stitch ends.\nThat is not possible, so B1–B2 must be a stitch.",
+      set: [[0,1]] },
+    // 11
+    { hint: "These two rooms already have their stitch.",
+      set: [[4,2]] },
+    // 12
+    { hint: "Column 2 needs 2 stitch ends.",
+      set: [[11,2]] },
+    // 13
+    { hint: "These two rooms need one stitch, and only this place is left.",
+      set: [[9,1]] },
+    // 14
+    { hint: "Row 3 needs 2 stitch ends.",
+      set: [[12,2]] },
+    // 15
+    { hint: "Row 4 needs 1 stitch ends.",
+      set: [[15,2]] },
+    // 16
+    { hint: "These two rooms need one stitch, and only this place is left.",
+      set: [[16,1]] },
   ],
 });
 

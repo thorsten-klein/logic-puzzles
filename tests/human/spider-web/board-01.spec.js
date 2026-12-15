@@ -9,23 +9,23 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('spider-web', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NCwibCI6IlVSVEdDVEFFS1ZITUxJTkUiLCJlIjoiNS0xLDEtMCwwLTQsNC04LDgtMTIsMTItMTMsMTMtOSw5LTEwLDEwLTE0LDE0LTE1LDE1LTExLDExLTcsNy02LDYtMiwyLTMsMy03LDEtNCwxLTYsMTAtMTUiLCJuIjo1fX0',
+  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NCwibCI6IlJSTkFWTkRJSUFVRUVSRkUiLCJlIjoiNS02LDYtMiwyLTMsMy03LDctMTEsMTEtMTUsMTUtMTQsMTQtMTMsMTMtOSw5LTEwLDktOCw4LTEyLDgtNCw0LTAsMC0xLDQtNSw2LTEwLDYtNywyLTUsMTAtMTMiLCJuIjo1fX0',
   steps: [
     // 1
-    { hint: "No simple step is left. The word starts here, with T.",
-      set: [[0,5]] },
+    { hint: "From every other circle no word of 5 letters can be traced, so the word starts with this F.",
+      set: [[0,14]] },
     // 2
-    { hint: "No simple step is left. The next letter is R.",
-      set: [[1,1]] },
+    { hint: "From the F, the other lines lead to no word of 5 letters, so the word goes on to this R.",
+      set: [[1,13]] },
     // 3
-    { hint: "No simple step is left. The next letter is U.",
-      set: [[2,0]] },
+    { hint: "From the R, the other lines lead to no word of 5 letters, so the word goes on to this A.",
+      set: [[2,9]] },
     // 4
-    { hint: "No simple step is left. The next letter is C.",
-      set: [[3,4]] },
+    { hint: "From the A, the other lines lead to no word of 5 letters, so the word goes on to this U.",
+      set: [[3,10]] },
     // 5
-    { hint: "No simple step is left. The next letter is K.",
-      set: [[4,8]] },
+    { hint: "From the U only one line is left: to this D.",
+      set: [[4,6]] },
   ],
 });
 

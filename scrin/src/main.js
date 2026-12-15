@@ -119,7 +119,7 @@
         ring[cells[Math.floor(Math.random() * cells.length)]] = cells.length + 1;
       }
       const p = { R: n, C: n, ring };
-      const unique = () => Binary.isUnique(model(p));
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       // Drop numbers (keep circles), then whole circles where possible.
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {

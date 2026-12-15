@@ -677,16 +677,23 @@ const Binary = (() => {
     }
   }
 
-  // Generator helper: true if the model has exactly one answer. Logic
-  // first (its answer must pass the full check), then a short search
-  // (at most maxNodes) from where it stops.
-  function isUnique(model, maxNodes = 3000) {
+  // Generator helper: true if the model has exactly one answer and the
+  // hints can reach it: rule steps and one-cell tries alone (its answer
+  // must pass the full check). With searchNodes > 0, a short search may
+  // finish what logic leaves open: a last resort for a generator that
+  // runs out of time (such a board may need a reveal hint).
+  function isUnique(model, searchNodes = 0) {
     const t = logicSolve(model);
     if (!t) return false;
     if (!t.includes(UNKNOWN)) return model.check?.(t, true) !== false;
-    const r = solve(model, 2, maxNodes, t);
+    if (!searchNodes) return false;
+    const r = solve(model, 2, searchNodes, t);
     return r.solutions.length === 1 && !r.capped;
   }
+
+  // For generators: search nodes for isUnique, 0 (logic only) until the
+  // last 3 s before the deadline.
+  const lastResort = (deadline) => (Date.now() > deadline - 3000 ? 3000 : 0);
 
   // For share links: logic first (generated boards need no more), then a
   // search from where logic stops. Same result shape as solve().
@@ -985,7 +992,7 @@ const Binary = (() => {
   }
 
   return {
-    UNKNOWN, YES, NO, step, settle, lookahead, solve, solveFull, logicSolve, isUnique,
+    UNKNOWN, YES, NO, step, settle, lookahead, solve, solveFull, logicSolve, isUnique, lastResort,
     hints, startGame, thinClues, randomFill, openConnected, canConnect, sideNeighbours,
     cornerNeighbours, whiteBorders, areas, cornerGroups, cornerBuilder,
     encodeRoomClues, decodeRoomClues, drawRoomClues, generateRoomClues,

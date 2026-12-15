@@ -9,53 +9,53 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('dominosa', 2, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiZG9taW5vc2EiLCJkIjp7Im4iOjQsImciOiIzMTQ0NDIyMzMxMzA0MDQwNDAyMjIxMDEzMzExMDIifX0',
+  id: 'eyJ2IjoxLCJnIjoiZG9taW5vc2EiLCJkIjp7Im4iOjQsImciOiIyMzA0NDMwNDEzMTQwMjMwMTIzNDMxMjIxMDQxMDIifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. Here is one domino.",
-      set: [[1,1]] },
+    { hint: "The 0-0 domino can only go here.",
+      set: [[31,1]] },
     // 2
-    { hint: "This 3 has only one neighbour left to pair with.",
-      set: [[25,1]] },
+    { hint: "This 2 has only one neighbour left to pair with.",
+      set: [[0,1]] },
     // 3
-    { hint: "This 4 has only one neighbour left to pair with.",
-      set: [[3,1]] },
+    { hint: "The 3-3 domino can only go here.",
+      set: [[39,1]] },
     // 4
-    { hint: "This 2 has only one neighbour left to pair with.",
-      set: [[30,1]] },
+    { hint: "The 0-3 domino can only go here.",
+      set: [[34,1]] },
     // 5
-    { hint: "This 3 has only one neighbour left to pair with.",
-      set: [[20,1]] },
+    { hint: "The 1-3 domino can only go here.",
+      set: [[43,1]] },
     // 6
-    { hint: "This 3 has only one neighbour left to pair with.",
-      set: [[32,1]] },
+    { hint: "The 4-4 domino can only go here.",
+      set: [[3,1]] },
     // 7
-    { hint: "This 4 has only one neighbour left to pair with.",
-      set: [[37,1]] },
-    // 8
-    { hint: "This 2 has only one neighbour left to pair with.",
-      set: [[16,1]] },
-    // 9
-    { hint: "This 1 has only one neighbour left to pair with.",
-      set: [[22,1]] },
-    // 10
     { hint: "This 0 has only one neighbour left to pair with.",
-      set: [[47,1]] },
-    // 11
+      set: [[27,1]] },
+    // 8
+    { hint: "This 3 has only one neighbour left to pair with.",
+      set: [[30,1]] },
+    // 9
+    { hint: "This 4 has only one neighbour left to pair with.",
+      set: [[32,1]] },
+    // 10
     { hint: "This 1 has only one neighbour left to pair with.",
-      set: [[40,1]] },
+      set: [[35,1]] },
+    // 11
+    { hint: "This 2 has only one neighbour left to pair with.",
+      set: [[42,1]] },
     // 12
     { hint: "This 4 has only one neighbour left to pair with.",
-      set: [[33,1]] },
+      set: [[44,1]] },
     // 13
     { hint: "This 1 has only one neighbour left to pair with.",
-      set: [[8,1]] },
+      set: [[18,1]] },
     // 14
     { hint: "This 4 has only one neighbour left to pair with.",
-      set: [[14,1]] },
+      set: [[22,1]] },
     // 15
-    { hint: "This 1 has only one neighbour left to pair with.",
-      set: [[48,1]] },
+    { hint: "This 0 has only one neighbour left to pair with.",
+      set: [[24,1]] },
   ],
 });
 

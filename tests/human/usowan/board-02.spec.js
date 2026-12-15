@@ -9,38 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('usowan', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoidXNvd2FuIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDAwMTAxMDEwMjAwMDEwMTAxMDIwMDAxMDEwMTAyMDMwMzAzMDQwNDAzMDMwMzA0MDQiLCJuIjoiMS4xMS4wMi4uMjEuLi4xLjExLjEuLi4uMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoidXNvd2FuIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDAwMDAwMDEwMTAwMDAwMDAyMDIwMzAzMDQwMjAyMDMwMzA0MDIwMjAzMDMwNDA1MDUiLCJuIjoiLjAxMDMuLi4uMTAuMy4uLjQuMy4wLjQxMSJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
-      set: [[18,1]] },
+    { hint: "Suppose A4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
+      set: [[15,2]] },
     // 2
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[13,2]] },
+    { hint: "Suppose E4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a shaded cell.",
+      set: [[19,1]] },
     // 3
     { hint: "Shaded cells must never touch by a side.",
-      set: [[23,2]] },
+      set: [[14,2]] },
     // 4
-    { hint: "Suppose E1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
-      set: [[4,1]] },
+    { hint: "Suppose B5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a white cell.",
+      set: [[21,2]] },
     // 5
-    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
-      set: [[8,1]] },
+    { hint: "Suppose B3 is a shaded cell.\nThen B2 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
+      set: [[11,2]] },
     // 6
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[7,2]] },
+    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
+      set: [[7,1]] },
     // 7
-    { hint: "Suppose B1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a shaded cell.",
-      set: [[1,1]] },
-    // 8
-    { hint: "Suppose B3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
-      set: [[11,1]] },
-    // 9
     { hint: "Shaded cells must never touch by a side.",
-      set: [[12,2]] },
+      set: [[6,2]] },
+    // 8
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[8,2]] },
+    // 9
+    { hint: "Suppose A1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a shaded cell.",
+      set: [[0,1]] },
     // 10
-    { hint: "Suppose A4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a shaded cell.",
-      set: [[15,1]] },
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[5,2]] },
+    // 11
+    { hint: "Suppose D3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a shaded cell.",
+      set: [[13,1]] },
+    // 12
+    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
+      set: [[17,1]] },
   ],
 });
 

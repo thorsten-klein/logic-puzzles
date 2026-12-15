@@ -64,7 +64,7 @@
       const clues = new Int8Array(count);
       sol.forEach((v, k) => { if (v === YES) clues[room[k]]++; });
       const p = { R, C, room, clues };
-      const unique = () => Binary.isUnique(model(p));
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       for (const g of PuzzleShell.shuffle([...new Array(count).keys()])) {
         const keep = clues[g];

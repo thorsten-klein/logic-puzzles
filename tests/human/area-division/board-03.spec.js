@@ -9,35 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('area-division', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiYXJlYS1kaXZpc2lvbiIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjEwMDAxMDAwMDAwMDAxMTAwMDEwMDAwMDAwMDAwMTAxMTAwMSIsIngiOiIxMjM0MTI0MjM0NDQyMTEzMzMxNDIzMzI0MzI0NDEzMTEyMjEifX0',
+  id: 'eyJ2IjoxLCJnIjoiYXJlYS1kaXZpc2lvbiIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAwMDAwMDAwMDExMTAxMTAwMDEwMDAwMDAwMDAwMTEwMTAwMCIsIngiOiI0MzQyNDMyMjIxMTE0MTEzMjQxNDMzMjMzMzIyMzExNDE0NDIifX0',
   steps: [
     // 1
     { hint: "This clue fits in only one piece.",
-      add: [[22,28,34,35]], remove: [] },
+      add: [[25,26,30,31]], remove: [] },
     // 2
     { hint: "This clue fits in only one piece.",
-      add: [[11,17,23,29]], remove: [] },
+      add: [[6,12,18,24]], remove: [] },
     // 3
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[4,5,10,16]], remove: [] },
+      add: [[0,1,7,13]], remove: [] },
     // 4
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[0,1,2,3]], remove: [] },
+      add: [[8,14,19,20]], remove: [] },
     // 5
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[6,7,8,13]], remove: [] },
+      add: [[2,3,9,15]], remove: [] },
     // 6
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[9,14,15,20]], remove: [] },
+      add: [[4,5,10,16]], remove: [] },
     // 7
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[12,18,24,30]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[11,17,22,23]], remove: [] },
     // 8
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[19,25,26,31]], remove: [] },
+      add: [[21,27,32,33]], remove: [] },
     // 9
     { hint: "This clue fits in only one piece.",
-      add: [[21,27,32,33]], remove: [] },
+      add: [[28,29,34,35]], remove: [] },
   ],
 });
 

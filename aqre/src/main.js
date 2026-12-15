@@ -38,7 +38,7 @@
       p.clues = new Int8Array(count);
       fill.forEach((v, k) => { if (v === YES) p.clues[room[k]]++; });
       // Unique: by logic alone, else proven by the full solver.
-      const unique = () => Binary.isUnique(model(p));
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       for (const g of PuzzleShell.shuffle([...new Array(count).keys()])) {
         const keep = p.clues[g];

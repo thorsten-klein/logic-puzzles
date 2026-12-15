@@ -9,74 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hashiwokakero', 4, {
   size: 10,
-  id: 'eyJ2IjoxLCJnIjoiaGFzaGl3b2tha2VybyIsImQiOnsiciI6MTAsImMiOjEwLCJpIjoiNDkuMyw5LjIsNDYuNCw0My41LDczLjQsNzcuMiwxMy40LDE3LjEsNDAuMywxMS4zLDAuMSw2MC4zLDI2LjIsODAuMyw4OS4xLDU3LjEsNS4xLDgyLjMsNzEuMiwzMS4xLDUxLjEsODQuMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiaGFzaGl3b2tha2VybyIsImQiOnsiciI6MTAsImMiOjEwLCJpIjoiNDkuNCwxOS4xLDQ3LjUsODcuMyw4NC40LDcuNCw0NC4zLDQuMywxLjMsODEuNCwyMS40LDYxLjIsOTkuNCwyNS4zLDQxLjMsNzUuMiw5NS4zLDkzLjMsOTAuNCw3MC4zLDUwLjIsNTMuMSJ9fQ',
   steps: [
     // 1
-    { hint: "This 4 can only reach its number if these bridges are built.",
-      set: [[7,1],[11,1]] },
+    { hint: "This 1 can only reach its number if these bridges are built.",
+      set: [[1,1]] },
     // 2
-    { hint: "This 3 can only reach its number if these bridges are built.",
-      set: [[12,1]] },
+    { hint: "This 4 can only reach its number if these bridges are built.",
+      set: [[0,1],[2,1]] },
     // 3
     { hint: "This 3 can only reach its number if these bridges are built.",
-      set: [[10,1],[15,1]] },
+      set: [[3,1],[4,1]] },
     // 4
-    { hint: "This 2 needs every bridge it can still get.",
-      set: [[16,2]] },
+    { hint: "This 4 needs every bridge it can still get.",
+      set: [[5,2],[8,2]] },
     // 5
     { hint: "This 3 can only reach its number if these bridges are built.",
-      set: [[17,1]] },
+      set: [[10,1]] },
     // 6
-    { hint: "This 2 can only reach its number if these bridges are built.",
-      set: [[5,1]] },
-    // 7
-    { hint: "This 2 can only reach its number if these bridges are built.",
-      set: [[1,1]] },
-    // 8
-    { hint: "This 3 can only reach its number if these bridges are built.",
-      set: [[20,1]] },
-    // 9
     { hint: "This 3 needs every bridge it can still get.",
       set: [[11,2]] },
+    // 7
+    { hint: "This 4 needs every bridge it can still get.",
+      set: [[12,2],[15,2]] },
+    // 8
+    { hint: "This 3 can only reach its number if these bridges are built.",
+      set: [[17,1]] },
+    // 9
+    { hint: "This 4 needs every bridge it can still get.",
+      set: [[0,2],[20,2]] },
     // 10
-    { hint: "This 2 can only reach its number if these bridges are built.",
-      set: [[21,1]] },
+    { hint: "This 3 can only reach its number if these bridges are built.",
+      set: [[13,1],[16,1]] },
     // 11
     { hint: "This 4 can only reach its number if these bridges are built.",
-      set: [[6,1]] },
-    // 12
-    { hint: "This 1 can only reach its number if these bridges are built.",
       set: [[14,1]] },
+    // 12
+    { hint: "This 3 needs every bridge it can still get.",
+      set: [[16,2]] },
     // 13
-    { hint: "This 5 can only reach its number if these bridges are built.",
-      set: [[3,1],[4,1]] },
+    { hint: "This 3 needs every bridge it can still get.",
+      set: [[17,2]] },
     // 14
-    { hint: "This 2 can only reach its number if these bridges are built.",
-      set: [[19,1]] },
-    // 15
     { hint: "This 3 can only reach its number if these bridges are built.",
-      set: [[0,1]] },
+      set: [[21,1]] },
+    // 15
+    { hint: "This 4 needs every bridge it can still get.",
+      set: [[22,2],[24,2]] },
     // 16
     { hint: "This 3 can only reach its number if these bridges are built.",
-      set: [[2,1]] },
+      set: [[26,1]] },
     // 17
-    { hint: "This 5 can only reach its number if these bridges are built.",
-      set: [[9,1]] },
+    { hint: "This 2 can only reach its number if these bridges are built.",
+      set: [[25,1]] },
     // 18
     { hint: "This 5 needs every bridge it can still get.",
-      set: [[4,2]] },
+      set: [[3,2]] },
     // 19
-    { hint: "This 2 can only reach its number if these bridges are built.",
-      set: [[18,1]] },
-    // 20
-    { hint: "This 3 needs every bridge it can still get.",
-      set: [[15,2]] },
-    // 21
-    { hint: "This 3 needs every bridge it can still get.",
-      set: [[20,2]] },
-    // 22
-    { hint: "This 2 can only reach its number if these bridges are built.",
-      set: [[24,1]] },
+    { hint: "This 4 can only reach its number if these bridges are built.",
+      set: [[7,1]] },
   ],
 });
 

@@ -9,44 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('word-finder', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjgsImwiOiJNSEVFTEJBVElUUlNVU1ROR09PV05JQU9ITUxFQkxFVlRQUklNT1NFU1RPU0VSRUNPQ0xJTkdOSU1MQUROQVJHIiwidyI6Ik1JR0hULEdSQU5ELEFMTU9TVCxDTE9TSU5HLFRBQkxFLE5JQ0UsUFJJTUUsUk9TRSxOT1ZFTCxNT1RIRVIsU1VTVEFJTixCRUxPVyJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjgsImwiOiJNSUxFQ09OVE9SRVVMQVJFRkVOTVZFRVNFVE9SSUZIVEJTRkVVTlRETUlSRVZFT0FMTEtTSVJNRUlGUkVUQVdEIiwidyI6Ik1JTEUsQ09OVEVTVCxERUFELFdBVEVSLEZJTE0sQkVGT1JFLExJU1RFTixNT1RIRVIsUklTSyxSRVZFTlVFLEZPUk1VTEEsRklWRSJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. Look for MIGHT here.",
-      set: [[0,1],[8,1],[16,1],[24,1],[32,1]] },
+    { hint: "Only MILE can use the E at D1.\nSo MILE goes here.",
+      set: [[0,1],[1,1],[2,1],[3,1]] },
     // 2
-    { hint: "No simple step is left. Look for GRAND here.",
-      set: [[63,2],[62,2],[61,2],[60,2],[59,2]] },
+    { hint: "So CONTEST goes here.",
+      set: [[4,2],[5,2],[6,2],[7,2],[15,2],[23,2],[31,2]] },
     // 3
-    { hint: "No simple step is left. Look for ALMOST here.",
-      set: [[58,3],[57,3],[56,3],[48,3],[40,3],[41,3]] },
+    { hint: "So DEAD goes here.",
+      set: [[63,3],[55,3],[47,3],[39,3]] },
     // 4
-    { hint: "No simple step is left. Look for CLOSING here.",
-      set: [[49,4],[50,4],[42,4],[43,4],[51,4],[52,4],[53,4]] },
+    { hint: "So WATER goes here.",
+      set: [[62,4],[61,4],[60,4],[59,4],[58,4]] },
     // 5
-    { hint: "No simple step is left. Look for TABLE here.",
-      set: [[7,5],[6,5],[5,5],[4,5],[3,5]] },
+    { hint: "So FILM goes here.",
+      set: [[57,5],[56,5],[48,5],[40,5]] },
     // 6
-    { hint: "No simple step is left. Look for NICE here.",
-      set: [[54,6],[55,6],[47,6],[39,6]] },
+    { hint: "Only BEFORE can use the E at C2.\nSo BEFORE goes here.",
+      set: [[32,6],[24,6],[16,6],[8,6],[9,6],[10,6]] },
     // 7
-    { hint: "No simple step is left. Look for PRIME here.",
-      set: [[33,7],[34,7],[35,7],[36,7],[44,7]] },
+    { hint: "LISTEN fits in only one place.",
+      set: [[49,7],[41,7],[33,7],[25,7],[17,7],[18,7]] },
     // 8
-    { hint: "No simple step is left. Look for ROSE here.",
-      set: [[45,8],[37,8],[38,8],[46,8]] },
+    { hint: "MOTHER fits in only one place.",
+      set: [[54,8],[46,8],[38,8],[30,8],[22,8],[14,8]] },
     // 9
-    { hint: "No simple step is left. Look for NOVEL here.",
-      set: [[15,9],[23,9],[31,9],[30,9],[29,9]] },
+    { hint: "RISK fits in only one place.",
+      set: [[53,9],[52,9],[51,9],[50,9]] },
     // 10
-    { hint: "No simple step is left. Look for MOTHER here.",
-      set: [[25,10],[17,10],[9,10],[1,10],[2,10],[10,10]] },
+    { hint: "REVENUE fits in only one place.",
+      set: [[42,10],[43,10],[44,10],[45,10],[37,10],[36,10],[35,10]] },
     // 11
-    { hint: "No simple step is left. Look for SUSTAIN here.",
-      set: [[11,11],[12,11],[13,11],[14,11],[22,11],[21,11],[20,11]] },
+    { hint: "FORMULA fits in only one place.",
+      set: [[34,11],[26,11],[27,11],[19,11],[11,11],[12,11],[13,11]] },
     // 12
-    { hint: "No simple step is left. Look for BELOW here.",
-      set: [[28,12],[27,12],[26,12],[18,12],[19,12]] },
+    { hint: "FIVE fits in only one place.",
+      set: [[29,12],[28,12],[20,12],[21,12]] },
   ],
 });
 

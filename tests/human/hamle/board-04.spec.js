@@ -9,26 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hamle', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiaGFtbGUiLCJkIjp7Im4iOjYsImIiOiIzLjQsMjkuMSwxMi41LDcuMywxMS41LDMyLjEifX0',
+  id: 'eyJ2IjoxLCJnIjoiaGFtbGUiLCJkIjp7Im4iOjYsImIiOiIyMy41LDE2LjIsNy4zLDEuNSwwLjIsMjYuMyJ9fQ',
   steps: [
     // 1
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[0,2]] },
+      set: [[0,3]] },
     // 2
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[2,1]] },
+      set: [[3,2]] },
     // 3
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[1,2]] },
+      set: [[2,1]] },
     // 4
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[4,3]] },
+      set: [[4,1]] },
     // 5
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[5,3]] },
+      set: [[5,1]] },
     // 6
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[3,1]] },
+      set: [[1,3]] },
   ],
 });
 

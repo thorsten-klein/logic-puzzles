@@ -9,92 +9,92 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('arrows', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoiYXJyb3dzIiwiZCI6eyJuIjo3LCJnIjoiMyw1LDUsMywzLDMsMywyLDQsMywzLDMsMCwyLDQsMywzLDMsMSwyLDEsMiw1LDMsMCwyLDEsNCw1LDUsMywyLDEsNCw0LDIsMywyLDEsMiwxLDQsMiwzLDMsMywzLDMsMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiYXJyb3dzIiwiZCI6eyJuIjo3LCJnIjoiMyw1LDMsMiwzLDMsNSwzLDEsMCwxLDAsMSw0LDIsMSwwLDAsMSwxLDQsMywzLDEsMSwyLDMsNSwzLDQsMywzLDMsNCw3LDEsMSwyLDIsMiwyLDIsNSw0LDMsNSw1LDIsNSJ9fQ',
   steps: [
     // 1
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[3,5]] },
+      set: [[0,4]] },
     // 2
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[10,5]] },
+      set: [[2,5]] },
     // 3
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[17,7]] },
-    // 4
-    { hint: "No simple step is left. This arrow points here.",
-      set: [[0,3]] },
-    // 5
-    { hint: "No simple step is left. This arrow points here.",
-      set: [[1,4]] },
-    // 6
-    { hint: "No simple step is left. This arrow points here.",
-      set: [[2,3]] },
-    // 7
-    { hint: "No simple step is left. This arrow points here.",
       set: [[4,3]] },
+    // 4
+    { hint: "Every other direction would hit a number that already has all its arrows.",
+      set: [[6,4]] },
+    // 5
+    { hint: "Every other direction would hit a number that already has all its arrows.",
+      set: [[13,6]] },
+    // 6
+    { hint: "Every other direction would hit a number that already has all its arrows.",
+      set: [[18,1]] },
+    // 7
+    { hint: "Every other direction would hit a number that already has all its arrows.",
+      set: [[20,1]] },
     // 8
-    { hint: "No simple step is left. This arrow points here.",
-      set: [[5,5]] },
+    { hint: "Every other direction would hit a number that already has all its arrows.",
+      set: [[5,3]] },
     // 9
-    { hint: "No simple step is left. This arrow points here.",
-      set: [[6,5]] },
-    // 10
-    { hint: "No simple step is left. This arrow points here.",
+    { hint: "Every other direction would hit a number that already has all its arrows.",
       set: [[7,6]] },
-    // 11
+    // 10
     { hint: "Every other direction would hit a number that already has all its arrows.",
       set: [[21,2]] },
+    // 11
+    { hint: "Every other direction would hit a number that already has all its arrows.",
+      set: [[11,6]] },
     // 12
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[27,3]] },
+      set: [[14,0]] },
     // 13
-    { hint: "No simple step is left. This arrow points here.",
-      set: [[8,7]] },
-    // 14
-    { hint: "No simple step is left. This arrow points here.",
+    { hint: "Every other direction would hit a number that already has all its arrows.",
       set: [[9,5]] },
+    // 14
+    { hint: "Every other direction would hit a number that already has all its arrows.",
+      set: [[16,7]] },
     // 15
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[14,0]] },
+      set: [[22,3]] },
     // 16
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[12,7]] },
+      set: [[23,2]] },
     // 17
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[13,7]] },
+      set: [[17,1]] },
     // 18
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[15,7]] },
+      set: [[25,1]] },
     // 19
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[20,0]] },
+      set: [[27,2]] },
     // 20
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[18,0]] },
+      set: [[8,5]] },
     // 21
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[19,0]] },
+      set: [[26,3]] },
     // 22
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[22,1]] },
+      set: [[3,3]] },
     // 23
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[23,2]] },
+      set: [[15,1]] },
     // 24
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[24,1]] },
+      set: [[12,7]] },
     // 25
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[25,3]] },
+      set: [[1,4]] },
     // 26
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[16,1]] },
+      set: [[19,7]] },
     // 27
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[11,7]] },
+      set: [[24,2]] },
     // 28
     { hint: "Every other direction would hit a number that already has all its arrows.",
-      set: [[26,1]] },
+      set: [[10,5]] },
   ],
 });
 
