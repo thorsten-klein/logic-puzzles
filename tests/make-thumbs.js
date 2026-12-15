@@ -41,7 +41,7 @@ async function thumb(page, slug) {
   await save(page, boards.nth(1), path.join(root, 'thumbs', `${slug}-solution.webp`));
 }
 
-(async () => {
+async function main() {
   const want = process.argv.slice(2);
   const slugs = want.length ? want : playableGames();
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -61,4 +61,9 @@ async function thumb(page, slug) {
   await browser.close();
   console.log(`${slugs.length - failed} of ${slugs.length} pictures made`);
   process.exitCode = failed ? 1 : 0;
-})();
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
