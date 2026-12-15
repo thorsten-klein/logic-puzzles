@@ -511,4 +511,7 @@ function boardSpec(slug, nr, board) {
   return { title: `${slug} (${kind})`, tests: () => { if (!skip) boardTests(slug, kind, url, board, nr); } };
 }
 
-module.exports = { boardSpec };
+// Playwright's test.describe, for the board files.
+const describe = test.describe;
+
+module.exports = { boardSpec, describe };
