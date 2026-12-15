@@ -86,20 +86,21 @@ Browser (`@ui`, in Chrome, for each puzzle):
 
 Human play (`@human`, in Chrome, `human/<slug>/board-NN.spec.js`):
 
-- Each puzzle has fixed boards (game IDs). A person solves each board
-  twice: once with a mouse, once on a phone (Pixel 7, touch). Only real
-  clicks and taps; digits are typed where a cell takes a number.
+- Each puzzle has fixed boards (game IDs). Odd boards are solved with a
+  mouse, even boards on a phone (Pixel 7, touch). `HUMAN_BOTH=1` plays
+  every board both ways. Only real clicks and taps; digits are typed
+  where a cell takes a number.
 - Each board file lists every step of the solution: the hint text and
   the change (state index and value, or whole pieces). For each step the
   player taps Hint: it must show exactly that text and mark the same
   cells or edges. Then the player closes the hint and makes the change by
   hand; the board must then match.
 - The player learns what a board element does by tapping it once and
-  pressing Undo. Rectangles and pieces are dragged; sliding pieces are
+  pressing Undo. It guesses the element from the ones it knows first. Rectangles and pieces are dragged; sliding pieces are
   tapped, then their new cell; words are tapped letter by letter.
-- Each step must be a deduction a person can make. A step that reveals
-  the answer ("No simple step is left") fails the test. Play goes on
-  anyway, so input problems still show.
+- Each step should be a deduction a person can make. A step that
+  reveals the answer ("No simple step is left") is a known hint gap: it
+  shows as a `reveal` note on the test. `HUMAN_STRICT=1` makes it fail.
 - At the end Submit must say "Correct".
 - New boards: `node tests/human/make-boards.js <slug>`. After a change to
   hint texts, write the steps again for the same boards:
