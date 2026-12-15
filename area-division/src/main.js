@@ -4,7 +4,8 @@
 
 (() => {
   const L = (v) => String.fromCodePoint(64 + v);
-  const sizeFor = (n) => [4, 5, 3, 6].find((s) => (n * n) % s === 0) || 2;
+  // Piece size for an n×n board: it must divide the cell count.
+  const sizeFor = (n) => [4, 5, 3, 6, 7].find((s) => (n * n) % s === 0);
 
   Pieces.startGame({
     id: 'area-division',

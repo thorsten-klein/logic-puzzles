@@ -22,11 +22,19 @@
       const side = Math.max(r2 - r1, c2 - c1) + 1;
       return side <= MAXS && cells.every((k) => !p.clues[k] || p.clues[k] >= side);
     },
-    region(p, cells) {
+    region(p, cells, id) {
       const [r1, c1, r2, c2] = box(p, cells);
       const side = r2 - r1 + 1;
       if (side !== c2 - c1 + 1 || cells.length !== side * side) return false;
-      return cells.every((k) => !p.clues[k] || p.clues[k] === side);
+      if (!cells.every((k) => !p.clues[k] || p.clues[k] === side)) return false;
+      // Corners of this square: four placed squares may not meet there.
+      const { R, C } = p;
+      for (const [r, c] of [[r1, c1], [r1, c2 + 1], [r2 + 1, c1], [r2 + 1, c2 + 1]]) {
+        if (r < 1 || c < 1 || r >= R || c >= C) continue;
+        const a = id[(r - 1) * C + c - 1], b = id[(r - 1) * C + c], x = id[r * C + c - 1], y = id[r * C + c];
+        if (a >= 0 && b >= 0 && x >= 0 && y >= 0 && a !== b && a !== x && b !== y && x !== y) return false;
+      }
+      return true;
     },
     final(p, id) {
       const { R, C } = p;

@@ -19,9 +19,21 @@
       const cats = cells.filter((k) => p.clues[k]);
       return cats.length <= 1 && (!cats.length || cells.length <= p.clues[cats[0]]);
     },
-    region(p, cells) {
+    region(p, cells, id) {
       const cats = cells.filter((k) => p.clues[k]);
-      return cats.length === 1 && cells.length === p.clues[cats[0]];
+      if (cats.length !== 1 || cells.length !== p.clues[cats[0]]) return false;
+      // Black numbers next to this region: placed regions may not be too
+      // many, and with the open cells there must be enough.
+      const seen = new Set();
+      for (const x of cells) for (const k of Parts.nbs(p.R, p.C, x)) {
+        if (p.black[k] < 0 || seen.has(k)) continue;
+        seen.add(k);
+        const near = Parts.nbs(p.R, p.C, k);
+        const placed = new Set(near.filter((j) => id[j] >= 0).map((j) => id[j])).size;
+        const open = near.filter((j) => id[j] === -1).length;
+        if (placed > p.black[k] || placed + open < p.black[k]) return false;
+      }
+      return true;
     },
     final(p, id) {
       for (let k = 0; k < p.R * p.C; k++) {

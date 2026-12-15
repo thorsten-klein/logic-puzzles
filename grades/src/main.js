@@ -204,8 +204,16 @@
         }
         if (readonly) { el.textContent = entries[k] && entries[k] < 10 ? entries[k] : ''; if (entries[k] === 10) { el.classList.add('gr-empty'); } return; }
         if (entries[k] === 10) el.classList.add('gr-empty');
-        el.appendChild(PuzzleShell.digitInput({ r, c, value: entries[k] < 10 ? entries[k] : 0, max: 9,
-          onSet: (v) => { entries[k] = v; onChange(false); } }));
+        const input = PuzzleShell.digitInput({ r, c, value: entries[k] < 10 ? entries[k] : 0, max: 9,
+          onSet: (v) => { entries[k] = v; onChange(false); } });
+        // 0 or x marks the cell as empty (again: clears the mark).
+        input.addEventListener('keydown', (ev) => {
+          if (!['0', 'x', 'X'].includes(ev.key)) return;
+          ev.preventDefault();
+          entries[k] = entries[k] === 10 ? 0 : 10;
+          onChange();
+        });
+        el.appendChild(input);
       },
     });
   }
@@ -216,7 +224,7 @@
     rules: 'Put digits 1 to 9 into some cells. No two digits touch, not even at a corner. The grey numbers above and ' +
       'left of the grid tell how many digits a column or row holds; the blue numbers below and right give their sum. ' +
       'Some digits may be given.',
-    controls: 'Click a cell and type a digit. Arrow keys move between cells. Leave cells without a digit empty.',
+    controls: 'Click a cell and type a digit. Type 0 or x to mark a cell as empty. Arrow keys move between cells.',
     size: { min: 4, max: 8, def: 6 },
     solvedText: 'Top marks — nicely done.',
     generate,

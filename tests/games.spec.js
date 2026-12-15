@@ -14,6 +14,17 @@ test('every playable puzzle has a page @logic', () => {
   for (const slug of games) expect(fs.existsSync(path.join(__dirname, '..', slug, 'index.html')), slug).toBe(true);
 });
 
+// Each playable puzzle has boards for the human play tests
+// (tests/human/<slug>/board-NN.spec.js; make them with
+// node tests/human/make-boards.js).
+test('every playable puzzle has human play boards @logic', () => {
+  const boards = (slug) => {
+    const dir = path.join(__dirname, 'human', slug);
+    return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^board-\d+\.spec\.js$/.test(f)) : [];
+  };
+  expect(playableGames().filter((slug) => !boards(slug).length)).toEqual([]);
+});
+
 for (const slug of playableGames()) {
   const file = path.join(__dirname, slug, `${slug}.checks.js`);
   const extra = fs.existsSync(file) ? require(file) : {};

@@ -15,7 +15,9 @@
     name: 'Foseruzu',
     rules: 'Divide the grid into regions of exactly four cells by drawing walls. A number tells how many of its cell\'s ' +
       'four sides are region borders; the edge of the grid counts as a border.',
-    size: { min: 4, max: 8, def: 6 },
+    // The menu size is half the board side (the cell count must divide by 4).
+    size: { min: 2, max: 4, def: 3, text: (h) => `${2 * h}×${2 * h}` },
+    boardSize: (h) => 2 * h,
     solvedText: 'Four by four by four — nicely done.',
     maxSize: () => 4,
     region: (p, cells) => cells.length === 4 && cells.every((k) => !p.clues[k] || borders(p, cells, k) === p.clues[k] - 1),

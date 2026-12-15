@@ -256,7 +256,8 @@
       else if (result && solution[i] === YES) cls = state[i] ? ' bad' : ' miss'; // marked "no", or not entered yet
       if (hintSet.has(i)) cls += ' hint';
       // The answer's lines; on the result view also wrong lines (red).
-      if (show[i] === YES || cls.includes('bad')) el('line', { x1, y1, x2, y2, class: 'bb-wall' + cls }, g);
+      // A hinted line shows in the hint colour, also before it is drawn.
+      if (show[i] === YES || cls.includes('bad') || hintSet.has(i)) el('line', { x1, y1, x2, y2, class: 'bb-wall' + cls }, g);
       else {
         el('line', { x1, y1, x2, y2, class: 'gx-grid' }, g);
         if (state[i] === NO && !result) {

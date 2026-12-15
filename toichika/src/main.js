@@ -191,7 +191,9 @@
       if (!settle(p, st, log) || !log.length) break;
       const o = p.opts[log[0].opts[0]];
       if (!state[o.a] && !given.has(o.a) || !state[o.b] && !given.has(o.b)) {
-        return [{ cells: [o.a, o.b], set: [[o.a, o.da], [o.b, o.db]], reason: log[0].reason }];
+        // Given arrows are already on the board: set only the open end.
+        const set = [[o.a, o.da], [o.b, o.db]].filter(([x]) => !given.has(x));
+        return [{ cells: [o.a, o.b], set, reason: log[0].reason }];
       }
     }
     const k = [...truth.keys()].find((x) => !state[x] && !given.has(x));

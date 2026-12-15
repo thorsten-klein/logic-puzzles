@@ -43,8 +43,13 @@
     // A snake has at most all cells; numbers cap it further where present.
     maxSize: (p) => p.R * p.C,
     grow: (p, cells) => snakeLike(p.C, cells) && cells.every((k) => p.clues[k] < 10 || cells.length <= p.clues[k] - 10),
-    region(p, cells) {
+    region(p, cells, id) {
       if (cells.length < 2 || !snakeLike(p.C, cells)) return false;
+      // A placed snake next to this one may not have the same length.
+      const me = id[cells[0]];
+      for (const k of cells) for (const j of Parts.nbs(p.R, p.C, k)) {
+        if (id[j] >= 0 && id[j] !== me && id.filter((g) => g === id[j]).length === cells.length) return false;
+      }
       const e = new Set(ends(p.C, cells));
       return cells.every((k) => {
         const v = p.clues[k];

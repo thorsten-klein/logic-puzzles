@@ -110,7 +110,8 @@
       else if (result && solution[i] === YES) cls = state[i] ? ' bad' : ' miss'; // marked "no", or not entered yet
       if (hintSet.has(i)) cls += ' hint';
       // The answer's stitches; on the result view also wrong ones (red).
-      if (v === YES || cls.includes('bad')) {
+      // A hinted stitch shows in the hint colour, also before it is drawn.
+      if (v === YES || cls.includes('bad') || hintSet.has(i)) {
         el('line', { x1, y1, x2, y2, class: 'sti-line' + cls }, g);
         el('circle', { cx: x1, cy: y1, r: s * 0.12, class: 'sti-end' + cls }, g);
         el('circle', { cx: x2, cy: y2, r: s * 0.12, class: 'sti-end' + cls }, g);

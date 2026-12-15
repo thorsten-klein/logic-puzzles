@@ -33,10 +33,16 @@
     solvedText: 'Every shape has its pair — nicely done.',
     maxSize: () => 4,
     grow: (p, cells) => cells.filter((k) => p.clues[k]).length <= 2,
-    region(p, cells) {
+    region(p, cells, id) {
       if (cells.length !== 4) return false;
       const l = letters(p, cells);
-      return l.length === 2 && l[0] !== l[1];
+      if (l.length !== 2 || l[0] === l[1]) return false;
+      // Other placed tetrominoes of this shape need the same letters.
+      const kind = kindOf(cells, p.C), me = id[cells[0]];
+      const others = new Map();
+      id.forEach((g, k) => { if (g >= 0 && g !== me) { if (!others.has(g)) { others.set(g, []); } others.get(g).push(k); } });
+      for (const o of others.values()) if (o.length === 4 && kindOf(o, p.C) === kind && letters(p, o) !== l) return false;
+      return true;
     },
     final(p, id) {
       const regions = new Map();
