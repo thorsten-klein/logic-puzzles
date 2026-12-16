@@ -1844,6 +1844,7 @@ const PuzzleShell = (() => {
   // search ran over its limit (capped).
   function unitWays(o, cand, unit) {
     const { cells } = unit;
+    if (unit.distinct) return distinctWays(cand, cells);
     const at = new Map(cells.map((k, i) => [k, i]));
     const val = new Array(cells.length).fill(0);
     const get = (k) => {
@@ -1869,6 +1870,33 @@ const PuzzleShell = (() => {
     };
     rec(0);
     return { seen, any, capped: nodes > max };
+  }
+
+  // unitWays for a unit whose only rule is "all values differ": cell i
+  // can hold v if the other cells can still take different values
+  // (a matching of cells to values).
+  const distinctMemo = new WeakMap();
+  function distinctWays(cand, cells) {
+    // Same candidates as last time: same answer.
+    const key = cells.map((k) => cand[k].join(',')).join('|');
+    const memo = distinctMemo.get(cells);
+    if (memo?.key === key) return memo.res;
+    const match = (skip, used) => {
+      const owner = new Map(used);
+      const tryCell = (i, seen) => {
+        for (const v of cand[cells[i]]) {
+          if (seen.has(v)) continue;
+          seen.add(v);
+          if (!owner.has(v) || tryCell(owner.get(v), seen)) { owner.set(v, i); return true; }
+        }
+        return false;
+      };
+      return cells.every((_, i) => i === skip || tryCell(i, new Set(used.keys())));
+    };
+    const seen = cells.map((k, i) => new Set(cand[k].filter((v) => cand[k].length === 1 || match(i, new Map([[v, i]])))));
+    const res = { seen, any: seen.every((x) => x.size) && match(-1, new Map()), capped: false };
+    distinctMemo.set(cells, { key, res });
+    return res;
   }
 
   // Narrows the candidates of one unit: values no way uses go. Returns

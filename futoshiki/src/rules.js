@@ -51,5 +51,59 @@ const Rules = (() => {
     return pairs(n, p.h, p.v).every(([a, b]) => g[a] < g[b]);
   }
 
-  return { pairs, makePrune, merged, isSolved };
+  // A step a person can see when singles run out: rows, columns and
+  // signs as units (see PuzzleShell.unitHint). Returns { k, v, reason }.
+  function logicStep(p, val) {
+    const { n } = p;
+    const name = (k) => PuzzleShell.cellName(k, n);
+    const all = Array.from({ length: n }, (_, v) => v + 1);
+    const cand = Array.from(val, (v) => (v ? [v] : all.slice()));
+    const once = (cells) => (get) => {
+      const vs = cells.map(get).filter(Boolean);
+      return new Set(vs).size === vs.length;
+    };
+    const units = [];
+    for (let r = 0; r < n; r++) {
+      const cells = all.map((_, c) => r * n + c);
+      units.push({ name: `row ${r + 1}`, cells, ok: once(cells), distinct: true });
+    }
+    for (let c = 0; c < n; c++) {
+      const cells = all.map((_, r) => r * n + c);
+      units.push({ name: `column ${PuzzleShell.colName(c)}`, cells, ok: once(cells), distinct: true });
+    }
+    for (const [a, b] of pairs(n, p.h, p.v)) {
+      units.push({
+        name: `the sign between ${name(Math.min(a, b))} and ${name(Math.max(a, b))}`,
+        cells: [a, b],
+        ok: (get) => !get(a) || !get(b) || get(a) < get(b),
+      });
+    }
+    return PuzzleShell.unitHint({ cand, units, name, say: String, want: (k, c) => c.length === 1 && !val[k] });
+  }
+
+  // Too hard for a person: a reveal, or a try with a long chain.
+  const tooHard = (h) => /^No /.test(h.reason) || /steps before\)/.test(h.reason) || h.reason.split('\n').length > 9;
+
+  // Walks the hints. Where one is too hard, its cell becomes a given.
+  // Then every hint is a step a person can follow.
+  function makeHumane(p) {
+    const s = new Int8Array(p.n * p.n);
+    for (let guard = 0; guard < p.n * p.n; guard++) {
+      const h = hints(p, s)[0];
+      if (!h) break;
+      const k = h.cells[0];
+      if (tooHard(h)) p.given[k] = p.solution[k];
+      else s[k] = h.v;
+    }
+  }
+
+  // Hints: wrong numbers and singles (Latin), then unit steps.
+  function hints(p, s) {
+    const out = Latin.hints(p.n, merged(p, s), p.solution, makePrune(p), 'the signs');
+    if (!out.length || !/^No /.test(out[0].reason)) return out;
+    const st = logicStep(p, merged(p, s));
+    return st ? [{ cells: [st.k], v: st.v, reason: st.reason }] : out;
+  }
+
+  return { pairs, makePrune, merged, isSolved, hints, makeHumane };
 })();

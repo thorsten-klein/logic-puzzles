@@ -9,44 +9,56 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('futoshiki', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiZnV0b3NoaWtpIiwiZCI6eyJuIjo0LCJoIjoiLjw-PC4uLjwuPC4uIiwidiI6Ii4udi5eLi4uLi4uLiIsImciOiIwMDAyMDAyMDMwMDAwMDA0In19',
+  id: 'eyJ2IjoxLCJnIjoiZnV0b3NoaWtpIiwiZCI6eyJuIjo0LCJoIjoiPD48Li4uLj4uLi4uIiwidiI6Ii4uLi4udi4uXi4udiIsImciOiIwMDAwMDAwMDAwMDAwMDAwIn19',
   steps: [
     // 1
-    { hint: "Row 3 has 3. Column D has 2, 4. Together that is 2, 3, 4, so only 1 is left.",
-      set: [[11,1]] },
+    { hint: "Row 3 still needs a 4. By row and column alone it could go in cells A3, B3, C3 or D3. Using the signs, cells A3, B3 and C3 drop out. So it must go here.",
+      set: [[11,4]] },
     // 2
-    { hint: "Row 2 has 2. Column D has 1, 2, 4. Together that is 1, 2, 4, so only 3 is left.",
-      set: [[7,3]] },
+    { hint: "Row 1 still needs a 4. By row and column alone it could go in cells A1, B1 or C1. Using the signs, cells A1 and C1 drop out. So it must go here.",
+      set: [[1,4]] },
     // 3
-    { hint: "Row 3 has 1, 3. Column C has 2. Together that is 1, 2, 3, so only 4 is left.",
-      set: [[10,4]] },
+    { hint: "Only 3 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[5,3]] },
     // 4
-    { hint: "Row 3 has 1, 3, 4. Column B has nothing yet. Together that is 1, 3, 4, so only 2 is left.",
+    { hint: "Only 2 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
       set: [[9,2]] },
     // 5
-    { hint: "Row 4 still needs a 2, and this is the only cell where it can go.",
-      set: [[12,2]] },
+    { hint: "Row 4 has nothing yet. Column B has 2, 3, 4. Together that is 2, 3, 4, so only 1 is left.",
+      set: [[13,1]] },
     // 6
     { hint: "Only 1 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
-      set: [[1,1]] },
+      set: [[10,1]] },
     // 7
-    { hint: "Row 1 has 1, 2. Column A has 2, 3. Together that is 1, 2, 3, so only 4 is left.",
-      set: [[0,4]] },
+    { hint: "Row 3 has 1, 2, 4. Column A has nothing yet. Together that is 1, 2, 4, so only 3 is left.",
+      set: [[8,3]] },
     // 8
-    { hint: "Row 1 has 1, 2, 4. Column C has 2, 4. Together that is 1, 2, 4, so only 3 is left.",
-      set: [[2,3]] },
+    { hint: "Only 2 fits here. Look at the signs: with the numbers its row and column already hold, no other number works.",
+      set: [[2,2]] },
     // 9
-    { hint: "Row 2 has 2, 3. Column A has 2, 3, 4. Together that is 2, 3, 4, so only 1 is left.",
-      set: [[4,1]] },
+    { hint: "Row 1 has 2, 4. Column A has 3. Together that is 2, 3, 4, so only 1 is left.",
+      set: [[0,1]] },
     // 10
-    { hint: "Row 2 has 1, 2, 3. Column B has 1, 2. Together that is 1, 2, 3, so only 4 is left.",
-      set: [[5,4]] },
+    { hint: "Row 1 has 1, 2, 4. Column D has 4. Together that is 1, 2, 4, so only 3 is left.",
+      set: [[3,3]] },
     // 11
-    { hint: "Row 4 has 2, 4. Column B has 1, 2, 4. Together that is 1, 2, 4, so only 3 is left.",
-      set: [[13,3]] },
+    { hint: "Row 2 has 3. Column C has 1, 2. Together that is 1, 2, 3, so only 4 is left.",
+      set: [[6,4]] },
     // 12
-    { hint: "Row 4 has 2, 3, 4. Column C has 2, 3, 4. Together that is 2, 3, 4, so only 1 is left.",
-      set: [[14,1]] },
+    { hint: "Row 2 has 3, 4. Column A has 1, 3. Together that is 1, 3, 4, so only 2 is left.",
+      set: [[4,2]] },
+    // 13
+    { hint: "Row 2 has 2, 3, 4. Column D has 3, 4. Together that is 2, 3, 4, so only 1 is left.",
+      set: [[7,1]] },
+    // 14
+    { hint: "Row 4 has 1. Column A has 1, 2, 3. Together that is 1, 2, 3, so only 4 is left.",
+      set: [[12,4]] },
+    // 15
+    { hint: "Row 4 has 1, 4. Column C has 1, 2, 4. Together that is 1, 2, 4, so only 3 is left.",
+      set: [[14,3]] },
+    // 16
+    { hint: "Row 4 has 1, 3, 4. Column D has 1, 3, 4. Together that is 1, 3, 4, so only 2 is left.",
+      set: [[15,2]] },
   ],
 });
 
