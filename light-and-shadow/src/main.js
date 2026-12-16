@@ -10,26 +10,30 @@
   const grey = (code) => code > GREY;
 
   // Random two-colour pattern; each one-colour patch becomes a piece.
-  function split(R, C) {
+  // Same-colour pieces of col; null if one has more than 7 cells.
+  function piecesOf(R, C, col) {
     const N = R * C;
-    for (let t = 0; t < 50; t++) {
-      const col = Uint8Array.from({ length: N }, () => (Math.random() < 0.5 ? 1 : 0));
-      const seen = new Uint8Array(N);
-      const pieces = [];
-      let ok = true;
-      for (let k = 0; k < N && ok; k++) {
-        if (seen[k]) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) {
-          for (const j of Pieces.neighbours(R, C, cur)) if (!seen[j] && col[j] === col[k]) { seen[j] = 1; cells.push(j); }
-        }
-        if (cells.length > 7) ok = false;
-        cells.sort((a, b) => a - b);
-        cells.grey = col[k] === 1;
-        pieces.push(cells);
+    const seen = new Uint8Array(N);
+    const pieces = [];
+    for (let k = 0; k < N; k++) {
+      if (seen[k]) continue;
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) {
+        for (const j of Pieces.neighbours(R, C, cur)) if (!seen[j] && col[j] === col[k]) { seen[j] = 1; cells.push(j); }
       }
-      if (ok) return pieces;
+      if (cells.length > 7) return null;
+      cells.sort((a, b) => a - b);
+      cells.grey = col[k] === 1;
+      pieces.push(cells);
+    }
+    return pieces;
+  }
+
+  function split(R, C) {
+    for (let t = 0; t < 50; t++) {
+      const pieces = piecesOf(R, C, Uint8Array.from({ length: R * C }, () => (Math.random() < 0.5 ? 1 : 0)));
+      if (pieces) return pieces;
     }
     return null;
   }
