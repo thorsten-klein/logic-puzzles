@@ -94,6 +94,33 @@
 
   const solve = (p, stopAt = 2, maxNodes = 20000) => PuzzleShell.solveIslandGraph(p, settle, 1, stopAt, maxNodes);
 
+  // True if the hint steps alone decide every line option. Each step is
+  // sure, so the answer is then also the only one.
+  function byLogic(p) {
+    const lo = new Int8Array(p.pairs.length), hi = new Int8Array(p.pairs.length).fill(1);
+    for (;;) {
+      if (!settle(p, lo, hi)) return false;
+      const t = tryPair(p, lo, hi);
+      if (!t) break;
+      if (t.v) lo[t.j] = 1; else hi[t.j] = 0;
+    }
+    return lo.every((v, j) => v === hi[j]);
+  }
+
+  // A try on an open line option j: if using it (or not) breaks the
+  // rules, the other is true. Returns { j, v } (v 1: used) or null.
+  function tryPair(p, lo, hi) {
+    for (let j = 0; j < lo.length; j++) {
+      if (lo[j] === hi[j]) continue;
+      for (const v of [1, 0]) {
+        const l = Int8Array.from(lo), h = Int8Array.from(hi);
+        if (v) l[j] = 1; else h[j] = 0;
+        if (!settle(p, l, h)) return { j, v: 1 - v };
+      }
+    }
+    return null;
+  }
+
   // --- generator ---
   function buildCircleLegs(fromK, R, C) {
     const STEP = [[0, 1], [1, 0], [0, -1], [-1, 0]];
@@ -153,14 +180,14 @@
       const isl = [];
       const add = (k) => { grid[k] = isl.length; isl.push({ k, n: 0 }); };
       add(Math.floor(Math.random() * R * C));
-      const target = Math.round(R * C * 0.2);
+      const target = Math.round(R * C * 0.15);
       const joined = new Set();
       for (let tries = 0; tries < 3000 && isl.length < target; tries++) {
         tryAddCirclePath(R, C, isl, grid, joined, add);
       }
       if (isl.length < Math.max(4, target * 0.7)) continue;
       const p = prepare({ R, C, isl });
-      const unique = () => { const r = solve(p, 2, 8000); return r.solutions.length === 1 && !r.capped; };
+      const unique = () => byLogic(p);
       if (!unique()) continue;
       thinIchimagaGivens(p, unique, deadline);
       p.solution = solve(p, 1).solutions[0];
@@ -244,10 +271,42 @@
       if (PuzzleShell.runIslandStep(p, lo, hi, log, formatIslandReason, checkCrossings) <= 0) break;
     }
     const first = log.find((x) => x.pairs.some((j) => lo[j] > lo0[j]));
+    const edgesFor = (j) => [...opt[j].keys()].filter((e) => opt[j][e] === LINE && state[e] !== LINE);
     if (first) {
       const j = first.pairs.find((i) => lo[i] > lo0[i]);
-      const missing = [...opt[j].keys()].filter((e) => opt[j][e] === LINE && state[e] !== LINE);
+      const missing = edgesFor(j);
       if (missing.length) return { edges: missing, v: LINE, reason: first.reason };
+    }
+    return triedLine(p, lo, hi, edgesFor);
+  }
+
+  // The way a line between two circles runs, in words.
+  function pairText(p, j) {
+    const { a, b, corner } = p.pairs[j];
+    const at = (k) => `row ${Math.floor(k / p.C) + 1}, column ${(k % p.C) + 1}`;
+    const turn = corner < 0 ? '' : ` with a turn in ${at(corner)}`;
+    return `a line from the circle in ${at(p.isl[a].k)} to the one in ${at(p.isl[b].k)}${turn}`;
+  }
+
+  // Logic is stuck: tries on line options until a new line is sure.
+  // The reason shows the tries (the last 3) and the deciding line.
+  function triedLine(p, lo, hi, edgesFor) {
+    const lo0 = Int8Array.from(lo), lines = [];
+    for (let guard = 0; guard < 50; guard++) {
+      const t = tryPair(p, lo, hi);
+      if (!t) return null;
+      if (t.v) {
+        lo[t.j] = 1;
+        lines.push(`Suppose there is no ${pairText(p, t.j).slice(2)}. Then the circles can not all get their lines and stay joined. So it is there.`);
+      } else {
+        hi[t.j] = 0;
+        lines.push(`Suppose there is ${pairText(p, t.j)}. Then the circles can not all get their lines and stay joined. So it is not there.`);
+      }
+      if (!settle(p, lo, hi)) return null;
+      const j = lo.findIndex((v, i) => v > lo0[i] && edgesFor(i).length);
+      if (j < 0) continue;
+      const tail = t.v && t.j === j ? [] : ['So this line is sure now.'];
+      return { edges: edgesFor(j), v: Loop.LINE, reason: [...lines.slice(-3), ...tail].join('\n') };
     }
     return null;
   }

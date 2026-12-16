@@ -9,35 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('ichimaga', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoiaWNoaW1hZ2EiLCJkIjp7InIiOjcsImMiOjcsImkiOiIxNy40LDE0LjEsMy4tMSwzMS4tMSwwLi0xLDM0LjIsMjAuMSw0OC4xLDYuLTEsNDUuLTEifX0',
+  id: 'eyJ2IjoxLCJnIjoiaWNoaW1hZ2EiLCJkIjp7InIiOjcsImMiOjcsImkiOiIxOS40LDMzLjMsNi4tMSw0Li0xLDE1LjEsNDcuLTEsMzguMSJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[12,1],[13,1],[14,1]] },
+    { hint: "Suppose there is a line from the circle in row 3, column 6 to the one in row 1, column 5 with a turn in row 3, column 5. Then the circles can not all get their lines and stay joined. So it is not there.\nSuppose there is a line from the circle in row 3, column 6 to the one in row 1, column 7 with a turn in row 1, column 6. Then the circles can not all get their lines and stay joined. So it is not there.\nSuppose there is no line from the circle in row 3, column 6 to the one in row 5, column 6. Then the circles can not all get their lines and stay joined. So it is there.",
+      set: [[61,1],[68,1]] },
     // 2
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[45,1],[52,1]] },
+    { hint: "Suppose there is a line from the circle in row 3, column 6 to the one in row 1, column 5 with a turn in row 3, column 5. Then the circles can not all get their lines and stay joined. So it is not there.\nSuppose there is a line from the circle in row 3, column 6 to the one in row 1, column 7 with a turn in row 1, column 6. Then the circles can not all get their lines and stay joined. So it is not there.\nSuppose there is no line from the circle in row 3, column 6 to the one in row 1, column 7 with a turn in row 3, column 7. Then the circles can not all get their lines and stay joined. So it is there.",
+      set: [[17,1],[48,1],[55,1]] },
     // 3
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[59,1],[66,1]] },
+    { hint: "Suppose there is a line from the circle in row 3, column 6 to the one in row 1, column 5 with a turn in row 3, column 5. Then the circles can not all get their lines and stay joined. So it is not there.\nSuppose there is no line from the circle in row 3, column 6 to the one in row 1, column 5 with a turn in row 1, column 6. Then the circles can not all get their lines and stay joined. So it is there.",
+      set: [[4,1],[47,1],[54,1]] },
     // 4
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[15,1],[16,1],[17,1]] },
+    { hint: "Suppose there is no line from the circle in row 3, column 6 to the one in row 3, column 2. Then the circles can not all get their lines and stay joined. So it is there.",
+      set: [[13,1],[14,1],[15,1],[16,1]] },
     // 5
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[0,1],[1,1],[2,1]] },
+    { hint: "Suppose there is no line from the circle in row 5, column 6 to the one in row 7, column 6. Then the circles can not all get their lines and stay joined. So it is there.",
+      set: [[75,1],[82,1]] },
     // 6
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[3,1],[4,1],[5,1]] },
-    // 7
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[27,1],[28,1],[29,1]] },
-    // 8
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[73,1],[80,1]] },
-    // 9
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[76,1],[83,1]] },
+    { hint: "This 3 needs every line it can still get.",
+      set: [[27,1],[28,1],[73,1]] },
   ],
 });
 

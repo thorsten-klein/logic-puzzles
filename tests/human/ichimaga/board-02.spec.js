@@ -9,26 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('ichimaga', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiaWNoaW1hZ2EiLCJkIjp7InIiOjYsImMiOjYsImkiOiIxMC4zLDM0LjEsOC4yLDMyLi0xLDIzLi0xLDMwLi0xLDYuMSJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiaWNoaW1hZ2EiLCJkIjp7InIiOjYsImMiOjYsImkiOiIyMC4yLDIuMiwyMy4tMSw1LjEsNi4xIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[40,1],[46,1],[52,1],[58,1]] },
+    { hint: "Suppose there is a line from the circle in row 4, column 3 to the one in row 2, column 1 with a turn in row 4, column 1. Then the circles can not all get their lines and stay joined. So it is not there.\nSuppose there is no line from the circle in row 4, column 3 to the one in row 1, column 3. Then the circles can not all get their lines and stay joined. So it is there.",
+      set: [[32,1],[38,1],[44,1]] },
     // 2
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[7,1],[8,1]] },
+    { hint: "Suppose there is no line from the circle in row 4, column 3 to the one in row 4, column 6. Then the circles can not all get their lines and stay joined. So it is there.",
+      set: [[17,1],[18,1],[19,1]] },
     // 3
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[9,1],[41,1],[47,1]] },
+    { hint: "This 1 needs every line it can still get.",
+      set: [[0,1],[1,1],[30,1]] },
     // 4
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[38,1],[44,1],[50,1],[56,1]] },
-    // 5
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[25,1],[26,1]] },
-    // 6
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[36,1],[42,1],[48,1],[54,1]] },
+    { hint: "This 1 needs every line it can still get.",
+      set: [[35,1],[41,1],[47,1]] },
   ],
 });
 

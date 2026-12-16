@@ -9,20 +9,17 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('ichimaga', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiaWNoaW1hZ2EiLCJkIjp7InIiOjUsImMiOjUsImkiOiI5LjIsNy4zLDIyLi0xLDUuMSwyNC4xIn19',
+  id: 'eyJ2IjoxLCJnIjoiaWNoaW1hZ2EiLCJkIjp7InIiOjUsImMiOjUsImkiOiIxOC4xLDMuLTEsOS4xLDEuMSJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[6,1],[7,1]] },
+    { hint: "This 1 needs every line it can still get.",
+      set: [[23,1],[28,1],[33,1]] },
     // 2
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[29,1],[34,1],[39,1]] },
+    { hint: "This 1 needs every line it can still get.",
+      set: [[3,1],[24,1]] },
     // 3
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[27,1],[32,1],[37,1]] },
-    // 4
-    { hint: "No simple step is left. This line from circle to circle belongs to the answer.",
-      set: [[4,1],[5,1]] },
+    { hint: "This 1 needs every line it can still get.",
+      set: [[1,1],[2,1]] },
   ],
 });
 
