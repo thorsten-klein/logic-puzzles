@@ -12,35 +12,58 @@
     const g = Loop.grid(R, C);
     const label = Int8Array.from(num, (v) => (v > 1 ? v : -1));
     const step = [-C, C, -1, 1];
-    function rule(s, log) {
+    // A 1 is a path on its own. Returns -1, edges crossed, or 0.
+    function oneRule(s, log) {
       for (let k = 0; k < R * C; k++) {
         if (num[k] !== 1) continue;
         const own = g.cellEdges[k].filter((e) => e >= 0 && s[e] !== CROSS);
         if (own.some((e) => s[e] === LINE)) return -1;
-        if (own.length) {
-          own.forEach((e) => { s[e] = CROSS; });
-          if (log) log.push({ edges: own, v: CROSS, reason: 'A 1 is a path on its own; no line touches it.' });
-          return own.length;
-        }
+        if (!own.length) continue;
+        own.forEach((e) => { s[e] = CROSS; });
+        if (log) log.push({ edges: own, v: CROSS, reason: 'A 1 is a path on its own; no line touches it.' });
+        return own.length;
       }
+      return 0;
+    }
+    // Follow the line from k: the cell it reaches and the cells counted.
+    function follow(s, k) {
+      let x = k, from = -1, len = 1;
+      for (let guard = 0; guard < R * C; guard++) {
+        const d = [0, 1, 2, 3].find((q) => q !== from && g.cellEdges[x][q] >= 0 && s[g.cellEdges[x][q]] === LINE);
+        if (d === undefined) break;
+        x += step[d];
+        from = d ^ 1;
+        len++;
+      }
+      return { x, len };
+    }
+    function rule(s, log) {
+      const r = oneRule(s, log);
+      if (r) return r;
       // Path lengths: from each end, count cells along its line.
       for (let k = 0; k < R * C; k++) {
         const v = num[k];
         if (v < 2) continue;
-        let x = k, from = -1, len = 1;
-        for (let guard = 0; guard < R * C; guard++) {
-          const d = [0, 1, 2, 3].find((q) => q !== from && g.cellEdges[x][q] >= 0 && s[g.cellEdges[x][q]] === LINE);
-          if (d === undefined) break;
-          x += step[d];
-          from = d ^ 1;
-          len++;
-        }
-        if (len > v) return -1;
-        if (x !== k && num[x] > 1 && len !== v) return -1;
+        const { x, len } = follow(s, k);
+        if (len > v || (x !== k && num[x] > 1 && len !== v)) return -1;
       }
       return 0;
     }
     return { g, label, fill: false, rule };
+  }
+
+  // A random path of up to `want` free cells from k.
+  function randomPath(n, used, k, want) {
+    const path = [k];
+    used[k] = 1;
+    for (let s = 1; s < want; s++) {
+      const opts = PuzzleShell.sides(n, n, path.at(-1)).filter((j) => !used[j]);
+      if (!opts.length) break;
+      const j = opts[Math.floor(Math.random() * opts.length)];
+      used[j] = 1;
+      path.push(j);
+    }
+    return path;
   }
 
   function generate(n) {
@@ -54,19 +77,9 @@
       const edgeOf = (a, b) => { const [x, y] = [a, b].sort((u, v) => u - v); return y - x === 1 ? Math.floor(x / n) * (n - 1) + (x % n) : n * (n - 1) + x; };
       // Random paths of 2..6 cells, plus some single 1s.
       for (let t = 0; t < N * 4; t++) {
-        const want = 1 + Math.floor(Math.random() * 6);
         const k = Math.floor(Math.random() * N);
         if (used[k]) continue;
-        const path = [k];
-        used[k] = 1;
-        for (let s = 1; s < want; s++) {
-          const x = path.at(-1), r = Math.floor(x / n), c = x % n;
-          const opts = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n && !used[a * n + b]);
-          if (!opts.length) break;
-          const [a, b] = opts[Math.floor(Math.random() * opts.length)];
-          used[a * n + b] = 1;
-          path.push(a * n + b);
-        }
+        const path = randomPath(n, used, k, 1 + Math.floor(Math.random() * 6));
         num[path[0]] = path.length;
         num[path.at(-1)] = path.length;
         for (let i = 0; i + 1 < path.length; i++) state[edgeOf(path[i], path[i + 1])] = LINE;

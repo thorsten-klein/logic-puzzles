@@ -124,6 +124,25 @@
     return i === undefined ? [] : [{ cells: [i], v: p.solution[i], reason: `No simple step is left. This cell is ${NAME[p.solution[i]]}.` }];
   }
 
+  // A number above or left of the grid.
+  function clueCell(el, p, r, c) {
+    el.className = 'clue';
+    let v = -1;
+    if (r < 0 && c >= 0) v = p.top[c];
+    else if (c < 0 && r >= 0) v = p.left[r];
+    if (v >= 0) el.textContent = v;
+  }
+
+  // A grid cell that is not given: figure, empty mark, result marks.
+  function figureCell(el, mine, want, result) {
+    const v = result ? want : mine;
+    if (v === 2) el.append(PuzzleShell.figure(2));
+    if (v === 3) el.append(PuzzleShell.figure(1));
+    if (v === 1 && !result) el.classList.add('hm-empty');
+    if (result && mine) el.classList.add(mine === want ? 'ok' : 'bad');
+    else if (result) el.classList.add('miss'); // not entered yet
+  }
+
   function render(p, entries, opts = {}) {
     const { n, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -134,23 +153,13 @@
       renderCell(K, el) {
         const r = Math.floor(K / W) - 1, c = (K % W) - 1;
         if (r < 0 || c < 0) {
-          el.className = 'clue';
-          let v;
-          if (r < 0 && c >= 0) v = p.top[c];
-          else if (c < 0 && r >= 0) v = p.left[r];
-          else v = -1;
-          if (v >= 0) el.textContent = v;
+          clueCell(el, p, r, c);
           return;
         }
         const i = r * n + c;
         if (hintCells.has(i)) el.classList.add('hint');
         if (p.given[i]) { el.classList.add('given'); el.append(PuzzleShell.figure(p.given[i] === 3 ? 1 : 2)); return; }
-        const v = result ? solution[i] : entries[i];
-        if (v === 2) el.append(PuzzleShell.figure(2));
-        if (v === 3) el.append(PuzzleShell.figure(1));
-        if (v === 1 && !result) el.classList.add('hm-empty');
-        if (result && entries[i]) el.classList.add(entries[i] === solution[i] ? 'ok' : 'bad');
-        else if (result) el.classList.add('miss'); // not entered yet
+        figureCell(el, entries[i], solution[i], result);
       },
       onCell(K, ev) {
         const r = Math.floor(K / W) - 1, c = (K % W) - 1;

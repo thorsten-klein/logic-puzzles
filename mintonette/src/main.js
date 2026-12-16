@@ -41,6 +41,13 @@
   }
 
   // The menu size is half the board side (random tours need an even side).
+  // Turns along a path.
+  function turnsOf(path) {
+    let turns = 0;
+    for (let i = 1; i + 1 < path.length; i++) if (path[i] - path[i - 1] !== path[i + 1] - path[i]) turns++;
+    return turns;
+  }
+
   function generate(half) {
     const n = 2 * half;
     const deadline = Date.now() + 8000;
@@ -48,23 +55,13 @@
       const { paths, state } = Links.randomPaths(n, 2, n + 2);
       const circle = new Int8Array(n * n).fill(-1);
       for (const path of paths) {
-        let turns = 0;
-        for (let i = 1; i + 1 < path.length; i++) {
-          const a = path[i] - path[i - 1], b = path[i + 1] - path[i];
-          if (a !== b) turns++;
-        }
-        circle[path[0]] = turns + 1;
-        circle[path.at(-1)] = turns + 1;
+        circle[path[0]] = turnsOf(path) + 1;
+        circle[path.at(-1)] = turnsOf(path) + 1;
       }
       const p = { R: n, C: n, circle };
-      if (!Links.unique(model(p))) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(n * n).keys()])) {
-        if (circle[k] <= 0) continue;
-        const keep = circle[k];
-        circle[k] = 0;
-        if (!Links.unique(model(p))) circle[k] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      const unique = () => Links.unique(model(p));
+      if (!unique()) continue;
+      PuzzleShell.dropGivens(circle, unique, { keep: (k) => circle[k] < 0, until: deadline + 3000 });
       p.solution = state;
       return p;
     }
