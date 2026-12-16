@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('pipelink', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoicGlwZWxpbmsiLCJkIjp7Im4iOjQsImUiOiIxLDE2LDIxIn19',
+  id: 'eyJ2IjoxLCJnIjoicGlwZWxpbmsiLCJkIjp7Im4iOjQsImUiOiI1LDcsMTAsMTcifX0',
   steps: [
     // 1
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
@@ -21,59 +21,50 @@ const board = boardSpec('pipelink', 1, {
     { hint: "This cell already has its two lines.",
       set: [[3,2]] },
     // 4
-    { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
-      set: [[4,1]] },
-    // 5
     { hint: "This cell already has its two lines.",
       set: [[6,2]] },
+    // 5
+    { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
+      set: [[8,1]] },
     // 6
-    { hint: "This cell already has its two lines.",
-      set: [[7,2]] },
-    // 7
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
       set: [[9,1]] },
-    // 8
-    { hint: "This cell already has its two lines.",
-      set: [[10,2]] },
-    // 9
+    // 7
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
       set: [[11,1]] },
-    // 10
+    // 8
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
       set: [[12,1]] },
-    // 11
-    { hint: "This cell already has its two lines.",
-      set: [[13,2]] },
-    // 12
-    { hint: "This cell already has its two lines.",
-      set: [[14,2]] },
-    // 13
+    // 9
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
       set: [[15,1]] },
-    // 14
+    // 10
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
-      set: [[17,1]] },
-    // 15
+      set: [[16,1]] },
+    // 11
+    { hint: "This cell already has its two lines.",
+      set: [[18,2]] },
+    // 12
+    { hint: "This cell already has its two lines.",
+      set: [[19,2]] },
+    // 13
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
       set: [[20,1]] },
+    // 14
+    { hint: "This cell already has its two lines.",
+      set: [[21,2]] },
+    // 15
+    { hint: "This cell already has its two lines.",
+      set: [[22,2]] },
     // 16
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
-      set: [[22,1]] },
-    // 17
-    { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
       set: [[23,1]] },
+    // 17
+    { hint: "Suppose this gets a cross. Then the lines form more than one loop. So a line goes here.",
+      set: [[1,1]] },
     // 18
-    { hint: "No simple step is left. Here is one line of the loop.",
-      set: [[18,1]] },
-    // 19
-    { hint: "This cell already has its two lines.",
-      set: [[5,2]] },
-    // 20
-    { hint: "This cell already has its two lines.",
-      set: [[8,2]] },
-    // 21
     { hint: "Every cell needs two lines (or four at a crossing), and this side is needed.",
-      set: [[19,1]] },
+      set: [[4,1]] },
   ],
 });
 
