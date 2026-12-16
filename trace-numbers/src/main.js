@@ -14,20 +14,26 @@
     // Ends: every 1 and every top number; they pair 1 with top.
     const label = Int8Array.from(num, (v) => (v === 1 || v === top ? 0 : -1));
     const step = [-C, C, -1, 1];
+    // Walk from the 1: numbers met must go 2, 3, ... in order. Returns
+    // the last cell and the next number wanted (-1 if out of order).
+    function walkFrom(s, k) {
+      let x = k, from = -1, want = 2;
+      for (let guard = 0; guard < R * C; guard++) {
+        const d = [0, 1, 2, 3].find((q) => q !== from && g.cellEdges[x][q] >= 0 && s[g.cellEdges[x][q]] === LINE);
+        if (d === undefined) break;
+        x += step[d];
+        from = d ^ 1;
+        if (!num[x]) continue;
+        if (num[x] !== want) return { x, want: -1 };
+        want++;
+      }
+      return { x, want };
+    }
     function rule(s) {
       for (let k = 0; k < R * C; k++) {
         if (num[k] !== 1) continue;
-        // Walk from the 1: numbers met must go 2, 3, ... in order.
-        let x = k, from = -1, want = 2;
-        for (let guard = 0; guard < R * C; guard++) {
-          const d = [0, 1, 2, 3].find((q) => q !== from && g.cellEdges[x][q] >= 0 && s[g.cellEdges[x][q]] === LINE);
-          if (d === undefined) break;
-          x += step[d];
-          from = d ^ 1;
-          if (!num[x]) continue;
-          if (num[x] !== want) return -1;
-          want++;
-        }
+        const { x, want } = walkFrom(s, k);
+        if (want < 0) return -1;
         // A line that reached an end must have met every number.
         if (x !== k && num[x] === top && want !== top + 1) return -1;
       }
