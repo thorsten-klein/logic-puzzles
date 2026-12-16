@@ -199,9 +199,11 @@
     return out;
   }
 
-  // Edge class on the result view: the answer's walls, marked ok, bad
-  // (a wall that should not be there) or miss (not entered yet).
-  function resultEdge(mine, want) {
+  // Edge class: a wall or a grid line. On the result view the answer's
+  // walls, marked ok, bad (a wall that should not be there) or miss (not
+  // entered yet).
+  function edgeClass(mine, want, result) {
+    if (!result) return mine ? 'gx-wall' : 'gx-grid';
     if (mine) return want ? 'gx-wall ok' : 'gx-wall bad';
     return want ? 'gx-wall miss' : 'gx-grid';
   }
@@ -219,7 +221,7 @@
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-bg' }, g);
     const hintSet = new Set(hint ? hint.edges : []);
     for (const [e, x1, y1, x2, y2] of edgeLines(R, C, s)) {
-      let cls = result ? resultEdge(state[e], solution[e]) : (state[e] ? 'gx-wall' : 'gx-grid');
+      let cls = edgeClass(state[e], solution[e], result);
       if (hintSet.has(e)) cls += ' hint';
       el('line', { x1, y1, x2, y2, class: cls }, g);
       if (!readonly) {
