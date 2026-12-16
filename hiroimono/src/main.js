@@ -83,14 +83,32 @@
     while (Date.now() < deadline) {
       const trip = randomTrip(n, Math.round(n * 1.6));
       if (!trip) continue;
-      const p = { n, stone: trip.stone };
-      const res = orders(p, 2, 100000);
+      // The board shows the first stone: else a person can not tell where
+      // the trip starts.
+      const p = { n, stone: trip.stone, first: trip.order[0] };
+      const res = orders(p, 2, 100000, p.first);
       if (res.capped || res.orders.length !== 1) continue;
       p.solution = new Int32Array(n * n);
       res.orders[0].forEach((k, i) => { p.solution[k] = i + 1; });
+      if (!byLogic(p)) continue;
       return p;
     }
     return null;
+  }
+
+  // The first stone is shown on the board (older links: none).
+  const withFirst = (p, s) => { if (p.first >= 0) s[p.first] = 1; return s; };
+
+  // True if the hint steps alone number every stone.
+  function byLogic(p) {
+    const entries = withFirst(p, new Int32Array(p.n * p.n));
+    const count = p.stone.reduce((a, b) => a + b, 0);
+    for (let v = entries.includes(1) ? 2 : 1; v <= count; v++) {
+      const step = nextStone(p, entries, v);
+      if (!step || p.solution[step.k] !== v) return false;
+      entries[step.k] = v;
+    }
+    return true;
   }
 
   const WAY = ['up', 'right', 'down', 'left'];
@@ -197,7 +215,10 @@
         el.classList.add('hr-stone');
         if (hintCells.has(k)) el.classList.add('hint');
         const label = (text) => { const t = document.createElement('span'); t.className = 'hr-num'; t.textContent = text; el.append(t); };
-        if (result) {
+        if (k === p.first) {
+          label(1);
+          el.classList.add('given');
+        } else if (result) {
           label(solution[k]);
           el.classList.add(PuzzleShell.resultClass(entries[k], solution[k]));
         } else if (readonly) label(entries[k] || '');
@@ -214,30 +235,32 @@
     name: 'Hiroimono',
     rules: 'Pick up all stones in one trip. Start at any stone and move in a straight line up, down, left or right; the ' +
       'first stone you meet is picked up. At a stone you may go on or turn left or right, but never turn back. Number ' +
-      'the stones in the order you pick them up, starting with 1.',
+      'the stones in the order you pick them up. The trip starts at the stone marked 1.',
     controls: 'Click a stone and type its number. Arrow keys move between cells.',
     size: { min: 5, max: 8, def: 6 },
     solvedText: 'Every stone collected — nicely done.',
     generate,
-    encode: (p) => ({ n: p.n, s: Array.from(p.stone).join('') }),
+    encode: (p) => ({ n: p.n, s: Array.from(p.stone).join(''), f: p.first }),
     decode(d) {
       const n = d?.n;
       if (!Number.isInteger(n) || n < 3 || n > 12) throw new Error('Invalid board size');
       if (typeof d.s !== 'string' || d.s.length !== n * n || !/^[01]+$/.test(d.s)) throw new Error('Invalid stones');
-      const p = { n, stone: Uint8Array.from(d.s, Number) };
-      const res = orders(p, 2, 400000);
+      const first = d.f ?? -1;
+      if (!Number.isInteger(first) || first < -1 || first >= n * n || (first >= 0 && d.s[first] !== '1')) throw new Error('Invalid first stone');
+      const p = { n, stone: Uint8Array.from(d.s, Number), first };
+      const res = orders(p, 2, 400000, first);
       if (res.orders.length !== 1) throw new Error('Puzzle has no unique solution');
       p.solution = new Int32Array(n * n);
       res.orders[0].forEach((k, i) => { p.solution[k] = i + 1; });
       return p;
     },
-    newState: (p) => new Int32Array(p.n * p.n),
+    newState: (p) => withFirst(p, new Int32Array(p.n * p.n)),
     saveState: (s) => Array.from(s).join(','),
     loadState(p, v) {
       const s = new Int32Array(p.n * p.n);
       const parts = String(v).split(',');
       if (parts.length === s.length) parts.forEach((x, k) => { const y = Number(x); if (y >= 0 && y < 100) s[k] = y; });
-      return s;
+      return withFirst(p, s);
     },
     render,
     check: (p, s) => s.every((v, k) => !p.stone[k] || v === p.solution[k]),

@@ -9,41 +9,38 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hiroimono', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoiaGlyb2ltb25vIiwiZCI6eyJuIjo3LCJzIjoiMDAwMTAxMDAwMDEwMDEwMDAwMDAwMDAwMTAwMDEwMDEwMDAwMTAxMDAwMTEwMDAwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiaGlyb2ltb25vIiwiZCI6eyJuIjo3LCJzIjoiMTAwMTAwMTEwMDAwMDAxMDAwMDAwMTAwMDAwMDAwMDAxMDAxMDAwMDEwMDAwMDEwMSIsImYiOjMyfX0',
   steps: [
     // 1
-    { hint: "No simple step is left. The trip starts at this stone.",
-      set: [[13,1]] },
+    { hint: "From E5 the only stone in sight is E7. So stone 2 is E7.",
+      set: [[46,2]] },
     // 2
-    { hint: "From G2 the only stone in sight is D2. So stone 2 is D2.",
-      set: [[10,2]] },
+    { hint: "From E7 the only stone in sight is G7. So stone 3 is G7.",
+      set: [[48,3]] },
     // 3
-    { hint: "Suppose stone 3 is D1. From there the only stone in sight is F1 (right). Then no stone is in sight from F1, but 7 stones are left.\nSo stone 3 is D4.",
-      set: [[24,3]] },
+    { hint: "From G7 the only stone in sight is G1. So stone 4 is G1.",
+      set: [[6,4]] },
     // 4
-    { hint: "From D4 the only stone in sight is D5. So stone 4 is D5.",
-      set: [[31,4]] },
+    { hint: "From G1 the only stone in sight is D1. So stone 5 is D1.",
+      set: [[3,5]] },
     // 5
-    { hint: "Suppose stone 5 is D6. From there the only stone in sight is B6 (left). From there the only stone in sight is B7 (down). From there the only stone in sight is A7 (left). From there the only stone in sight is A5 (up). Then no stone is in sight from A5, but 2 stones are left.\nSo stone 5 is A5.",
-      set: [[28,5]] },
+    { hint: "From D1 the only stone in sight is A1. So stone 6 is A1.",
+      set: [[0,6]] },
     // 6
-    { hint: "From A5 the only stone in sight is A7. So stone 6 is A7.",
-      set: [[42,6]] },
+    { hint: "From A1 the only stone in sight is A2. So stone 7 is A2.",
+      set: [[7,7]] },
     // 7
-    { hint: "From A7 the only stone in sight is B7. So stone 7 is B7.",
-      set: [[43,7]] },
+    { hint: "From A2 the only stone in sight is A3. So stone 8 is A3.",
+      set: [[14,8]] },
     // 8
-    { hint: "From B7 the only stone in sight is B6. So stone 8 is B6.",
-      set: [[36,8]] },
+    { hint: "From A3 the only stone in sight is A4. So stone 9 is A4.",
+      set: [[21,9]] },
     // 9
-    { hint: "From B6 the only stone in sight is D6. So stone 9 is D6.",
-      set: [[38,9]] },
+    { hint: "From A4 the only stone in sight is A6. So stone 10 is A6.",
+      set: [[35,10]] },
     // 10
-    { hint: "From D6 the only stone in sight is D1. So stone 10 is D1.",
-      set: [[3,10]] },
-    // 11
-    { hint: "From D1 the only stone in sight is F1. So stone 11 is F1.",
-      set: [[5,11]] },
+    { hint: "From A6 the only stone in sight is F6. So stone 11 is F6.",
+      set: [[40,11]] },
   ],
 });
 
