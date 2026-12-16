@@ -191,6 +191,21 @@
     return e;
   }
 
+  // Every edge as [index, x1, y1, x2, y2] for cell size s.
+  function edgeLines(R, C, s) {
+    const out = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C - 1; c++) out.push([r * (C - 1) + c, (c + 1) * s, r * s, (c + 1) * s, (r + 1) * s]);
+    for (let r = 0; r < R - 1; r++) for (let c = 0; c < C; c++) out.push([R * (C - 1) + r * C + c, c * s, (r + 1) * s, (c + 1) * s, (r + 1) * s]);
+    return out;
+  }
+
+  // Edge class on the result view: the answer's walls, marked ok, bad
+  // (a wall that should not be there) or miss (not entered yet).
+  function resultEdge(mine, want) {
+    if (mine) return want ? 'gx-wall ok' : 'gx-wall bad';
+    return want ? 'gx-wall miss' : 'gx-grid';
+  }
+
   function render(p, state, opts = {}) {
     const { R, C, dots, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -203,15 +218,8 @@
     const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-bg' }, g);
     const hintSet = new Set(hint ? hint.edges : []);
-    const edges = [];
-    for (let r = 0; r < R; r++) for (let c = 0; c < C - 1; c++) edges.push([r * (C - 1) + c, (c + 1) * s, r * s, (c + 1) * s, (r + 1) * s]);
-    for (let r = 0; r < R - 1; r++) for (let c = 0; c < C; c++) edges.push([R * (C - 1) + r * C + c, c * s, (r + 1) * s, (c + 1) * s, (r + 1) * s]);
-    for (const [e, x1, y1, x2, y2] of edges) {
-      const v = result ? solution[e] : state[e];
-      let cls = v ? 'gx-wall' : 'gx-grid';
-      if (result && state[e]) cls += solution[e] ? ' ok' : ' bad';
-      if (result && !solution[e] && state[e]) cls = 'gx-wall bad';
-      if (result && solution[e] && !state[e]) cls += ' miss'; // not entered yet
+    for (const [e, x1, y1, x2, y2] of edgeLines(R, C, s)) {
+      let cls = result ? resultEdge(state[e], solution[e]) : (state[e] ? 'gx-wall' : 'gx-grid');
       if (hintSet.has(e)) cls += ' hint';
       el('line', { x1, y1, x2, y2, class: cls }, g);
       if (!readonly) {

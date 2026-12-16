@@ -40,16 +40,21 @@
       if (!left.length) return -1;
       return left.length === 1 && has.length ? left[0] : 0;
     };
+    // Colour of room r, or -1 if it is broken: the loop crosses its
+    // border twice, and circles of the other colour stay off the loop.
+    function roomColour(s, r) {
+      const cross = border[r].filter((e) => s[e] === LINE).length;
+      if (cross > 2) return -1;
+      if (border[r].every((e) => s[e] !== UNKNOWN) && cross !== 2) return -1;
+      const col = colour(s, r);
+      if (col > 0 && cellsOf[r].some((k) => mark[k] && mark[k] !== col && lines(s, k))) return -1;
+      return col;
+    }
     function rule(s) {
       const col = [];
       for (let r = 0; r < count; r++) {
-        const cross = border[r].filter((e) => s[e] === LINE).length;
-        if (cross > 2) return -1;
-        if (border[r].every((e) => s[e] !== UNKNOWN) && cross !== 2) return -1;
-        col[r] = colour(s, r);
+        col[r] = roomColour(s, r);
         if (col[r] < 0) return -1;
-        // Circles of the other colour stay off the loop.
-        if (col[r]) for (const k of cellsOf[r]) if (mark[k] && mark[k] !== col[r] && lines(s, k)) return -1;
       }
       for (const [e, a, b] of between) if (s[e] === LINE && col[a] && col[a] === col[b]) return -1;
       return 0;
@@ -94,43 +99,56 @@
     return room;
   }
 
+  // Cut the loop into an even number of stretches (2–6 cells each);
+  // null if that fails.
+  function cutLoop(path) {
+    const cuts = [];
+    for (let i = 0; i < path.length;) { const len = 2 + Math.floor(Math.random() * 5); cuts.push(path.slice(i, i + len)); i += len; }
+    if (cuts.length < 4) return null;
+    if (cuts.at(-1).length < 2 || cuts.length % 2) { const last = cuts.pop(); cuts.at(-1).push(...last); }
+    return cuts.length % 2 ? null : cuts;
+  }
+
+  // Room colours alternate; suns or moons on the loop cells, the other
+  // kind on cells off the loop.
+  function placeMarks(N, room, path) {
+    const onLoop = new Uint8Array(N);
+    path.forEach((k) => { onLoop[k] = 1; });
+    return Uint8Array.from({ length: N }, (_, k) => {
+      const want = (room[k] % 2) + 1;
+      if (onLoop[k]) return want;
+      return Math.random() < 0.6 ? 3 - want : 0;
+    });
+  }
+
+  // Drop circles while logic solves it. Every room keeps at least one
+  // circle of its colour.
+  function dropMarks(p, deadline) {
+    const { room, mark } = p;
+    const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
+    for (const k of PuzzleShell.shuffle([...mark.keys()])) {
+      if (!mark[k]) continue;
+      const keep = mark[k];
+      mark[k] = 0;
+      const r = room[k];
+      const left = mark.some((v, j) => room[j] === r && v === (r % 2) + 1);
+      if (!left || !solved()) mark[k] = keep;
+      if (Date.now() > deadline + 4000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const loop = Loop.randomLoop(n, n, 0.5);
       if (!loop) continue;
       const path = order(n, loop);
-      // Cut the loop into an even number of stretches (2–6 cells each).
-      const cuts = [];
-      for (let i = 0; i < path.length;) { const len = 2 + Math.floor(Math.random() * 5); cuts.push(path.slice(i, i + len)); i += len; }
-      if (cuts.length < 4) continue;
-      if (cuts.at(-1).length < 2 || cuts.length % 2) { const last = cuts.pop(); cuts.at(-1).push(...last); }
-      if (cuts.length % 2) continue;
+      const cuts = cutLoop(path);
+      if (!cuts) continue;
       const room = grow(n, cuts);
-      const N = n * n;
-      const onLoop = new Uint8Array(N);
-      path.forEach((k) => { onLoop[k] = 1; });
-      // Room colours alternate; suns or moons on the loop cells, the
-      // other kind on cells off the loop.
-      const mark = new Uint8Array(N);
-      for (let k = 0; k < N; k++) {
-        const want = (room[k] % 2) + 1;
-        if (onLoop[k]) mark[k] = want;
-        else if (Math.random() < 0.6) mark[k] = 3 - want;
-      }
-      const p = { R: n, C: n, room, mark };
-      const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
-      if (!solved()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!mark[k]) continue;
-        const keep = mark[k];
-        mark[k] = 0;
-        // Every room keeps at least one circle of its colour.
-        const r = room[k];
-        const left = [...new Array(N).keys()].some((j) => room[j] === r && mark[j] === (r % 2) + 1);
-        if (!left || !solved()) mark[k] = keep;
-        if (Date.now() > deadline + 4000) break;
-      }
+      const p = { R: n, C: n, room, mark: placeMarks(n * n, room, path) };
+      if (!Loop.solvedBy(Loop.logicSolve(model(p)))) continue;
+      dropMarks(p, deadline);
       p.solution = loop;
       return p;
     }
