@@ -6,7 +6,6 @@
 const Generator = (() => {
   const { YES, NO } = Binary;
   const shuffle = PuzzleShell.shuffle;
-  const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
   function placeStars(n, k) {
     const star = new Uint8Array(n * n);
@@ -35,6 +34,37 @@ const Generator = (() => {
   }
 
   // Joins stars into groups of k, then grows the groups to fill the grid.
+  // Joins star j to the group's first star along an L-shaped path in
+  // region id. False if the path hits another region or star.
+  function joinStar(n, star, region, id, from, j) {
+    let r = Math.floor(from / n), c = from % n;
+    const tr = Math.floor(j / n), tc = j % n;
+    while (r !== tr || c !== tc) {
+      if (c !== tc && (r === tr || Math.random() < 0.5)) c += Math.sign(tc - c);
+      else r += Math.sign(tr - r);
+      const cell = r * n + c;
+      if ((region[cell] >= 0 && region[cell] !== id) || (star[cell] && cell !== j)) return false;
+      region[cell] = id;
+    }
+    return true;
+  }
+
+  // Grows the regions, one random free neighbour cell at a time.
+  function fillRegions(n, region) {
+    const N = n * n;
+    let open = N - region.filter((x) => x >= 0).length;
+    while (open > 0) {
+      const front = [];
+      for (let j = 0; j < N; j++) {
+        if (region[j] < 0) continue;
+        for (const x of PuzzleShell.sides(n, n, j)) if (region[x] < 0) front.push([x, region[j]]);
+      }
+      const [cell, g] = front[Math.floor(Math.random() * front.length)];
+      region[cell] = g;
+      open--;
+    }
+  }
+
   function makeRegions(n, k, star) {
     const N = n * n;
     const region = new Int8Array(N).fill(-1);
@@ -49,35 +79,10 @@ const Generator = (() => {
       }
       // Connect the group with straight L-shaped paths.
       region[group[0]] = id;
-      for (const j of group.slice(1)) {
-        let r = Math.floor(group[0] / n), c = group[0] % n;
-        const tr = Math.floor(j / n), tc = j % n;
-        while (r !== tr || c !== tc) {
-          if (c !== tc && (r === tr || Math.random() < 0.5)) c += Math.sign(tc - c);
-          else r += Math.sign(tr - r);
-          const cell = r * n + c;
-          if (region[cell] >= 0 && region[cell] !== id) return null;
-          if (star[cell] && cell !== j) return null;
-          region[cell] = id;
-        }
-      }
+      if (!group.slice(1).every((j) => joinStar(n, star, region, id, group[0], j))) return null;
       id++;
     }
-    let open = N - region.filter((x) => x >= 0).length;
-    while (open > 0) {
-      const front = [];
-      for (let j = 0; j < N; j++) {
-        if (region[j] < 0) continue;
-        const r = Math.floor(j / n), c = j % n;
-        for (const [dr, dc] of DIRS) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nc >= 0 && nr < n && nc < n && region[nr * n + nc] < 0) front.push([nr * n + nc, region[j]]);
-        }
-      }
-      const [cell, g] = front[Math.floor(Math.random() * front.length)];
-      region[cell] = g;
-      open--;
-    }
+    fillRegions(n, region);
     return region;
   }
 

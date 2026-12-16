@@ -27,12 +27,16 @@
       }
     }
     const rays = Array.from(num, (v, k) => (v >= 0 ? ray(R, C, k, dir[k]) : null));
+    // Why a white clue is false.
+    function falseText(v, yes, open) {
+      const seen = yes > v ? yes : yes + open;
+      const sees = yes > v ? `already sees ${seen}` : `can see at most ${seen}`;
+      return `This white clue must be true, but it ${sees} shaded ${seen === 1 ? 'cell' : 'cells'}, not ${v}.`;
+    }
     // A white clue at k is true. Returns -1 (broken), cells set, or 0.
     function whiteClue(s, log, k, v, yes, open) {
       if (yes > v || yes + open.length < v) {
-        const seen = yes > v ? yes : yes + open.length;
-        const sees = yes > v ? `already sees ${seen}` : `can see at most ${seen}`;
-        if (log) log.push({ fail: true, at: k, reason: `This white clue must be true, but it ${sees} shaded ${seen === 1 ? 'cell' : 'cells'}, not ${v}.` });
+        if (log) log.push({ fail: true, at: k, reason: falseText(v, yes, open.length) });
         return -1;
       }
       if (!open.length) return 0;
