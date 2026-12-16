@@ -9,218 +9,245 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kuroshiro', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoia3Vyb3NoaXJvIiwiZCI6eyJuIjo3LCJtIjoiMDAyMDAwMDAwMDAwMDEwMDAyMDAwMTAwMDAwMDAwMDAwMDAwMDEwMDAwMDIwMDAwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoia3Vyb3NoaXJvIiwiZCI6eyJuIjo3LCJtIjoiMDIwMDAwMDAwMTAwMDAwMDAwMDAwMTAwMDAwMDAwMDAyMDAwMDAwMDAxMDIwMDAwMCJ9fQ',
   steps: [
     // 1
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[1,1]] },
+    { hint: "The loop goes straight through the circle at B1, and one side of this line is blocked.",
+      set: [[43,2]] },
     // 2
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[2,1]] },
-    // 3
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[44,2]] },
-    // 4
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[5,1]] },
-    // 5
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[48,1]] },
-    // 6
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[4,1]] },
-    // 7
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[47,2]] },
-    // 8
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[3,1]] },
-    // 9
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[45,2]] },
-    // 10
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[46,2]] },
-    // 11
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[11,2]] },
-    // 12
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[55,1]] },
-    // 13
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[18,2]] },
-    // 14
     { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[56,1],[63,1]] },
-    // 15
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[36,1]] },
-    // 16
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[77,1]] },
-    // 17
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[24,2]] },
-    // 18
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[70,1]] },
-    // 19
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[30,2]] },
-    // 20
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[37,1]] },
-    // 21
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[78,2]] },
-    // 22
-    { hint: "No simple step is left. Here is one line of the loop.",
-      set: [[0,1]] },
-    // 23
+      set: [[0,1],[1,1]] },
+    // 3
     { hint: "The line must go on, and this is its only way out.",
       set: [[42,1]] },
-    // 24
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[43,2]] },
-    // 25
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[6,2]] },
-    // 26
-    { hint: "The line must go on, and this is its only way out.",
+    // 4
+    { hint: "From the circle at B1 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
       set: [[49,1]] },
-    // 27
+    // 5
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[6,2]] },
+    // 6
+    { hint: "From the circle at B1 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
+      set: [[56,1]] },
+    // 7
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[12,2]] },
+    // 8
+    { hint: "The loop goes straight through the circle at A4.",
+      set: [[63,1]] },
+    // 9
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[18,2]] },
+    // 10
+    { hint: "The loop goes straight through the circle at G6, and one side of this line is blocked.",
+      set: [[35,2]] },
+    // 11
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[76,1],[83,1]] },
+    // 12
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[41,1]] },
+    // 13
+    { hint: "From the circle at G6 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
+      set: [[40,1]] },
+    // 14
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[82,2]] },
+    // 15
+    { hint: "From the circle at G6 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
+      set: [[39,1]] },
+    // 16
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[81,2]] },
+    // 17
+    { hint: "From the circle at G6 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
+      set: [[38,1]] },
+    // 18
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[80,2]] },
+    // 19
+    { hint: "From the circle at G6 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
+      set: [[37,1]] },
+    // 20
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[79,2]] },
+    // 21
+    { hint: "The loop goes straight through the circle at B7.",
+      set: [[36,1]] },
+    // 22
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[77,1]] },
+    // 23
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[78,2]] },
+    // 24
+    { hint: "From the circle at B7 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
+      set: [[70,1]] },
+    // 25
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[24,2]] },
+    // 26
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[30,2]] },
+    // 27
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[2,2]] },
     // 28
-    { hint: "No simple step is left. Here is one line of the loop.",
-      set: [[14,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[44,1]] },
     // 29
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[15,1]] },
+    { hint: "The loop goes straight through the circle at C2.",
+      set: [[51,1]] },
     // 30
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[52,2],[59,2]] },
+      set: [[7,2],[8,2]] },
     // 31
-    { hint: "No simple step is left. Here is one line of the loop.",
-      set: [[16,1]] },
-    // 32
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[53,2],[60,2]] },
-    // 33
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[8,2]] },
-    // 34
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[9,2]] },
-    // 35
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[10,2]] },
-    // 36
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[54,2]] },
-    // 37
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[7,2]] },
-    // 38
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[50,2]] },
-    // 39
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[51,2]] },
-    // 40
-    { hint: "No simple step is left. Here is one line of the loop.",
-      set: [[17,1]] },
-    // 41
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[61,2]] },
-    // 42
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[62,2]] },
-    // 43
-    { hint: "No simple step is left. Here is one line of the loop.",
-      set: [[58,1]] },
-    // 44
-    { hint: "This cell already has two lines. No more lines can touch it.",
+    // 32
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[13,2]] },
-    // 45
+    // 33
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[57,2]] },
-    // 46
+    // 34
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[14,2]] },
+    // 35
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[58,1]] },
+    // 36
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[19,2]] },
-    // 47
+    // 37
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[64,2]] },
-    // 48
+    // 38
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[20,2]] },
-    // 49
+    // 39
     { hint: "The line must go on, and this is its only way out.",
       set: [[65,1]] },
-    // 50
+    // 40
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[25,2]] },
-    // 51
+    // 41
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[71,2]] },
-    // 52
+    // 42
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[31,2]] },
-    // 53
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[26,2]] },
-    // 54
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[72,1]] },
-    // 55
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[21,2]] },
-    // 56
+    // 43
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[26,1]] },
+    // 44
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[72,2]] },
+    // 45
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[66,2]] },
-    // 57
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[22,2]] },
-    // 58
+      set: [[32,2]] },
+    // 46
+    { hint: "From the circle at C2 the loop has turned once already. It can not turn again before the next circle, so it goes straight on.",
+      set: [[27,1]] },
+    // 47
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[66,2],[73,2]] },
+    // 48
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[67,2]] },
-    // 59
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[23,2]] },
-    // 60
+      set: [[33,2]] },
+    // 49
+    { hint: "The loop goes straight through the circle at E5.",
+      set: [[28,1]] },
+    // 50
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[67,2],[74,2]] },
+    // 51
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[68,2]] },
-    // 61
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[69,2]] },
-    // 62
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[27,2]] },
-    // 63
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[73,2]] },
-    // 64
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[28,2]] },
-    // 65
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[74,2]] },
-    // 66
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[29,2]] },
-    // 67
+      set: [[34,2]] },
+    // 52
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[75,2]] },
+    // 53
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[3,2]] },
+    // 54
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[45,2]] },
+    // 55
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[4,2]] },
+    // 56
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[46,2]] },
+    // 57
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[5,2]] },
+    // 58
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[47,2]] },
+    // 59
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[48,2]] },
+    // 60
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[9,2]] },
+    // 61
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[52,2]] },
+    // 62
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[10,2]] },
+    // 63
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[53,2]] },
+    // 64
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[11,2]] },
+    // 65
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[54,2]] },
+    // 66
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[55,2]] },
+    // 67
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[15,2]] },
     // 68
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[76,2]] },
+      set: [[59,2]] },
     // 69
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[32,2]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[21,2]] },
     // 70
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[16,2]] },
+    // 71
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[60,2]] },
+    // 72
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[22,2]] },
+    // 73
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[17,2]] },
+    // 74
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[61,2]] },
+    // 75
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[62,2]] },
+    // 76
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[23,2]] },
+    // 77
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[68,2]] },
+    // 78
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[69,2]] },
+    // 79
     { hint: "The line must go on, and this is its only way out.",
-      set: [[79,1]] },
+      set: [[29,1]] },
   ],
 });
 

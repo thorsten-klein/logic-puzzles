@@ -19,32 +19,67 @@
       for (let guard = 0; guard < R * C; guard++) {
         if (mark[x]) return { turns, end: x };
         const dirs = linesAt(s, x);
-        if (dirs.length < 2) return { turns, end: -1 };
+        if (dirs.length < 2) return { turns, end: -1, at: dirs.length === 1 ? x : -1, from };
         const out = dirs.find((e) => e !== from);
         if ((out >> 1) !== (from >> 1)) turns++;
         x += step[out];
         from = out ^ 1;
       }
-      return { turns, end: -1 };
+      return { turns, end: -1, at: -1 };
     };
-    function rule(s) {
+    const name = (k) => PuzzleShell.cellName(k, C);
+    const UNKNOWN = 0;
+    const edge = (x, d) => g.cellEdges[x][d];
+    // Sets edge e to v with a reason. Returns 1, or -1 if it clashes.
+    const put = (s, log, e, v, at, reason) => {
+      if (e < 0 || (s[e] !== UNKNOWN && s[e] !== v)) return -1;
+      if (s[e] === v) return 0;
+      s[e] = v;
+      if (log) log.push({ edges: [e], v, reason, at });
+      return 1;
+    };
+    // Steps a person sees. Returns edges set, or -1 when a rule breaks.
+    function rule(s, log) {
+      let set = 0;
       for (let k = 0; k < R * C; k++) {
         if (!mark[k]) continue;
         const dirs = linesAt(s, k);
         // Straight through the circle.
         if (dirs.length === 2 && (dirs[0] >> 1) !== (dirs[1] >> 1)) return -1;
-        if (dirs.length === 1) {
-          const o = g.cellEdges[k][dirs[0] ^ 1];
-          if (o < 0 || s[o] === CROSS) return -1;
-        }
         for (const d of dirs) {
+          const r = put(s, log, edge(k, d ^ 1), LINE, k, `The loop goes straight through the circle at ${name(k)}.`);
+          if (r < 0) return -1;
+          set += r;
+          if (r && log) return set;
+        }
+        // A blocked side blocks its axis: the loop goes the other way.
+        for (const d of [0, 2]) {
+          const a = edge(k, d), b = edge(k, d + 1);
+          const blocked = (e) => e < 0 || s[e] === CROSS;
+          if (!blocked(a) && !blocked(b)) continue;
+          for (const e of [a, b]) {
+            if (e < 0) continue;
+            const r = put(s, log, e, CROSS, k, `The loop goes straight through the circle at ${name(k)}, and one side of this line is blocked.`);
+            if (r < 0) return -1;
+            set += r;
+            if (r && log) return set;
+          }
+        }
+        for (const d of linesAt(s, k)) {
           const w = walk(s, k, d);
           const need = w.end >= 0 && mark[w.end] === mark[k] ? 0 : 1;
           if (w.turns > need) return -1;
           if (w.end >= 0 && w.turns !== need) return -1;
+          // An open end after one turn: no second turn before a circle.
+          if (w.end < 0 && w.turns === 1 && w.at >= 0) {
+            const r = put(s, log, edge(w.at, w.from ^ 1), LINE, w.at, `From the circle at ${name(k)} the loop has turned once already. It can not turn again before the next circle, so it goes straight on.`);
+            if (r < 0) return -1;
+            set += r;
+            if (r && log) return set;
+          }
         }
       }
-      return 0;
+      return set;
     }
     return { g, must, rule };
   }
@@ -117,7 +152,8 @@
       }
       const p = { R: n, C: n, mark };
       const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
-      const unique = () => solved() || (() => { const r = Loop.solve(model(p), 2, 3000); return r.solutions.length === 1 && !r.capped; })();
+      // Logic must solve it; a search only near the time limit.
+      const unique = () => solved() || (Date.now() > deadline - 3000 && (() => { const r = Loop.solve(model(p), 2, 3000); return r.solutions.length === 1 && !r.capped; })());
       if (!unique()) continue;
       // Drop circles where the answer keeps at most one turn between circles.
       const turnsBetween = () => {
