@@ -31,18 +31,21 @@
     return { N: R * C, cons, check: (s) => Binary.canConnect(R, C, s, NO) };
   }
 
+  // A clue for white cell k: a distance with exactly one shaded cell,
+  // or 0 if there is none.
+  function clueFor(R, C, sol, k) {
+    const opts = [];
+    for (let d = 1; d < R; d++) if (atDistance(R, C, k, d).filter((j) => sol[j] === YES).length === 1) opts.push(d);
+    return opts.length ? opts[Math.floor(Math.random() * opts.length)] : 0;
+  }
+
   function generate(n) {
     for (let t = 0; t < 60; t++) {
       const R = n, C = n;
       const p = { R, C, clues: new Int8Array(R * C) };
       const sol = Binary.randomFill(model(p), 0.3, 5);
       if (!sol) continue;
-      for (let k = 0; k < R * C; k++) {
-        if (sol[k] === YES) continue;
-        const opts = [];
-        for (let d = 1; d < n; d++) if (atDistance(R, C, k, d).filter((j) => sol[j] === YES).length === 1) opts.push(d);
-        if (opts.length) p.clues[k] = opts[Math.floor(Math.random() * opts.length)];
-      }
+      for (let k = 0; k < R * C; k++) if (sol[k] !== YES) p.clues[k] = clueFor(R, C, sol, k);
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN)) continue;
       Binary.thinClues(p.clues, 0, () => model(p));

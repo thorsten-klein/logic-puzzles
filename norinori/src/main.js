@@ -21,24 +21,28 @@
     };
     const cons = rooms.map((cells) => ({ cells, min: 2, max: 2, at: cells[0],
       why: (v) => (v === YES ? 'This room needs two shaded cells.' : 'This room already has its two shaded cells.') }));
+    // Shaded cell k: one partner, and nothing else shaded beside the
+    // domino. Returns -1 (broken), cells set, or 0.
+    function partnerStep(s, log, k) {
+      const n = nb(k);
+      const yes = n.filter((j) => s[j] === YES), open = n.filter((j) => s[j] === UNKNOWN);
+      if (yes.length > 1 || (!yes.length && !open.length)) return -1;
+      if (yes.length === 1 && open.length) {
+        open.forEach((j) => { s[j] = NO; });
+        if (log) log.push({ cells: open, v: NO, reason: 'This domino is complete. Dominoes never touch by a side.' });
+        return open.length;
+      }
+      if (yes.length || open.length !== 1) return 0;
+      s[open[0]] = YES;
+      if (log) log.push({ cells: open, v: YES, reason: 'A shaded cell needs a partner, and only this neighbour is left.' });
+      return 1;
+    }
     function propagate(s, log) {
       for (let k = 0; k < N; k++) {
         if (s[k] !== YES) continue;
-        const n = nb(k);
-        const yes = n.filter((j) => s[j] === YES), open = n.filter((j) => s[j] === UNKNOWN);
-        if (yes.length > 1 || (!yes.length && !open.length)) return -1;
-        if (yes.length === 1 && open.length) {
-          open.forEach((j) => { s[j] = NO; });
-          if (log) log.push({ cells: open, v: NO, reason: 'This domino is complete. Dominoes never touch by a side.' });
-          return open.length;
-        }
-        if (!yes.length && open.length === 1) {
-          s[open[0]] = YES;
-          if (log) log.push({ cells: open, v: YES, reason: 'A shaded cell needs a partner, and only this neighbour is left.' });
-          return 1;
-        }
+        const r = partnerStep(s, log, k);
+        if (r) return r;
       }
-      // A cell next to a complete domino stays white.
       return 0;
     }
     const check = (s) => {
@@ -98,27 +102,29 @@
     return ok;
   }
 
+  // Dominoes that never touch by a side.
+  function placeDominoes(R, C) {
+    const N = R * C;
+    const shade = new Uint8Array(N);
+    const free = (k) => !shade[k] && PuzzleShell.sides(R, C, k).every((j) => !shade[j]);
+    const dominoes = [];
+    for (let t = 0; t < N * 3; t++) {
+      const k = Math.floor(Math.random() * N);
+      let j = -1;
+      if (Math.random() < 0.5) j = k % C < C - 1 ? k + 1 : -1;
+      else if (k + C < N) j = k + C;
+      if (j < 0 || !free(k) || !free(j)) continue;
+      shade[k] = shade[j] = 1;
+      dominoes.push([k, j]);
+    }
+    return { shade, dominoes };
+  }
+
   function generate(n) {
     const deadline = Date.now() + (n > 6 ? 14000 : 8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
-      // Dominoes that never touch by a side.
-      const shade = new Uint8Array(N);
-      const free = (k) => {
-        const r = Math.floor(k / C), c = k % C;
-        return !shade[k] && [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].every(([a, b]) => a < 0 || b < 0 || a >= R || b >= C || !shade[a * C + b]);
-      };
-      const dominoes = [];
-      for (let t = 0; t < N * 3; t++) {
-        const k = Math.floor(Math.random() * N), r = Math.floor(k / C), c = k % C;
-        let j;
-        if (Math.random() < 0.5) j = c < C - 1 ? k + 1 : -1;
-        else if (r < R - 1) j = k + C;
-        else j = -1;
-        if (j < 0 || !free(k) || !free(j)) continue;
-        shade[k] = shade[j] = 1;
-        dominoes.push([k, j]);
-      }
+      const { shade, dominoes } = placeDominoes(R, C);
       // Rooms: each domino seeds a room; the rest of the cells join rooms.
       const room = new Int32Array(N).fill(-1);
       dominoes.forEach(([a, b], i) => { room[a] = room[b] = i; });
