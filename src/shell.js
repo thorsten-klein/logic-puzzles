@@ -1833,6 +1833,10 @@ const PuzzleShell = (() => {
     return { k, v: cand[k][0], reason: unitReason(o, log, k, cand[k][0]) };
   }
 
+  // A hint too hard for a person: a reveal, or a try with a long chain.
+  // Generators use it to add a clue where a hint would be too hard.
+  const tooHard = (h) => /^No /.test(h.reason) || /steps before\)/.test(h.reason) || h.reason.split('\n').length > 9;
+
   // "a, b or c" with o.say for each value.
   const sayOr = (o, vs) => {
     const t = vs.map(o.say);
@@ -1984,5 +1988,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, plural, unitHint, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, plural, unitHint, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

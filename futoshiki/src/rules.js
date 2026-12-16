@@ -81,9 +81,6 @@ const Rules = (() => {
     return PuzzleShell.unitHint({ cand, units, name, say: String, want: (k, c) => c.length === 1 && !val[k] });
   }
 
-  // Too hard for a person: a reveal, or a try with a long chain.
-  const tooHard = (h) => /^No /.test(h.reason) || /steps before\)/.test(h.reason) || h.reason.split('\n').length > 9;
-
   // Walks the hints. Where one is too hard, its cell becomes a given.
   // Then every hint is a step a person can follow.
   function makeHumane(p) {
@@ -92,7 +89,7 @@ const Rules = (() => {
       const h = hints(p, s)[0];
       if (!h) break;
       const k = h.cells[0];
-      if (tooHard(h)) p.given[k] = p.solution[k];
+      if (PuzzleShell.tooHard(h)) p.given[k] = p.solution[k];
       else s[k] = h.v;
     }
   }

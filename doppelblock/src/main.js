@@ -93,45 +93,103 @@
 
   function generate(n) {
     const B = n - 1;
-    const sq = Latin.randomSquare(n);
-    const sol = Int8Array.from(sq, (v) => (v >= n - 1 ? B : v));
-    const clues = lines(n).map(([, cells]) => between(cells.map((k) => sol[k]), B));
-    const p = { n, clues, solution: sol };
-    const unique = () => {
-      const r = solve(p, startCand(p), 2, 4000);
-      return r.solutions.length === 1 && !r.capped;
-    };
-    if (!unique()) return null;
-    for (const i of PuzzleShell.shuffle([...clues.keys()])) {
-      const keep = clues[i];
-      clues[i] = -1;
-      if (!unique()) clues[i] = keep;
+    const deadline = Date.now() + 8000;
+    while (Date.now() < deadline) {
+      const sq = Latin.randomSquare(n);
+      const sol = Int8Array.from(sq, (v) => (v >= n - 1 ? B : v));
+      const clues = lines(n).map(([, cells]) => between(cells.map((k) => sol[k]), B));
+      const p = { n, clues, solution: sol };
+      // With all sums shown, a person must be able to solve it.
+      if (!humane(p)) continue;
+      const unique = () => {
+        const r = solve(p, startCand(p), 2, 4000);
+        return r.solutions.length === 1 && !r.capped;
+      };
+      const full = clues.slice();
+      for (const i of PuzzleShell.shuffle([...clues.keys()])) {
+        const keep = clues[i];
+        clues[i] = -1;
+        if (!unique()) clues[i] = keep;
+      }
+      makeHumane(p, full);
+      return p;
     }
-    return p;
+    return null;
   }
 
-  function hints(p, entries) {
-    const { n, solution } = p;
+  // Time for one hint while generating: a slower one counts as too hard.
+  const GEN_MS = 400;
+
+  // True if every hint is a step a person can follow.
+  function humane(p) {
+    const s = new Int8Array(p.n * p.n);
+    for (let guard = 0; guard < p.n * p.n; guard++) {
+      const h = hints(p, s, GEN_MS)[0];
+      if (!h) return true;
+      if (PuzzleShell.tooHard(h)) return false;
+      s[h.cells[0]] = h.v;
+    }
+    return true;
+  }
+
+  // Walks the hints. Where one is too hard, a removed sum comes back:
+  // of the hinted cell's column or row if it can. Then every hint is a step a person
+  // can follow.
+  function makeHumane(p, full) {
+    const { n, clues } = p;
+    const s = new Int8Array(n * n);
+    for (let guard = 0; guard < 3 * n * n; guard++) {
+      const h = hints(p, s, GEN_MS)[0];
+      if (!h) break;
+      const k = h.cells[0];
+      let back = [k % n, n + Math.floor(k / n)].filter((i) => clues[i] < 0);
+      if (!back.length) back = [...clues.keys()].filter((i) => clues[i] < 0);
+      if (!PuzzleShell.tooHard(h) || !back.length) { s[k] = h.v; continue; }
+      const i = back[Math.floor(Math.random() * back.length)];
+      clues[i] = full[i];
+    }
+  }
+
+  // A step a person can see: each row and column is a unit (digits once,
+  // two blacks, the sum between them). See PuzzleShell.unitHint.
+  function logicStep(p, entries, ms = 2000) {
+    const { n, clues } = p;
     const B = n - 1;
-    const out = [];
+    const all = Array.from({ length: B }, (_, v) => v + 1);
+    const cand = Array.from(entries, (v) => (v ? [v] : all.slice()));
+    const units = lines(n).map(([i, cells]) => {
+      const valid = createLineValidator(clues[i], B);
+      const line = i < n ? `column ${PuzzleShell.colName(i)}` : `row ${i - n + 1}`;
+      return {
+        name: clues[i] >= 0 ? `${line} (sum ${clues[i]})` : line,
+        cells,
+        ok(get, full) {
+          const vals = cells.map(get);
+          if (full) return valid(vals);
+          // Cells are filled in order: check the filled start.
+          const j = vals.indexOf(0);
+          return j === 0 || valid.partial(vals, (j < 0 ? n : j) - 1);
+        },
+      };
+    });
+    return PuzzleShell.unitHint({
+      cand, units,
+      name: (k) => PuzzleShell.cellName(k, n),
+      say: (v) => (v === B ? 'black' : String(v)),
+      want: (k, c) => c.length === 1 && !entries[k],
+      ms,
+    });
+  }
+
+  function hints(p, entries, ms) {
+    const { n, solution } = p;
     for (let k = 0; k < n * n; k++) {
-      if (entries[k] && entries[k] !== solution[k]) out.push({ cells: [k], v: 0, reason: 'This cell is wrong.' });
+      if (entries[k] && entries[k] !== solution[k]) return [{ cells: [k], v: 0, reason: 'This cell is wrong.' }];
     }
-    if (out.length) return out;
-    const cand = startCand(p, entries);
-    propagate(p, cand);
-    for (let k = 0; k < n * n; k++) {
-      if (entries[k] || Latin.bitCount(cand[k]) !== 1) continue;
-      const v = Latin.lowBit(cand[k]);
-      out.push({ cells: [k], v, reason: v === B
-        ? 'This cell must be black. Its row, its column and the sums leave nothing else.'
-        : `Only ${v} fits here. Its row, its column and the sums rule out the rest.` });
-    }
-    if (!out.length) {
-      const k = [...entries.keys()].find((i) => !entries[i]);
-      if (k !== undefined) out.push({ cells: [k], v: solution[k], reason: 'No simple step is left. Here is one cell.' });
-    }
-    return out;
+    const st = logicStep(p, entries, ms);
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    const k = [...entries.keys()].find((i) => !entries[i]);
+    return k === undefined ? [] : [{ cells: [k], v: solution[k], reason: 'No simple step is left. Here is one cell.' }];
   }
 
   function render(p, entries, opts = {}) {
