@@ -28,7 +28,8 @@
     li.className = 'history-item';
     const open = document.createElement('a');
     open.className = 'history-open';
-    open.href = pageUrl(e, `game-id=${e.sid}`);
+    // from=recent: the game then leaves without asking while unchanged.
+    open.href = pageUrl(e, `game-id=${e.sid}&from=recent`);
     const preview = document.createElement('span');
     preview.className = 'history-preview';
     const frame = document.createElement('iframe');

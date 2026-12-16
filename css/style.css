@@ -371,6 +371,9 @@ a.btn:hover {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
+  /* Blur the page behind every popup. */
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -400,6 +403,10 @@ a.btn:hover {
 }
 
 .modal-content h2 { margin: 0; }
+/* Leave the game: wide enough for its question and text on one line each. */
+#modal-back-confirm .modal-content { width: min(640px, 95vw); max-width: none; }
+/* Words that wrap together onto the next line. */
+.keep-line { white-space: nowrap; }
 /* Popup header (from site.js): title in the middle, X at the right, on
    one line. It stays at the top while the popup scrolls (-24px: over
    the popup's padding). */
@@ -465,6 +472,10 @@ a.btn:hover {
 .share-qr { width: 300px; max-width: 100%; line-height: 0; cursor: copy; }
 .share-qr svg { width: 100%; height: auto; }
 #modal-share .modal-content { max-width: none; }
+/* "Show solution" and hints: one fixed size, so they do not jump when
+   the final solution opens or the next hint shows. The content scrolls; the buttons stay at the bottom. */
+#modal-solution .modal-content, #modal-hint .modal-content { width: min(560px, 95vw); height: min(760px, 92vh); }
+#modal-solution .sticky-actions, #modal-hint .sticky-actions { margin-top: auto; }
 #modal-share .field-with-copy textarea { flex: 1 1 auto; width: min(712px, 80vw); resize: none; overflow: hidden; }
 
 .share-field {
@@ -571,7 +582,7 @@ a.btn:hover {
 @media (prefers-reduced-motion: no-preference) {
   .hero-logo.is-shaking,
   .hero-logo:hover {
-    animation: hero-logo-shake-rotate 0.5s ease-in-out infinite;
+    animation: hero-logo-shake-rotate 1s ease-in-out infinite;
   }
 }
 
@@ -1029,6 +1040,29 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 /* Result title: big emoji left of the text */
 #modal-title { display: flex; align-items: center; justify-content: center; gap: 12px; }
 #modal-title .title-emoji { font-size: 88px; line-height: 1; }
+/* The emoji moves: 🎉 pops in and wiggles, 😞 sinks in and sways. */
+@media (prefers-reduced-motion: no-preference) {
+  #modal-title .title-emoji.happy { animation: emoji-pop 0.6s ease-out, emoji-wiggle 1.2s ease-in-out 0.6s infinite; }
+  #modal-title .title-emoji.sad { animation: emoji-sink 0.8s ease-out, emoji-sway 3s ease-in-out 0.8s infinite; }
+}
+@keyframes emoji-pop {
+  0% { transform: scale(0.2) rotate(-30deg); opacity: 0; }
+  60% { transform: scale(1.25) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes emoji-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) scale(1.06); }
+  75% { transform: rotate(10deg) scale(1.06); }
+}
+@keyframes emoji-sink {
+  0% { transform: translateY(-30px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes emoji-sway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-6deg) translateY(4px); }
+}
 
 /* Parts engine boards (wall drawing like Galaxies) */
 .pt-board .pt-clue { text-anchor: middle; dominant-baseline: central; font-weight: 700; fill: #263238; pointer-events: none; }
@@ -1312,14 +1346,24 @@ html[data-theme="dark"] {
   --accent: #5aa2ec;
   --accent-hover: #7db6f0;
 }
-html[data-theme="dark"] :is(button, a.btn, .stepper, .stepper button, #paste-input, .copy-btn, #game-search,
-  .view-switch, .sort-pick select, .tag-filter .chip, button.white, .cell-ref):not(.board *, .board) {
+/* Plain controls get the dark surface. :where keeps this rule weak (the
+   id in the list would else win over every button colour), and coloured
+   buttons keep their colour. */
+html[data-theme="dark"] :where(button, a.btn, .stepper, .stepper button, #paste-input, .copy-btn, #game-search,
+  .view-switch, .sort-pick select, .tag-filter .chip, button.white,
+  .cell-ref):not(.board *, .board, .primary, .success, .warning, .danger, .orange, .regen-btn) {
   background: var(--surface);
   color: var(--fg);
 }
 /* Text boxes and lists (share links, search, …), but not the boxes of
    a board: they keep the board's own colours. */
 html[data-theme="dark"] :is(textarea, select, input:not([type="checkbox"]):not([type="radio"])):not(.board *) {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--line);
+}
+/* Fields with their own id rule need the id here too. */
+html[data-theme="dark"] :is(#game-search, #paste-input) {
   background: var(--surface);
   color: var(--fg);
   border-color: var(--line);
