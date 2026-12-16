@@ -9,20 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('douieru', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiZG91aWVydSIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjMwMDAwMDAyMDEwMDAwMjAifX0',
+  id: 'eyJ2IjoxLCJnIjoiZG91aWVydSIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjIwMDAwMDEwMDAwMDAyMDMifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[0,1,2,3,4]], remove: [] },
-    // 2
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[10,12,13,14]], remove: [] },
-    // 3
     { hint: "This clue fits in only one piece.",
-      add: [[5,8,9]], remove: [] },
+      add: [[6,7,10]], remove: [] },
+    // 2
+    { hint: "This clue fits in only one piece.",
+      add: [[11,14,15]], remove: [] },
+    // 3
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[0,1,2,3,4,8]], remove: [] },
     // 4
     { hint: "This clue fits in only one piece.",
-      add: [[6,7,11,15]], remove: [] },
+      add: [[5,9,12,13]], remove: [] },
   ],
 });
 

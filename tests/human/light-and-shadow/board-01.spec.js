@@ -9,20 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('light-and-shadow', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibGlnaHQtYW5kLXNoYWRvdyIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMDAwbTBpMDAwMDkwaTAifX0',
+  id: 'eyJ2IjoxLCJnIjoibGlnaHQtYW5kLXNoYWRvdyIsImQiOnsiciI6NCwiYyI6NCwiZyI6ImkxbzExMDAwMDAxMDAyaTEifX0',
   steps: [
     // 1
     { hint: "This clue fits in only one piece.",
-      add: [[7]], remove: [] },
+      add: [[0]], remove: [] },
     // 2
     { hint: "This clue fits in only one piece.",
-      add: [[14]], remove: [] },
+      add: [[1]], remove: [] },
     // 3
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[0,1,4,5,8]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[3]], remove: [] },
     // 4
     { hint: "This clue fits in only one piece.",
-      add: [[2,3,6,9,10,11,12,13,15]], remove: [] },
+      add: [[4]], remove: [] },
+    // 5
+    { hint: "This clue fits in only one piece.",
+      add: [[10]], remove: [] },
+    // 6
+    { hint: "This clue fits in only one piece.",
+      add: [[14]], remove: [] },
+    // 7
+    { hint: "This clue fits in only one piece.",
+      add: [[15]], remove: [] },
+    // 8
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[2,5,6,7,8,9,11]], remove: [] },
+    // 9
+    { hint: "This clue fits in only one piece.",
+      add: [[12,13]], remove: [] },
   ],
 });
 

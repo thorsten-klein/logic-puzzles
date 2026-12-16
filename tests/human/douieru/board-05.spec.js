@@ -9,53 +9,50 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('douieru', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoiZG91aWVydSIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAwMDAyMDAxMDAwMTAwMDAwMzAwMDAxMDEwMDAyMjAwMDMwMjAwMDIwMDAwMDAwMDEwMDAwMDMwMDAxMDAxMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiZG91aWVydSIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAwMjAwMDAxMDAwMDAwMjAwMjAwMDEwMDIwMDAwMDAxMDAwMDMwMjAwMjAwMDAwMDEwMDAwMTAwMDAwMjAwMDMifX0',
   steps: [
     // 1
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[5,13,21,29,30,31]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[1,9,17,18]], remove: [] },
     // 2
-    { hint: "This clue fits in only one piece.",
-      add: [[6,7,15]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[32,40,48,49,50]], remove: [] },
     // 3
-    { hint: "This clue fits in only one piece.",
-      add: [[14,22,23]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[11,12,13,14,22]], remove: [] },
     // 4
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[42,50,56,57,58]], remove: [] },
+      add: [[19,20,21,29,37]], remove: [] },
     // 5
-    { hint: "This clue fits in only one piece.",
-      add: [[40,48,49]], remove: [] },
-    // 6
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[32,33,41]], remove: [] },
+      add: [[0,8,16,24,25,26,27,28]], remove: [] },
+    // 6
+    { hint: "This clue fits in only one piece.",
+      add: [[33,41,42,43]], remove: [] },
     // 7
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[45,53,61,62,63]], remove: [] },
+      add: [[51,56,57,58,59]], remove: [] },
     // 8
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[34,35,43,51,59]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[23,30,31]], remove: [] },
     // 9
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[0,1,2,3,4,12,20]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[6,7,15]], remove: [] },
     // 10
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[8,16,24,25,26]], remove: [] },
+      add: [[2,3,4,5,10]], remove: [] },
     // 11
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[27,28,36,44,52,60]], remove: [] },
-    // 12
     { hint: "This clue fits in only one piece.",
-      add: [[10,11,19]], remove: [] },
+      add: [[45,52,53]], remove: [] },
+    // 12
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[34,35,36,44]], remove: [] },
     // 13
     { hint: "This clue fits in only one piece.",
-      add: [[9,17,18]], remove: [] },
+      add: [[47,55,60,61,62,63]], remove: [] },
     // 14
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[37,38,39,47]], remove: [] },
-    // 15
     { hint: "This clue fits in only one piece.",
-      add: [[46,54,55]], remove: [] },
+      add: [[38,39,46,54]], remove: [] },
   ],
 });
 

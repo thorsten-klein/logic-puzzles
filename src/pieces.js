@@ -70,16 +70,31 @@ const Pieces = (() => {
   }
 
   // One logic step (see Rects): a clue with one piece left, or a cell
-  // only one clue can cover. Returns a move, null, or false.
-  // step() result for a contradiction (no option left).
-  const FAIL = { fail: true };
-
+  // only one clue can cover. Returns a move, null, or { fail, clue | cell }
+  // when the board breaks (no option left).
   function step(p, st) {
     for (let i = 0; i < st.opts.length; i++) {
-      if (!st.opts[i].length) return FAIL;
+      if (!st.opts[i].length) return { fail: true, clue: i };
       if (!st.chosen[i] && st.opts[i].length === 1) return { i, cells: st.opts[i][0], why: 'one' };
     }
-    return onlyCover(p, st);
+    return onlyCover(p, st) || sharedCells(st);
+  }
+
+  // Every piece left for a clue covers some cell: that cell is the clue's,
+  // so other clues lose their pieces that use it.
+  function sharedCells(st) {
+    for (let i = 0; i < st.opts.length; i++) {
+      if (st.chosen[i] || !st.opts[i].length) continue;
+      const shared = st.opts[i][0].filter((k) => st.opts[i].every((cells) => cells.includes(k)));
+      let cut = false;
+      for (let j = 0; j < st.opts.length; j++) {
+        if (j === i) continue;
+        const keep = st.opts[j].filter((cells) => !clash(cells, shared));
+        if (keep.length < st.opts[j].length) { st.opts[j] = keep; cut = true; }
+      }
+      if (cut) return { i, narrowed: true };
+    }
+    return null;
   }
 
   // A cell that only one clue can cover: that clue's piece covers it.
@@ -88,7 +103,7 @@ const Pieces = (() => {
     const who = Array.from({ length: N }, () => new Set());
     st.opts.forEach((list, i) => list.forEach((cells) => { for (const j of cells) who[j].add(i); }));
     for (let j = 0; j < N; j++) {
-      if (!who[j].size) { if (p.partial) { continue; } return FAIL; }
+      if (!who[j].size) { if (p.partial) { continue; } return { fail: true, cell: j }; }
       // In partial games a cell may stay empty, so no "only cover" step.
       if (who[j].size !== 1 || p.partial) continue;
       const i = [...who[j]][0];
@@ -106,10 +121,140 @@ const Pieces = (() => {
   function settle(p, st) {
     for (;;) {
       const m = step(p, st);
-      if (m === FAIL) return false;
+      if (m?.fail) return false;
       if (!m) return true;
       if (m.cells) choose(st, m.i, m.cells);
     }
+  }
+
+  // Like settle; returns why the board breaks ('' if it does not).
+  function settleWhy(cfg, p, st) {
+    const name = (k) => PuzzleShell.cellName(k, p.C);
+    for (;;) {
+      const m = step(p, st);
+      if (m?.fail) {
+        if (m.clue !== undefined) return `the clue at ${name(st.clueCells[m.clue])} has no piece left`;
+        return `no piece can cover ${name(m.cell)}`;
+      }
+      if (!m) break;
+      if (m.cells) choose(st, m.i, m.cells);
+    }
+    const cut = p.partial ? -1 : cutOff(p, st);
+    if (cut >= 0) return `the open area at ${name(cut)} can not be split into whole pieces`;
+    // cfg.partialOk: a check for some of the pieces (the rest open).
+    const chosen = st.chosen.filter(Boolean);
+    const all = chosen.length === st.chosen.length;
+    if (all && cfg.final && !cfg.final(p, chosen)) return cfg.finalWhy || 'the pieces break a rule';
+    if (!all && cfg.partialOk && !cfg.partialOk(p, chosen)) return cfg.finalWhy || 'the pieces break a rule';
+    return '';
+  }
+
+  // An open area (cells no chosen piece covers) must fit the pieces of
+  // the clues in it: their sizes add up to its size. Returns a cell of an
+  // area that does not fit, or -1.
+  function cutOff(p, st) {
+    const N = p.R * p.C, area = new Int32Array(N).fill(-1);
+    for (const cells of st.chosen) if (cells) for (const k of cells) area[k] = -2;
+    const clueAt = new Map(st.clueCells.map((k, i) => [k, i]));
+    for (let s = 0; s < N; s++) {
+      if (area[s] !== -1) continue;
+      let size = 0, lo = 0, hi = 0;
+      const todo = [s];
+      area[s] = s;
+      while (todo.length) {
+        const k = todo.pop();
+        size++;
+        const i = clueAt.get(k);
+        if (i !== undefined && !st.chosen[i]) {
+          const lens = st.opts[i].map((c) => c.length);
+          lo += Math.min(...lens); hi += Math.max(...lens);
+        }
+        for (const j of neighbours(p.R, p.C, k)) if (area[j] === -1) { area[j] = s; todo.push(j); }
+      }
+      if (size < lo || size > hi) return s;
+    }
+    return -1;
+  }
+
+  // Suppose a clue with few pieces left takes one: if the board then
+  // breaks, that piece goes. Returns the try's text, or ''.
+  function tryPiece(cfg, p, st) {
+    const name = (k) => PuzzleShell.cellName(k, p.C);
+    // cfg.tryMax: try clues with up to this many pieces left (default 6).
+    for (let n = 2; n <= (cfg.tryMax || 6); n++) {
+      for (let i = 0; i < st.opts.length; i++) {
+        if (st.chosen[i] || st.opts[i].length !== n) continue;
+        for (const cells of st.opts[i]) {
+          const copy = { clueCells: st.clueCells, opts: st.opts.map((o) => o.slice()), chosen: st.chosen.slice() };
+          choose(copy, i, cells);
+          const why = settleWhy(cfg, p, copy);
+          if (!why) continue;
+          st.opts[i] = st.opts[i].filter((c) => c !== cells);
+          const list = cells.slice().sort((a, b) => a - b).map(name).join(', ');
+          return `Suppose the piece of the clue at ${name(st.clueCells[i])} is ${list}. Then ${why}. So it is not.`;
+        }
+      }
+    }
+    return tryCell(cfg, p, st);
+  }
+
+  // Suppose an open cell that 2 clues can reach belongs to one of them:
+  // if the board then breaks, it belongs to the other.
+  function tryCell(cfg, p, st) {
+    if (p.partial) return '';
+    const name = (k) => PuzzleShell.cellName(k, p.C);
+    const who = Array.from({ length: p.R * p.C }, () => []);
+    st.opts.forEach((list, i) => {
+      if (st.chosen[i]) return;
+      const seen = new Set();
+      for (const cells of list) for (const k of cells) seen.add(k);
+      for (const k of seen) who[k].push(i);
+    });
+    for (let k = 0; k < who.length; k++) {
+      if (who[k].length !== 2) continue;
+      for (const i of who[k]) {
+        const copy = { clueCells: st.clueCells, opts: st.opts.map((o) => o.slice()), chosen: st.chosen.slice() };
+        copy.opts[i] = copy.opts[i].filter((cells) => cells.includes(k));
+        for (const j of who[k]) if (j !== i) copy.opts[j] = copy.opts[j].filter((cells) => !cells.includes(k));
+        const why = settleWhy(cfg, p, copy);
+        if (!why) continue;
+        st.opts[i] = st.opts[i].filter((cells) => !cells.includes(k));
+        return `Suppose ${name(k)} belongs to the clue at ${name(st.clueCells[i])}. Then ${why}. So it does not.`;
+      }
+    }
+    return '';
+  }
+
+  // The next piece a person can find, with its reason (short: the tries,
+  // at most 3 shown, then the deciding line), or null.
+  function logicMove(cfg, p, st) {
+    const tries = [];
+    for (let guard = 0; guard < 500; guard++) {
+      const m = step(p, st);
+      if (m?.fail) return null;
+      if (m?.cells) {
+        const line = m.why === 'one' ? 'This clue fits in only one piece.' : 'Only one clue can reach the marked cell, and only with this piece.';
+        return { ...m, reason: [...tries.slice(-3), line].join('\n') };
+      }
+      if (m) continue;
+      const t = tryPiece(cfg, p, st);
+      if (!t) return null;
+      tries.push(t);
+    }
+    return null;
+  }
+
+  // The pieces logic moves alone find, or null if they get stuck. Each
+  // move is sure, so such an answer is the only one.
+  function byLogic(cfg, p) {
+    const st = init(cfg, p);
+    for (let guard = 0; guard < 500; guard++) {
+      if (st.chosen.every(Boolean)) return !cfg.final || cfg.final(p, st.chosen) ? st.chosen : null;
+      const m = logicMove(cfg, p, st);
+      if (!m) return null;
+      choose(st, m.i, m.cells);
+    }
+    return null;
   }
 
   function count(cfg, p, stopAt = 2, maxNodes = 20000) {
@@ -117,7 +262,7 @@ const Pieces = (() => {
     const all = [];
     (function rec(st) {
       if (found >= stopAt || ++nodes > maxNodes) return;
-      if (!settle(p, st)) return;
+      if (settleWhy(cfg, p, st)) return;
       let i = -1, best = 1e9;
       st.chosen.forEach((x, j) => { if (!x && st.opts[j].length < best) { best = st.opts[j].length; i = j; } });
       if (i < 0) {
@@ -197,13 +342,8 @@ const Pieces = (() => {
     const st = init(cfg, p);
     const placed = new Set(pieces.map(key));
     p.solution.forEach((cells, i) => { if (placed.has(key(cells))) choose(st, i, cells); });
-    for (let guard = 0; guard < 500; guard++) {
-      const m = step(p, st);
-      if (!m) break;
-      if (!m.cells) continue;
-      return [{ add: m.cells, cells: m.cells, mark: m.cell,
-        reason: m.why === 'one' ? 'This clue fits in only one piece.' : 'Only one clue can reach the marked cell, and only with this piece.' }];
-    }
+    const m = logicMove(cfg, p, st);
+    if (m) return [{ add: m.cells, cells: m.cells, mark: m.cell, reason: m.reason }];
     const missing = p.solution.find((c) => !placed.has(key(c)));
     return missing ? [{ add: missing, cells: missing, reason: 'No simple step is left. Here is one piece.' }] : [];
   }
@@ -300,20 +440,39 @@ const Pieces = (() => {
     }
     if (cfg.prepare) cfg.prepare(p, pieces);
     if (cfg.final && !cfg.final(p, pieces)) return null;
+    // Logic finds the answer: it is the only one. No search needed.
+    const solved = () => {
+      const answer = byLogic(cfg, p);
+      if (answer) p.solution = answer;
+      return !!answer;
+    };
+    if (solved()) return p;
     let res = count(cfg, p, 2, 20000);
     // Another answer: move a clue inside its true piece to a cell the
     // wrong piece does not cover. The wrong piece then loses its clue.
-    for (let tries = 0; res.count > 1 && !res.capped && tries < 300 && Date.now() < deadline; tries++) {
+    for (let tries = 0; res.count > 1 && !res.capped && tries < 40 && Date.now() < deadline; tries++) {
       const moves = clueMoves(p, pieces, res.all);
       if (!moves.length) break;
       const [from, to] = moves[Math.floor(Math.random() * moves.length)];
       if (cfg.moveClue) cfg.moveClue(p, from, to);
       else { p.clues[to] = p.clues[from]; p.clues[from] = 0; }
+      if (solved()) return p;
       res = count(cfg, p, 2, 20000);
     }
     if (res.count !== 1 || res.capped) return null;
-    p.solution = res.first;
-    return p;
+    if (solved()) return p;
+    // Logic is stuck: move clues inside their pieces, or (cfg.sharpen)
+    // make a clue tell more, until logic solves the board.
+    for (let tries = 0; tries < 40; tries++) {
+      const cells = pieces[Math.floor(Math.random() * pieces.length)];
+      const from = cells.find((k) => p.clues[k]), to = cells[Math.floor(Math.random() * cells.length)];
+      if (from === undefined || p.clues[to]) continue;
+      if (cfg.moveClue) cfg.moveClue(p, from, to);
+      else { p.clues[to] = p.clues[from]; p.clues[from] = 0; }
+      if (solved()) return p;
+    }
+    while (cfg.sharpen?.(p, pieces)) if (solved()) return p;
+    return null;
   }
 
   // Clue moves [from, to] that rule out a wrong piece of another answer.
