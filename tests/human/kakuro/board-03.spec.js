@@ -9,122 +9,107 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kakuro', 3, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoia2FrdXJvIiwiZCI6eyJyIjo5LCJjIjo5LCJnIjoiIyMjIyMjIyMjIyMzODY3NDU5IyM4NjMyOTQ3IyMjIzcxIzYyIzc1IzE1IyMjIzM5ODIjIyMjIzU0OSMxNzUzIzYxMjg1OTM0Izg2MzU5Izk3IiwiZ3YiOlsxMiwxMywxNiwyNSwzNyw0Niw0Nyw1NSw1Niw2MV19fQ',
+  id: 'eyJ2IjoxLCJnIjoia2FrdXJvIiwiZCI6eyJyIjo5LCJjIjo5LCJnIjoiIyMjIyMjIyMjIzkyMTYzNDU3IzE4NzkyNjM0IzYxNDI1IyMjIyMjMjc2NTk4IzUzNjgxOTcyIzY1ODQjIzYxIyMjIyM5NzgzIyMjIyM2NTQ5IiwiZ3YiOlsxMCwxMSwxMiwxMywxNCwxNSwxNiwxOSwyMSwyMiwzMCw0Myw0Niw2MSw2OCw2OV19fQ',
   steps: [
     // 1
-    { hint: "This cell has only one possible digit left: 6.",
-      set: [[21,6]] },
+    { hint: "This cell has only one possible digit left: 7.",
+      set: [[17,7]] },
     // 2
     { hint: "This cell has only one possible digit left: 6.",
-      set: [[34,6]] },
+      set: [[24,6]] },
     // 3
-    { hint: "This cell has only one possible digit left: 2.",
-      set: [[35,2]] },
+    { hint: "This cell has only one possible digit left: 3.",
+      set: [[25,3]] },
     // 4
-    { hint: "This cell has only one possible digit left: 5.",
-      set: [[38,5]] },
+    { hint: "This cell has only one possible digit left: 4.",
+      set: [[26,4]] },
     // 5
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[57,9]] },
-    // 6
-    { hint: "This cell has only one possible digit left: 7.",
-      set: [[60,7]] },
-    // 7
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[69,9]] },
-    // 8
-    { hint: "No simple step is left. This cell is 3.",
-      set: [[11,3]] },
-    // 9
     { hint: "This cell has only one possible digit left: 8.",
       set: [[20,8]] },
-    // 10
-    { hint: "No simple step is left. This cell is 7.",
-      set: [[14,7]] },
-    // 11
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[17,9]] },
-    // 12
-    { hint: "This cell has only one possible digit left: 4.",
-      set: [[15,4]] },
-    // 13
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[24,9]] },
-    // 14
-    { hint: "This cell has only one possible digit left: 7.",
-      set: [[26,7]] },
-    // 15
-    { hint: "No simple step is left. This cell is 3.",
-      set: [[22,3]] },
-    // 16
+    // 6
     { hint: "This cell has only one possible digit left: 2.",
       set: [[23,2]] },
-    // 17
-    { hint: "No simple step is left. This cell is 7.",
-      set: [[31,7]] },
-    // 18
+    // 7
+    { hint: "This cell has only one possible digit left: 6.",
+      set: [[28,6]] },
+    // 8
     { hint: "This cell has only one possible digit left: 1.",
-      set: [[32,1]] },
-    // 19
+      set: [[29,1]] },
+    // 9
     { hint: "This cell has only one possible digit left: 5.",
-      set: [[41,5]] },
-    // 20
-    { hint: "This cell has only one possible digit left: 1.",
-      set: [[40,1]] },
-    // 21
+      set: [[32,5]] },
+    // 10
     { hint: "This cell has only one possible digit left: 2.",
-      set: [[49,2]] },
-    // 22
-    { hint: "This cell has only one possible digit left: 8.",
-      set: [[48,8]] },
-    // 23
-    { hint: "No simple step is left. This cell is 1.",
-      set: [[59,1]] },
-    // 24
-    { hint: "This cell has only one possible digit left: 3.",
-      set: [[62,3]] },
-    // 25
-    { hint: "No simple step is left. This cell is 6.",
-      set: [[64,6]] },
-    // 26
-    { hint: "This cell has only one possible digit left: 8.",
-      set: [[73,8]] },
-    // 27
-    { hint: "Digit 6 has only one possible cell left in this run.",
-      set: [[74,6]] },
-    // 28
+      set: [[31,2]] },
+    // 11
+    { hint: "This cell has only one possible digit left: 6.",
+      set: [[55,6]] },
+    // 12
     { hint: "This cell has only one possible digit left: 1.",
-      set: [[65,1]] },
-    // 29
-    { hint: "No simple step is left. This cell is 2.",
-      set: [[66,2]] },
-    // 30
-    { hint: "This cell has only one possible digit left: 3.",
-      set: [[75,3]] },
-    // 31
-    { hint: "Digit 3 has only one possible cell left in this run.",
-      set: [[70,3]] },
-    // 32
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[79,9]] },
-    // 33
-    { hint: "This cell has only one possible digit left: 7.",
-      set: [[80,7]] },
-    // 34
+      set: [[62,1]] },
+    // 13
+    { hint: "This cell has only one possible digit left: 6.",
+      set: [[77,6]] },
+    // 14
+    { hint: "This cell has only one possible digit left: 5.",
+      set: [[78,5]] },
+    // 15
+    { hint: "Digit 9 has only one possible cell left in this run.",
+      set: [[80,9]] },
+    // 16
     { hint: "This cell has only one possible digit left: 4.",
-      set: [[71,4]] },
-    // 35
-    { hint: "No simple step is left. This cell is 8.",
-      set: [[67,8]] },
-    // 36
+      set: [[79,4]] },
+    // 17
+    { hint: "This cell has only one possible digit left: 8.",
+      set: [[70,8]] },
+    // 18
+    { hint: "This cell has only one possible digit left: 7.",
+      set: [[52,7]] },
+    // 19
+    { hint: "This cell has only one possible digit left: 3.",
+      set: [[71,3]] },
+    // 20
+    { hint: "The 36 down in E2–E7 can not follow the rules with 3 at E6. So E6 is 8.",
+      set: [[49,8]] },
+    // 21
+    { hint: "The 17 down in F2–F6 can not follow the rules with 4 at F5. So F5 is 6.",
+      set: [[41,6]] },
+    // 22
+    { hint: "This cell has only one possible digit left: 1.",
+      set: [[50,1]] },
+    // 23
+    { hint: "The 37 across in D5–I5 can not follow the rules with 5 at D5. So D5 is 2.",
+      set: [[39,2]] },
+    // 24
+    { hint: "Digit 3 has only one possible cell left in this run.",
+      set: [[47,3]] },
+    // 25
     { hint: "This cell has only one possible digit left: 5.",
-      set: [[68,5]] },
-    // 37
+      set: [[56,5]] },
+    // 26
+    { hint: "Digit 2 has only one possible cell left in this run.",
+      set: [[53,2]] },
+    // 27
+    { hint: "This cell has only one possible digit left: 8.",
+      set: [[44,8]] },
+    // 28
     { hint: "This cell has only one possible digit left: 5.",
-      set: [[76,5]] },
-    // 38
+      set: [[42,5]] },
+    // 29
+    { hint: "This cell has only one possible digit left: 7.",
+      set: [[40,7]] },
+    // 30
     { hint: "This cell has only one possible digit left: 9.",
-      set: [[77,9]] },
+      set: [[51,9]] },
+    // 31
+    { hint: "This cell has only one possible digit left: 6.",
+      set: [[48,6]] },
+    // 32
+    { hint: "This cell has only one possible digit left: 8.",
+      set: [[57,8]] },
+    // 33
+    { hint: "This cell has only one possible digit left: 4.",
+      set: [[58,4]] },
   ],
 });
 
