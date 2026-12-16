@@ -88,6 +88,23 @@
   }
 
   let sel = [];
+
+  // Clear the word that covers cell k.
+  function unmark(s, k) {
+    const w = s[k];
+    if (!w) return;
+    for (let i = 0; i < s.length; i++) if (s[i] === w) s[i] = 0;
+  }
+
+  // Selection after a click on k: back one step, one cell longer (inside
+  // the same block), or a new start.
+  function nextSelection(n, sel, k) {
+    const last = sel.at(-1);
+    if (k === last) return sel.slice(0, -1);
+    if (sel.length && nbs(n, last).includes(k) && !sel.includes(k) && blockOf(n, k) === blockOf(n, last)) return [...sel, k];
+    return [k];
+  }
+
   function render(p, s, opts = {}) {
     const { n, letters, words, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -111,18 +128,14 @@
         if (!readonly && sel.includes(k)) el.classList.add('wf-sel');
       },
       onCell(k, ev) {
-        if (ev.button === 2) {
-          // Right click: unmark the word on this cell.
-          if (s[k]) { const w = s[k]; for (let i = 0; i < s.length; i++) if (s[i] === w) s[i] = 0; }
+        // Right click: unmark the word on this cell.
+        if (ev.button === 2) unmark(s, k);
+        if (ev.button === 2 || s[k]) {
           sel = [];
           onChange();
           return;
         }
-        if (s[k]) { sel = []; onChange(); return; }
-        const last = sel.at(-1);
-        if (k === last) sel.pop();
-        else if (sel.length && nbs(n, last).includes(k) && !sel.includes(k) && blockOf(n, k) === blockOf(n, last)) sel.push(k);
-        else sel = [k];
+        sel = nextSelection(n, sel, k);
         const typed = sel.map((x) => letters[x]).join('');
         const w = words.findIndex((x, i) => x === typed && !s.includes(i + 1));
         if (w >= 0) { sel.forEach((x) => { s[x] = w + 1; }); sel = []; }
