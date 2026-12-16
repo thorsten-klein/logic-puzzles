@@ -41,27 +41,87 @@
     for (let k = 0; k < n * n; k++) {
       if (col[k] === 1 || col[k] === 2) cons.push({ cells: at[k], min: 1, max: at[k].length, why: () => 'A white or black circle must join a group with a grey circle.' });
     }
+    // The group at k, marked in seen. Closed: no unknown line touches it.
+    function groupAt(s, seen, k) {
+      const group = [k];
+      seen[k] = 1;
+      let closed = true;
+      for (const cur of group) for (const e of at[cur]) {
+        if (s[e] === UNKNOWN) closed = false;
+        if (s[e] !== YES) continue;
+        const o = cands[e].a === cur ? cands[e].b : cands[e].a;
+        if (!seen[o]) { seen[o] = 1; group.push(o); }
+      }
+      return { group, closed };
+    }
     function check(s, done) {
       const seen = new Uint8Array(n * n);
       for (let k = 0; k < n * n; k++) {
         if (!col[k] || seen[k]) continue;
-        const group = [k];
-        seen[k] = 1;
-        let closed = true;
-        for (const cur of group) for (const e of at[cur]) {
-          if (s[e] === UNKNOWN) { closed = false; continue; }
-          if (s[e] !== YES) continue;
-          const o = cands[e].a === cur ? cands[e].b : cands[e].a;
-          if (!seen[o]) { seen[o] = 1; group.push(o); }
-        }
+        const { group, closed } = groupAt(s, seen, k);
         const cnt = [0, 0, 0, 0];
         for (const x of group) cnt[col[x]]++;
         if (cnt[3] > 1) return false;
-        if (done || closed) if (cnt[3] !== 1 || cnt[1] !== cnt[2]) return false;
+        if ((done || closed) && (cnt[3] !== 1 || cnt[1] !== cnt[2])) return false;
       }
       return true;
     }
     return { N: cands.length, cons, check };
+  }
+
+  // A straight path of len cells from `from`; null if it leaves the board.
+  function straight(n, from, dr, dc, len) {
+    const r = Math.floor(from / n), c = from % n;
+    const a = r + dr * len, b = c + dc * len;
+    if (a < 0 || b < 0 || a >= n || b >= n) return null;
+    return Array.from({ length: len }, (_, i) => (r + dr * (i + 1)) * n + c + dc * (i + 1));
+  }
+
+  // Join a new circle of colour `want` to the group by a line. Returns
+  // the line, or null if none fits.
+  function addCircle(n, col, used, members, want) {
+    for (let t = 0; t < 40; t++) {
+      const from = members[Math.floor(Math.random() * members.length)];
+      if (col[from] + want === 3) continue;
+      const [dr, dc] = [[0, 1], [0, -1], [1, 0], [-1, 0]][Math.floor(Math.random() * 4)];
+      const len = 2 + Math.floor(Math.random() * 3);
+      const path = straight(n, from, dr, dc, len);
+      if (!path || path.some((x) => col[x] || used[x])) continue;
+      const end = path[len - 1];
+      col[end] = want;
+      path.slice(0, -1).forEach((x) => { used[x] = 1; });
+      members.push(end);
+      return [from, end];
+    }
+    return null;
+  }
+
+  // A group: a grey circle with one or two white–black pairs. Pushes its
+  // lines; false if it does not fit.
+  function addGroup(n, col, used, lines) {
+    const free = [...new Array(n * n).keys()].filter((k) => !col[k] && !used[k]);
+    if (!free.length) return false;
+    const grey = free[Math.floor(Math.random() * free.length)];
+    col[grey] = 3;
+    const members = [grey];
+    const pairs = 1 + Math.floor(Math.random() * 2);
+    for (let q = 0; q < 2 * pairs; q++) {
+      const line = addCircle(n, col, used, members, q % 2 ? 2 : 1);
+      if (!line) return false;
+      lines.push(line);
+    }
+    return true;
+  }
+
+  // The answer as line states; null if a line is no candidate.
+  function answerOf(p, lines) {
+    const sol = new Uint8Array(p.cands.length).fill(NO);
+    for (const [a, b] of lines) {
+      const i = p.cands.findIndex((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a));
+      if (i < 0) return null;
+      sol[i] = YES;
+    }
+    return sol;
   }
 
   function generate(n) {
@@ -73,50 +133,11 @@
       const lines = [];
       const groups = Math.max(2, Math.round(N / 12));
       let ok = true;
-      for (let g = 0; g < groups && ok; g++) {
-        // A grey circle on a free cell.
-        const free = [...new Array(N).keys()].filter((k) => !col[k] && !used[k]);
-        if (!free.length) { ok = false; break; }
-        const grey = free[Math.floor(Math.random() * free.length)];
-        col[grey] = 3;
-        const members = [grey];
-        const pairs = 1 + Math.floor(Math.random() * 2);
-        for (let q = 0; q < 2 * pairs; q++) {
-          const want = q % 2 ? 2 : 1;
-          let placed = false;
-          for (let t = 0; t < 40 && !placed; t++) {
-            const from = members[Math.floor(Math.random() * members.length)];
-            if (col[from] + want === 3) continue;
-            const [dr, dc] = [[0, 1], [0, -1], [1, 0], [-1, 0]][Math.floor(Math.random() * 4)];
-            const len = 2 + Math.floor(Math.random() * 3);
-            const r = Math.floor(from / n), c = from % n;
-            const path = [];
-            for (let i = 1; i <= len; i++) {
-              const a = r + dr * i, b = c + dc * i;
-              if (a < 0 || b < 0 || a >= n || b >= n) break;
-              path.push(a * n + b);
-            }
-            if (path.length !== len) continue;
-            const end = path[len - 1];
-            if (path.some((x) => col[x] || used[x])) continue;
-            col[end] = want;
-            path.slice(0, -1).forEach((x) => { used[x] = 1; });
-            lines.push([from, end]);
-            members.push(end);
-            placed = true;
-          }
-          if (!placed) { ok = false; break; }
-        }
-      }
+      for (let g = 0; g < groups && ok; g++) ok = addGroup(n, col, used, lines);
       if (!ok) continue;
       const p = prepare({ n, col });
-      const sol = new Uint8Array(p.cands.length).fill(NO);
-      for (const [a, b] of lines) {
-        const i = p.cands.findIndex((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a));
-        if (i < 0) { ok = false; break; }
-        sol[i] = YES;
-      }
-      if (!ok) continue;
+      const sol = answerOf(p, lines);
+      if (!sol) continue;
       const m = model(p);
       if (m.check(sol, true) === false) continue;
       if (!Binary.isUnique(m, Binary.lastResort(deadline))) continue;

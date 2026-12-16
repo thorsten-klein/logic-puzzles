@@ -13,29 +13,41 @@
     return out;
   }
 
+  // Regions that touch each region by a side.
+  function touching(R, C, region, count) {
+    const touch = Array.from({ length: count }, () => new Set());
+    const link = (a, b) => {
+      if (region[a] === region[b]) return;
+      touch[region[a]].add(region[b]);
+      touch[region[b]].add(region[a]);
+    };
+    for (let k = 0; k < R * C; k++) {
+      if (k % C < C - 1) link(k, k + 1);
+      if (k + C < R * C) link(k, k + C);
+    }
+    return touch;
+  }
+
+  // Pair options from cell a to cells right of it or below it.
+  function pairsFrom(p, touch, a, [dr, dc, da, db]) {
+    const { R, C, region } = p;
+    const r = Math.floor(a / C), c = a % C;
+    const between = [];
+    for (let t = 1; r + dr * t < R && c + dc * t < C; t++) {
+      const b = (r + dr * t) * C + c + dc * t;
+      const ra = region[a], rb = region[b];
+      if (ra !== rb && !touch[ra].has(rb)) p.opts.push({ a, b, da, db, ra, rb, between: between.slice() });
+      between.push(b);
+    }
+  }
+
   function prepare(p) {
     const { R, C, region } = p;
     const list = groups(region);
-    const touch = list.map(() => new Set());
-    for (let k = 0; k < R * C; k++) {
-      const r = Math.floor(k / C), c = k % C;
-      if (c < C - 1 && region[k] !== region[k + 1]) { touch[region[k]].add(region[k + 1]); touch[region[k + 1]].add(region[k]); }
-      if (r < R - 1 && region[k] !== region[k + C]) { touch[region[k]].add(region[k + C]); touch[region[k + C]].add(region[k]); }
-    }
+    const touch = touching(R, C, region, list.length);
     p.opts = [];
     for (let a = 0; a < R * C; a++) {
-      const r = Math.floor(a / C), c = a % C;
-      for (const [dr, dc, da, db] of [[0, 1, 'r', 'l'], [1, 0, 'd', 'u']]) {
-        const between = [];
-        for (let t = 1; ; t++) {
-          const nr = r + dr * t, nc = c + dc * t;
-          if (nr >= R || nc >= C) break;
-          const b = nr * C + nc;
-          const ra = region[a], rb = region[b];
-          if (ra !== rb && !touch[ra].has(rb)) p.opts.push({ a, b, da, db, ra, rb, between: between.slice() });
-          between.push(b);
-        }
-      }
+      for (const dir of [[0, 1, 'r', 'l'], [1, 0, 'd', 'u']]) pairsFrom(p, touch, a, dir);
     }
     p.byRegion = list.map(() => []);
     p.opts.forEach((o, i) => { p.byRegion[o.ra].push(i); p.byRegion[o.rb].push(i); });
@@ -47,30 +59,13 @@
   const clash = (x, y) => x.ra === y.ra || x.ra === y.rb || x.rb === y.ra || x.rb === y.rb ||
     x.between.includes(y.a) || x.between.includes(y.b) || y.between.includes(x.a) || y.between.includes(x.b);
 
+  // One arrow per region; clashing pairs rule each other out. Returns
+  // false if broken.
   function settle(p, st, log) {
-    for (let changed = true; changed;) {
-      changed = false;
-      for (let g = 0; g < p.list.length; g++) {
-        const used = p.byRegion[g].filter((i) => st[i] === 1), open = p.byRegion[g].filter((i) => st[i] === 0);
-        if (used.length > 1 || (!used.length && !open.length)) return false;
-        if (!used.length && open.length === 1) {
-          st[open[0]] = 1;
-          changed = true;
-          if (log) { log.push({ opts: open, reason: 'This region can only get its arrow from this pair.' }); return true; }
-        }
-      }
-      for (let i = 0; i < st.length; i++) {
-        if (st[i] !== 1) continue;
-        for (let j = 0; j < st.length; j++) {
-          if (j === i || st[j] === 2 || !clash(p.opts[i], p.opts[j])) continue;
-          if (st[j] === 1) return false;
-          st[j] = 2;
-          changed = true;
-        }
-      }
-    }
-    return true;
+    return PuzzleShell.settleOptions(p.byRegion, st, (i, j) => clash(p.opts[i], p.opts[j]), log,
+      (open) => ({ opts: open, reason: 'This region can only get its arrow from this pair.' }));
   }
+
 
   // Givens fix an arrow (cell + direction): options must match them.
   function startState(p) {
@@ -112,6 +107,22 @@
     return out;
   };
 
+  const isUnique = (p) => { const r = solve(p, 2); return r.solutions.length === 1 && !r.capped; };
+
+  // Give arrows where another answer differs, until unique. At most one
+  // round per region.
+  function addGivens(p, truth) {
+    for (let left = p.list.length; left > 0; left--) {
+      const res = solve(p, 2);
+      if (res.solutions.length === 1 && !res.capped) return;
+      const other = res.solutions.map((x) => arrowsOf(p, x)).find((m) => [...truth].some(([k, d]) => m.get(k) !== d));
+      const cand = [...truth].filter(([k, d]) => !p.given.some((x) => x.k === k) && (!other || other.get(k) !== d));
+      if (!cand.length) return;
+      const [k, d] = cand[Math.floor(Math.random() * cand.length)];
+      p.given.push({ k, d });
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -121,25 +132,11 @@
       const p = prepare({ R, C, region, given: [] });
       const fill = solve(p, 1, true);
       if (!fill.solutions.length) continue;
-      const truth = arrowsOf(p, fill.solutions[0]);
-      // Give arrows where another answer differs, until unique.
-      // At most one round per entry.
-      const rounds = p.list.length;
-      for (let guard = 0; guard < rounds; guard++) {
-        const res = solve(p, 2);
-        if (res.solutions.length === 1 && !res.capped) break;
-        const other = res.solutions.map((x) => arrowsOf(p, x)).find((m) => [...truth].some(([k, d]) => m.get(k) !== d));
-        const cand = [...truth].filter(([k, d]) => !p.given.some((x) => x.k === k) && (!other || other.get(k) !== d));
-        if (!cand.length) break;
-        const [k, d] = cand[Math.floor(Math.random() * cand.length)];
-        p.given.push({ k, d });
-      }
-      const res = solve(p, 2);
-      if (res.solutions.length !== 1 || res.capped) continue;
+      addGivens(p, arrowsOf(p, fill.solutions[0]));
+      if (!isUnique(p)) continue;
       for (const g of PuzzleShell.shuffle(p.given.slice())) {
         p.given = p.given.filter((x) => x !== g);
-        const r2 = solve(p, 2);
-        if (r2.solutions.length !== 1 || r2.capped) p.given.push(g);
+        if (!isUnique(p)) p.given.push(g);
       }
       p.solution = solve(p, 1).solutions[0];
       return p;

@@ -122,6 +122,21 @@
     }
   }
 
+  // Cut the loop, from a random start, into regions of 2..5 cells.
+  function cutLoop(n, order) {
+    const shift = Math.floor(Math.random() * order.length);
+    const rot = order.slice(shift).concat(order.slice(0, shift));
+    const region = new Int32Array(n * n).fill(-1);
+    let id = 0;
+    for (let i = 0; i < rot.length;) {
+      const len = Math.min(rot.length - i, 2 + Math.floor(Math.random() * 4));
+      for (let j = 0; j < len; j++) region[rot[i + j]] = id;
+      i += len;
+      id++;
+    }
+    return region;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -130,17 +145,7 @@
       const g = Loop.grid(n, n);
       const next = Array.from({ length: n * n }, () => []);
       for (let e = 0; e < g.E; e++) if (loop[e] === LINE) { const [a, b] = g.ends[e]; next[a].push(b); next[b].push(a); }
-      const order = findLoopOrder(next);
-      const shift = Math.floor(Math.random() * order.length);
-      const rot = order.slice(shift).concat(order.slice(0, shift));
-      const region = new Int32Array(n * n).fill(-1);
-      let id = 0;
-      for (let i = 0; i < rot.length;) {
-        const len = Math.min(rot.length - i, 2 + Math.floor(Math.random() * 4));
-        for (let j = 0; j < len; j++) region[rot[i + j]] = id;
-        i += len;
-        id++;
-      }
+      const region = cutLoop(n, findLoopOrder(next));
       patchSkippedCells(region, n);
       const list = groups(region);
       const on = (k) => next[k].length > 0;

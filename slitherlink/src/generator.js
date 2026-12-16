@@ -9,24 +9,17 @@ const Generator = (() => {
 
   // Outside cells must all reach the border (no holes).
   function outsideOk(R, C, color) {
-    const seen = new Uint8Array(R * C);
-    const stack = [];
-    for (let k = 0; k < R * C; k++) {
-      const r = Math.floor(k / C), c = k % C;
-      if (!color[k] && (r === 0 || c === 0 || r === R - 1 || c === C - 1)) { seen[k] = 1; stack.push(k); }
-    }
+    const N = R * C;
+    const seen = new Uint8Array(N);
+    const onEdge = (k) => k < C || k >= N - C || k % C === 0 || k % C === C - 1;
+    const stack = [...color.keys()].filter((k) => !color[k] && onEdge(k));
+    for (const k of stack) seen[k] = 1;
     while (stack.length) {
-      const k = stack.pop();
-      const r = Math.floor(k / C), c = k % C;
-      for (const [dr, dc] of DIRS) {
-        const nr = r + dr, nc = c + dc;
-        if (nr < 0 || nc < 0 || nr >= R || nc >= C) continue;
-        const nk = nr * C + nc;
+      for (const nk of PuzzleShell.sides(R, C, stack.pop())) {
         if (!seen[nk] && !color[nk]) { seen[nk] = 1; stack.push(nk); }
       }
     }
-    for (let k = 0; k < R * C; k++) if (!color[k] && !seen[k]) return false;
-    return true;
+    return color.every((v, k) => v || seen[k]);
   }
 
   function hasChecker(R, C, color) {

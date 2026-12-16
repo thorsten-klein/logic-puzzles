@@ -12,6 +12,18 @@
     return out;
   }
 
+  // Every three cells in a line (row, column or diagonal).
+  function threeInLine(R, C) {
+    const out = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        const cells = [0, 1, 2].map((i) => [r + dr * i, c + dc * i]);
+        if (cells.every(([a, b]) => a >= 0 && b >= 0 && a < R && b < C)) out.push(cells.map(([a, b]) => a * C + b));
+      }
+    }
+    return out;
+  }
+
   function model(p) {
     const { R, C, region, circle } = p;
     const cons = [];
@@ -21,15 +33,10 @@
       cons.push({ cells: circles, min: 1, max: 1, area: cells,
         why: (v) => (v === YES ? 'This region needs one black circle, and only this circle is left.' : 'This region already has its black circle.') });
     });
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-      for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-        const cells = [0, 1, 2].map((i) => [r + dr * i, c + dc * i]);
-        if (cells.some(([a, b]) => a < 0 || b < 0 || a >= R || b >= C)) continue;
-        const ks = cells.map(([a, b]) => a * C + b);
-        if (!ks.every((k) => circle[k])) continue;
-        cons.push({ cells: ks, min: 1, max: 2, area: ks,
-          why: (v) => `Three ${v === YES ? 'white' : 'black'} circles in a row are not allowed. This one is ${v === YES ? 'black' : 'white'}.` });
-      }
+    for (const ks of threeInLine(R, C)) {
+      if (!ks.every((k) => circle[k])) continue;
+      cons.push({ cells: ks, min: 1, max: 2, area: ks,
+        why: (v) => `Three ${v === YES ? 'white' : 'black'} circles in a row are not allowed. This one is ${v === YES ? 'black' : 'white'}.` });
     }
     return { N: R * C, cons };
   }

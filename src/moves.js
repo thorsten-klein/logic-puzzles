@@ -67,6 +67,43 @@ const Moves = (() => {
     return { solutions: out, capped: nodes > maxNodes };
   }
 
+  // For generators on an n×n board. A straight free track of d cells from
+  // end in direction (dr, dc); null if it is blocked.
+  function freeTrack(n, used, end, d, [dr, dc]) {
+    const r0 = Math.floor(end / n), c0 = end % n;
+    const track = [];
+    for (let i = 1; i <= d; i++) {
+      const r = r0 + dr * i, c = c0 + dc * i;
+      if (r < 0 || c < 0 || r >= n || c >= n || used[r * n + c]) return null;
+      track.push(r * n + c);
+    }
+    return track;
+  }
+
+  // A start for a piece that slides to `end`: { k, d } with d steps (0 with
+  // chance `stay`, else 1 to 3). Marks the track in used; null if none fits.
+  function placeOne(n, used, end, stay) {
+    for (let t = 0; t < 20; t++) {
+      const d = Math.random() < stay ? 0 : 1 + Math.floor(Math.random() * 3);
+      const track = freeTrack(n, used, end, d, [[-1, 0], [1, 0], [0, -1], [0, 1]][Math.floor(Math.random() * 4)]);
+      if (!track) continue;
+      track.forEach((x) => { used[x] = 1; });
+      return { k: d ? track[d - 1] : end, d };
+    }
+    return null;
+  }
+
+  // Starts for pieces that slide to each of `ends`; null if one does not fit.
+  function placeTracks(n, used, ends, stay) {
+    const out = [];
+    for (const end of ends) {
+      const one = placeOne(n, used, end, stay);
+      if (!one) return null;
+      out.push(one);
+    }
+    return out;
+  }
+
   // Track cells of piece i when it ends at `end` (or null if not in line).
   function track(p, i, end) {
     const { C } = p;
@@ -369,5 +406,5 @@ const Moves = (() => {
     });
   }
 
-  return { options, solve, track, startGame };
+  return { options, solve, track, placeTracks, startGame };
 })();

@@ -40,6 +40,26 @@
     return { g, label: circle, fill: false, rule };
   }
 
+  // Rooms a path passes, in order (a room once per visit).
+  const roomSeq = (path, room) => path.map((k) => room[k]).filter((r, i, a) => i === 0 || r !== a[i - 1]);
+
+  // Circles at both ends of each line (its room count) and the edge
+  // states of the lines.
+  function drawLines(n, lines, room) {
+    const circle = new Int8Array(n * n).fill(-1);
+    const g = Loop.grid(n, n);
+    const state = new Uint8Array(g.E).fill(2);
+    const edgeOf = new Map();
+    for (let e = 0; e < g.E; e++) edgeOf.set(g.ends[e].join(','), e);
+    for (const path of lines) {
+      const count = roomSeq(path, room).length;
+      circle[path[0]] = count;
+      circle[path.at(-1)] = count;
+      for (let i = 0; i + 1 < path.length; i++) state[edgeOf.get([path[i], path[i + 1]].sort((a, b) => a - b).join(','))] = LINE;
+    }
+    return { circle, state };
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -53,31 +73,12 @@
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));
       const room = PuzzleShell.growRegions(n, n, seeds.map((k) => [k]));
       // Every line may enter a room only once.
-      const ok = lines.every((path) => {
-        const seq = path.map((k) => room[k]).filter((r, i, a) => i === 0 || r !== a[i - 1]);
-        return new Set(seq).size === seq.length;
-      });
-      if (!ok) continue;
-      const circle = new Int8Array(N).fill(-1);
-      const g = Loop.grid(n, n);
-      const state = new Uint8Array(g.E).fill(2);
-      const edgeOf = new Map();
-      for (let e = 0; e < g.E; e++) edgeOf.set(g.ends[e].join(','), e);
-      for (const path of lines) {
-        const count = path.map((k) => room[k]).filter((r, i, a) => i === 0 || r !== a[i - 1]).length;
-        circle[path[0]] = count;
-        circle[path.at(-1)] = count;
-        for (let i = 0; i + 1 < path.length; i++) state[edgeOf.get([path[i], path[i + 1]].sort((a, b) => a - b).join(','))] = LINE;
-      }
+      if (!lines.every((path) => { const seq = roomSeq(path, room); return new Set(seq).size === seq.length; })) continue;
+      const { circle, state } = drawLines(n, lines, room);
       const p = { R: n, C: n, room, circle };
-      if (!Links.unique(model(p))) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (circle[k] <= 0) continue;
-        const keepV = circle[k];
-        circle[k] = 0;
-        if (!Links.unique(model(p))) circle[k] = keepV;
-        if (Date.now() > deadline + 3000) break;
-      }
+      const unique = () => Links.unique(model(p));
+      if (!unique()) continue;
+      PuzzleShell.dropGivens(circle, unique, { keep: (k) => circle[k] < 0, until: deadline + 3000 });
       p.solution = state;
       return p;
     }

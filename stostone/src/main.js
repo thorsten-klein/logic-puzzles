@@ -8,7 +8,8 @@
   const { YES, NO } = Binary;
 
   // Let stones fall; returns the shaded cells afterwards.
-  function fall(R, C, shaded) {
+  // Shaded blocks: block id per cell, and the cells of each block.
+  function blocksOf(R, C, shaded) {
     const N = R * C;
     const id = new Int32Array(N).fill(-1);
     const blocks = [];
@@ -16,23 +17,22 @@
       if (!shaded[k] || id[k] >= 0) continue;
       const cells = [k];
       id[k] = blocks.length;
-      for (const cur of cells) {
-        const x = cur, r = Math.floor(x / C), c = x % C;
-        for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
-          const j = a * C + b;
-          if (a >= 0 && b >= 0 && a < R && b < C && shaded[j] && id[j] < 0) { id[j] = blocks.length; cells.push(j); }
-        }
-      }
+      for (const cur of cells) for (const j of PuzzleShell.sides(R, C, cur)) if (shaded[j] && id[j] < 0) { id[j] = blocks.length; cells.push(j); }
       blocks.push(cells);
     }
+    return { id, blocks };
+  }
+
+  function fall(R, C, shaded) {
+    const N = R * C;
+    const { id, blocks } = blocksOf(R, C, shaded);
+    const canFall = (cells, b) => cells.every((k) => k + C < N && (id[k + C] < 0 || id[k + C] === b));
     for (let moved = true; moved;) {
       moved = false;
       for (let b = 0; b < blocks.length; b++) {
-        const cells = blocks[b];
-        const can = cells.every((k) => { const j = k + C; return j < N && (id[j] < 0 || id[j] === b); });
-        if (!can) continue;
-        cells.forEach((k) => { id[k] = -1; });
-        blocks[b] = cells.map((k) => k + C);
+        if (!canFall(blocks[b], b)) continue;
+        blocks[b].forEach((k) => { id[k] = -1; });
+        blocks[b] = blocks[b].map((k) => k + C);
         blocks[b].forEach((k) => { id[k] = b; });
         moved = true;
       }
@@ -58,23 +58,20 @@
       if (clues[g] >= 0) cons.push({ cells, min: clues[g], max: clues[g], at: cells[0], why: (v) => (v === YES ? `This room needs ${clues[g]} shaded cells.` : `This room already has its ${clues[g]} shaded cells.`) });
       else cons.push({ cells, min: 1, max: cells.length, why: () => 'Every room needs at least one shaded cell.' });
     });
-    function check(s, done) {
-      // The shaded cells of a room can still form one block.
-      for (const cells of rooms) {
-        const inRoom = new Set(cells);
-        const yes = cells.filter((k) => s[k] === YES);
-        if (!yes.length) continue;
-        const seen = new Set([yes[0]]);
-        const stack = [yes[0]];
-        while (stack.length) {
-          const k = stack.pop(), r = Math.floor(k / C), c = k % C;
-          for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
-            const j = a * C + b;
-            if (a >= 0 && b >= 0 && a < R && b < C && inRoom.has(j) && !seen.has(j) && s[j] !== NO) { seen.add(j); stack.push(j); }
-          }
-        }
-        if (yes.some((k) => !seen.has(k))) return false;
+    // The shaded cells of a room can still form one block.
+    function roomOk(s, cells) {
+      const inRoom = new Set(cells);
+      const yes = cells.filter((k) => s[k] === YES);
+      if (!yes.length) return true;
+      const seen = new Set([yes[0]]);
+      const stack = [yes[0]];
+      while (stack.length) {
+        for (const j of PuzzleShell.sides(R, C, stack.pop())) if (inRoom.has(j) && !seen.has(j) && s[j] !== NO) { seen.add(j); stack.push(j); }
       }
+      return yes.every((k) => seen.has(k));
+    }
+    function check(s, done) {
+      if (!rooms.every((cells) => roomOk(s, cells))) return false;
       if (!done) return true;
       const after = fall(R, C, Uint8Array.from(s, (v) => (v === YES ? 1 : 0)));
       return after.every((v, k) => v === (Math.floor(k / C) >= R / 2 ? 1 : 0));
@@ -82,64 +79,69 @@
     return { N, cons, check };
   }
 
+  // Lift each stone at random, from the top stones down, keeping stones
+  // apart. Returns the stone id per cell and the lifted stones, or null.
+  function liftStones(R, C, stones) {
+    const pos = new Int32Array(R * C).fill(-1);
+    const placed = [];
+    const touches = (k) => pos[k] >= 0 || PuzzleShell.sides(R, C, k).some((j) => pos[j] >= 0);
+    stones.sort((a, b) => Math.min(...a) - Math.min(...b));
+    for (const cells of stones) {
+      const top = Math.min(...cells.map((k) => Math.floor(k / C)));
+      const lifts = PuzzleShell.shuffle(Array.from({ length: top + 1 }, (_, i) => i));
+      const h = lifts.find((x) => !cells.some((k) => touches(k - x * C)));
+      if (h === undefined) return null;
+      const moved = cells.map((k) => k - h * C);
+      moved.forEach((k) => { pos[k] = placed.length; });
+      placed.push(moved);
+    }
+    return { pos, placed };
+  }
+
+  // Rooms grow around the stones.
+  function growRooms(R, C, pos) {
+    const N = R * C;
+    const room = Int32Array.from(pos);
+    for (let open = room.filter((x) => x < 0).length, guard = 0; open > 0 && guard < N * 4; guard++) {
+      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
+        if (room[k] >= 0) continue;
+        const near = PuzzleShell.sides(R, C, k).filter((j) => room[j] >= 0).map((j) => room[j]);
+        if (!near.length) continue;
+        room[k] = near[Math.floor(Math.random() * near.length)];
+        open--;
+      }
+    }
+    return room;
+  }
+
+  // Drop room numbers the answer does not need.
+  function dropClues(p, deadline) {
+    for (const g of PuzzleShell.shuffle([...p.clues.keys()])) {
+      const keep = p.clues[g];
+      p.clues[g] = -1;
+      if (!Binary.isUnique(model(p))) p.clues[g] = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(half) {
-    const R = 2 * half, C = 2 * half, N = R * C;
+    const R = 2 * half, C = 2 * half;
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       // Stones tile the bottom half; then each is lifted at random.
       const tiles = Pieces.randomTiling(half, C, () => 1 + Math.floor(Math.random() * 4));
       if (!tiles) continue;
-      const stones = tiles.map((cells) => cells.map((k) => k + half * C));
-      const pos = new Int32Array(N).fill(-1);
-      let ok = true;
-      const placed = [];
-      // Lift from the top stones down, keeping stones apart.
-      stones.sort((a, b) => Math.min(...a) - Math.min(...b));
-      for (const cells of stones) {
-        const top = Math.min(...cells.map((k) => Math.floor(k / C)));
-        const lifts = PuzzleShell.shuffle(Array.from({ length: top + 1 }, (_, i) => i));
-        let done = false;
-        for (const h of lifts) {
-          const moved = cells.map((k) => k - h * C);
-          const touch = moved.some((k) => {
-            if (pos[k] >= 0) return true;
-            const r = Math.floor(k / C), c = k % C;
-            return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([a, b]) => a >= 0 && b >= 0 && a < R && b < C && pos[a * C + b] >= 0);
-          });
-          if (touch) continue;
-          moved.forEach((k) => { pos[k] = placed.length; });
-          placed.push(moved);
-          done = true;
-          break;
-        }
-        if (!done) { ok = false; break; }
-      }
-      if (!ok) continue;
+      const lifted = liftStones(R, C, tiles.map((cells) => cells.map((k) => k + half * C)));
+      if (!lifted) continue;
+      const { pos, placed } = lifted;
       const shaded = Uint8Array.from(pos, (v) => (v >= 0 ? 1 : 0));
       const after = fall(R, C, shaded);
       if (!after.every((v, k) => v === (Math.floor(k / C) >= half ? 1 : 0))) continue;
-      // Rooms grow around the stones.
-      const room = Int32Array.from(pos);
-      for (let open = room.filter((x) => x < 0).length, guard = 0; open > 0 && guard < N * 4; guard++) {
-        for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-          if (room[k] >= 0) continue;
-          const r = Math.floor(k / C), c = k % C;
-          const near = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C && room[a * C + b] >= 0).map(([a, b]) => room[a * C + b]);
-          if (!near.length) continue;
-          room[k] = near[Math.floor(Math.random() * near.length)];
-          open--;
-        }
-      }
+      const room = growRooms(R, C, pos);
       const sol = Uint8Array.from(shaded, (v) => (v ? YES : NO));
       const p = { R, C, room, clues: Int8Array.from(placed, (cells) => cells.length) };
-      const unique = () => Binary.isUnique(model(p));
-      if (!unique()) continue;
-      for (const g of PuzzleShell.shuffle([...p.clues.keys()])) {
-        const keep = p.clues[g];
-        p.clues[g] = -1;
-        if (!unique()) p.clues[g] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      if (!Binary.isUnique(model(p))) continue;
+      dropClues(p, deadline);
       p.solution = sol;
       return p;
     }

@@ -27,48 +27,53 @@
     return true;
   }
 
+  function addWall(walls, room, k, j) {
+    const key = Math.min(room[k], room[j]) + ':' + Math.max(room[k], room[j]);
+    if (!walls.has(key)) walls.set(key, []);
+    walls.get(key).push([k, j]);
+  }
+
+  // Border pairs, grouped by the pair of rooms. Also adds "no shaded
+  // neighbours" rules to cons.
+  function wallPairs(R, C, room, cons) {
+    const walls = new Map();
+    for (let k = 0; k < R * C; k++) {
+      for (const j of [k % C < C - 1 ? k + 1 : -1, k + C < R * C ? k + C : -1]) {
+        if (j < 0) continue;
+        cons.push({ cells: [k, j], min: 0, max: 1, why: () => 'Shaded cells must never touch by a side.' });
+        if (room[j] !== room[k]) addWall(walls, room, k, j);
+      }
+    }
+    return walls;
+  }
+
+  // Once two rooms have a door, no second door may open between them.
+  function doorStep(walls, s, log) {
+    for (const pairs of walls.values()) {
+      const doors = pairs.filter(([a, b]) => s[a] === NO && s[b] === NO);
+      if (doors.length > 1) return -1;
+      if (doors.length !== 1) continue;
+      const half = pairs.find(([a, b]) => (s[a] === NO && s[b] === UNKNOWN) || (s[b] === NO && s[a] === UNKNOWN));
+      if (!half) continue;
+      const open = s[half[0]] === NO ? half[1] : half[0];
+      s[open] = YES;
+      if (log) log.push({ cells: [open], v: YES, reason: 'These two rooms already share a door. A second door between them is not allowed.' });
+      return 1;
+    }
+    return 0;
+  }
+
   function model(p) {
     const { R, C, room, clues } = p;
     const N = R * C;
     const rooms = [];
     room.forEach((g, k) => { rooms[g] ??= []; rooms[g].push(k); });
     const cons = [];
-    // Border pairs, grouped by the pair of rooms.
-    const walls = new Map();
-    for (let k = 0; k < N; k++) {
-      const r = Math.floor(k / C), c = k % C;
-      for (const j of [c < C - 1 ? k + 1 : -1, r < R - 1 ? k + C : -1]) {
-        if (j < 0) continue;
-        cons.push({ cells: [k, j], min: 0, max: 1, why: () => 'Shaded cells must never touch by a side.' });
-        if (room[j] === room[k]) continue;
-        const key = Math.min(room[k], room[j]) + ':' + Math.max(room[k], room[j]);
-        if (!walls.has(key)) walls.set(key, []);
-        walls.get(key).push([k, j]);
-      }
-    }
+    const walls = wallPairs(R, C, room, cons);
     rooms.forEach((cells, g) => {
       if (clues[g] >= 0) cons.push({ cells, min: clues[g], max: clues[g], at: cells[0], why: (v) => (v === YES ? `This room needs ${clues[g]} shaded cells.` : `This room already has its ${clues[g]} shaded cells.`) });
     });
-    function propagate(s, log) {
-      // Once two rooms have a door, no second door may open between them.
-      for (const pairs of walls.values()) {
-        const doors = pairs.filter(([a, b]) => s[a] === NO && s[b] === NO);
-        if (doors.length > 1) return -1;
-        if (doors.length !== 1) continue;
-        for (const [a, b] of pairs) {
-          if (pairs === doors || (s[a] === NO && s[b] === NO)) continue;
-          let open;
-          if (s[a] === NO && s[b] === UNKNOWN) open = b;
-          else if (s[b] === NO && s[a] === UNKNOWN) open = a;
-          else open = -1;
-          if (open < 0) continue;
-          s[open] = YES;
-          if (log) log.push({ cells: [open], v: YES, reason: 'These two rooms already share a door. A second door between them is not allowed.' });
-          return 1;
-        }
-      }
-      return 0;
-    }
+    const propagate = (s, log) => doorStep(walls, s, log);
     function check(s) {
       for (const pairs of walls.values()) if (pairs.filter(([a, b]) => s[a] === NO && s[b] === NO).length > 1) return false;
       if (!checkRoomConnectivity(rooms, s, R, C)) return false;

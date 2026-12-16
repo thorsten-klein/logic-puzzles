@@ -16,27 +16,62 @@
 
   // Ship runs: straight runs of YES cells. A run is closed when no
   // ship cell can be added (water or border at every free end).
+  // Is the run of len cells at k closed by water (or the edge) on all
+  // sides along its line?
+  function runClosed(R, C, s, k, len, horiz) {
+    const water = (r, c) => r < 0 || c < 0 || r >= R || c >= C || s[r * C + c] === NO;
+    const r = Math.floor(k / C), c = k % C;
+    if (horiz) return water(r, c - 1) && water(r, c + len);
+    const vert = r + 1 < R && s[k + C] === YES;
+    if (vert) return water(r - 1, c) && water(r + len, c);
+    return water(r, c - 1) && water(r, c + 1) && water(r - 1, c) && water(r + 1, c);
+  }
+
   function runs(R, C, s) {
     const out = [];
     const seen = new Uint8Array(R * C);
-    const water = (r, c) => r < 0 || c < 0 || r >= R || c >= C || s[r * C + c] === NO;
     for (let k = 0; k < R * C; k++) {
       if (s[k] !== YES || seen[k]) continue;
       const r = Math.floor(k / C), c = k % C;
       const horiz = c + 1 < C && s[k + 1] === YES;
-      const vert = r + 1 < R && s[k + C] === YES;
+      const step = horiz ? 1 : C, room = horiz ? C - c : R - r;
       let len = 0;
-      while (horiz ? (c + len < C && s[k + len] === YES) : (r + len < R && s[k + len * C] === YES)) {
-        seen[horiz ? k + len : k + len * C] = 1;
+      while (len < room && s[k + len * step] === YES) {
+        seen[k + len * step] = 1;
         len++;
       }
-      let closed;
-      if (horiz) closed = water(r, c - 1) && water(r, c + len);
-      else if (vert) closed = water(r - 1, c) && water(r + len, c);
-      else closed = water(r, c - 1) && water(r, c + 1) && water(r - 1, c) && water(r + 1, c);
-      out.push({ len, closed });
+      out.push({ len, closed: runClosed(R, C, s, k, len, horiz) });
     }
     return out;
+  }
+
+  // The cells around k (3×3, k included) and the cells in its row and
+  // column (k left out).
+  function boxOf(R, C, k) {
+    const r = Math.floor(k / C), c = k % C, out = [];
+    for (let a = Math.max(0, r - 1); a <= Math.min(R - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(C - 1, c + 1); b++) out.push(a * C + b);
+    return out;
+  }
+  function lineOf(R, C, k) {
+    const r = Math.floor(k / C), c = k % C, out = [];
+    for (let i = 0; i < C; i++) if (i !== c) out.push(r * C + i);
+    for (let i = 0; i < R; i++) if (i !== r) out.push(i * C + c);
+    return out;
+  }
+
+  // Ship lengths fit the fleet: closed runs (all runs when done) use up
+  // ships of their length.
+  function fleetOk(R, C, fleet, s, done) {
+    const maxLen = Math.max(...fleet);
+    const left = new Map();
+    for (const L of fleet) left.set(L, (left.get(L) || 0) + 1);
+    for (const run of runs(R, C, s)) {
+      if (run.len > maxLen) return false;
+      if (!run.closed && !done) continue;
+      if (!left.get(run.len)) return false;
+      left.set(run.len, left.get(run.len) - 1);
+    }
+    return !done || [...left.values()].every((x) => x === 0);
   }
 
   function model(p) {
@@ -47,16 +82,9 @@
     }
     for (let k = 0; k < R * C; k++) {
       if (!light[k]) continue;
-      const r = Math.floor(k / C), c = k % C, v = light[k] - 1;
-      const near = [];
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        const a = r + dr, b = c + dc;
-        if (a >= 0 && b >= 0 && a < R && b < C) near.push(a * C + b);
-      }
-      cons.push({ cells: near, min: 0, max: 0, why: () => 'Ships never touch a lighthouse.' });
-      const line = [];
-      for (let i = 0; i < C; i++) if (i !== c) line.push(r * C + i);
-      for (let i = 0; i < R; i++) if (i !== r) line.push(i * C + c);
+      const v = light[k] - 1;
+      cons.push({ cells: boxOf(R, C, k), min: 0, max: 0, why: () => 'Ships never touch a lighthouse.' });
+      const line = lineOf(R, C, k);
       cons.push({ cells: line, min: v, max: v, area: line, why: (x) => (x === YES ? `This lighthouse sees ${v} ship cells; they must fill the open cells.` : `This lighthouse already sees its ${v} ship cells. The rest is water.`) });
     }
     for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) {
@@ -64,21 +92,7 @@
       const why = () => 'Ships may not touch at a corner. This cell is water.';
       cons.push({ cells: [k, k + C + 1], min: 0, max: 1, why }, { cells: [k + 1, k + C], min: 0, max: 1, why });
     }
-    const maxLen = Math.max(...fleet);
-    function check(s, done) {
-      const list = runs(R, C, s);
-      const left = new Map();
-      for (const L of fleet) left.set(L, (left.get(L) || 0) + 1);
-      for (const run of list) {
-        if (run.len > maxLen) return false;
-        if (run.closed || done) {
-          const L = run.len;
-          if (!left.get(L)) return false;
-          left.set(L, left.get(L) - 1);
-        }
-      }
-      return !done || [...left.values()].every((x) => x === 0);
-    }
+    const check = (s, done) => fleetOk(R, C, fleet, s, done);
     return { N: R * C, cons, check };
   }
 
@@ -106,6 +120,11 @@
     return ship;
   }
 
+  // Reveal cells where another answer differs, until unique.
+  function addReveals(p, sol) {
+    PuzzleShell.addGivens(p.given, sol, () => Binary.solve(model(p), 2, 20000), { skip: (k) => p.light[k], limit: sol.length });
+  }
+
   function generate(n) {
     const fleet = fleetFor(n);
     let ship = null;
@@ -113,25 +132,11 @@
     const sol = Uint8Array.from(ship, (x) => (x ? YES : NO));
     // Lighthouses on water cells away from all ships.
     const light = new Uint8Array(n * n);
-    const nearShip = (k) => { const r = Math.floor(k / n), c = k % n; for (let dr = -1; dr <= 1; dr++) { for (let dc = -1; dc <= 1; dc++) { const a = r + dr, b = c + dc; if (a >= 0 && b >= 0 && a < n && b < n && ship[a * n + b]) { return true; } } } return false; };
-    const spots = PuzzleShell.shuffle([...new Array(n * n).keys()].filter((k) => !nearShip(k)));
-    for (const k of spots.slice(0, Math.round(n * n / 4))) {
-      const r = Math.floor(k / n), c = k % n;
-      let v = 0;
-      for (let i = 0; i < n; i++) { if (i !== c) { v += ship[r * n + i]; } if (i !== r) { v += ship[i * n + c]; } }
-      light[k] = v + 1;
-    }
+    const spots = PuzzleShell.shuffle([...new Array(n * n).keys()].filter((k) => !boxOf(n, n, k).some((j) => ship[j])));
+    for (const k of spots.slice(0, Math.round(n * n / 4))) light[k] = lineOf(n, n, k).reduce((v, j) => v + ship[j], 0) + 1;
     if (light.filter(Boolean).length < 3) return generate(n);
     const p = { R: n, C: n, light, fleet, given: new Uint8Array(n * n) };
-    // Reveal cells where another answer differs, until unique.
-    for (let guard = 0; guard < n * n; guard++) {
-      const res = Binary.solve(model(p), 2, 20000);
-      if (res.solutions.length === 1 && !res.capped) break;
-      const other = res.solutions.find((x) => x.some((v, k) => v !== sol[k]));
-      const diff = [...sol.keys()].filter((k) => !p.given[k] && !light[k] && (other?.[k] !== sol[k]));
-      const k = diff[Math.floor(Math.random() * diff.length)];
-      p.given[k] = sol[k];
-    }
+    addReveals(p, sol);
     // Drop reveals that are not needed.
     for (const k of PuzzleShell.shuffle([...sol.keys()])) {
       if (!p.given[k]) continue;

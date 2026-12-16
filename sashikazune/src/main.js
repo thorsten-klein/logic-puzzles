@@ -4,30 +4,7 @@
 // L shapes without numbers are allowed. Built on the Parts engine.
 
 (() => {
-  const STEP = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-
-  // L shape info: bend cell and the two legs (cell lists from the bend
-  // outward), or null if the cells are not an L.
-  function shape(C, cells) {
-    const set = new Set(cells);
-    for (const k of cells) {
-      const r = Math.floor(k / C), c = k % C;
-      const legs = [];
-      for (let d = 0; d < 4; d++) {
-        const leg = [];
-        for (let i = 1; ; i++) {
-          const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
-          if (a < 0 || b < 0 || b >= C || !set.has(a * C + b)) break;
-          leg.push(a * C + b);
-        }
-        if (leg.length) legs.push({ d, leg });
-      }
-      if (legs.length === 2 && (legs[0].d >> 1) !== (legs[1].d >> 1) && 1 + legs[0].leg.length + legs[1].leg.length === cells.length) {
-        return { bend: k, legs };
-      }
-    }
-    return null;
-  }
+  // L shapes come from Parts.ellShape and Parts.ellsAt.
 
   // Distance (in cells, both ends counted) from k to the bend.
   const dist = (C, k, bend) => Math.abs(Math.floor(k / C) - Math.floor(bend / C)) + Math.abs((k % C) - (bend % C)) + 1;
@@ -39,20 +16,7 @@
     const used = new Uint8Array(N);
     const pieces = [];
     let nodes = 0;
-    const ells = (k) => {
-      const r = Math.floor(k / C), c = k % C, out = [];
-      for (const [v, h] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
-        for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
-          if (r + v * a < 0 || r + v * a >= R || c + h * b < 0 || c + h * b >= C) continue;
-          const cells = [k];
-          for (let i = 1; i <= a; i++) cells.push((r + v * i) * C + c);
-          for (let j = 1; j <= b; j++) cells.push(r * C + c + h * j);
-          cells.sort((x, y) => x - y);
-          out.push(cells);
-        }
-      }
-      return out;
-    };
+    const ells = (k) => Parts.ellsAt(R, C, k);
     const all = Array.from({ length: N }, (_, k) => ells(k));
     const rec = (k) => {
       while (k < N && used[k]) k++;
@@ -99,13 +63,13 @@
       return cells.filter((k) => p.clues[k]).length <= 3;
     },
     region(p, cells) {
-      const L = shape(p.C, cells);
+      const L = Parts.ellShape(p.C, cells);
       return !!L && cluesFit(p, cells, L);
     },
     split,
     clues(p, pieces) {
       for (const cells of pieces) {
-        const L = shape(p.C, cells);
+        const L = Parts.ellShape(p.C, cells);
         if (!L) return false;
         for (const k of PuzzleShell.shuffle(cells.slice()).slice(0, 3)) p.clues[k] = dist(p.C, k, L.bend);
       }

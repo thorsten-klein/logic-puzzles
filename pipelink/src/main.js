@@ -7,24 +7,29 @@
   const { UNKNOWN, LINE, CROSS } = Loop;
 
   // Degree rules: every cell has two lines, or four (a crossing).
+  // What the open edges of cell k must be: LINE, CROSS, 0 (not known)
+  // or -1 (broken). A cell has 2 or 4 lines.
+  function cellNeeds(g, s, k) {
+    const es = g.cellEdges[k].filter((e) => e >= 0);
+    const lines = es.filter((e) => s[e] === LINE).length;
+    const open = es.filter((e) => s[e] === UNKNOWN).length;
+    const total = lines + open;
+    if (total < 2 || lines > 4 || (lines === 3 && !open)) return -1;
+    if (!open) return 0;
+    if (total === 2) return LINE;
+    if (total === 3) return lines === 2 ? CROSS : 0;
+    return total === 4 && lines === 3 ? LINE : 0;
+  }
+
   function settle(p, g, s) {
     for (const e of p.given) { if (s[e] === CROSS) { return false; } s[e] = LINE; }
     for (let changed = true; changed;) {
       changed = false;
       for (let k = 0; k < g.R * g.C; k++) {
-        const es = g.cellEdges[k].filter((e) => e >= 0);
-        const lines = es.filter((e) => s[e] === LINE).length;
-        const open = es.filter((e) => s[e] === UNKNOWN);
-        const total = lines + open.length;
-        if (total < 2 || lines > 4 || (lines === 3 && !open.length)) return false;
-        if (!open.length) continue;
-        let v = 0;
-        if (total === 2) v = LINE;
-        else if (total === 3 && lines === 2) v = CROSS;
-        else if (total === 3 && lines === 3) return false;
-        else if (total === 4 && lines === 3) v = LINE;
+        const v = cellNeeds(g, s, k);
+        if (v < 0) return false;
         if (!v) continue;
-        open.forEach((e) => { s[e] = v; });
+        g.cellEdges[k].forEach((e) => { if (e >= 0 && s[e] === UNKNOWN) s[e] = v; });
         changed = true;
       }
     }
@@ -120,6 +125,18 @@
   }
 
   // The menu size is half the board side (random tours need an even side).
+  // Give pieces of the answer until the hints solve the board.
+  function addPieces(p, loop) {
+    const lines = [...loop.keys()].filter((e) => loop[e] === LINE);
+    for (let left = lines.length; left > 0; left--) {
+      const t = logicSolve(p);
+      if (t && !t.includes(UNKNOWN)) return;
+      const open = lines.filter((e) => !p.given.includes(e) && (!t || t[e] === UNKNOWN));
+      if (!open.length) return;
+      p.given.push(open[Math.floor(Math.random() * open.length)]);
+    }
+  }
+
   function generate(half) {
     const n = 2 * half;
     const deadline = Date.now() + 8000;
@@ -129,14 +146,7 @@
       // hints solve the board, then dropped while they still do.
       const loop = Loop.randomTour(n);
       const p = { R: n, C: n, given: [] };
-      const lines = [...loop.keys()].filter((e) => loop[e] === LINE);
-      for (let left = lines.length; left > 0; left--) {
-        const t = logicSolve(p);
-        if (t && !t.includes(UNKNOWN)) break;
-        const open = lines.filter((e) => !p.given.includes(e) && (!t || t[e] === UNKNOWN));
-        if (!open.length) break;
-        p.given.push(open[Math.floor(Math.random() * open.length)]);
-      }
+      addPieces(p, loop);
       if (!byLogic(p)) continue;
       for (const e of PuzzleShell.shuffle(p.given.slice())) {
         p.given = p.given.filter((x) => x !== e);

@@ -20,20 +20,22 @@
     }
     cons.push(...Binary.whiteBorderConstraints(R, C, room));
     // Shaded cells of a room must stay joinable inside the room.
+    // Cells of the room set reached from start through cells not white.
+    function reachInRoom(s, set, start) {
+      const seen = new Set([start]);
+      const stack = [start];
+      while (stack.length) {
+        for (const j of PuzzleShell.sides(R, C, stack.pop())) {
+          if (set.has(j) && !seen.has(j) && s[j] !== NO) { seen.add(j); stack.push(j); }
+        }
+      }
+      return seen;
+    }
     function roomBlocks(s) {
       for (const [, cells] of rooms) {
-        const set = new Set(cells);
         const start = cells.find((k) => s[k] === YES);
         if (start === undefined) continue;
-        const seen = new Set([start]);
-        const stack = [start];
-        while (stack.length) {
-          const k = stack.pop();
-          const r = Math.floor(k / C), c = k % C;
-          for (const j of [r > 0 ? k - C : -1, r < R - 1 ? k + C : -1, c > 0 ? k - 1 : -1, c < C - 1 ? k + 1 : -1]) {
-            if (j >= 0 && set.has(j) && !seen.has(j) && s[j] !== NO) { seen.add(j); stack.push(j); }
-          }
-        }
+        const seen = reachInRoom(s, new Set(cells), start);
         if (cells.some((k) => s[k] === YES && !seen.has(k))) return false;
       }
       return true;

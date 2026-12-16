@@ -9,6 +9,26 @@
     return [Math.min(...rows), Math.min(...cols), Math.max(...rows), Math.max(...cols)];
   };
   const MAXS = 3;
+
+  // A random square (as big as fits) with its top left corner at k.
+  function placeSquare(R, C, id, k, num) {
+    const r = Math.floor(k / C), c = k % C;
+    let side = 1 + Math.floor(Math.random() * MAXS);
+    const fits = (s) => r + s <= R && c + s <= C && [...new Array(s * s).keys()].every((i) => id[(r + Math.floor(i / s)) * C + c + (i % s)] < 0);
+    while (side > 1 && !fits(side)) side--;
+    const cells = [];
+    for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) { id[(r + i) * C + c + j] = num; cells.push((r + i) * C + c + j); }
+    return cells;
+  }
+
+  // True if some point is a corner of four squares.
+  function fourCorner(R, C, id) {
+    for (let r = 1; r < R; r++) for (let c = 1; c < C; c++) {
+      const a = id[(r - 1) * C + c - 1], b = id[(r - 1) * C + c], x = id[r * C + c - 1], y = id[r * C + c];
+      if (a !== b && a !== x && b !== y && x !== y) return true;
+    }
+    return false;
+  }
   Parts.startGame({
     id: 'square-jam',
     name: 'Square Jam',
@@ -49,20 +69,9 @@
       const id = new Int32Array(R * C).fill(-1);
       const regions = [];
       for (let k = 0; k < R * C; k++) {
-        if (id[k] >= 0) continue;
-        const r = Math.floor(k / C), c = k % C;
-        let side = 1 + Math.floor(Math.random() * MAXS);
-        const fits = (s) => r + s <= R && c + s <= C && [...new Array(s * s).keys()].every((i) => id[(r + Math.floor(i / s)) * C + c + (i % s)] < 0);
-        while (side > 1 && !fits(side)) side--;
-        const cells = [];
-        for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) { id[(r + i) * C + c + j] = regions.length; cells.push((r + i) * C + c + j); }
-        regions.push(cells);
+        if (id[k] < 0) regions.push(placeSquare(R, C, id, k, regions.length));
       }
-      for (let r = 1; r < R; r++) for (let c = 1; c < C; c++) {
-        const a = id[(r - 1) * C + c - 1], b = id[(r - 1) * C + c], x = id[r * C + c - 1], y = id[r * C + c];
-        if (a !== b && a !== x && b !== y && x !== y) return null;
-      }
-      return regions;
+      return fourCorner(R, C, id) ? null : regions;
     },
     clues(p, regions) {
       for (const cells of regions) {

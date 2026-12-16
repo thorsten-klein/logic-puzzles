@@ -4,12 +4,8 @@
 (() => {
   const { YES } = Binary;
 
-  function model(p) {
-    const { R, C, given } = p;
-    const cons = [];
-    for (let k = 0; k < R * C; k++) {
-      if (given[k]) cons.push({ cells: [k], min: given[k] === YES ? 1 : 0, max: given[k] === YES ? 1 : 0 });
-    }
+  // Every four cells in a line: not all equal.
+  function lineCons(R, C, cons) {
     const why = (v) => `Four ${v === YES ? 'Os' : 'Xs'} may not line up. This cell must be ${v === YES ? 'X' : 'O'}.`;
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
@@ -19,6 +15,17 @@
         cons.push({ cells, min: 1, max: 3, area: cells, why });
       }
     }
+  }
+
+  function model(p) {
+    const { R, C, given } = p;
+    const cons = [];
+    for (let k = 0; k < R * C; k++) {
+      if (!given[k]) continue;
+      const v = given[k] === YES ? 1 : 0;
+      cons.push({ cells: [k], min: v, max: v });
+    }
+    lineCons(R, C, cons);
     return { N: R * C, cons };
   }
 

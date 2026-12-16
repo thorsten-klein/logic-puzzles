@@ -43,51 +43,84 @@
     return { N, cons, check };
   }
 
+  const sides4 = (R, C, k) => {
+    const r = Math.floor(k / C), c = k % C;
+    return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b);
+  };
+
+  // Empty white cells reachable from k over white cells.
+  function reachCount(sol, num, nb, k) {
+    const seen = new Uint8Array(sol.length);
+    seen[k] = 1;
+    const stack = [k];
+    let count = 0;
+    while (stack.length) {
+      const x = stack.pop();
+      for (const j of nb(x)) {
+        if (seen[j] || sol[j] !== NO) continue;
+        seen[j] = 1;
+        stack.push(j);
+        if (num[j] < 0) count++;
+      }
+    }
+    return count;
+  }
+
+  // Circles on about a third of the white cells; every white area gets
+  // at least one.
+  function placeCircles(sol, nb) {
+    const N = sol.length;
+    const num = new Int8Array(N).fill(-1);
+    for (let k = 0; k < N; k++) if (sol[k] === NO && Math.random() < 0.35) num[k] = 0;
+    const area = new Int32Array(N).fill(-1);
+    for (let k = 0; k < N; k++) {
+      if (sol[k] !== NO || area[k] >= 0) continue;
+      const cells = whiteArea(sol, nb, area, k);
+      if (!cells.some((x) => num[x] >= 0)) num[cells[Math.floor(Math.random() * cells.length)]] = 0;
+    }
+    return num;
+  }
+
+  // The white area at k, marked in area.
+  function whiteArea(sol, nb, area, k) {
+    const cells = [k];
+    area[k] = k;
+    for (const cur of cells) for (const j of nb(cur)) if (sol[j] === NO && area[j] < 0) { area[j] = k; cells.push(j); }
+    return cells;
+  }
+
+  // Counts from the answer.
+  function recount(sol, num, nb) {
+    for (let k = 0; k < num.length; k++) if (num[k] >= 0) num[k] = reachCount(sol, num, nb, k);
+  }
+
+  // Drop circles while it stays unique (the other counts change).
+  function dropCircles(p, sol, nb, deadline) {
+    const { num } = p;
+    for (const k of PuzzleShell.shuffle([...num.keys()])) {
+      if (num[k] < 0) continue;
+      const before = Int8Array.from(num);
+      num[k] = -1;
+      recount(sol, num, nb);
+      if (!Binary.isUnique(model(p))) num.set(before);
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const sol = Uint8Array.from({ length: N }, () => (Math.random() < 0.4 ? YES : NO));
-      const nb = (k) => { const r = Math.floor(k / C), c = k % C; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b); };
+      const nb = (k) => sides4(R, C, k);
       // A shaded cell with no white neighbour could be white unseen: avoid.
       for (let k = 0; k < N; k++) if (sol[k] === YES && nb(k).every((j) => sol[j] === YES)) sol[k] = NO;
-      // Circles on about a third of the white cells; counts from the answer.
-      const num = new Int8Array(N).fill(-1);
-      for (let k = 0; k < N; k++) if (sol[k] === NO && Math.random() < 0.35) num[k] = 0;
-      // Every white area gets at least one circle.
-      const area = new Int32Array(N).fill(-1);
-      for (let k = 0; k < N; k++) {
-        if (sol[k] !== NO || area[k] >= 0) continue;
-        const cells = [k];
-        area[k] = k;
-        for (const cur of cells) for (const j of nb(cur)) if (sol[j] === NO && area[j] < 0) { area[j] = k; cells.push(j); }
-        if (!cells.some((x) => num[x] >= 0)) num[cells[Math.floor(Math.random() * cells.length)]] = 0;
-      }
-      const recount = () => {
-        for (let k = 0; k < N; k++) {
-          if (num[k] < 0) continue;
-          const seen = new Uint8Array(N);
-          seen[k] = 1;
-          const stack = [k];
-          let count = 0;
-          while (stack.length) { const x = stack.pop(); for (const j of nb(x)) if (!seen[j] && sol[j] === NO) { seen[j] = 1; stack.push(j); if (num[j] < 0) count++; } }
-          num[k] = count;
-        }
-      };
-      recount();
+      const num = placeCircles(sol, nb);
+      recount(sol, num, nb);
       if ([...num].some((v) => v > 35)) continue;
       const p = { R, C, num };
-      const unique = () => Binary.isUnique(model(p));
-      if (!unique()) continue;
-      // Drop circles while it stays unique (the other counts change).
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (num[k] < 0) continue;
-        const before = Int8Array.from(num);
-        num[k] = -1;
-        recount();
-        if (!unique()) num.set(before);
-        if (Date.now() > deadline + 3000) break;
-      }
+      if (!Binary.isUnique(model(p))) continue;
+      dropCircles(p, sol, nb, deadline);
       p.solution = sol;
       return p;
     }

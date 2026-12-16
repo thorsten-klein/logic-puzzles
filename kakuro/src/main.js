@@ -25,6 +25,19 @@
   // Digit shown in cell k: a given, else the player's entry.
   const valueAt = (p, s, k) => p.given[k] || s[k];
 
+  // A black cell, with its sums if it has a clue.
+  function blackCell(el, clue) {
+    el.classList.add('black', clue ? 'has-clue' : 'solid');
+    if (!clue) return;
+    for (const [cls, v] of [['clue-across', clue.across], ['clue-down', clue.down]]) {
+      if (v == null) continue;
+      const span = document.createElement('span');
+      span.className = cls;
+      span.textContent = v;
+      el.appendChild(span);
+    }
+  }
+
   function render(p, s, opts = {}) {
     const { readonly, result, hint, onChange } = opts;
     const hintCells = new Set(hint ? hint.cells : []);
@@ -33,17 +46,7 @@
       renderCell(k, el) {
         const r = Math.floor(k / p.cols), c = k % p.cols;
         if (p.layout[k]) {
-          const clue = p.clues[k];
-          el.classList.add('black', clue ? 'has-clue' : 'solid');
-          if (clue) {
-            for (const [cls, v] of [['clue-across', clue.across], ['clue-down', clue.down]]) {
-              if (v == null) continue;
-              const span = document.createElement('span');
-              span.className = cls;
-              span.textContent = v;
-              el.appendChild(span);
-            }
-          }
+          blackCell(el, p.clues[k]);
           return;
         }
         el.classList.add('white');

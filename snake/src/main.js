@@ -32,6 +32,19 @@
   }
 
   // Board: clue row on top, clue column on the left.
+  // A row or column number; done when its line has that many cells.
+  function clueCell(el, v, done) {
+    el.textContent = v;
+    el.classList.toggle('done', done);
+  }
+
+  // A cell on the result view: the answer, marked ok, bad or miss.
+  function resultCell(el, v, inSnake) {
+    if (inSnake) el.classList.add('filled');
+    if (v === FILL) el.classList.add(inSnake ? 'ok' : 'bad');
+    else if (inSnake) el.classList.add(v === MARK ? 'bad' : 'miss');
+  }
+
   function render(p, s, opts = {}) {
     const { readonly, result, hint, onChange } = opts;
     const n = p.size, W = n + 1;
@@ -40,14 +53,18 @@
     // A clue turns green when its line has exactly that many snake cells.
     const rowCount = new Array(n).fill(0), colCount = new Array(n).fill(0);
     for (const k of mine) { rowCount[Math.floor(k / n)]++; colCount[k % n]++; }
+    // The corner, or a row or column number.
+    const labelCell = (el, R, C) => {
+      el.className = R < 0 && C < 0 ? 'corner' : 'clue';
+      if (R < 0 && C >= 0) clueCell(el, p.colClues[C], !readonly && colCount[C] === p.colClues[C]);
+      if (C < 0 && R >= 0) clueCell(el, p.rowClues[R], !readonly && rowCount[R] === p.rowClues[R]);
+    };
     return PuzzleShell.gridBoard({
       rows: W, cols: W, cellPx: PuzzleShell.fitCell(W, 38), className: 'pz-board snake-board', readonly,
       renderCell(K, el) {
         const R = Math.floor(K / W) - 1, C = (K % W) - 1;
         if (R < 0 || C < 0) {
-          el.className = R < 0 && C < 0 ? 'corner' : 'clue';
-          if (R < 0 && C >= 0) { el.textContent = p.colClues[C]; el.classList.toggle('done', !readonly && colCount[C] === p.colClues[C]); }
-          if (C < 0 && R >= 0) { el.textContent = p.rowClues[R]; el.classList.toggle('done', !readonly && rowCount[R] === p.rowClues[R]); }
+          labelCell(el, R, C);
           return;
         }
         const k = R * n + C;
@@ -60,10 +77,7 @@
           return;
         }
         if (result) {
-          if (sol.has(k)) el.classList.add('filled');
-          if (s[k] === FILL) el.classList.add(sol.has(k) ? 'ok' : 'bad');
-          else if (s[k] === MARK && sol.has(k)) el.classList.add('bad');
-          else if (sol.has(k)) el.classList.add('miss');
+          resultCell(el, s[k], sol.has(k));
           return;
         }
         if (s[k] === FILL) el.classList.add('filled');

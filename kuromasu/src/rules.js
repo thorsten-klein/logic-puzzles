@@ -11,24 +11,7 @@ const Rules = (() => {
 
   // True if all non-shaded cells form one connected area.
   function openConnected(n, s) {
-    let start = -1, count = 0;
-    for (let k = 0; k < n * n; k++) if (s[k] !== YES) { count++; if (start < 0) start = k; }
-    if (start < 0) return true;
-    const seen = new Uint8Array(n * n);
-    const stack = [start];
-    seen[start] = 1;
-    let got = 1;
-    while (stack.length) {
-      const k = stack.pop();
-      const r = Math.floor(k / n), c = k % n;
-      for (const [dr, dc] of DIRS) {
-        const nr = r + dr, nc = c + dc;
-        if (nr < 0 || nc < 0 || nr >= n || nc >= n) continue;
-        const j = nr * n + nc;
-        if (!seen[j] && s[j] !== YES) { seen[j] = 1; got++; stack.push(j); }
-      }
-    }
-    return got === count;
+    return Binary.openConnected(n, n, s);
   }
 
   // Cells in one direction from k, nearest first.
@@ -37,6 +20,31 @@ const Rules = (() => {
     let r = Math.floor(k / n) + dr, c = (k % n) + dc;
     while (r >= 0 && c >= 0 && r < n && c < n) { out.push(r * n + c); r += dr; c += dc; }
     return out;
+  }
+
+  // Clue k with value v, looking along ray d. Returns cells set.
+  function rayStep(s, log, k, v, view) {
+    const { dirs, white, open, min, max } = view;
+    for (let d = 0; d < 4; d++) {
+      const cells = dirs[d];
+      // Must see at least `need` cells this way.
+      const need = v - (max - open[d]);
+      const forced = cells.slice(0, Math.max(0, need)).filter((j) => s[j] === UNKNOWN);
+      if (forced.length) {
+        for (const j of forced) s[j] = NO;
+        if (log) log.push({ cells: forced, v: NO, at: k,
+          reason: `This ${v} can not see enough cells in the other directions. These cells must be white.` });
+        return forced.length;
+      }
+      // Sees the most it may this way: the next cell is shaded.
+      const next = cells[white[d]];
+      if (white[d] !== v - (min - white[d]) || next === undefined || s[next] !== UNKNOWN) continue;
+      s[next] = YES;
+      if (log) log.push({ cells: [next], v: YES, at: k,
+        reason: `This ${v} already sees enough cells this way. The next cell must be shaded to stop the view.` });
+      return 1;
+    }
+    return 0;
   }
 
   function model(p) {
@@ -54,40 +62,21 @@ const Rules = (() => {
       if (r < n - 1) cons.push({ cells: [k, k + n], min: 0, max: 1, why: () => 'Shaded cells may not touch by a side.' });
     }
 
+    // Cells seen from the start of each ray: up to the first non-white
+    // cell (white) and up to the first shaded cell (open).
+    const runLength = (cells, ok) => { const i = cells.findIndex((j) => !ok(j)); return i < 0 ? cells.length : i; };
     function propagate(s, log) {
-      let set = 0;
       for (const [k, dirs] of rays) {
         const v = clues[k];
-        const white = dirs.map((cells) => { let i = 0; while (i < cells.length && s[cells[i]] === NO) { i++; } return i; });
-        const open = dirs.map((cells) => { let i = 0; while (i < cells.length && s[cells[i]] !== YES) { i++; } return i; });
+        const white = dirs.map((cells) => runLength(cells, (j) => s[j] === NO));
+        const open = dirs.map((cells) => runLength(cells, (j) => s[j] !== YES));
         const min = 1 + white.reduce((a, b) => a + b, 0);
         const max = 1 + open.reduce((a, b) => a + b, 0);
         if (min > v || max < v) return -1;
-        for (let d = 0; d < 4; d++) {
-          const cells = dirs[d];
-          // Must see at least `need` cells this way.
-          const need = v - (max - open[d]);
-          const forced = cells.slice(0, Math.max(0, need)).filter((j) => s[j] === UNKNOWN);
-          if (forced.length) {
-            for (const j of forced) s[j] = NO;
-            set += forced.length;
-            if (log) log.push({ cells: forced, v: NO, at: k,
-              reason: `This ${v} can not see enough cells in the other directions. These cells must be white.` });
-            return set;
-          }
-          // Sees the most it may this way: the next cell is shaded.
-          const most = v - (min - white[d]);
-          const next = cells[white[d]];
-          if (white[d] === most && next !== undefined && s[next] === UNKNOWN) {
-            s[next] = YES;
-            set++;
-            if (log) log.push({ cells: [next], v: YES, at: k,
-              reason: `This ${v} already sees enough cells this way. The next cell must be shaded to stop the view.` });
-            return set;
-          }
-        }
+        const set = rayStep(s, log, k, v, { dirs, white, open, min, max });
+        if (set) return set;
       }
-      return set;
+      return 0;
     }
 
     return { N, cons, propagate, check: (s) => openConnected(n, s) };

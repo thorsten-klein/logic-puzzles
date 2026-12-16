@@ -33,37 +33,52 @@
     let why = '';
     const fail = (text) => { why = text; return false; };
     const cname = (k) => PuzzleShell.cellName(k, C);
+    // Region of the same colour as k, marked in seen.
+    function regionAt(s, seen, k) {
+      const col = s[k];
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) for (const j of nb(cur)) if (!seen[j] && s[j] === col) { seen[j] = 1; cells.push(j); }
+      return cells;
+    }
+    // A number that can not be its 3×3 count must be the region size.
+    function countsOk(s, nums, cells, reach) {
+      for (const y of nums) {
+        const w = box[y].filter((j) => s[j] === NO).length, u = box[y].filter((j) => s[j] === UNKNOWN).length;
+        if (w <= clues[y] && w + u >= clues[y]) continue;
+        if (cells.length > clues[y]) return fail(`the ${clues[y]} at ${cname(y)} can not count the white cells around it, and its region is bigger than ${clues[y]}`);
+        if (reach.size < clues[y]) return fail(`the ${clues[y]} at ${cname(y)} can not count the white cells around it, and its region can not grow to ${clues[y]} cells`);
+      }
+      return true;
+    }
+    // A closed region: some number is the size; all others match their 3×3 count.
+    function closedOk(s, k, nums, cells) {
+      if (!nums.length) return fail(`the region at ${cname(k)} is closed without a number`);
+      const counts = (x) => nums.every((y) => {
+        if (y === x) return true;
+        const a = around(s, y);
+        return a < 0 || a === clues[y];
+      });
+      const fits = nums.some((x) => clues[x] === cells.length && counts(x));
+      return fits || fail(`no number in the region at ${cname(k)} fits its size of ${cells.length}`);
+    }
+    function regionOk(s, done, k, cells) {
+      const col = s[k];
+      const nums = cells.filter((x) => clues[x]);
+      const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
+      // The most the region can grow: through its colour and open cells.
+      const reach = new Set(cells);
+      for (const cur of reach) for (const j of nb(cur)) if (s[j] === col || s[j] === UNKNOWN) reach.add(j);
+      // It needs a number in reach.
+      if (![...reach].some((x) => clues[x])) return fail(`the region at ${cname(k)} can not reach any number`);
+      if (!countsOk(s, nums, cells, reach)) return false;
+      return !closed || closedOk(s, k, nums, cells);
+    }
     function check(s, done) {
       const seen = new Uint8Array(N);
       for (let k = 0; k < N; k++) {
         if (seen[k] || s[k] === UNKNOWN) continue;
-        const col = s[k];
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) for (const j of nb(cur)) if (!seen[j] && s[j] === col) { seen[j] = 1; cells.push(j); }
-        const nums = cells.filter((x) => clues[x]);
-        const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
-        // The most the region can grow: through its colour and open cells.
-        const reach = new Set(cells);
-        for (const cur of reach) for (const j of nb(cur)) if (s[j] === col || s[j] === UNKNOWN) reach.add(j);
-        // It needs a number in reach.
-        if (![...reach].some((x) => clues[x])) return fail(`the region at ${cname(k)} can not reach any number`);
-        // A number that can not be its 3×3 count must be the region size.
-        for (const y of nums) {
-          const w = box[y].filter((j) => s[j] === NO).length, u = box[y].filter((j) => s[j] === UNKNOWN).length;
-          const canCount = w <= clues[y] && w + u >= clues[y];
-          if (!canCount && cells.length > clues[y]) return fail(`the ${clues[y]} at ${cname(y)} can not count the white cells around it, and its region is bigger than ${clues[y]}`);
-          if (!canCount && reach.size < clues[y]) return fail(`the ${clues[y]} at ${cname(y)} can not count the white cells around it, and its region can not grow to ${clues[y]} cells`);
-        }
-        if (!closed) continue;
-        if (!nums.length) return fail(`the region at ${cname(k)} is closed without a number`);
-        // Some number is the size; all others must match their 3×3 count.
-        const fits = nums.some((x) => clues[x] === cells.length && nums.every((y) => {
-          if (y === x) return true;
-          const a = around(s, y);
-          return a < 0 || a === clues[y];
-        }));
-        if (!fits) return fail(`no number in the region at ${cname(k)} fits its size of ${cells.length}`);
+        if (!regionOk(s, done, k, regionAt(s, seen, k))) return false;
       }
       return true;
     }
@@ -127,64 +142,85 @@
     return { N, cons, check, propagate, whyBroken };
   }
 
+  const sides4 = (R, C, k) => {
+    const r = Math.floor(k / C), c = k % C;
+    return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b);
+  };
+
+  // Random colours, smoothed a little so regions are not all tiny.
+  function randomColours(R, C) {
+    const N = R * C;
+    const sol = new Uint8Array(N);
+    for (let k = 0; k < N; k++) sol[k] = Math.random() < 0.5 ? YES : NO;
+    for (let t = 0; t < 2 * N; t++) {
+      const k = Math.floor(Math.random() * N);
+      const nbs = sides4(R, C, k).map((j) => sol[j]);
+      const yes = nbs.filter((v) => v === YES).length;
+      if (yes * 2 > nbs.length) sol[k] = YES; else if (yes * 2 < nbs.length) sol[k] = NO;
+    }
+    return sol;
+  }
+
+  // Regions of one colour.
+  function regionsOf(R, C, sol) {
+    const N = R * C;
+    const id = new Int32Array(N).fill(-1);
+    const regions = [];
+    for (let k = 0; k < N; k++) {
+      if (id[k] >= 0) continue;
+      const cells = [k];
+      id[k] = regions.length;
+      for (const cur of cells) for (const j of sides4(R, C, cur)) if (id[j] < 0 && sol[j] === sol[k]) { id[j] = regions.length; cells.push(j); }
+      regions.push(cells);
+    }
+    return regions;
+  }
+
+  // A size clue per region, and count clues everywhere at first; the
+  // thinning drops the ones logic does not need.
+  function allClues(R, C, sol, regions) {
+    const clues = new Int16Array(R * C);
+    const white = (k) => {
+      const r = Math.floor(k / C), c = k % C;
+      let w = 0;
+      for (let a = Math.max(0, r - 1); a <= Math.min(R - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(C - 1, c + 1); b++) if (sol[a * C + b] === NO) w++;
+      return w;
+    };
+    for (const cells of regions) {
+      clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
+      for (const k of cells) if (!clues[k] && white(k)) clues[k] = white(k);
+    }
+    return clues;
+  }
+
+  function thinCounts(p, sol, regions, unique, deadline) {
+    const { clues, shade } = p;
+    const sizeClue = new Set(regions.map((cells) => cells.find((k) => clues[k] === cells.length)));
+    for (const k of PuzzleShell.shuffle([...clues.keys()])) {
+      if (!clues[k] || sizeClue.has(k)) continue;
+      const keep = clues[k];
+      clues[k] = 0;
+      shade[k] = 0;
+      if (!unique()) { clues[k] = keep; shade[k] = sol[k]; }
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      const R = n, C = n, N = R * C;
-      const sol = new Uint8Array(N);
-      for (let k = 0; k < N; k++) sol[k] = Math.random() < 0.5 ? YES : NO;
-      // Smooth a little so regions are not all tiny.
-      for (let t = 0; t < 2 * N; t++) {
-        const k = Math.floor(Math.random() * N), r = Math.floor(k / C), c = k % C;
-        const nbs = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => sol[a * C + b]);
-        const yes = nbs.filter((v) => v === YES).length;
-        if (yes * 2 > nbs.length) sol[k] = YES; else if (yes * 2 < nbs.length) sol[k] = NO;
-      }
-      // Regions and their size clues.
-      const id = new Int32Array(N).fill(-1);
-      const regions = [];
-      for (let k = 0; k < N; k++) {
-        if (id[k] >= 0) continue;
-        const cells = [k];
-        id[k] = regions.length;
-        for (const cur of cells) {
-          const x = cur, r = Math.floor(x / C), c = x % C;
-          for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
-            const j = a * C + b;
-            if (a >= 0 && b >= 0 && a < R && b < C && id[j] < 0 && sol[j] === sol[k]) { id[j] = regions.length; cells.push(j); }
-          }
-        }
-        regions.push(cells);
-      }
+      const R = n, C = n;
+      const sol = randomColours(R, C);
+      const regions = regionsOf(R, C, sol);
       if (regions.some((c) => c.length > 30)) continue;
-      const clues = new Int16Array(N);
-      const white = (k) => {
-        const r = Math.floor(k / C), c = k % C;
-        let w = 0;
-        for (let a = r - 1; a <= r + 1; a++) for (let b = c - 1; b <= c + 1; b++) if (a >= 0 && b >= 0 && a < R && b < C && sol[a * C + b] === NO) w++;
-        return w;
-      };
-      for (const cells of regions) {
-        clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
-        // Count clues everywhere at first; the thinning below drops the
-        // ones logic does not need.
-        for (const k of cells) if (!clues[k] && white(k)) clues[k] = white(k);
-      }
+      const clues = allClues(R, C, sol, regions);
       // Numbered cells show their colour: without it a person can not
       // start, as a number may be a size or a count.
       const shade = Uint8Array.from(sol, (v, k) => (clues[k] ? v : 0));
       const p = { R, C, clues, shade };
       const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
-      const sizeClue = new Set(regions.map((cells) => cells.find((k) => clues[k] === cells.length)));
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!clues[k] || sizeClue.has(k)) continue;
-        const keep = clues[k];
-        clues[k] = 0;
-        shade[k] = 0;
-        if (!unique()) { clues[k] = keep; shade[k] = sol[k]; }
-        if (Date.now() > deadline + 3000) break;
-      }
+      thinCounts(p, sol, regions, unique, deadline);
       p.solution = sol;
       return p;
     }

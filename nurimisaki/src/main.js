@@ -49,42 +49,46 @@
       }
       return out;
     };
+    // Each step returns -1 (broken) or the number of cells set.
+    // Plain white cells are no dead ends: they need two white neighbours.
+    function plainStep(s, log, k) {
+      const maybe = nb(k).filter((j) => s[j] !== YES);
+      if (s[k] === UNKNOWN && maybe.length < 2) {
+        s[k] = YES;
+        if (log) log.push({ cells: [k], v: YES, reason: 'A white cell without a circle needs two white neighbours. This one can not get them.' });
+        return 1;
+      }
+      if (s[k] !== NO) return 0;
+      if (maybe.length < 2) return -1;
+      const open = maybe.filter((j) => s[j] === UNKNOWN);
+      if (maybe.length !== 2 || !open.length) return 0;
+      open.forEach((j) => { s[j] = NO; });
+      if (log) log.push({ cells: open, v: NO, reason: 'A white cell without a circle needs two white neighbours, and only these are left.' });
+      return open.length;
+    }
+    // A numbered circle with one way left.
+    function circleStep(s, log, k) {
+      const w = ways(s, k);
+      if (!w.length) return -1;
+      if (w.length > 1) return 0;
+      const open = w[0].white.filter((j) => s[j] === UNKNOWN);
+      const end = w[0].end >= 0 && s[w[0].end] === UNKNOWN ? [w[0].end] : [];
+      open.forEach((j) => { s[j] = NO; });
+      end.forEach((j) => { s[j] = YES; });
+      if (log && open.length) log.push({ cells: open, v: NO, reason: `The ${clues[k]} can only see its white cells in one direction.` });
+      else if (log && end.length) log.push({ cells: end, v: YES, reason: `The ${clues[k]} sees exactly ${clues[k]} white cells, so its line stops here.` });
+      return open.length + end.length;
+    }
     function propagate(s, log) {
       let set = 0;
-      for (let k = 0; k < N; k++) {
-        // Plain white cells are no dead ends.
-        if (clues[k] >= 0) continue;
-        const n = nb(k);
-        const maybe = n.filter((j) => s[j] !== YES);
-        if (s[k] === UNKNOWN && maybe.length < 2) {
-          s[k] = YES; set++;
-          if (log) { log.push({ cells: [k], v: YES, reason: 'A white cell without a circle needs two white neighbours. This one can not get them.' }); return set; }
-        }
-        if (s[k] === NO) {
-          if (maybe.length < 2) return -1;
-          const open = maybe.filter((j) => s[j] === UNKNOWN);
-          if (maybe.length === 2 && open.length) {
-            open.forEach((j) => { s[j] = NO; });
-            set += open.length;
-            if (log) { log.push({ cells: open, v: NO, reason: 'A white cell without a circle needs two white neighbours, and only these are left.' }); return set; }
-          }
-        }
-      }
-      for (let k = 0; k < N; k++) {
-        if (clues[k] <= 0) continue;
-        const w = ways(s, k);
-        if (!w.length) return -1;
-        if (w.length > 1) continue;
-        const open = w[0].white.filter((j) => s[j] === UNKNOWN);
-        const end = w[0].end >= 0 && s[w[0].end] === UNKNOWN ? [w[0].end] : [];
-        if (!open.length && !end.length) continue;
-        open.forEach((j) => { s[j] = NO; });
-        end.forEach((j) => { s[j] = YES; });
-        set += open.length + end.length;
-        if (log) {
-          if (open.length) log.push({ cells: open, v: NO, reason: `The ${clues[k]} can only see its white cells in one direction.` });
-          else log.push({ cells: end, v: YES, reason: `The ${clues[k]} sees exactly ${clues[k]} white cells, so its line stops here.` });
-          return set;
+      const cells = [...new Array(N).keys()];
+      const steps = [[cells.filter((k) => clues[k] < 0), plainStep], [cells.filter((k) => clues[k] > 0), circleStep]];
+      for (const [list, step] of steps) {
+        for (const k of list) {
+          const r = step(s, log, k);
+          if (r < 0) return -1;
+          set += r;
+          if (log && r) return set;
         }
       }
       return set;
@@ -97,6 +101,28 @@
     return { N, cons, propagate, check };
   }
 
+  // White cells seen from dead end k (itself included), in answer fill.
+  function seen(R, C, fill, k) {
+    const r = Math.floor(k / C), c = k % C;
+    const j = neighbours(R, C, k).find((x) => fill[x] === NO);
+    const dr = Math.floor(j / C) - r, dc = (j % C) - c;
+    let len = 1;
+    for (let a = r + dr, b = c + dc; a >= 0 && b >= 0 && a < R && b < C && fill[a * C + b] === NO; a += dr, b += dc) len++;
+    return len;
+  }
+
+  // Drop numbers (keep the circles) while logic still solves it.
+  function dropNumbers(p) {
+    const { clues } = p;
+    for (const k of PuzzleShell.shuffle([...clues.keys()])) {
+      if (clues[k] <= 0) continue;
+      const keep = clues[k];
+      clues[k] = 0;
+      const t = Binary.logicSolve(model(p));
+      if (!t || t.includes(UNKNOWN)) clues[k] = keep;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -106,36 +132,16 @@
       const free = model(base);
       const fill = Binary.randomFill({ N, cons: free.cons, check: (s) => Binary.canConnect(R, C, s, NO) }, 0.5, 10);
       if (!fill) continue;
-      const nb = (k) => neighbours(R, C, k);
-      const whiteNb = (k) => nb(k).filter((j) => fill[j] === NO).length;
+      const whiteNb = (k) => neighbours(R, C, k).filter((j) => fill[j] === NO).length;
       if ([...fill.keys()].some((k) => fill[k] === NO && whiteNb(k) === 0)) continue;
       // Circles on every dead end, with the number seen.
       const clues = new Int8Array(N).fill(-1);
-      for (let k = 0; k < N; k++) {
-        if (fill[k] !== NO || whiteNb(k) !== 1) continue;
-        const r = Math.floor(k / C), c = k % C;
-        const j = nb(k).find((x) => fill[x] === NO);
-        const dr = Math.floor(j / C) - r, dc = (j % C) - c;
-        let len = 1;
-        while (true) {
-          const a = r + dr * len, b = c + dc * len;
-          if (a < 0 || b < 0 || a >= R || b >= C || fill[a * C + b] !== NO) break;
-          len++;
-        }
-        clues[k] = len;
-      }
+      for (let k = 0; k < N; k++) if (fill[k] === NO && whiteNb(k) === 1) clues[k] = seen(R, C, fill, k);
       if ([...clues].filter((v) => v >= 0).length < 2) continue;
       const p = { R, C, clues };
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN)) continue;
-      // Drop numbers (keep the circles) while logic still solves it.
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (clues[k] <= 0) continue;
-        const keep = clues[k];
-        clues[k] = 0;
-        const t = Binary.logicSolve(model(p));
-        if (!t || t.includes(UNKNOWN)) clues[k] = keep;
-      }
+      dropNumbers(p);
       p.solution = fill;
       return p;
     }

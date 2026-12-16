@@ -28,27 +28,30 @@
       cons.push({ cells, min: cols[c], max: cols[c], area: cells, why: lineWhy(`Column ${c + 1}`, cols[c]) });
     }
     const tanks = groups(region);
+    // One tank: water fills everything below its level, and a dry cell
+    // dries everything above it. Returns -1 (broken), cells set, or 0.
+    function tankStep(s, log, cells) {
+      const rowOf = (k) => Math.floor(k / C);
+      const wetRows = cells.filter((k) => s[k] === YES).map(rowOf), dryRows = cells.filter((k) => s[k] === NO).map(rowOf);
+      const topWet = Math.min(R, ...wetRows), lowDry = Math.max(-1, ...dryRows);
+      if (topWet <= lowDry) return -1;
+      const wet = cells.filter((k) => s[k] === UNKNOWN && rowOf(k) >= topWet);
+      if (wet.length) {
+        for (const k of wet) s[k] = YES;
+        if (log) log.push({ cells: wet, v: YES, area: cells, reason: 'Water in a tank fills everything below its level, side to side.' });
+        return wet.length;
+      }
+      const dry = cells.filter((k) => s[k] === UNKNOWN && rowOf(k) <= lowDry);
+      if (!dry.length) return 0;
+      for (const k of dry) s[k] = NO;
+      if (log) log.push({ cells: dry, v: NO, area: cells, reason: 'A dry cell in a tank means everything above it, side to side, is dry too.' });
+      return dry.length;
+    }
     function propagate(s, log) {
       for (const cells of tanks) {
-        const rowOf = (k) => Math.floor(k / C);
-        let topWet = R, lowDry = -1;
-        for (const k of cells) {
-          if (s[k] === YES) topWet = Math.min(topWet, rowOf(k));
-          if (s[k] === NO) lowDry = Math.max(lowDry, rowOf(k));
-        }
-        if (topWet <= lowDry) return false;
-        const wet = cells.filter((k) => s[k] === UNKNOWN && rowOf(k) >= topWet);
-        if (wet.length) {
-          for (const k of wet) s[k] = YES;
-          if (log) log.push({ cells: wet, v: YES, area: cells, reason: 'Water in a tank fills everything below its level, side to side.' });
-          return wet.length;
-        }
-        const dry = cells.filter((k) => s[k] === UNKNOWN && rowOf(k) <= lowDry);
-        if (dry.length) {
-          for (const k of dry) s[k] = NO;
-          if (log) log.push({ cells: dry, v: NO, area: cells, reason: 'A dry cell in a tank means everything above it, side to side, is dry too.' });
-          return dry.length;
-        }
+        const r = tankStep(s, log, cells);
+        if (r < 0) return false;
+        if (r) return r;
       }
       return 0;
     }

@@ -23,18 +23,23 @@
   // Exactly two equal figures among the three.
   const okTriple = (x, y, z) => (x === y) + (y === z) + (x === z) === 1;
 
+  // All allowed fillings of three cells in a row.
+  const TRIPLES = [];
+  for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) for (let z = 1; z <= 3; z++) if (okTriple(x, y, z)) TRIPLES.push([x, y, z]);
+
+  // Keep values that fit some allowed filling.
+  function tripleStep(cells, cand) {
+    const keep = [0, 0, 0];
+    for (const v of TRIPLES) {
+      if (cells.every((k, i) => cand[k] & (1 << v[i]))) v.forEach((w, i) => { keep[i] |= 1 << w; });
+    }
+    cells.forEach((k, i) => { cand[k] &= keep[i]; });
+  }
+
   function propagate(p, cand) {
     for (let guard = 0; guard < 100; guard++) {
       const before = cand.join(',');
-      for (const cells of p.triples) {
-        const keep = [0, 0, 0];
-        for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) for (let z = 1; z <= 3; z++) {
-          if (!okTriple(x, y, z)) continue;
-          const v = [x, y, z];
-          if (cells.every((k, i) => cand[k] & (1 << v[i]))) v.forEach((w, i) => { keep[i] |= 1 << w; });
-        }
-        cells.forEach((k, i) => { cand[k] &= keep[i]; });
-      }
+      for (const cells of p.triples) tripleStep(cells, cand);
       if (cand.some((m) => !m)) return false;
       if (cand.join(',') === before) return true;
     }

@@ -6,37 +6,44 @@
 (() => {
   const { UNKNOWN, YES, NO } = Binary;
 
+  // Cells in the row and column of k (k counted once), without lighthouses.
+  function lineCells(R, C, lights, k) {
+    const r = Math.floor(k / C), c = k % C;
+    const line = [];
+    for (let j = 0; j < C; j++) if (lights[r * C + j] < 0) line.push(r * C + j);
+    for (let i = 0; i < R; i++) if (lights[i * C + c] < 0) line.push(i * C + c);
+    return line;
+  }
+
+  // Rules of the lighthouse at k.
+  function lightCons(R, C, lights, k, line) {
+    const ring = PuzzleShell.around(R, C, k).filter((j) => lights[j] < 0);
+    const out = [{ cells: [k], min: 0, max: 0, why: () => 'A lighthouse cell holds no ship.' }];
+    // Cells around a lighthouse stay empty.
+    if (ring.length) out.push({ cells: ring, min: 0, max: 0, why: () => 'Ships never touch a lighthouse, not even at a corner.' });
+    const v = lights[k];
+    out.push({ cells: line, min: v, max: v, area: line, at: k,
+      why: (x) => {
+        if (x === YES) return `This lighthouse sees ${PuzzleShell.plural(v, 'ship')}, and only these cells are left.`;
+        if (v === 0) return 'This lighthouse sees no ships. Its row and column are empty.';
+        return `This lighthouse already sees its ${PuzzleShell.plural(v, 'ship')}. No more ships in its row and column.`;
+      } });
+    return out;
+  }
+
   function model(p) {
     const { R, C, lights } = p;
     const N = R * C;
-    const isLight = (k) => lights[k] >= 0;
     const cons = [];
     const seen = new Uint8Array(N);
     for (let k = 0; k < N; k++) {
-      if (!isLight(k)) continue;
-      const r = Math.floor(k / C), c = k % C;
-      cons.push({ cells: [k], min: 0, max: 0, why: () => 'A lighthouse cell holds no ship.' });
-      // Cells around a lighthouse stay empty.
-      const ring = [];
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        const nr = r + dr, nc = c + dc;
-        if ((dr || dc) && nr >= 0 && nc >= 0 && nr < R && nc < C && !isLight(nr * C + nc)) ring.push(nr * C + nc);
-      }
-      if (ring.length) cons.push({ cells: ring, min: 0, max: 0, why: () => 'Ships never touch a lighthouse, not even at a corner.' });
-      const line = [];
-      for (let j = 0; j < C; j++) if (!isLight(r * C + j)) line.push(r * C + j);
-      for (let i = 0; i < R; i++) if (!isLight(i * C + c)) line.push(i * C + c);
+      if (lights[k] < 0) continue;
+      const line = lineCells(R, C, lights, k);
       line.forEach((j) => { seen[j] = 1; });
-      const v = lights[k];
-      cons.push({ cells: line, min: v, max: v, area: line, at: k,
-        why: (x) => {
-          if (x === YES) return `This lighthouse sees ${PuzzleShell.plural(v, 'ship')}, and only these cells are left.`;
-          if (v === 0) return 'This lighthouse sees no ships. Its row and column are empty.';
-          return `This lighthouse already sees its ${PuzzleShell.plural(v, 'ship')}. No more ships in its row and column.`;
-        } });
+      cons.push(...lightCons(R, C, lights, k, line));
     }
     const dark = [];
-    for (let k = 0; k < N; k++) if (!seen[k] && !isLight(k)) dark.push(k);
+    for (let k = 0; k < N; k++) if (!seen[k] && lights[k] < 0) dark.push(k);
     if (dark.length) cons.push({ cells: dark, min: 0, max: 0, why: () => 'No lighthouse shines here, so no ship can be here.' });
     for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) {
       const k = r * C + c;
@@ -49,30 +56,15 @@
     const R = n, C = n, N = R * C;
     const lights = new Int8Array(N).fill(-1);
     const ship = new Uint8Array(N);
-    const near = (k, test) => {
-      const r = Math.floor(k / C), c = k % C;
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        const nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nc >= 0 && nr < R && nc < C && test(nr * C + nc)) return true;
-      }
-      return false;
-    };
+    const inLine = (j, k) => Math.floor(j / C) === Math.floor(k / C) || j % C === k % C;
     const lightCount = Math.max(2, Math.round(N / 10));
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, lightCount)) lights[k] = 0;
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-      if (lights[k] >= 0 || near(k, (j) => ship[j] || lights[j] >= 0)) continue;
-      const r = Math.floor(k / C), c = k % C;
-      let lit = false;
-      for (let j = 0; j < N; j++) if (lights[j] >= 0 && (Math.floor(j / C) === r || j % C === c)) lit = true;
+      if (lights[k] >= 0 || PuzzleShell.around(R, C, k).some((j) => ship[j] || lights[j] >= 0)) continue;
+      const lit = lights.some((v, j) => v >= 0 && inLine(j, k));
       if (lit && Math.random() < 0.6) ship[k] = 1;
     }
-    for (let k = 0; k < N; k++) {
-      if (lights[k] < 0) continue;
-      const r = Math.floor(k / C), c = k % C;
-      let v = 0;
-      for (let j = 0; j < N; j++) if (ship[j] && (Math.floor(j / C) === r || j % C === c)) v++;
-      lights[k] = v;
-    }
+    for (let k = 0; k < N; k++) if (lights[k] >= 0) lights[k] = ship.filter((v, j) => v && inLine(j, k)).length;
     const p = { R, C, lights };
     const s = Binary.logicSolve(model(p));
     if (!s || s.includes(UNKNOWN)) return null;

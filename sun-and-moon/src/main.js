@@ -28,23 +28,29 @@
   }
 
   // Layouts [star, cloud] of a line that fit the candidates and planets.
-  function layouts(p, L, cand) {
+  // With the star at a and the moon at b, every planet gets exactly the
+  // light its bits say. The star lights a planet from one side if
+  // nothing blocks.
+  function lightFits(p, L, a, b) {
     const { cells, planets } = L;
+    const between = (x, from, to) => x > Math.min(from, to) && x < Math.max(from, to);
+    const blocked = (from, to) => planets.some((j) => between(j, from, to)) || between(b, from, to);
+    return planets.every((i) => {
+      const bits = p.lit[cells[i]];
+      const litBefore = a < i && !blocked(a, i), litAfter = a > i && !blocked(a, i);
+      return litBefore === !!(bits & L.before) && litAfter === !!(bits & L.after);
+    });
+  }
+
+  function layouts(p, L, cand) {
+    const { cells } = L;
     const out = [];
     for (let a = 0; a < cells.length; a++) {
       if (!(cand[cells[a]] & 4)) continue;
       for (let b = 0; b < cells.length; b++) {
         if (a === b || !(cand[cells[b]] & 8)) continue;
         if (cells.some((k, i) => i !== a && i !== b && p.lit[k] < 0 && !(cand[k] & 2))) continue;
-        let ok = true;
-        for (const i of planets) {
-          const bits = p.lit[cells[i]];
-          // The star lights this planet from one side if nothing blocks.
-          const blocked = (from, to) => planets.some((j) => j > Math.min(from, to) && j < Math.max(from, to)) || (b > Math.min(from, to) && b < Math.max(from, to));
-          const litBefore = a < i && !blocked(a, i), litAfter = a > i && !blocked(a, i);
-          if (litBefore !== !!(bits & L.before) || litAfter !== !!(bits & L.after)) { ok = false; break; }
-        }
-        if (ok) out.push([a, b]);
+        if (lightFits(p, L, a, b)) out.push([a, b]);
       }
     }
     return out;
@@ -101,6 +107,24 @@
     return out;
   }
 
+  // Drop planets while logic still solves it. Without the planet the
+  // cell is empty in the answer; every row keeps a planet.
+  function dropPlanets(p, sol, solved) {
+    const n = p.n;
+    for (const k of PuzzleShell.shuffle([...sol.keys()])) {
+      if (p.lit[k] < 0) continue;
+      const keep = Int8Array.from(p.lit);
+      const test = Int8Array.from(p.lit);
+      test[k] = -1;
+      const sol2 = Int8Array.from(sol, (v, j) => (j === k ? 1 : v));
+      if ([...new Array(n).keys()].some((r) => ![...new Array(n).keys()].some((c) => sol2[r * n + c] === 2))) continue;
+      p.lit = lightOf(n, test, sol2);
+      prepare(p);
+      if (solved()) sol.set(sol2);
+      else { p.lit = keep; prepare(p); }
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -116,19 +140,7 @@
       const p = prepare({ n, lit: lightOf(n, lit, sol) });
       const solved = () => { const c = startCand(p); return propagate(p, c) && c.every((m, k) => p.lit[k] >= 0 || one(m)); };
       if (!solved()) continue;
-      // Drop planets while logic still solves it.
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (p.lit[k] < 0) continue;
-        const keep = Int8Array.from(p.lit);
-        const test = Int8Array.from(p.lit, (v) => v);
-        test[k] = -1;
-        // Without the planet the cell is empty in the answer.
-        const sol2 = Int8Array.from(sol, (v, j) => (j === k ? 1 : v));
-        if ([...new Array(n).keys()].some((r) => ![...new Array(n).keys()].some((c) => sol2[r * n + c] === 2))) continue;
-        p.lit = lightOf(n, test, sol2);
-        prepare(p);
-        if (solved()) sol.set(sol2); else { p.lit = keep; prepare(p); }
-      }
+      dropPlanets(p, sol, solved);
       p.solution = sol;
       return p;
     }

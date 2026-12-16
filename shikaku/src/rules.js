@@ -11,17 +11,23 @@ const Rules = (() => {
   }
 
   // Every rectangle that could belong to the clue at k.
+  // Rectangles of h×w cells that hold cell k and fit on the board.
+  function placements(R, C, k, h, w) {
+    const r0 = Math.floor(k / C), c0 = k % C;
+    const out = [];
+    for (let r1 = Math.max(0, r0 - h + 1); r1 <= r0 && r1 + h <= R; r1++) {
+      for (let c1 = Math.max(0, c0 - w + 1); c1 <= c0 && c1 + w <= C; c1++) out.push([r1, c1, r1 + h - 1, c1 + w - 1]);
+    }
+    return out;
+  }
+
   function options(p, k) {
     const { R, C, clues } = p;
-    const v = clues[k], r0 = Math.floor(k / C), c0 = k % C;
+    const v = clues[k];
     const out = [];
     for (let h = 1; h <= v; h++) {
       if (v % h) continue;
-      const w = v / h;
-      for (let r1 = r0 - h + 1; r1 <= r0; r1++) for (let c1 = c0 - w + 1; c1 <= c0; c1++) {
-        const r2 = r1 + h - 1, c2 = c1 + w - 1;
-        if (r1 < 0 || c1 < 0 || r2 >= R || c2 >= C) continue;
-        const rect = [r1, c1, r2, c2];
+      for (const rect of placements(R, C, k, h, v / h)) {
         if (cellsOf(rect, C).every((j) => j === k || !clues[j])) out.push(rect);
       }
     }

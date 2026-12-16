@@ -156,16 +156,20 @@
     const at = Array.from({ length: n * n }, () => []);
     edges.forEach(([a, b], i) => { at[a].push([i, b]); at[b].push([i, a]); });
     let why = '';
+    // The region of cell k (cells joined by open walls), marked as g.
+    function regionAt(s, id, k, g) {
+      const cells = [k];
+      id[k] = g;
+      for (const cur of cells) for (const [e, o] of at[cur]) if (id[o] < 0 && s[e] === NO) { id[o] = g; cells.push(o); }
+      return cells;
+    }
     function check(s, done) {
       const id = new Int32Array(n * n).fill(-1);
       const ctx = { n, grey, num, at, id, s, done, why: '' };
       let g = 0;
       for (let k = 0; k < n * n; k++) {
         if (id[k] >= 0) continue;
-        const cells = [k];
-        id[k] = g;
-        for (const cur of cells) for (const [e, o] of at[cur]) if (id[o] < 0 && s[e] === NO) { id[o] = g; cells.push(o); }
-        if (!checkRegion(ctx, cells, g)) { why = ctx.why; return false; }
+        if (!checkRegion(ctx, regionAt(s, id, k, g), g)) { why = ctx.why; return false; }
         g++;
       }
       for (let i = 0; i < edges.length; i++) {

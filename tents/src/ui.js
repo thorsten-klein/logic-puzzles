@@ -11,20 +11,23 @@ const UI = (() => {
     const shown = result ? solution : state;
     const hintCells = new Set(hint ? hint.cells : []);
     const count = (cells) => cells.filter((k) => state[k] === YES).length;
+    // A count above or left of the grid; done when its line has that
+    // many tents.
+    const clueCell = (el, R, C) => {
+      el.className = 'clue' + (R < 0 ? ' clue-top' : ' clue-left');
+      const line = (want, cells) => {
+        el.textContent = want;
+        if (count(cells) === want) el.classList.add('done');
+      };
+      if (R < 0 && C >= 0) line(cols[C], Array.from({ length: n }, (_, i) => i * n + C));
+      if (C < 0 && R >= 0) line(rows[R], Array.from({ length: n }, (_, i) => R * n + i));
+    };
     return PuzzleShell.gridBoard({
       rows: n + 1, cols: n + 1, cellPx: PuzzleShell.fitCell(n + 1, 42), className: 'pz-board te-board', readonly,
       renderCell(K, el) {
         const R = Math.floor(K / (n + 1)) - 1, C = (K % (n + 1)) - 1;
         if (R < 0 || C < 0) {
-          el.className = 'clue' + (R < 0 ? ' clue-top' : ' clue-left');
-          if (R < 0 && C >= 0) {
-            el.textContent = cols[C];
-            if (count(Array.from({ length: n }, (_, i) => i * n + C)) === cols[C]) el.classList.add('done');
-          }
-          if (C < 0 && R >= 0) {
-            el.textContent = rows[R];
-            if (count(Array.from({ length: n }, (_, i) => R * n + i)) === rows[R]) el.classList.add('done');
-          }
+          clueCell(el, R, C);
           return;
         }
         const k = R * n + C;

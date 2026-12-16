@@ -94,6 +94,13 @@
 
   const startCand = (p) => Int32Array.from({ length: p.n * p.n }, (_, k) => (p.num[k] >= 0 ? 2 : ALL));
 
+  // Number for empty cell k: what it sees in its row and column.
+  function countAt(n, sol, k) {
+    const r = Math.floor(k / n), c = k % n;
+    const row = Array.from({ length: n }, (_, i) => sol[r * n + i]), col = Array.from({ length: n }, (_, i) => sol[i * n + c]);
+    return seen(row.indexOf(2), row.indexOf(3), c) + seen(col.indexOf(2), col.indexOf(3), r);
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -103,20 +110,10 @@
       if (!fill.solutions.length) continue;
       const sol = fill.solutions[0];
       // Numbers on every empty cell, then thin while logic solves it.
-      const count = (k) => {
-        const r = Math.floor(k / n), c = k % n;
-        const row = Array.from({ length: n }, (_, i) => sol[r * n + i]), col = Array.from({ length: n }, (_, i) => sol[i * n + c]);
-        return seen(row.indexOf(2), row.indexOf(3), c) + seen(col.indexOf(2), col.indexOf(3), r);
-      };
-      for (let k = 0; k < N; k++) if (sol[k] === 1) p.num[k] = count(k);
+      for (let k = 0; k < N; k++) if (sol[k] === 1) p.num[k] = countAt(n, sol, k);
       const solved = () => { const c = startCand(p); return propagate(p, c) && c.every(one); };
       if (!solved()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (p.num[k] < 0) continue;
-        const keep = p.num[k];
-        p.num[k] = -1;
-        if (!solved()) p.num[k] = keep;
-      }
+      PuzzleShell.dropGivens(p.num, solved, { empty: -1 });
       p.solution = sol;
       return p;
     }

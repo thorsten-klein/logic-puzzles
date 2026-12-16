@@ -27,6 +27,16 @@
   }
 
   // Region checks on a full room.
+  // Size of the shape of start's value inside room g.
+  function shapeSize(p, v, g, start) {
+    const t = v[start];
+    const seen = new Set([start]), st = [start];
+    while (st.length) {
+      for (const j of p.nb[st.pop()]) if (!seen.has(j) && p.room[j] === g && v[j] === t) { seen.add(j); st.push(j); }
+    }
+    return seen.size;
+  }
+
   function roomOk(p, v, g) {
     const cells = p.rooms[g];
     const cnt = [0, 0, 0, 0];
@@ -34,11 +44,7 @@
     const used = cnt.filter((x, t) => t && x);
     if (used.some((x) => x !== used[0])) return false;
     for (let t = 1; t <= 3; t++) {
-      if (!cnt[t]) continue;
-      const start = cells.find((k) => v[k] === t);
-      const seen = new Set([start]), st = [start];
-      while (st.length) { const k = st.pop(); for (const j of p.nb[k]) if (!seen.has(j) && p.room[j] === g && v[j] === t) { seen.add(j); st.push(j); } }
-      if (seen.size !== cnt[t]) return false;
+      if (cnt[t] && shapeSize(p, v, g, cells.find((k) => v[k] === t)) !== cnt[t]) return false;
     }
     return true;
   }
@@ -55,6 +61,15 @@
     return true;
   }
 
+  // Values to try in a cell: its given, or 1..3 (shuffled if random).
+  function valuesFor(given, random) {
+    if (given) return [given];
+    return random ? PuzzleShell.shuffle([1, 2, 3]) : [1, 2, 3];
+  }
+
+  // Room g and its neighbours still fit the rules.
+  const fitsSoFar = (p, v, g) => (!full(p, v, g) || roomOk(p, v, g)) && [g, ...p.near[g]].every((h) => linksOk(p, v, h));
+
   function solve(p, given, stopAt = 2, maxNodes = 50000, random = false) {
     const N = p.n * p.n;
     const v = Int8Array.from(given);
@@ -64,16 +79,9 @@
       if (out.length >= stopAt || ++nodes > maxNodes) return;
       if (i === N) { out.push(Int8Array.from(v)); return; }
       const k = p.order[i], g = p.room[k];
-      let vals;
-      if (given[k]) vals = [given[k]];
-      else if (random) vals = PuzzleShell.shuffle([1, 2, 3]);
-      else vals = [1, 2, 3];
-      for (const x of vals) {
+      for (const x of valuesFor(given[k], random)) {
         v[k] = x;
-        let ok = true;
-        if (full(p, v, g)) ok = roomOk(p, v, g);
-        if (ok) for (const h of [g, ...p.near[g]]) if (!linksOk(p, v, h)) { ok = false; break; }
-        if (ok) rec(i + 1);
+        if (fitsSoFar(p, v, g)) rec(i + 1);
       }
       v[k] = given[k];
     })(0);

@@ -5,6 +5,27 @@
 (() => {
   const { UNKNOWN, YES, NO } = Binary;
 
+  // One thermometer: everything below a filled cell is filled, and
+  // everything above an empty cell is empty. Returns -1, cells set, or 0.
+  function thermoStep(s, log, t) {
+    // Highest filled cell and lowest empty cell.
+    const top = t.findLastIndex((k) => s[k] === YES);
+    const lowAt = t.findIndex((k) => s[k] === NO);
+    const low = lowAt < 0 ? t.length : lowAt;
+    if (top >= low) return -1;
+    const fill = t.slice(0, Math.max(0, top)).filter((k) => s[k] === UNKNOWN);
+    if (fill.length) {
+      for (const k of fill) s[k] = YES;
+      if (log) log.push({ cells: fill, v: YES, reason: 'A thermometer fills from its bulb. Everything below a filled cell is filled too.' });
+      return fill.length;
+    }
+    const empty = t.slice(low + 1).filter((k) => s[k] === UNKNOWN);
+    if (!empty.length) return 0;
+    for (const k of empty) s[k] = NO;
+    if (log) log.push({ cells: empty, v: NO, reason: 'A thermometer fills from its bulb. Everything above an empty cell is empty too.' });
+    return empty.length;
+  }
+
   function model(p) {
     const { R, C, rows, cols, thermos } = p;
     const cons = [];
@@ -23,25 +44,9 @@
     }
     function propagate(s, log) {
       for (const t of thermos) {
-        // Highest filled cell and lowest empty cell.
-        let top = -1, low = t.length;
-        t.forEach((k, i) => {
-          if (s[k] === YES) { top = i; }
-          if (s[k] === NO && low === t.length) { low = i; }
-        });
-        if (top >= low) return false;
-        const fill = t.slice(0, Math.max(0, top)).filter((k) => s[k] === UNKNOWN);
-        if (fill.length) {
-          for (const k of fill) s[k] = YES;
-          if (log) log.push({ cells: fill, v: YES, reason: 'A thermometer fills from its bulb. Everything below a filled cell is filled too.' });
-          return fill.length;
-        }
-        const empty = t.slice(low + 1).filter((k) => s[k] === UNKNOWN);
-        if (empty.length) {
-          for (const k of empty) s[k] = NO;
-          if (log) log.push({ cells: empty, v: NO, reason: 'A thermometer fills from its bulb. Everything above an empty cell is empty too.' });
-          return empty.length;
-        }
+        const r = thermoStep(s, log, t);
+        if (r < 0) return false;
+        if (r) return r;
       }
       return 0;
     }
@@ -49,20 +54,26 @@
   }
 
   // Tiles the grid with straight thermometers of 1..5 cells.
+  // A random thermometer from free cell k, to the right or down.
+  function thermoAt(n, used, k) {
+    const r = Math.floor(k / n), c = k % n;
+    let maxW = 0, maxH = 0;
+    while (c + maxW < n && used[k + maxW] < 0 && maxW < 5) maxW++;
+    while (r + maxH < n && used[k + maxH * n] < 0 && maxH < 5) maxH++;
+    const horiz = maxW > 1 && (maxH < 2 || Math.random() < 0.5);
+    const max = horiz ? maxW : maxH;
+    const len = max < 2 ? 1 : 2 + Math.floor(Math.random() * (max - 1));
+    const cells = Array.from({ length: len }, (_, i) => (horiz ? k + i : k + i * n));
+    if (Math.random() < 0.5) cells.reverse();
+    return cells;
+  }
+
   function tile(n) {
     const used = new Int32Array(n * n).fill(-1);
     const thermos = [];
     for (let k = 0; k < n * n; k++) {
       if (used[k] >= 0) continue;
-      const r = Math.floor(k / n), c = k % n;
-      let maxW = 0, maxH = 0;
-      while (c + maxW < n && used[k + maxW] < 0 && maxW < 5) maxW++;
-      while (r + maxH < n && used[k + maxH * n] < 0 && maxH < 5) maxH++;
-      const horiz = maxW > 1 && (maxH < 2 || Math.random() < 0.5);
-      const max = horiz ? maxW : maxH;
-      const len = max < 2 ? 1 : 2 + Math.floor(Math.random() * (max - 1));
-      const cells = Array.from({ length: len }, (_, i) => (horiz ? k + i : k + i * n));
-      if (Math.random() < 0.5) cells.reverse();
+      const cells = thermoAt(n, used, k);
       cells.forEach((j) => { used[j] = thermos.length; });
       thermos.push(cells);
     }

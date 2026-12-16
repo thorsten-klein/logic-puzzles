@@ -52,6 +52,25 @@
     return { N, cons, check };
   }
 
+  // Islands of 2..8 cells, with two numbers each around the size: one
+  // smaller, one bigger. Null if an island has another size.
+  function islandClues(R, C, fill) {
+    const N = R * C;
+    const seen = new Uint8Array(N);
+    const clues = new Int8Array(N);
+    for (let k = 0; k < N; k++) {
+      if (fill[k] !== NO || seen[k]) continue;
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) for (const j of PuzzleShell.sides(R, C, cur)) if (fill[j] === NO && !seen[j]) { seen[j] = 1; cells.push(j); }
+      if (cells.length < 2 || cells.length > 8) return null;
+      const [x, y] = PuzzleShell.shuffle(cells.slice()).slice(0, 2);
+      clues[x] = Math.max(1, cells.length - 1 - Math.floor(Math.random() * 2));
+      clues[y] = cells.length + 1 + Math.floor(Math.random() * 2);
+    }
+    return clues;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -59,22 +78,8 @@
       const base = { R, C, clues: new Int8Array(N) };
       const fill = Binary.randomFill({ ...model(base), check: (s) => Binary.canConnect(R, C, s, YES) }, 0.55, 10);
       if (!fill) continue;
-      // Islands of 2..8 cells; two numbers each around its size.
-      const nb = (k) => { const r = Math.floor(k / C), c = k % C; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b); };
-      const seen = new Uint8Array(N);
-      const clues = new Int8Array(N);
-      let ok = true;
-      for (let k = 0; k < N && ok; k++) {
-        if (fill[k] !== NO || seen[k]) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) for (const j of nb(cur)) if (fill[j] === NO && !seen[j]) { seen[j] = 1; cells.push(j); }
-        if (cells.length < 2 || cells.length > 8) { ok = false; break; }
-        const [x, y] = PuzzleShell.shuffle(cells.slice()).slice(0, 2);
-        clues[x] = Math.max(1, cells.length - 1 - Math.floor(Math.random() * 2));
-        clues[y] = cells.length + 1 + Math.floor(Math.random() * 2);
-      }
-      if (!ok) continue;
+      const clues = islandClues(R, C, fill);
+      if (!clues) continue;
       const p = { R, C, clues };
       if (!Binary.isUnique(model(p))) continue;
       p.solution = fill;

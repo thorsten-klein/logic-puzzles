@@ -21,29 +21,24 @@ const Generator = (() => {
     const deadline = Date.now() + timeMs;
     let best = path.slice();
 
+    // True if a filled cell in dirs around (nr, nc) touches it; skip is
+    // a cell that may touch.
+    function touchesAny(nr, nc, dirs, skip) {
+      for (const [ddr, ddc] of dirs) {
+        const ar = nr + ddr, ac = nc + ddc;
+        if (!Rules.inBounds(ar, ac, size)) continue;
+        if (skip && ar === skip[0] && ac === skip[1]) continue;
+        if (filled[idx(ar, ac)]) return true;
+      }
+      return false;
+    }
+
     function legalMoves(r, c, grandprev) {
       const out = [];
       for (const [dr, dc] of Rules.ORTHO) {
         const nr = r + dr, nc = c + dc;
-        if (!Rules.inBounds(nr, nc, size)) continue;
-        if (filled[idx(nr, nc)]) continue;
-        if (noTouch) {
-          let touches = false;
-          for (const [ddr, ddc] of Rules.ORTHO) {
-            const ar = nr + ddr, ac = nc + ddc;
-            if (!Rules.inBounds(ar, ac, size)) continue;
-            if (ar === r && ac === c) continue;
-            if (filled[idx(ar, ac)]) { touches = true; break; }
-          }
-          if (touches) continue;
-          for (const [ddr, ddc] of Rules.DIAG) {
-            const ar = nr + ddr, ac = nc + ddc;
-            if (!Rules.inBounds(ar, ac, size)) continue;
-            if (grandprev && ar === grandprev[0] && ac === grandprev[1]) continue;
-            if (filled[idx(ar, ac)]) { touches = true; break; }
-          }
-          if (touches) continue;
-        }
+        if (!Rules.inBounds(nr, nc, size) || filled[idx(nr, nc)]) continue;
+        if (noTouch && (touchesAny(nr, nc, Rules.ORTHO, [r, c]) || touchesAny(nr, nc, Rules.DIAG, grandprev))) continue;
         out.push([nr, nc]);
       }
       return shuffle(out);

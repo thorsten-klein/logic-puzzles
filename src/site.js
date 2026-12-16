@@ -56,7 +56,7 @@
     btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>';
     btn.addEventListener('click', () => list.click());
     const theme = document.getElementById('theme-btn');
-    if (theme?.parentNode === actions) actions.insertBefore(btn, theme);
+    if (theme?.parentNode === actions) theme.before(btn);
     else actions.appendChild(btn);
   }
 

@@ -1492,13 +1492,80 @@ const PuzzleShell = (() => {
     }
   }
 
+  // Option puzzles: st[i] is 0 (open), 1 (used) or 2 (not used). Each
+  // group (a list of option indexes) uses exactly one option.
+  // Returns -1 (broken), 0 (no change), 1 (changed) or 2 (logged one
+  // pick; entry(open) makes the log entry).
+  function pickRound(groups, st, log, entry) {
+    let changed = 0;
+    for (const list of groups) {
+      const used = list.filter((i) => st[i] === 1), open = list.filter((i) => st[i] === 0);
+      if (used.length > 1 || (!used.length && !open.length)) return -1;
+      if (used.length || open.length !== 1) continue;
+      st[open[0]] = 1;
+      changed = 1;
+      if (log) { log.push(entry(open)); return 2; }
+    }
+    return changed;
+  }
+
+  // Used options rule out the options they clash with (clash(i, j)).
+  // Returns -1 if two used options clash, 1 if something changed, else 0.
+  function clashRound(st, clash) {
+    let changed = 0;
+    for (let i = 0; i < st.length; i++) {
+      if (st[i] !== 1) continue;
+      for (let j = 0; j < st.length; j++) {
+        if (j === i || st[j] === 2 || !clash(i, j)) continue;
+        if (st[j] === 1) return -1;
+        st[j] = 2;
+        changed = 1;
+      }
+    }
+    return changed;
+  }
+
+  // Forced moves for option puzzles (see pickRound). With a log it stops
+  // after the first logged pick. Returns false if broken.
+  function settleOptions(groups, st, clash, log, entry) {
+    for (let changed = true; changed;) {
+      const a = pickRound(groups, st, log, entry);
+      if (a < 0) return false;
+      if (a === 2) return true;
+      const b = clashRound(st, clash);
+      if (b < 0) return false;
+      changed = a > 0 || b > 0;
+    }
+    return true;
+  }
+
+  // Cells next to k on an R×C board: up, down, left, right (if inside).
+  function sides(R, C, k) {
+    const r = Math.floor(k / C), c = k % C, out = [];
+    if (r > 0) out.push(k - C);
+    if (r < R - 1) out.push(k + C);
+    if (c > 0) out.push(k - 1);
+    if (c < C - 1) out.push(k + 1);
+    return out;
+  }
+
+  // The up to eight cells around k on an R×C board, row by row.
+  function around(R, C, k) {
+    const r = Math.floor(k / C), c = k % C, out = [];
+    for (let a = Math.max(0, r - 1); a <= Math.min(R - 1, r + 1); a++) {
+      for (let b = Math.max(0, c - 1); b <= Math.min(C - 1, c + 1); b++) if (a !== r || b !== c) out.push(a * C + b);
+    }
+    return out;
+  }
+
   // Generator helper: drops givens in random order while `unique()`
-  // holds. `keep(k)` marks givens that stay. Stops at the time `until`.
-  function dropGivens(given, unique, { keep = () => false, until = Infinity } = {}) {
+  // holds. `keep(k)` marks givens that stay. `empty` is the value of a
+  // cell without a given. Stops at the time `until`.
+  function dropGivens(given, unique, { keep = () => false, until = Infinity, empty = 0 } = {}) {
     for (const k of shuffle([...given.keys()])) {
-      if (!given[k] || keep(k)) continue;
+      if (given[k] === empty || (!empty && !given[k]) || keep(k)) continue;
       const v = given[k];
-      given[k] = 0;
+      given[k] = empty;
       if (!unique()) given[k] = v;
       if (Date.now() > until) return;
     }
@@ -2005,5 +2072,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, plural, unitHint, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, plural, unitHint, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

@@ -11,43 +11,60 @@
   const low = (m) => 31 - Math.clz32(m & -m);
   const high = (m) => 31 - Math.clz32(m);
 
-  function propagate(p, cand) {
+  // A fixed digit at k leaves its row and the touching cells.
+  function clearAround(R, cand, k) {
+    const r = Math.floor(k / C), c = k % C;
+    for (let j = 0; j < C; j++) if (j !== c) cand[r * C + j] &= ~cand[k];
+    for (let nr = Math.max(0, r - 1); nr <= Math.min(R - 1, r + 1); nr++) {
+      for (let nc = Math.max(0, c - 1); nc <= Math.min(C - 1, c + 1); nc++) {
+        if (nr !== r || nc !== c) cand[nr * C + nc] &= ~cand[k];
+      }
+    }
+  }
+
+  // Each digit has a place in row r; a single place fixes it.
+  function rowPlaces(cand, r) {
+    for (let d = 0; d < 10; d++) {
+      const where = [];
+      for (let c = 0; c < C; c++) if (cand[r * C + c] & (1 << d)) where.push(r * C + c);
+      if (!where.length) return false;
+      if (where.length === 1) cand[where[0]] = 1 << d;
+    }
+    return true;
+  }
+
+  // Column sums: each cell's value must fit the others' min / max.
+  function columnSum(p, cand, c) {
+    const cells = Array.from({ length: p.R }, (_, r) => r * C + c);
+    const mins = cells.map((k) => low(cand[k])), maxs = cells.map((k) => high(cand[k]));
+    const sMin = mins.reduce((a, b) => a + b, 0), sMax = maxs.reduce((a, b) => a + b, 0);
+    const want = p.sums[c];
+    if (sMin > want || sMax < want) return false;
+    cells.forEach((k, i) => {
+      const lo = want - (sMax - maxs[i]), hi = want - (sMin - mins[i]);
+      let m = cand[k];
+      for (let d = 0; d < 10; d++) if (d < lo || d > hi) m &= ~(1 << d);
+      cand[k] = m;
+    });
+    return true;
+  }
+
+  // One round of all rules. False on a contradiction.
+  function round(p, cand) {
     const R = p.R;
+    for (let k = 0; k < R * C; k++) {
+      if (!cand[k]) return false;
+      if (bits(cand[k]) === 1) clearAround(R, cand, k);
+    }
+    for (let r = 0; r < R; r++) if (!rowPlaces(cand, r)) return false;
+    for (let c = 0; c < C; c++) if (!columnSum(p, cand, c)) return false;
+    return !cand.some((m) => !m);
+  }
+
+  function propagate(p, cand) {
     for (let guard = 0; guard < 200; guard++) {
       const before = cand.join(',');
-      for (let k = 0; k < R * C; k++) {
-        if (!cand[k]) return false;
-        if (bits(cand[k]) !== 1) continue;
-        const r = Math.floor(k / C), c = k % C;
-        for (let j = 0; j < C; j++) if (j !== c) cand[r * C + j] &= ~cand[k];
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          const nr = r + dr, nc = c + dc;
-          if ((dr || dc) && nr >= 0 && nc >= 0 && nr < R && nc < C) cand[nr * C + nc] &= ~cand[k];
-        }
-      }
-      for (let r = 0; r < R; r++) {
-        for (let d = 0; d < 10; d++) {
-          const where = [];
-          for (let c = 0; c < C; c++) if (cand[r * C + c] & (1 << d)) where.push(r * C + c);
-          if (!where.length) return false;
-          if (where.length === 1) cand[where[0]] = 1 << d;
-        }
-      }
-      // Column sums: each cell's value must fit the others' min / max.
-      for (let c = 0; c < C; c++) {
-        const cells = Array.from({ length: R }, (_, r) => r * C + c);
-        const mins = cells.map((k) => low(cand[k])), maxs = cells.map((k) => high(cand[k]));
-        const sMin = mins.reduce((a, b) => a + b, 0), sMax = maxs.reduce((a, b) => a + b, 0);
-        const want = p.sums[c];
-        if (sMin > want || sMax < want) return false;
-        cells.forEach((k, i) => {
-          const lo = want - (sMax - maxs[i]), hi = want - (sMin - mins[i]);
-          let m = cand[k];
-          for (let d = 0; d < 10; d++) if (d < lo || d > hi) m &= ~(1 << d);
-          cand[k] = m;
-        });
-      }
-      if (cand.some((m) => !m)) return false;
+      if (!round(p, cand)) return false;
       if (cand.join(',') === before) return true;
     }
     return true;
@@ -77,18 +94,19 @@
   function randomGrid(R) {
     const g = new Int8Array(R * C);
     let nodes = 0;
+    // Digit d fits at k: not left of it in the row, not touching above.
+    const fits = (k, d) => {
+      const r = Math.floor(k / C), c = k % C;
+      for (let j = r * C; j < k; j++) if (g[j] === d + 1) return false;
+      if (r === 0) return true;
+      for (let nc = Math.max(0, c - 1); nc <= Math.min(C - 1, c + 1); nc++) if (g[(r - 1) * C + nc] === d + 1) return false;
+      return true;
+    };
     const rec = (k) => {
       if (k === R * C) return true;
       if (++nodes > 20000) return false;
-      const r = Math.floor(k / C), c = k % C;
       for (const d of PuzzleShell.shuffle([...new Array(10).keys()])) {
-        let ok = true;
-        for (let j = r * C; j < k && ok; j++) if (g[j] === d + 1) ok = false;
-        for (let dc = -1; dc <= 1 && ok; dc++) {
-          const nc = c + dc;
-          if (r > 0 && nc >= 0 && nc < C && g[(r - 1) * C + nc] === d + 1) ok = false;
-        }
-        if (!ok) continue;
+        if (!fits(k, d)) continue;
         g[k] = d + 1;
         if (rec(k + 1)) return true;
         g[k] = 0;
@@ -96,6 +114,18 @@
       return false;
     };
     return rec(0) ? g : null;
+  }
+
+  // Add given digits until the answer is unique.
+  function addGivens(p, sol, run) {
+    for (let left = sol.length; left > 0; left--) {
+      const res = run();
+      if (res.solutions.length === 1 && !res.capped) return;
+      const other = res.solutions.find((x) => x.some((v, k) => v !== sol[k]));
+      const diff = [...sol.keys()].filter((k) => !p.given[k] && (other?.[k] !== sol[k]));
+      const k = diff[Math.floor(Math.random() * diff.length)];
+      p.given[k] = sol[k];
+    }
   }
 
   function generate(R) {
@@ -110,14 +140,7 @@
       });
       const p = { R, sums, given: new Int8Array(R * C) };
       const run = () => solve(p, startCand(p, p.given), 2, 4000);
-      for (let guard = 0; guard < R * C; guard++) {
-        const res = run();
-        if (res.solutions.length === 1 && !res.capped) break;
-        const other = res.solutions.find((x) => x.some((v, k) => v !== sol[k]));
-        const diff = [...sol.keys()].filter((k) => !p.given[k] && (other?.[k] !== sol[k]));
-        const k = diff[Math.floor(Math.random() * diff.length)];
-        p.given[k] = sol[k];
-      }
+      addGivens(p, sol, run);
       const unique = () => { const r = run(); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
       for (const k of PuzzleShell.shuffle([...sol.keys()])) {

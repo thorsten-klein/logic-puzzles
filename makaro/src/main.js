@@ -34,19 +34,27 @@
     return p;
   }
 
-  function propagate(p, cand) {
+  // A fixed number leaves the cells beside it in other rooms.
+  function clearBeside(p, cand) {
     const { n, room, arrow } = p;
+    for (let k = 0; k < n * n; k++) {
+      if (arrow[k] >= 0 || !one(cand[k])) continue;
+      for (const j of p.side[k]) if (arrow[j] < 0 && room[j] !== room[k]) cand[j] &= ~cand[k];
+    }
+  }
+
+  // Rooms hold 1..size once; an arrow points at the biggest neighbour.
+  function groupsOk(p, cand) {
+    if (!p.rooms.every((cells) => Latin.filterGroup(cells, cand, () => true, true))) return false;
+    return p.arrows.every((A) => Latin.filterGroup(A.cells, cand, (vals) => vals.every((v, i) => i === A.t || v < vals[A.t]), false));
+  }
+
+  function propagate(p, cand) {
+    const { arrow } = p;
     for (let guard = 0; guard < 100; guard++) {
       const before = cand.join(',');
-      for (let k = 0; k < n * n; k++) {
-        if (arrow[k] >= 0 || !one(cand[k])) continue;
-        for (const j of p.side[k]) if (arrow[j] < 0 && room[j] !== room[k]) cand[j] &= ~cand[k];
-      }
-      for (const cells of p.rooms) if (!Latin.filterGroup(cells, cand, () => true, true)) return false;
-      for (const A of p.arrows) {
-        const ok = (vals) => vals.every((v, i) => i === A.t || v < vals[A.t]);
-        if (!Latin.filterGroup(A.cells, cand, ok, false)) return false;
-      }
+      clearBeside(p, cand);
+      if (!groupsOk(p, cand)) return false;
       if (cand.some((m, k) => arrow[k] < 0 && !m)) return false;
       if (cand.join(',') === before) return true;
     }

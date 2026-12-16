@@ -14,25 +14,28 @@
     // Fill rows and columns alternately so products prune early.
     const order = [];
     for (let i = 0; i < n; i++) order.push(['t', i], ['l', i]);
+    const vals = { t: top, l: left }, used = { t: usedT, l: usedL };
+    // Every sum with both numbers known adds up.
+    const fits = () => {
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const x = prod[r * n + c];
+        if (x && top[c] && left[r] && top[c] + left[r] !== x) return false;
+      }
+      return true;
+    };
     (function rec(i) {
       if (out.length >= stopAt) return;
       if (i === order.length) { out.push(Int8Array.from([...top, ...left])); return; }
       const [side, j] = order[i];
       for (let v = 1; v <= n; v++) {
-        if (side === 't' ? usedT[v] : usedL[v]) continue;
-        if (side === 't') top[j] = v; else left[j] = v;
-        let ok = true;
-        for (let r = 0; r < n && ok; r++) for (let c = 0; c < n && ok; c++) {
-          const x = prod[r * n + c];
-          if (!x || !top[c] || !left[r]) continue;
-          if (top[c] + left[r] !== x) ok = false;
-        }
-        if (ok) {
-          if (side === 't') usedT[v] = 1; else usedL[v] = 1;
+        if (used[side][v]) continue;
+        vals[side][j] = v;
+        if (fits()) {
+          used[side][v] = 1;
           rec(i + 1);
-          if (side === 't') usedT[v] = 0; else usedL[v] = 0;
+          used[side][v] = 0;
         }
-        if (side === 't') top[j] = 0; else left[j] = 0;
+        vals[side][j] = 0;
       }
     })(0);
     return out;
@@ -101,17 +104,24 @@
     });
   }
 
-  function hints(p, s) {
+  // A slot whose value is forced by a sum with a filled partner.
+  function sumHint(p, s) {
     const n = p.n;
-    for (let i = 0; i < 2 * n; i++) if (s[i] && s[i] !== p.solution[i]) return [{ slot: i, v: 0, reason: 'This number is wrong.' }];
-    // A slot whose value is forced by a sum with a filled partner.
+    const name = (K) => PuzzleShell.cellName(K, n + 1);
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const x = p.prod[r * n + c];
       if (!x) continue;
-      const name = (K) => PuzzleShell.cellName(K, n + 1);
-      if (s[c] && !s[n + r]) return [{ slot: n + r, v: x - s[c], reason: `${x} = ${s[c]} + ${x - s[c]}, so ${name((r + 1) * (n + 1))} (left of the ${x}) is ${x - s[c]}.` }];
-      if (s[n + r] && !s[c]) return [{ slot: c, v: x - s[n + r], reason: `${x} = ${s[n + r]} + ${x - s[n + r]}, so ${name(c + 1)} (above the ${x}) is ${x - s[n + r]}.` }];
+      if (s[c] && !s[n + r]) return { slot: n + r, v: x - s[c], reason: `${x} = ${s[c]} + ${x - s[c]}, so ${name((r + 1) * (n + 1))} (left of the ${x}) is ${x - s[c]}.` };
+      if (s[n + r] && !s[c]) return { slot: c, v: x - s[n + r], reason: `${x} = ${s[n + r]} + ${x - s[n + r]}, so ${name(c + 1)} (above the ${x}) is ${x - s[n + r]}.` };
     }
+    return null;
+  }
+
+  function hints(p, s) {
+    const n = p.n;
+    for (let i = 0; i < 2 * n; i++) if (s[i] && s[i] !== p.solution[i]) return [{ slot: i, v: 0, reason: 'This number is wrong.' }];
+    const sum = sumHint(p, s);
+    if (sum) return [sum];
     const step = logicStep(p, s);
     if (step) return [{ slot: step.k, v: step.v, reason: step.reason }];
     const i = [...s.keys()].find((j) => !s[j]);

@@ -137,5 +137,35 @@ signature apartment classroom carefully happiness invisible lifestyle marathon n
 rainstorm sandstone snowflake spaceship storybook turquoise vegetable warehouse workplace
 `.split(/\s+/).filter((w) => /^[a-z]{9}$/.test(w)).map((w) => w.toUpperCase());
 
-  return { all, byLen, nine: [...new Set(nine)] };
+  // Clear the word that covers cell k.
+  function unmark(s, k) {
+    const w = s[k];
+    if (!w) return;
+    for (let i = 0; i < s.length; i++) if (s[i] === w) s[i] = 0;
+  }
+
+  // Selection after a click on k: back one step, one cell longer, or a
+  // new start. canAdd(last, k): may cell k follow cell last?
+  function nextSelection(sel, k, canAdd) {
+    const last = sel.at(-1);
+    if (k === last) return sel.slice(0, -1);
+    if (sel.length && !sel.includes(k) && canAdd(last, k)) return [...sel, k];
+    return [k];
+  }
+
+  // A click on a word board. s marks found words (word number + 1) per
+  // cell; sel is the cells picked so far. A right click clears the word
+  // on the cell. Returns the new selection.
+  function click({ s, sel, k, right, letters, words, canAdd }) {
+    if (right) unmark(s, k);
+    if (right || s[k]) return [];
+    const next = nextSelection(sel, k, canAdd);
+    const typed = next.map((x) => letters[x]).join('');
+    const w = words.findIndex((x, i) => x === typed && !s.includes(i + 1));
+    if (w < 0) return next;
+    next.forEach((x) => { s[x] = w + 1; });
+    return [];
+  }
+
+  return { all, byLen, nine: [...new Set(nine)], click };
 })();

@@ -64,23 +64,33 @@
         cons.push({ cells: [k], min: 1, max: 1, why: () => 'Circles are snake ends, so they are shaded.' }, { cells: nb[k], min: 1, max: nb[k].length, why: () => 'A snake end needs a shaded neighbour.' });
       }
     }
-    function check(s, done) {
-      // Islands: at most one number; size fits.
+    // The unshaded island at k; marks its cells as seen.
+    function islandAt(s, seen, k) {
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) for (const j of nb[cur]) if (!seen[j] && s[j] === NO) { seen[j] = 1; cells.push(j); }
+      return cells;
+    }
+    // Islands: at most one number; size fits.
+    function islandsOk(s, done) {
       const seen = new Uint8Array(N);
       for (let k = 0; k < N; k++) {
         if (seen[k] || s[k] !== NO) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) for (const j of nb[cur]) if (!seen[j] && s[j] === NO) { seen[j] = 1; cells.push(j); }
+        const cells = islandAt(s, seen, k);
         const nums = cells.filter((x) => clues[x]);
         if (nums.length > 1) return false;
+        if (!nums.length) continue;
         const closed = done || cells.every((x) => nb[x].every((j) => s[j] !== UNKNOWN));
-        if (nums.length && (cells.length > clues[nums[0]] || (closed && cells.length !== clues[nums[0]]))) return false;
+        const want = clues[nums[0]];
+        if (cells.length > want || (closed && cells.length !== want)) return false;
       }
+      return true;
+    }
+    function check(s, done) {
+      if (!islandsOk(s, done)) return false;
       // Snake body cells need two shaded neighbours.
       for (let k = 0; k < N; k++) {
-        if (s[k] !== YES || ring[k]) continue;
-        if (nb[k].filter((j) => s[j] !== NO).length < 2) return false;
+        if (s[k] === YES && !ring[k] && nb[k].filter((j) => s[j] !== NO).length < 2) return false;
       }
       if (!Binary.canConnect(R, C, s, YES)) return false;
       if (done) return snakesFit(nb, Uint8Array.from(s, (v) => (v === YES ? 1 : 0)), ring);
@@ -146,13 +156,7 @@
       // One answer, and the hints can reach it by logic.
       const unique = () => Binary.isUnique(model(p));
       if (!unique()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!clues[k]) continue;
-        const keep = clues[k];
-        clues[k] = 0;
-        if (!unique()) clues[k] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      PuzzleShell.dropGivens(clues, unique, { until: deadline + 3000 });
       p.solution = fill;
       return p;
     }

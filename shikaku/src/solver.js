@@ -26,6 +26,18 @@ const Solver = (() => {
   // step() result for a contradiction (no option left).
   const FAIL = { fail: true };
 
+  // A cell only one clue can still cover: keep only that clue's
+  // rectangles that cover it. Returns a move or null.
+  function onlyClueAt(p, st, who, j) {
+    const i = who[j][0][0];
+    if (st.chosen[i] || who[j].some(([x]) => x !== i)) return null;
+    const keep = st.opts[i].filter((rect) => Rules.cellsOf(rect, p.C).includes(j));
+    if (keep.length === st.opts[i].length) return null;
+    if (keep.length === 1) return { i, rect: keep[0], why: 'cell', cell: j };
+    st.opts[i] = keep;
+    return { i, narrowed: true };
+  }
+
   function step(p, st) {
     for (let i = 0; i < st.opts.length; i++) {
       if (!st.opts[i].length) return FAIL;
@@ -38,18 +50,8 @@ const Solver = (() => {
     }));
     for (let j = 0; j < N; j++) {
       if (!who[j].length) return FAIL;
-      const clues = new Set(who[j].map(([i]) => i));
-      if (clues.size === 1) {
-        const i = who[j][0][0];
-        if (st.chosen[i]) continue;
-        // Keep only this clue's rectangles that cover cell j.
-        const keep = st.opts[i].filter((rect) => Rules.cellsOf(rect, p.C).includes(j));
-        if (keep.length < st.opts[i].length) {
-          if (keep.length === 1) return { i, rect: keep[0], why: 'cell', cell: j };
-          st.opts[i] = keep;
-          return { i, narrowed: true };
-        }
-      }
+      const move = onlyClueAt(p, st, who, j);
+      if (move) return move;
     }
     return null;
   }

@@ -7,6 +7,28 @@
 (() => {
   const { UNKNOWN, YES, NO } = Binary;
 
+  // Breadth-first search from start over cells where ok(j): the previous
+  // cell of each reached cell (-1 at start, -2 not reached), and the order.
+  function search(N, nb, ok, start) {
+    const prev = new Int32Array(N).fill(-2);
+    prev[start] = -1;
+    const queue = [start];
+    for (const cur of queue) for (const j of nb(cur)) if (ok(j) && prev[j] === -2) { prev[j] = cur; queue.push(j); }
+    return { prev, queue };
+  }
+
+  // The last cell the search reaches.
+  const farthest = (N, nb, ok, start) => search(N, nb, ok, start).queue.at(-1);
+
+  // The shortest way from start to goal, goal first; null if none.
+  function wayFrom(N, nb, ok, start, goal) {
+    const { prev } = search(N, nb, ok, start);
+    if (prev[goal] === -2) return null;
+    const way = [];
+    for (let x = goal; x !== -1; x = prev[x]) way.push(x);
+    return way;
+  }
+
   function model(p) {
     const { R, C, room, mark } = p;
     const N = R * C;
@@ -41,8 +63,8 @@
       }
       return 0;
     }
-    function check(s, done) {
-      // White cells never form a loop.
+    // White cells never form a loop.
+    function noLoop(s) {
       const parent = Int32Array.from({ length: N }, (_, i) => i);
       const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
       for (let k = 0; k < N; k++) {
@@ -54,23 +76,46 @@
           parent[a] = b;
         }
       }
-      if (!Binary.canConnect(R, C, s, NO)) return false;
-      if (!done) return true;
-      // The way from S to G: every circle on it, no triangle.
-      const prev = new Int32Array(N).fill(-2);
-      prev[start] = -1;
-      const queue = [start];
-      for (const cur of queue) for (const j of nb(cur)) if (s[j] === NO && prev[j] === -2) { prev[j] = cur; queue.push(j); }
-      if (prev[goal] === -2) return false;
-      const onWay = new Set();
-      for (let x = goal; x !== -1; x = prev[x]) onWay.add(x);
+      return true;
+    }
+    // The way from S to G: every circle on it, no triangle.
+    function wayOk(s) {
+      const way = wayFrom(N, nb, (j) => s[j] === NO, start, goal);
+      if (!way) return false;
+      const onWay = new Set(way);
       for (let k = 0; k < N; k++) {
         if (mark[k] === 3 && !onWay.has(k)) return false;
         if (mark[k] === 4 && onWay.has(k)) return false;
       }
       return true;
     }
+    function check(s, done) {
+      if (!noLoop(s) || !Binary.canConnect(R, C, s, NO)) return false;
+      return !done || wayOk(s);
+    }
     return { N, cons, propagate, check };
+  }
+
+  // S and G at the ends of the way, circles on it, triangles elsewhere.
+  function marksFor(N, way, whites) {
+    const mark = new Uint8Array(N);
+    mark[way.at(-1)] = 1;
+    mark[way[0]] = 2;
+    for (const k of way) if (!mark[k]) mark[k] = 3;
+    for (const k of whites) if (!mark[k]) mark[k] = 4;
+    return mark;
+  }
+
+  // Drop circles and triangles the answer does not need.
+  function dropMarks(p, deadline) {
+    const { mark } = p;
+    for (const k of PuzzleShell.shuffle([...mark.keys()])) {
+      if (mark[k] !== 3 && mark[k] !== 4) continue;
+      const keep = mark[k];
+      mark[k] = 0;
+      if (!Binary.isUnique(model(p))) mark[k] = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
   }
 
   function generate(n) {
@@ -86,30 +131,13 @@
       if (whites.length < 6) continue;
       const start = whites[Math.floor(Math.random() * whites.length)];
       // Farthest white cell from S becomes G.
-      const nb = (k) => { const r = Math.floor(k / C), c = k % C; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b); };
-      const prev = new Int32Array(N).fill(-2);
-      prev[start] = -1;
-      const queue = [start];
-      for (const cur of queue) for (const j of nb(cur)) if (fill[j] === NO && prev[j] === -2) { prev[j] = cur; queue.push(j); }
-      const goal = queue.at(-1);
-      const way = [];
-      for (let x = goal; x !== -1; x = prev[x]) way.push(x);
+      const nb = (k) => PuzzleShell.sides(R, C, k);
+      const goal = farthest(N, nb, (j) => fill[j] === NO, start);
+      const way = wayFrom(N, nb, (j) => fill[j] === NO, start, goal);
       if (way.length < 4) continue;
-      const mark = new Uint8Array(N);
-      mark[start] = 1;
-      mark[goal] = 2;
-      for (const k of way) if (!mark[k]) mark[k] = 3;
-      for (const k of whites) if (!mark[k]) mark[k] = 4;
-      const p = { R, C, room, mark };
-      const unique = () => Binary.isUnique(model(p));
-      if (!unique()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (mark[k] !== 3 && mark[k] !== 4) continue;
-        const keep = mark[k];
-        mark[k] = 0;
-        if (!unique()) mark[k] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      const p = { R, C, room, mark: marksFor(N, way, whites) };
+      if (!Binary.isUnique(model(p))) continue;
+      dropMarks(p, deadline);
       p.solution = fill;
       return p;
     }

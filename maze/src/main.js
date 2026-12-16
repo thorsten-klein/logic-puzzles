@@ -60,6 +60,28 @@
     return e;
   }
 
+  // Class of cell k: marked, result marks, hint, start and goal.
+  function cellClass(k, n, mine, onPath, result, hinted) {
+    const end = k === 0 || k === n * n - 1;
+    let cls = 'mz-cell';
+    if (result ? onPath : mine) cls += ' marked';
+    if (result && mine) cls += onPath ? ' ok' : ' bad';
+    else if (result && onPath && !end) cls += ' miss'; // not entered yet
+    if (hinted) cls += ' hint';
+    if (k === 0) cls += ' start';
+    if (k === n * n - 1) cls += ' goal';
+    return cls;
+  }
+
+  // Inner walls right of and below each cell.
+  function drawWalls(g, n, walls, s) {
+    for (let k = 0; k < n * n; k++) {
+      const x = (k % n) * s, y = Math.floor(k / n) * s;
+      if ((walls[k] & RIGHT) && k % n !== n - 1) el('line', { x1: x + s, y1: y, x2: x + s, y2: y + s, class: 'mz-wall' }, g);
+      if ((walls[k] & DOWN) && Math.floor(k / n) !== n - 1) el('line', { x1: x, y1: y + s, x2: x + s, y2: y + s, class: 'mz-wall' }, g);
+    }
+  }
+
   function render(p, state, opts = {}) {
     const { n, walls, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -69,22 +91,11 @@
     const onPath = new Set(solution);
     for (let k = 0; k < n * n; k++) {
       const x = (k % n) * s, y = Math.floor(k / n) * s;
-      let cls = 'mz-cell';
-      const marked = result ? onPath.has(k) : state[k];
-      if (marked) cls += ' marked';
-      if (result && state[k]) cls += onPath.has(k) ? ' ok' : ' bad';
-      else if (result && onPath.has(k) && k !== 0 && k !== n * n - 1) cls += ' miss'; // not entered yet
-      if (hint?.k === k) cls += ' hint';
-      if (k === 0) cls += ' start';
-      if (k === n * n - 1) cls += ' goal';
+      const cls = cellClass(k, n, state[k], onPath.has(k), result, hint?.k === k);
       const cell = el('rect', { x, y, width: s, height: s, class: cls }, g);
       if (!readonly) cell.addEventListener('click', () => { state[k] = state[k] ? 0 : 1; onChange(); });
     }
-    for (let k = 0; k < n * n; k++) {
-      const x = (k % n) * s, y = Math.floor(k / n) * s;
-      if ((walls[k] & RIGHT) && k % n !== n - 1) el('line', { x1: x + s, y1: y, x2: x + s, y2: y + s, class: 'mz-wall' }, g);
-      if ((walls[k] & DOWN) && Math.floor(k / n) !== n - 1) el('line', { x1: x, y1: y + s, x2: x + s, y2: y + s, class: 'mz-wall' }, g);
-    }
+    drawWalls(g, n, walls, s);
     el('rect', { x: 0, y: 0, width: n * s, height: n * s, class: 'mz-frame' }, g);
     return svg;
   }

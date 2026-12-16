@@ -9,6 +9,23 @@
   const { UNKNOWN, YES, NO } = Binary;
   const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
+  // Cells without a number that cell k sees in direction (dr, dc):
+  // [surely seen, maybe seen]. The view stops at the other colour.
+  function viewAlong(p, s, k, [dr, dc]) {
+    const { R, C, num, col } = p;
+    let low = 0, high = 0, sure = true;
+    let r = Math.floor(k / C) + dr, c = (k % C) + dc;
+    for (; r >= 0 && c >= 0 && r < R && c < C; r += dr, c += dc) {
+      const j = r * C + c, v = s[j];
+      if (v !== UNKNOWN && v !== col[k]) break;
+      if (v === UNKNOWN) sure = false;
+      if (num[j] >= 0) continue;
+      high++;
+      if (sure) low++;
+    }
+    return [low, high];
+  }
+
   function model(p) {
     const { R, C, num, col } = p;
     const N = R * C;
@@ -16,17 +33,11 @@
     for (let k = 0; k < N; k++) if (num[k] >= 0) cons.push({ cells: [k], min: col[k] === YES ? 1 : 0, max: col[k] === YES ? 1 : 0, why: () => 'A numbered cell keeps its colour.' });
     // low: cells surely seen; high: cells that may be seen.
     const view = (s, k) => {
-      const me = col[k];
       let low = 0, high = 0;
-      for (const [dr, dc] of DIRS) {
-        let r = Math.floor(k / C) + dr, c = (k % C) + dc, sure = true;
-        while (r >= 0 && c >= 0 && r < R && c < C) {
-          const j = r * C + c, v = s[j];
-          if (v !== UNKNOWN && v !== me) break;
-          if (v === UNKNOWN) sure = false;
-          if (num[j] < 0) { high++; if (sure) low++; }
-          r += dr; c += dc;
-        }
+      for (const d of DIRS) {
+        const [l, h] = viewAlong(p, s, k, d);
+        low += l;
+        high += h;
       }
       return [low, high];
     };
@@ -56,6 +67,22 @@
     }
   }
 
+  // Drop numbers while logic still solves it. Removing a number changes
+  // what the others see, so recount.
+  function dropNumbers(p, sol) {
+    const { R, C, num } = p;
+    const N = R * C;
+    for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
+      if (num[k] < 0) continue;
+      const keep = num[k];
+      num[k] = -1;
+      const before = Int8Array.from(num);
+      computeSeen(N, C, R, sol, num);
+      const t = Binary.logicSolve(model(p));
+      if (!t || t.includes(UNKNOWN)) { num.set(before); num[k] = keep; }
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -68,18 +95,7 @@
       const p = { R, C, num, col };
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN)) continue;
-      // Drop numbers while logic still solves it. Counts of the others
-      // stay right: numbered cells never count.
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (num[k] < 0) continue;
-        const keep = num[k];
-        num[k] = -1;
-        // Removing a number changes what the others see; recount.
-        const before = Int8Array.from(num);
-        computeSeen(N, C, R, sol, num);
-        const t = Binary.logicSolve(model(p));
-        if (!t || t.includes(UNKNOWN)) { num.set(before); num[k] = keep; }
-      }
+      dropNumbers(p, sol);
       p.solution = sol;
       return p;
     }

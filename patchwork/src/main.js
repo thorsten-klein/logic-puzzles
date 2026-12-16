@@ -26,12 +26,19 @@
     return p;
   }
 
+  // A fixed number leaves its side neighbours.
+  function sideRule(p, cand) {
+    for (let k = 0; k < cand.length; k++) {
+      if (one(cand[k])) for (const j of p.side[k]) cand[j] &= ~cand[k];
+    }
+  }
+
   function propagate(p, cand) {
     for (let guard = 0; guard < 100; guard++) {
       const before = cand.join(',');
-      for (let k = 0; k < cand.length; k++) if (one(cand[k])) for (const j of p.side[k]) cand[j] &= ~cand[k];
-      for (const cells of p.rooms) if (!Latin.filterGroup(cells, cand, () => true, true)) return false;
-      for (const cells of p.lines) if (!Latin.filterGroup(cells, cand, p.lineOk, false)) return false;
+      sideRule(p, cand);
+      if (!p.rooms.every((cells) => Latin.filterGroup(cells, cand, () => true, true))) return false;
+      if (!p.lines.every((cells) => Latin.filterGroup(cells, cand, p.lineOk, false))) return false;
       if (cand.some((m) => !m)) return false;
       if (cand.join(',') === before) return true;
     }
@@ -55,22 +62,26 @@
   const startCand = (p, given) => Int32Array.from({ length: p.n * p.n }, (_, k) => (given[k] ? 1 << given[k] : ALL));
 
   // Rooms: straight strips of three cells covering the grid.
+  // Cut the grid into 1×3 strips at random; null if it gets stuck.
+  function tryStrips(n) {
+    const room = new Int32Array(n * n).fill(-1);
+    let id = 0;
+    for (let k = 0; k < n * n; k++) {
+      if (room[k] >= 0) continue;
+      const opts = [];
+      if (k % n + 2 < n && room[k + 1] < 0 && room[k + 2] < 0) opts.push([k, k + 1, k + 2]);
+      if (Math.floor(k / n) + 2 < n) opts.push([k, k + n, k + 2 * n]);
+      if (!opts.length) return null;
+      opts[Math.floor(Math.random() * opts.length)].forEach((x) => { room[x] = id; });
+      id++;
+    }
+    return room.every((x) => x >= 0) ? room : null;
+  }
+
   function strips(n) {
     for (let t = 0; t < 100; t++) {
-      const room = new Int32Array(n * n).fill(-1);
-      let id = 0, ok = true;
-      for (let k = 0; k < n * n && ok; k++) {
-        if (room[k] >= 0) continue;
-        const r = Math.floor(k / n), c = k % n;
-        const opts = [];
-        if (c + 2 < n && room[k + 1] < 0 && room[k + 2] < 0) opts.push([k, k + 1, k + 2]);
-        if (r + 2 < n) opts.push([k, k + n, k + 2 * n]);
-        if (!opts.length) { ok = false; break; }
-        const cells = opts[Math.floor(Math.random() * opts.length)];
-        cells.forEach((x) => { room[x] = id; });
-        id++;
-      }
-      if (ok && room.every((x) => x >= 0)) return room;
+      const room = tryStrips(n);
+      if (room) return room;
     }
     return null;
   }

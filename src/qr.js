@@ -78,24 +78,32 @@ const QR = (() => {
     return out;
   }
 
+  // Data words for one version: mode, length, bytes, end and padding.
+  function dataBits(bytes, cap, lenBits) {
+    const bits = [];
+    const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+    put(4, 4);
+    put(bytes.length, lenBits);
+    for (const b of bytes) put(b, 8);
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - (bits.length % 8)) % 8);
+    let pad = 0xec;
+    while (bits.length < cap) {
+      put(pad, 8);
+      pad ^= 0xec ^ 0x11;
+    }
+    const words = [];
+    for (let i = 0; i < bits.length; i += 8) words.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+    return words;
+  }
+
   // Bytes -> data words for the smallest version that fits.
   function encodeData(bytes) {
     for (const lv of ['M', 'L']) {
       for (let ver = 1; ver <= 40; ver++) {
         const cap = dataWords(ver, lv) * 8;
         const lenBits = ver < 10 ? 8 : 16;
-        if (4 + lenBits + bytes.length * 8 > cap) continue;
-        const bits = [];
-        const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
-        put(4, 4);
-        put(bytes.length, lenBits);
-        for (const b of bytes) put(b, 8);
-        put(0, Math.min(4, cap - bits.length));
-        put(0, (8 - (bits.length % 8)) % 8);
-        for (let pad = 0xec; bits.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
-        const words = [];
-        for (let i = 0; i < bits.length; i += 8) words.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
-        return { ver, lv, words };
+        if (4 + lenBits + bytes.length * 8 <= cap) return { ver, lv, words: dataBits(bytes, cap, lenBits) };
       }
     }
     return null;
@@ -106,7 +114,11 @@ const QR = (() => {
     const n = Math.floor(ver / 7) + 2;
     const step = Math.floor((ver * 8 + n * 3 + 5) / (n * 4 - 4)) * 2;
     const out = [6];
-    for (let pos = ver * 4 + 10; out.length < n; pos -= step) out.splice(1, 0, pos);
+    let pos = ver * 4 + 10;
+    while (out.length < n) {
+      out.splice(1, 0, pos);
+      pos -= step;
+    }
     return out;
   }
 
@@ -128,19 +140,16 @@ const QR = (() => {
     (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
   ];
 
-  // Grid of modules (true = dark) for one version, level and mask.
-  function build(ver, lv, words, mask) {
-    const n = ver * 4 + 17;
-    const dark = Array.from({ length: n }, () => new Array(n).fill(false));
-    const fixed = Array.from({ length: n }, () => new Array(n).fill(false));
-    const set = (x, y, v) => { dark[y][x] = v; fixed[y][x] = true; };
+  const bit = (v, i) => ((v >>> i) & 1) !== 0;
 
+  // Timing lines, finder and alignment patterns.
+  function drawPatterns(n, ver, set) {
     for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
     for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) {
-      for (let dy = -4; dy <= 4; dy++) {
-        for (let dx = -4; dx <= 4; dx++) {
-          const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
-          if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4);
+      for (let y = Math.max(0, cy - 4); y <= Math.min(n - 1, cy + 4); y++) {
+        for (let x = Math.max(0, cx - 4); x <= Math.min(n - 1, cx + 4); x++) {
+          const d = Math.max(Math.abs(x - cx), Math.abs(y - cy));
+          set(x, y, d !== 2 && d !== 4);
         }
       }
     }
@@ -149,10 +158,11 @@ const QR = (() => {
       if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return;
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
     }));
+  }
 
-    // Format bits (reserved now, written after the mask).
+  // Format bits, and version bits from version 7 on.
+  function drawInfo(n, ver, lv, mask, set) {
     const fmt = bch((ECC[lv].bits << 3) | mask, 10, 0x537) ^ 0x5412;
-    const bit = (v, i) => ((v >>> i) & 1) !== 0;
     for (let i = 0; i <= 5; i++) set(8, i, bit(fmt, i));
     set(8, 7, bit(fmt, 6));
     set(8, 8, bit(fmt, 7));
@@ -161,51 +171,81 @@ const QR = (() => {
     for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(fmt, i));
     for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(fmt, i));
     set(8, n - 8, true);
-
-    if (ver >= 7) {
-      const v = bch(ver, 12, 0x1f25);
-      for (let i = 0; i < 18; i++) {
-        const a = n - 11 + (i % 3), b = Math.floor(i / 3);
-        set(a, b, bit(v, i));
-        set(b, a, bit(v, i));
-      }
+    if (ver < 7) return;
+    const v = bch(ver, 12, 0x1f25);
+    for (let i = 0; i < 18; i++) {
+      const a = n - 11 + (i % 3), b = Math.floor(i / 3);
+      set(a, b, bit(v, i));
+      set(b, a, bit(v, i));
     }
+  }
 
-    // Data in a zigzag, two columns at a time, from the bottom right.
-    let i = 0;
-    // Column 6 is the timing line: pairs left of it shift one column left.
+  // Free module positions in data order: a zigzag, two columns at a
+  // time, from the bottom right. Column 6 is the timing line: pairs left
+  // of it shift one column left.
+  function dataPositions(n, fixed) {
+    const out = [];
     for (let r = n - 1; r >= 1; r -= 2) {
       const right = r <= 6 ? r - 1 : r;
+      const up = ((right + 1) & 2) === 0;
       for (let vert = 0; vert < n; vert++) {
-        for (let j = 0; j < 2; j++) {
-          const x = right - j;
-          const up = ((right + 1) & 2) === 0;
-          const y = up ? n - 1 - vert : vert;
-          if (fixed[y][x]) continue;
-          if (i < words.length * 8) dark[y][x] = bit(words[i >>> 3], 7 - (i & 7));
-          i++;
-          if (MASKS[mask](x, y)) dark[y][x] = !dark[y][x];
-        }
+        const y = up ? n - 1 - vert : vert;
+        for (const x of [right, right - 1]) if (!fixed[y][x]) out.push([x, y]);
       }
     }
+    return out;
+  }
+
+  // Grid of modules (true = dark) for one version, level and mask.
+  function build(ver, lv, words, mask) {
+    const n = ver * 4 + 17;
+    const dark = Array.from({ length: n }, () => new Array(n).fill(false));
+    const fixed = Array.from({ length: n }, () => new Array(n).fill(false));
+    const set = (x, y, v) => { dark[y][x] = v; fixed[y][x] = true; };
+    drawPatterns(n, ver, set);
+    // Format bits are written now, as they depend only on the mask.
+    drawInfo(n, ver, lv, mask, set);
+    dataPositions(n, fixed).forEach(([x, y], i) => {
+      if (i < words.length * 8) dark[y][x] = bit(words[i >>> 3], 7 - (i & 7));
+      if (MASKS[mask](x, y)) dark[y][x] = !dark[y][x];
+    });
     return dark;
+  }
+
+  // Penalty of one run length: 3 at five, one more for each longer step.
+  const runCost = (run) => {
+    if (run === 5) return 3;
+    return run > 5 ? 1 : 0;
+  };
+
+  // Run penalties of row a and column a.
+  function runPenalty(g, a) {
+    let p = 0, runH = 1, runV = 1;
+    for (let b = 1; b < g.length; b++) {
+      runH = g[a][b] === g[a][b - 1] ? runH + 1 : 1;
+      runV = g[b][a] === g[b - 1][a] ? runV + 1 : 1;
+      p += runCost(runH) + runCost(runV);
+    }
+    return p;
+  }
+
+  // 3 for each 2x2 block of one colour.
+  function blockPenalty(g) {
+    let p = 0;
+    for (let a = 1; a < g.length; a++) for (let b = 1; b < g.length; b++) {
+      const v = g[a][b];
+      if (v === g[a - 1][b] && v === g[a][b - 1] && v === g[a - 1][b - 1]) p += 3;
+    }
+    return p;
   }
 
   // Lower is better: long runs, 2x2 blocks and a dark/light imbalance cost.
   function penalty(g) {
     const n = g.length;
-    let p = 0, darkCount = 0;
+    let p = blockPenalty(g), darkCount = 0;
     for (let a = 0; a < n; a++) {
-      let runH = 1, runV = 1;
-      for (let b = 0; b < n; b++) {
-        if (g[a][b]) darkCount++;
-        if (b === 0) continue;
-        runH = g[a][b] === g[a][b - 1] ? runH + 1 : 1;
-        runV = g[b][a] === g[b - 1][a] ? runV + 1 : 1;
-        if (runH === 5) p += 3; else if (runH > 5) p++;
-        if (runV === 5) p += 3; else if (runV > 5) p++;
-        if (a > 0 && g[a][b] === g[a - 1][b] && g[a][b] === g[a][b - 1] && g[a][b] === g[a - 1][b - 1]) p += 3;
-      }
+      p += runPenalty(g, a);
+      darkCount += g[a].filter(Boolean).length;
     }
     return p + Math.floor(Math.abs(darkCount * 20 - n * n * 10) / (n * n)) * 10;
   }

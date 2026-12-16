@@ -23,6 +23,22 @@
     return p;
   }
 
+  // Fillings of three cells that are all the same or all different.
+  const TRIPLES = [];
+  for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) for (let z = 1; z <= 3; z++) {
+    const same = x === y && y === z, diff = x !== y && y !== z && x !== z;
+    if (same || diff) TRIPLES.push([x, y, z]);
+  }
+
+  // Keep values that fit some all-same or all-different filling.
+  function groupStep(cells, cand) {
+    const keep = cells.map(() => 0);
+    for (const v of TRIPLES) {
+      if (cells.every((k, i) => cand[k] & (1 << v[i]))) cells.forEach((k, i) => { keep[i] |= 1 << v[i]; });
+    }
+    cells.forEach((k, i) => { cand[k] &= keep[i]; });
+  }
+
   function propagate(p, cand) {
     for (let guard = 0; guard < 100; guard++) {
       const before = cand.join(',');
@@ -30,17 +46,7 @@
         if (one(cand[a])) cand[b] &= ~cand[a];
         if (one(cand[b])) cand[a] &= ~cand[b];
       }
-      for (const cells of p.groups) {
-        // Keep values that fit some all-same or all-different filling.
-        const keep = cells.map(() => 0);
-        for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) for (let z = 1; z <= 3; z++) {
-          const v = [x, y, z];
-          const same = x === y && y === z, diff = x !== y && y !== z && x !== z;
-          if (!same && !diff) continue;
-          if (cells.every((k, i) => cand[k] & (1 << v[i]))) cells.forEach((k, i) => { keep[i] |= 1 << v[i]; });
-        }
-        cells.forEach((k, i) => { cand[k] &= keep[i]; });
-      }
+      for (const cells of p.groups) groupStep(cells, cand);
       if (cand.some((m) => !m)) return false;
       if (cand.join(',') === before) return true;
     }

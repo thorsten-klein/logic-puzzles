@@ -50,21 +50,21 @@ const Solver = (() => {
     // Allowing the diagonal contact with `grandprev` is what makes 90°
     // turns possible at all. When noTouch is off the snake is just a
     // self-avoiding path and these checks are skipped.
-    function wouldTouch(nr, nc, prev, grandprev) {
-      if (!noTouch) return false;
-      for (const [dr, dc] of Rules.ORTHO) {
+    // True if a filled cell in dirs around (nr, nc) touches it; skip is a
+    // cell that may touch.
+    function touchesAny(nr, nc, dirs, skip) {
+      for (const [dr, dc] of dirs) {
         const ar = nr + dr, ac = nc + dc;
         if (!Rules.inBounds(ar, ac, size)) continue;
-        if (ar === prev[0] && ac === prev[1]) continue;
-        if (filled[idx(ar, ac)]) return true;
-      }
-      for (const [dr, dc] of Rules.DIAG) {
-        const ar = nr + dr, ac = nc + dc;
-        if (!Rules.inBounds(ar, ac, size)) continue;
-        if (grandprev && ar === grandprev[0] && ac === grandprev[1]) continue;
+        if (skip && ar === skip[0] && ac === skip[1]) continue;
         if (filled[idx(ar, ac)]) return true;
       }
       return false;
+    }
+
+    function wouldTouch(nr, nc, prev, grandprev) {
+      if (!noTouch) return false;
+      return touchesAny(nr, nc, Rules.ORTHO, prev) || touchesAny(nr, nc, Rules.DIAG, grandprev);
     }
 
     // Quick consistency checks on the constraints themselves.
@@ -92,43 +92,50 @@ const Solver = (() => {
     // opts.deadline (a Date.now() time): give up after it, and mark the
     // result as capped (not a full search).
     let nodes = 0, capped = false;
+    // The path reached the tail: is it a full answer?
+    function complete() {
+      if (path.length !== total) return false;
+      for (let i = 0; i < size; i++) if (rowCount[i] !== rowClues[i] || colCount[i] !== colClues[i]) return false;
+      return !mustInclude || unvisitedRequired() === 0;
+    }
+
+    // May the path step from last to (nr, nc)?
+    function canStep(nr, nc, last, grandprev) {
+      if (!Rules.inBounds(nr, nc, size) || filled[idx(nr, nc)]) return false;
+      if (mustExclude?.has(nr * size + nc)) return false;
+      if (rowCount[nr] >= rowClues[nr] || colCount[nc] >= colClues[nc]) return false;
+      if (nr === tail[0] && nc === tail[1] && path.length + 1 !== total) return false;
+      return !wouldTouch(nr, nc, last, grandprev);
+    }
+
+    const done = () => solutions.length >= stopAt || capped;
+    // Checks the time every 1024 nodes; sets capped when it is up.
+    const outOfTime = () => {
+      if (opts.deadline && (++nodes & 1023) === 0 && Date.now() > opts.deadline) capped = true;
+      return capped;
+    };
+
     function backtrack() {
-      if (solutions.length >= stopAt || capped) return;
-      if (opts.deadline && (++nodes & 1023) === 0 && Date.now() > opts.deadline) { capped = true; return; }
+      if (done() || outOfTime()) return;
 
       // Prune: not enough remaining moves to visit every required cell.
       if (mustInclude && unvisitedRequired() > total - path.length) return;
 
       const last = path.at(-1);
-
       if (last[0] === tail[0] && last[1] === tail[1]) {
-        if (path.length !== total) return;
-        for (let i = 0; i < size; i++) {
-          if (rowCount[i] !== rowClues[i]) return;
-          if (colCount[i] !== colClues[i]) return;
-        }
-        if (mustInclude && unvisitedRequired() > 0) return;
-        solutions.push(path.map(([r, c]) => [r, c]));
+        if (complete()) solutions.push(path.map(([r, c]) => [r, c]));
         return;
       }
-
       if (path.length >= total) return;
 
       const grandprev = path.length >= 2 ? path.at(-2) : null;
       for (const [dr, dc] of Rules.ORTHO) {
         const nr = last[0] + dr, nc = last[1] + dc;
-        if (!Rules.inBounds(nr, nc, size)) continue;
-        if (filled[idx(nr, nc)]) continue;
-        if (mustExclude?.has(nr * size + nc)) continue;
-        if (rowCount[nr] >= rowClues[nr]) continue;
-        if (colCount[nc] >= colClues[nc]) continue;
-        if (nr === tail[0] && nc === tail[1] && path.length + 1 !== total) continue;
-        if (wouldTouch(nr, nc, last, grandprev)) continue;
-
+        if (!canStep(nr, nc, last, grandprev)) continue;
         push(nr, nc);
         backtrack();
         pop();
-        if (solutions.length >= stopAt || capped) return;
+        if (done()) return;
       }
     }
 

@@ -26,19 +26,26 @@
     return p;
   }
 
+  // One stretch of L cells holds 1..L once each. False on a contradiction.
+  function runStep(run, cand) {
+    const L = run.length, full = ((1 << (L + 1)) - 1) & ~1;
+    for (const k of run) cand[k] &= full;
+    for (const k of run) {
+      if (!one(cand[k])) continue;
+      for (const j of run) if (j !== k) cand[j] &= ~cand[k];
+    }
+    for (let v = 1; v <= L; v++) {
+      const where = run.filter((k) => cand[k] & (1 << v));
+      if (!where.length) return false;
+      if (where.length === 1) cand[where[0]] = 1 << v;
+    }
+    return true;
+  }
+
   function propagate(p, cand) {
     for (let guard = 0; guard < 200; guard++) {
       const before = cand.join(',');
-      for (const run of p.runs) {
-        const L = run.length, full = ((1 << (L + 1)) - 1) & ~1;
-        for (const k of run) cand[k] &= full;
-        for (const k of run) if (one(cand[k])) for (const j of run) if (j !== k) cand[j] &= ~cand[k];
-        for (let v = 1; v <= L; v++) {
-          const where = run.filter((k) => cand[k] & (1 << v));
-          if (!where.length) return false;
-          if (where.length === 1) cand[where[0]] = 1 << v;
-        }
-      }
+      if (!p.runs.every((run) => runStep(run, cand))) return false;
       if (cand.some((m, k) => !p.black[k] && !m)) return false;
       if (cand.join(',') === before) return true;
     }
@@ -66,6 +73,17 @@
     return ((1 << (Math.min(p.limit[k], 9) + 1)) - 1) & ~1;
   });
 
+  // Drop givens while propagation alone still solves the board.
+  function dropGivens(p, given) {
+    const solved = () => { const c = startCand(p, given); return propagate(p, c) && c.every((m, k) => p.black[k] || one(m)); };
+    for (const k of PuzzleShell.shuffle([...given.keys()])) {
+      if (!given[k]) continue;
+      const v = given[k];
+      given[k] = 0;
+      if (!solved()) given[k] = v;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -81,13 +99,7 @@
       if (!fill.solutions.length) continue;
       const sol = fill.solutions[0];
       const given = Int8Array.from(sol);
-      const solved = () => { const c = startCand(p, given); return propagate(p, c) && c.every((m, k) => black[k] || one(m)); };
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!given[k]) continue;
-        const v = given[k];
-        given[k] = 0;
-        if (!solved()) given[k] = v;
-      }
+      dropGivens(p, given);
       p.given = given;
       p.solution = sol;
       return p;

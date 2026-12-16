@@ -9,6 +9,24 @@
 (() => {
   const { UNKNOWN, YES, NO } = Binary;
 
+  // Border between cells a and b as an edge index, or -1 if there is none.
+  function borderAt(idx, a, b, ok) {
+    return ok ? idx.get(a + ',' + b) : -1;
+  }
+
+  // Point (i, j) with the inner borders that meet there; null at a corner.
+  function pointAt(idx, n, i, j) {
+    const fi = i === 0 || i === n, fj = j === 0 || j === n;
+    if (fi && fj) return null;
+    const innerI = i > 0 && i < n, innerJ = j > 0 && j < n;
+    const up = borderAt(idx, (i - 1) * n + j - 1, (i - 1) * n + j, i > 0 && innerJ);
+    const down = borderAt(idx, i * n + j - 1, i * n + j, i < n && innerJ);
+    const left = borderAt(idx, (i - 1) * n + j - 1, i * n + j - 1, j > 0 && innerI);
+    const right = borderAt(idx, (i - 1) * n + j, i * n + j, j < n && innerI);
+    const dirs = [up, down, left, right];
+    return { k: i * (n + 1) + j, es: dirs.filter((e) => e >= 0), frame: fi || fj ? 2 : 0, dirs };
+  }
+
   function prepare(p) {
     const { n } = p;
     p.edges = []; // [cellA, cellB, across?]
@@ -20,18 +38,8 @@
     // Points (i, j), 0..n, without frame corners: inner borders meeting there.
     p.points = [];
     for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
-      const fi = i === 0 || i === n, fj = j === 0 || j === n;
-      if (fi && fj) continue;
-      const es = [];
-      if (i > 0 && j > 0 && j < n) es.push(idx.get(`${(i - 1) * n + j - 1},${(i - 1) * n + j}`));
-      if (i < n && j > 0 && j < n) es.push(idx.get(`${i * n + j - 1},${i * n + j}`));
-      if (j > 0 && i > 0 && i < n) es.push(idx.get(`${(i - 1) * n + j - 1},${i * n + j - 1}`));
-      if (j < n && i > 0 && i < n) es.push(idx.get(`${(i - 1) * n + j},${i * n + j}`));
-      const up = i > 0 && j > 0 && j < n ? idx.get(`${(i - 1) * n + j - 1},${(i - 1) * n + j}`) : -1;
-      const down = i < n && j > 0 && j < n ? idx.get(`${i * n + j - 1},${i * n + j}`) : -1;
-      const left = j > 0 && i > 0 && i < n ? idx.get(`${(i - 1) * n + j - 1},${i * n + j - 1}`) : -1;
-      const right = j < n && i > 0 && i < n ? idx.get(`${(i - 1) * n + j},${i * n + j}`) : -1;
-      p.points.push({ k: i * (n + 1) + j, es, frame: fi || fj ? 2 : 0, dirs: [up, down, left, right] });
+      const pt = pointAt(idx, n, i, j);
+      if (pt) p.points.push(pt);
     }
     return p;
   }
@@ -49,23 +57,27 @@
     }
     const at = Array.from({ length: n * n }, () => []);
     edges.forEach(([a, b], i) => { at[a].push([i, b]); at[b].push([i, a]); });
+    // A dot holds no line or exactly one line (two pieces).
+    const dotsOk = (s) => points.every(({ k, es, frame }) =>
+      frame || !dot[k] || es.some((e) => s[e] === UNKNOWN) || es.filter((e) => s[e] === YES).length !== 1);
+    // Region from cell k as group g: false if it mixes animals, or is
+    // closed (or done) and empty.
+    function regionOk(s, done, id, k, g) {
+      const cells = [k];
+      id[k] = g;
+      for (const cur of cells) for (const [e, o] of at[cur]) if (id[o] < 0 && s[e] === NO) { id[o] = g; cells.push(o); }
+      const kinds = new Set(cells.map((x) => num[x]).filter(Boolean));
+      if (kinds.size > 1) return false;
+      const closed = done || cells.every((x) => at[x].every(([e, o]) => id[o] === g || s[e] === YES));
+      return !closed || kinds.size > 0;
+    }
     function check(s, done) {
-      // A dot holds no line or exactly one line (two pieces).
-      for (const { k, es, frame } of points) {
-        if (frame || !dot[k]) continue;
-        if (es.every((e) => s[e] !== UNKNOWN) && es.filter((e) => s[e] === YES).length === 1) return false;
-      }
+      if (!dotsOk(s)) return false;
       const id = new Int32Array(n * n).fill(-1);
       let g = 0;
       for (let k = 0; k < n * n; k++) {
         if (id[k] >= 0) continue;
-        const cells = [k];
-        id[k] = g;
-        for (const cur of cells) for (const [e, o] of at[cur]) if (id[o] < 0 && s[e] === NO) { id[o] = g; cells.push(o); }
-        const kinds = new Set(cells.map((x) => num[x]).filter(Boolean));
-        if (kinds.size > 1) return false;
-        const closed = done || cells.every((x) => at[x].every(([e, o]) => id[o] === g || s[e] === YES));
-        if (closed && !kinds.size) return false;
+        if (!regionOk(s, done, id, k, g)) return false;
         g++;
       }
       return true;
@@ -73,80 +85,117 @@
     return { N: edges.length, cons, check };
   }
 
+  // Edge index per "i,j,d" (d: 0 up 1 down 2 left 3 right from point (i, j)).
+  function segments(p) {
+    const segAt = new Map();
+    for (const pt of p.points) {
+      const i = Math.floor(pt.k / (p.n + 1)), j = pt.k % (p.n + 1);
+      pt.dirs.forEach((e, d) => { if (e >= 0) segAt.set(`${i},${j},${d}`, e); });
+    }
+    return segAt;
+  }
+
+  // One line from a random frame point inward, straight, turning only at
+  // dots. Returns its edges and dots, or null if it hits a used part.
+  // At a dot a line may turn left or right.
+  function turnAtDot(d) {
+    if (Math.random() >= 0.6) return d;
+    return (d < 2 ? 2 : 0) + (Math.random() < 0.5 ? 0 : 1);
+  }
+
+  function walkLine(p, segAt, wall, usedDot) {
+    const { n } = p;
+    const side = Math.floor(Math.random() * 4), x = 1 + Math.floor(Math.random() * (n - 1));
+    let [i, j, d] = [[0, x, 1], [n, x, 0], [x, 0, 3], [x, n, 2]][side];
+    const segs = [];
+    const dotsHere = [];
+    for (let guard = 0; guard < 4 * n; guard++) {
+      const e = segAt.get(`${i},${j},${d}`);
+      if (e === undefined) break;
+      if (wall[e] || segs.includes(e)) return null;
+      segs.push(e);
+      [i, j] = [i + [-1, 1, 0, 0][d], j + [0, 0, -1, 1][d]];
+      if (i === 0 || j === 0 || i === n || j === n) break;
+      const k = i * (n + 1) + j;
+      if (!p.dot[k]) continue;
+      if (usedDot.has(k) || dotsHere.includes(k)) return null;
+      dotsHere.push(k);
+      d = turnAtDot(d);
+    }
+    return segs.length ? { segs, dotsHere } : null;
+  }
+
+  function drawLines(p) {
+    const N = p.n * p.n;
+    const wall = new Uint8Array(p.edges.length);
+    const segAt = segments(p);
+    const usedDot = new Set();
+    const lines = 2 + Math.floor(Math.random() * p.n);
+    for (let t = 0; t < lines * 4 && wall.reduce((a, b) => a + b, 0) < N; t++) {
+      const line = walkLine(p, segAt, wall, usedDot);
+      if (!line) continue;
+      line.segs.forEach((e) => { wall[e] = 1; });
+      line.dotsHere.forEach((k) => usedDot.add(k));
+    }
+    return wall;
+  }
+
+  // Regions of cells split by the walls: region id per cell and cell lists.
+  function regionsOf(N, at, wall) {
+    const reg = new Int32Array(N).fill(-1);
+    const regs = [];
+    for (let k = 0; k < N; k++) {
+      if (reg[k] >= 0) continue;
+      const cells = [k];
+      reg[k] = regs.length;
+      for (const cur of cells) for (const [e, o] of at[cur]) if (reg[o] < 0 && !wall[e]) { reg[o] = regs.length; cells.push(o); }
+      regs.push(cells);
+    }
+    return { reg, regs };
+  }
+
+  // Add animals until the rules alone solve the board. A new animal goes
+  // next to a border the rules can not decide yet. True if it is unique.
+  function addAnimals(p, at, kind, reg, deadline) {
+    const N = p.n * p.n;
+    for (let add = 0; add < N && Date.now() < deadline; add++) {
+      const m = model(p);
+      const t = Binary.logicSolve(m);
+      if (!t) return false;
+      if (!t.includes(UNKNOWN)) return m.check(t, true) !== false;
+      if (Binary.isUnique(m, Binary.lastResort(deadline))) return true;
+      const free = [...new Array(N).keys()].filter((k) => !p.num[k]);
+      const near = free.filter((k) => at[k].some(([e]) => t[e] === UNKNOWN));
+      const pick = near.length ? near : free;
+      if (!pick.length) return false;
+      const k = pick[Math.floor(Math.random() * pick.length)];
+      p.num[k] = kind[reg[k]];
+    }
+    return false;
+  }
+
+  function randomDots(n) {
+    const dot = new Uint8Array((n + 1) * (n + 1));
+    for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) if (Math.random() < 0.18) dot[i * (n + 1) + j] = 1;
+    return dot;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const N = n * n;
-      const p = prepare({ n, num: new Uint8Array(N), dot: new Uint8Array((n + 1) * (n + 1)) });
-      for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) if (Math.random() < 0.18) p.dot[i * (n + 1) + j] = 1;
-      // Lines: from a frame point inward, straight, turning only at dots.
-      const wall = new Uint8Array(p.edges.length);
-      const segAt = new Map(); // "i,j,d" -> edge index (d: 0 up 1 down 2 left 3 right from point (i, j))
-      for (const pt of p.points) {
-        const i = Math.floor(pt.k / (n + 1)), j = pt.k % (n + 1);
-        pt.dirs.forEach((e, d) => { if (e >= 0) segAt.set(`${i},${j},${d}`, e); });
-      }
-      const usedDot = new Set();
-      const lines = 2 + Math.floor(Math.random() * n);
-      for (let t = 0; t < lines * 4 && wall.reduce((a, b) => a + b, 0) < N; t++) {
-        // Start on a frame point, heading in.
-        const side = Math.floor(Math.random() * 4), x = 1 + Math.floor(Math.random() * (n - 1));
-        let [i, j, d] = [[0, x, 1], [n, x, 0], [x, 0, 3], [x, n, 2]][side];
-        const segs = [];
-        const dotsHere = [];
-        let ok = true;
-        for (let guard = 0; guard < 4 * n; guard++) {
-          const e = segAt.get(`${i},${j},${d}`);
-          if (e === undefined) break;
-          if (wall[e] || segs.includes(e)) { ok = false; break; }
-          segs.push(e);
-          [i, j] = [i + [-1, 1, 0, 0][d], j + [0, 0, -1, 1][d]];
-          if (i === 0 || j === 0 || i === n || j === n) break;
-          const k = i * (n + 1) + j;
-          if (p.dot[k]) {
-            if (usedDot.has(k) || dotsHere.includes(k)) { ok = false; break; }
-            dotsHere.push(k);
-            if (Math.random() < 0.6) d = (d < 2 ? 2 : 0) + (Math.random() < 0.5 ? 0 : 1);
-          }
-        }
-        if (!ok || !segs.length) continue;
-        segs.forEach((e) => { wall[e] = 1; });
-        dotsHere.forEach((k) => usedDot.add(k));
-      }
+      const p = prepare({ n, num: new Uint8Array(N), dot: randomDots(n) });
+      const wall = drawLines(p);
       const sol = Uint8Array.from(wall, (v) => (v ? YES : NO));
       // Regions and animals.
       const at = Array.from({ length: N }, () => []);
       p.edges.forEach(([a, b], e) => { at[a].push([e, b]); at[b].push([e, a]); });
-      const reg = new Int32Array(N).fill(-1);
-      const regs = [];
-      for (let k = 0; k < N; k++) {
-        if (reg[k] >= 0) continue;
-        const cells = [k];
-        reg[k] = regs.length;
-        for (const cur of cells) for (const [e, o] of at[cur]) if (reg[o] < 0 && !wall[e]) { reg[o] = regs.length; cells.push(o); }
-        regs.push(cells);
-      }
+      const { reg, regs } = regionsOf(N, at, wall);
       if (regs.length < 3) continue;
       const kind = regs.map(() => 1 + Math.floor(Math.random() * 2));
       regs.forEach((cells, g) => { p.num[cells[Math.floor(Math.random() * cells.length)]] = kind[g]; });
       if (model(p).check(sol, true) === false) continue;
-      // Add animals until the rules alone solve the board. A new animal
-      // goes next to a border the rules can not decide yet.
-      let unique = false;
-      for (let add = 0; add < N && Date.now() < deadline; add++) {
-        const m = model(p);
-        const t = Binary.logicSolve(m);
-        if (!t) break;
-        if (!t.includes(UNKNOWN)) { unique = m.check(t, true) !== false; break; }
-        if (Binary.isUnique(m, Binary.lastResort(deadline))) { unique = true; break; }
-        const free = [...new Array(N).keys()].filter((k) => !p.num[k]);
-        const near = free.filter((k) => at[k].some(([e]) => t[e] === UNKNOWN));
-        const pick = near.length ? near : free;
-        if (!pick.length) break;
-        const k = pick[Math.floor(Math.random() * pick.length)];
-        p.num[k] = kind[reg[k]];
-      }
-      if (!unique) continue;
+      if (!addAnimals(p, at, kind, reg, deadline)) continue;
       p.solution = sol;
       return p;
     }

@@ -8,6 +8,29 @@
   const STEP = [null, [0, 1], [1, 0], [1, 1], [1, -1]];
   const LETTER = ['', 'H', 'V', 'D', 'D'];
 
+  // The segment of len cells from k in direction d, or null if it
+  // leaves the board or hits a covered cell.
+  function segmentAt(n, dir, k, d, len) {
+    const r = Math.floor(k / n), c = k % n;
+    const cells = [];
+    for (let i = 0; i < len; i++) {
+      const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
+      if (a < 0 || b < 0 || a >= n || b >= n || dir[a * n + b]) return null;
+      cells.push(a * n + b);
+    }
+    return cells;
+  }
+
+  // All free segments from k, as [direction, cells].
+  function freeSegments(n, dir, k) {
+    const out = [];
+    for (let d = 1; d <= 4; d++) for (const len of [3, 4]) {
+      const cells = segmentAt(n, dir, k, d, len);
+      if (cells) out.push([d, cells]);
+    }
+    return out;
+  }
+
   // All covers (direction per cell), up to stopAt, with distinct direction maps.
   function solve(p, stopAt = 2, maxNodes = 200000) {
     const { n, clue } = p;
@@ -24,15 +47,7 @@
         if (!seen.has(key)) { seen.add(key); out.push(Int8Array.from(dir)); }
         return;
       }
-      const r = Math.floor(k / n), c = k % n;
-      for (let d = 1; d <= 4; d++) for (const len of [3, 4]) {
-        const cells = [];
-        for (let i = 0; i < len; i++) {
-          const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
-          if (a < 0 || b < 0 || a >= n || b >= n || dir[a * n + b]) { cells.length = 0; break; }
-          cells.push(a * n + b);
-        }
-        if (cells.length !== len) continue;
+      for (const [d, cells] of freeSegments(n, dir, k)) {
         const want = (x) => !clue[x] || clue[x] === d || (clue[x] === 3 && d === 4);
         if (!cells.every(want)) continue;
         cells.forEach((x) => { dir[x] = d; });
@@ -49,22 +64,10 @@
       const N = n * n;
       // Random cover.
       const dir = new Int8Array(N);
-      let ok = true;
       const rec = (k) => {
         while (k < N && dir[k]) k++;
         if (k === N) return true;
-        const r = Math.floor(k / n), c = k % n;
-        const opts = [];
-        for (let d = 1; d <= 4; d++) for (const len of [3, 4]) {
-          const cells = [];
-          for (let i = 0; i < len; i++) {
-            const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
-            if (a < 0 || b < 0 || a >= n || b >= n || dir[a * n + b]) { cells.length = 0; break; }
-            cells.push(a * n + b);
-          }
-          if (cells.length === len) opts.push([d, cells]);
-        }
-        for (const [d, cells] of PuzzleShell.shuffle(opts)) {
+        for (const [d, cells] of PuzzleShell.shuffle(freeSegments(n, dir, k))) {
           cells.forEach((x) => { dir[x] = d; });
           if (rec(k + 1)) return true;
           cells.forEach((x) => { dir[x] = 0; });
@@ -72,8 +75,7 @@
         }
         return false;
       };
-      if (!rec(0)) { ok = false; }
-      if (!ok) continue;
+      if (!rec(0)) continue;
       const clue = Int8Array.from(dir, (d) => (d === 4 ? 3 : d));
       const p = { n, clue };
       const unique = () => { const r = solve(p, 2); return r.solutions.length === 1 && !r.capped; };

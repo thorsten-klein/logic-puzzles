@@ -8,16 +8,12 @@
 const Rules = (() => {
   function pairs(n, h, v) {
     const out = [];
-    for (let r = 0; r < n; r++) for (let c = 0; c < n - 1; c++) {
-      const a = r * n + c, s = h[r * (n - 1) + c];
-      if (s === '<') out.push([a, a + 1]);
-      if (s === '>') out.push([a + 1, a]);
-    }
-    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n; c++) {
-      const a = r * n + c, s = v[r * n + c];
-      if (s === '^') out.push([a, a + n]);
-      if (s === 'v') out.push([a + n, a]);
-    }
+    const add = (s, a, b, less, more) => {
+      if (s === less) out.push([a, b]);
+      if (s === more) out.push([b, a]);
+    };
+    for (let r = 0; r < n; r++) for (let c = 0; c < n - 1; c++) add(h[r * (n - 1) + c], r * n + c, r * n + c + 1, '<', '>');
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n; c++) add(v[r * n + c], r * n + c, (r + 1) * n + c, '^', 'v');
     return out;
   }
 

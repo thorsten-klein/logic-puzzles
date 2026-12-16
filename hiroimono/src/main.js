@@ -47,33 +47,42 @@
 
   // A random trip: walk from a random cell, dropping stones where it turns
   // and here and there on straight runs.
+  // Empty cells from k in direction d, up to the edge or a stone.
+  function freeRun(n, stone, k, d) {
+    const r0 = Math.floor(k / n), c0 = k % n;
+    const free = [];
+    for (let s = 1; s < n; s++) {
+      const r = r0 + STEP[d][0] * s, c = c0 + STEP[d][1] * s;
+      if (r < 0 || c < 0 || r >= n || c >= n || stone[r * n + c]) break;
+      free.push(r * n + c);
+    }
+    return free;
+  }
+
+  // One try: stones in the order the trip picks them up, or null.
+  function tryTrip(n, count) {
+    const stone = new Uint8Array(n * n);
+    let k = Math.floor(Math.random() * n * n), dir = -1;
+    stone[k] = 1;
+    const order = [k];
+    for (let fails = 0; order.length < count && fails < 50;) {
+      const dirs = [0, 1, 2, 3].filter((d) => dir < 0 || d !== (dir + 2) % 4);
+      const d = dirs[Math.floor(Math.random() * dirs.length)];
+      // Move 1..n-1 cells in d over empty cells, place a stone there.
+      const free = freeRun(n, stone, k, d);
+      if (!free.length) { fails++; continue; }
+      const j = free[Math.floor(Math.random() * free.length)];
+      stone[j] = 1;
+      order.push(j);
+      k = j; dir = d;
+    }
+    return order.length === count ? { stone, order } : null;
+  }
+
   function randomTrip(n, count) {
-    const N = n * n;
     for (let t = 0; t < 200; t++) {
-      const stone = new Uint8Array(N);
-      let k = Math.floor(Math.random() * N), dir = -1;
-      stone[k] = 1;
-      const order = [k];
-      let fails = 0;
-      while (order.length < count && fails < 50) {
-        const dirs = [0, 1, 2, 3].filter((d) => dir < 0 || d !== (dir + 2) % 4);
-        const d = dirs[Math.floor(Math.random() * dirs.length)];
-        // Move 1..n-1 cells in d over empty cells, place a stone there.
-        const r0 = Math.floor(k / n), c0 = k % n;
-        const free = [];
-        for (let s = 1; s < n; s++) {
-          const r = r0 + STEP[d][0] * s, c = c0 + STEP[d][1] * s;
-          if (r < 0 || c < 0 || r >= n || c >= n) break;
-          if (stone[r * n + c]) break;
-          free.push(r * n + c);
-        }
-        if (!free.length) { fails++; continue; }
-        const j = free[Math.floor(Math.random() * free.length)];
-        stone[j] = 1;
-        order.push(j);
-        k = j; dir = d;
-      }
-      if (order.length === count) return { stone, order };
+      const trip = tryTrip(n, count);
+      if (trip) return trip;
     }
     return null;
   }

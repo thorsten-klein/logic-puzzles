@@ -14,6 +14,13 @@
 
   // Ship runs: straight runs of YES cells. A run is closed when no
   // ship cell can be added (water or border at every free end).
+  // A run is closed when water (or the edge) surrounds it.
+  function runClosed(water, r, c, len, horiz, vert) {
+    if (horiz) return water(r, c - 1) && water(r, c + len);
+    if (vert) return water(r - 1, c) && water(r + len, c);
+    return water(r, c - 1) && water(r, c + 1) && water(r - 1, c) && water(r + 1, c);
+  }
+
   function runs(R, C, s) {
     const out = [];
     const seen = new Uint8Array(R * C);
@@ -23,16 +30,13 @@
       const r = Math.floor(k / C), c = k % C;
       const horiz = c + 1 < C && s[k + 1] === YES;
       const vert = r + 1 < R && s[k + C] === YES;
+      const d = horiz ? 1 : C, room = horiz ? C - c : R - r;
       let len = 0;
-      while (horiz ? (c + len < C && s[k + len] === YES) : (r + len < R && s[k + len * C] === YES)) {
-        seen[horiz ? k + len : k + len * C] = 1;
+      while (len < room && s[k + len * d] === YES) {
+        seen[k + len * d] = 1;
         len++;
       }
-      let closed;
-      if (horiz) closed = water(r, c - 1) && water(r, c + len);
-      else if (vert) closed = water(r - 1, c) && water(r + len, c);
-      else closed = water(r, c - 1) && water(r, c + 1) && water(r - 1, c) && water(r + 1, c);
-      out.push({ len, closed });
+      out.push({ len, closed: runClosed(water, r, c, len, horiz, vert) });
     }
     return out;
   }
@@ -100,20 +104,20 @@
     return ship;
   }
 
+  // Numbers on about half the water cells: ship cells around each.
+  function placeClues(p, ship) {
+    for (let k = 0; k < ship.length; k++) if (!ship[k] && Math.random() < 0.5) p.clues[k] = 0;
+    for (const con of model(p).cons) if (con.at !== undefined && con.cells.length > 1) p.clues[con.at] = con.cells.filter((j) => ship[j]).length;
+  }
+
   function generate(n) {
     const fleet = fleetFor(n);
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const ship = placeFleet(n, fleet);
       if (!ship) continue;
-      const R = n, C = n;
-      const p = { R, C, fleet, clues: new Int8Array(n * n).fill(-1) };
-      for (let k = 0; k < n * n; k++) {
-        if (ship[k] || Math.random() >= 0.5) continue;
-        p.clues[k] = 0;
-      }
-      const tmp = model(p);
-      for (const con of tmp.cons) if (con.at !== undefined && con.cells.length > 1) p.clues[con.at] = con.cells.filter((j) => ship[j]).length;
+      const p = { R: n, C: n, fleet, clues: new Int8Array(n * n).fill(-1) };
+      placeClues(p, ship);
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN)) continue;
       Binary.thinClues(p.clues, -1, () => model(p));

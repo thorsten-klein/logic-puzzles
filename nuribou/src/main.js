@@ -35,16 +35,19 @@
       }
       return { id, list };
     };
-    function check(s, done) {
-      // Stripes: straight, and closed stripes touching at corners differ.
-      const black = comps(s, (k) => s[k] === YES);
+    // Length of each stripe once it is closed, 0 while open; null if a
+    // stripe is not straight.
+    function stripeLengths(s, done, black) {
       const len = black.list.map((cells) => {
         const rows = new Set(cells.map((k) => Math.floor(k / C))), cols = new Set(cells.map((k) => k % C));
         if (rows.size > 1 && cols.size > 1) return -2;
         const closed = done || cells.every((k) => settled(k, s));
         return closed ? cells.length : 0;
       });
-      if (len.includes(-2)) return false;
+      return len.includes(-2) ? null : len;
+    }
+    // Closed stripes that touch at a corner differ in length.
+    function cornersOk(s, black, len) {
       for (let k = 0; k < N; k++) {
         if (s[k] !== YES) continue;
         const r = Math.floor(k / C), c = k % C;
@@ -54,27 +57,44 @@
           if (x !== y && len[x] && len[x] === len[y]) return false;
         }
       }
+      return true;
+    }
+    // A white area: one number at most, and room for its size.
+    function whiteOk(s, done, cells, reach) {
+      const nums = cells.filter((k) => clues[k] > 0);
+      if (nums.length > 1) return false;
+      const closed = done || cells.every((k) => settled(k, s));
+      if (closed && (nums.length !== 1 || cells.length !== clues[nums[0]])) return false;
+      if (nums.length !== 1) return true;
+      const v = clues[nums[0]];
+      return cells.length <= v && reach.list[reach.id[cells[0]]].length >= v;
+    }
+    function check(s, done) {
+      // Stripes: straight, and closed stripes touching at corners differ.
+      const black = comps(s, (k) => s[k] === YES);
+      const len = stripeLengths(s, done, black);
+      if (!len || !cornersOk(s, black, len)) return false;
       // White areas: one number each, of the right size.
       const white = comps(s, (k) => s[k] === NO);
       const reach = comps(s, (k) => s[k] !== YES);
-      for (const cells of white.list) {
-        const nums = cells.filter((k) => clues[k] > 0);
-        if (nums.length > 1) return false;
-        const closed = done || cells.every((k) => settled(k, s));
-        if (closed && (nums.length !== 1 || cells.length !== clues[nums[0]])) return false;
-        if (nums.length === 1) {
-          const v = clues[nums[0]];
-          if (cells.length > v) return false;
-          if (reach.list[reach.id[cells[0]]].length < v) return false;
-        }
-      }
-      return true;
+      return white.list.every((cells) => whiteOk(s, done, cells, reach));
     }
     return { N, cons, check };
   }
 
   // Answer: straight stripes (1–4 long) that never touch by a side and
   // differ in length where they touch at corners.
+  // A new stripe fits when no stripe touches it by a side and no stripe
+  // of the same length touches it at a corner.
+  function stripeFits(cells, L, at, lens, n) {
+    const me = new Set(cells.map(([r, c]) => r * n + c));
+    for (const [r, c] of cells) {
+      for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) if (!me.has(a * n + b) && at(a, b) >= 0) return false;
+      for (const [a, b] of [[r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]]) if (at(a, b) >= 0 && lens[at(a, b)] === L) return false;
+    }
+    return true;
+  }
+
   function makeAnswer(n) {
     const N = n * n;
     const id = new Int32Array(N).fill(-1);
@@ -84,43 +104,38 @@
       const L = 1 + Math.floor(Math.random() * 4), horiz = Math.random() < 0.5;
       const r0 = Math.floor(Math.random() * (horiz ? n : n - L + 1)), c0 = Math.floor(Math.random() * (horiz ? n - L + 1 : n));
       const cells = Array.from({ length: L }, (_, i) => (horiz ? [r0, c0 + i] : [r0 + i, c0]));
-      if (cells.some(([r, c]) => at(r, c) >= 0)) continue;
-      const me = new Set(cells.map(([r, c]) => r * n + c));
-      let ok = true;
-      for (const [r, c] of cells) {
-        for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) if (!me.has(a * n + b) && at(a, b) >= 0) ok = false;
-        for (const [a, b] of [[r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]]) if (at(a, b) >= 0 && lens[at(a, b)] === L) ok = false;
-      }
-      if (!ok) continue;
+      if (cells.some(([r, c]) => at(r, c) >= 0) || !stripeFits(cells, L, at, lens, n)) continue;
       cells.forEach(([r, c]) => { id[r * n + c] = lens.length; });
       lens.push(L);
     }
     return Uint8Array.from(id, (x) => (x >= 0 ? YES : NO));
   }
 
+  // One number per white area: its size, in a random cell. Null if an
+  // area is too big.
+  function areaClues(n, sol) {
+    const N = n * n;
+    const clues = new Int8Array(N);
+    const seen = new Uint8Array(N);
+    for (let k = 0; k < N; k++) {
+      if (sol[k] !== NO || seen[k]) continue;
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) {
+        for (const j of PuzzleShell.sides(n, n, cur)) if (!seen[j] && sol[j] === NO) { seen[j] = 1; cells.push(j); }
+      }
+      if (cells.length > 35) return null;
+      clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
+    }
+    return clues;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      const N = n * n;
       const sol = makeAnswer(n);
-      // One number per white area: its size, in a random cell.
-      const clues = new Int8Array(N);
-      const seen = new Uint8Array(N);
-      for (let k = 0; k < N; k++) {
-        if (sol[k] !== NO || seen[k]) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) {
-          const x = cur, r = Math.floor(x / n), c = x % n;
-          for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
-            const j = a * n + b;
-            if (a >= 0 && b >= 0 && a < n && b < n && !seen[j] && sol[j] === NO) { seen[j] = 1; cells.push(j); }
-          }
-        }
-        if (cells.length > 35) { clues[0] = -1; break; }
-        clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
-      }
-      if (clues[0] < 0) continue;
+      const clues = areaClues(n, sol);
+      if (!clues) continue;
       const p = { R: n, C: n, clues };
       if (!Binary.isUnique(model(p))) continue;
       p.solution = sol;

@@ -13,6 +13,45 @@ const UI = (() => {
     return e;
   }
 
+  // What an edge shows: its value v and extra classes. On the result
+  // view it shows the answer, marked ok, bad, or miss (crossed out, or
+  // not drawn yet).
+  function edgeLook(mine, want, result, hinted) {
+    let v = mine, cls = '';
+    if (result) {
+      if (mine === LINE) cls = want ? ' ok' : ' bad';
+      else if (want) cls = mine === CROSS ? ' bad' : ' miss';
+      v = want ? LINE : EMPTY;
+    }
+    if (hinted) cls += ' hint';
+    return { v, cls };
+  }
+
+  function drawEdge(g, pos, v, cls, hinted, s) {
+    if (v === LINE) el('line', { ...pos, class: 'sl-line' + cls }, g);
+    else if (v === CROSS) {
+      const cx = (pos.x1 + pos.x2) / 2, cy = (pos.y1 + pos.y2) / 2, d = s * 0.1;
+      el('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, class: 'sl-cross' + cls }, g);
+    } else if (hinted || cls.includes('bad')) {
+      el('line', { ...pos, class: 'sl-ghost' + cls }, g);
+    }
+  }
+
+  // A wide hit line: click cycles forward, right click backward.
+  function addEdgeInput(g, pos, s, cycle) {
+    const hit = el('line', { ...pos, class: 'sl-hit', 'stroke-width': s * 0.4 }, g);
+    hit.addEventListener('click', () => cycle(false));
+    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
+  }
+
+  // Every edge as [index, x1, y1, x2, y2] in grid points.
+  function edgeList(R, C) {
+    const out = [];
+    for (let r = 0; r <= R; r++) for (let c = 0; c < C; c++) out.push([H(R, C, r, c), c, r, c + 1, r]);
+    for (let r = 0; r < R; r++) for (let c = 0; c <= C; c++) out.push([V(R, C, r, c), c, r, c, r + 1]);
+    return out;
+  }
+
   function render(p, edges, opts = {}) {
     const { R, C, clues, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -24,46 +63,24 @@ const UI = (() => {
     });
     el('rect', { x: 0, y: 0, width: C * s + 2 * m, height: R * s + 2 * m, rx: 6, class: 'sl-bg' }, svg);
 
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-      const cl = clues[r * C + c];
-      if (cl < 0) continue;
+    clues.forEach((cl, k) => {
+      if (cl < 0) return;
+      const r = Math.floor(k / C), c = k % C;
       const t = el('text', { x: m + c * s + s / 2, y: m + r * s + s / 2, class: 'sl-clue', 'font-size': s * 0.5 }, svg);
       t.textContent = cl;
-    }
+    });
 
     const hintSet = new Set(hint ? hint.edges : []);
-    const edgeList = [];
-    for (let r = 0; r <= R; r++) for (let c = 0; c < C; c++) edgeList.push([H(R, C, r, c), c, r, c + 1, r]);
-    for (let r = 0; r < R; r++) for (let c = 0; c <= C; c++) edgeList.push([V(R, C, r, c), c, r, c, r + 1]);
-
-    for (const [e, x1, y1, x2, y2] of edgeList) {
+    for (const [e, x1, y1, x2, y2] of edgeList(R, C)) {
       const g = el('g', { class: 'sl-edge' }, svg);
-      const X1 = m + x1 * s, Y1 = m + y1 * s, X2 = m + x2 * s, Y2 = m + y2 * s;
-      let v = edges[e];
-      let cls = '';
-      if (result) {
-        if (edges[e] === LINE) cls = solution[e] ? ' ok' : ' bad';
-        else if (solution[e]) cls = edges[e] === CROSS ? ' bad' : ' miss'; // crossed out, or not drawn yet
-        v = solution[e] ? LINE : EMPTY;
-      }
-      if (hintSet.has(e)) cls += ' hint';
-      if (v === LINE) el('line', { x1: X1, y1: Y1, x2: X2, y2: Y2, class: 'sl-line' + cls }, g);
-      else if (v === CROSS) {
-        const cx = (X1 + X2) / 2, cy = (Y1 + Y2) / 2, d = s * 0.1;
-        el('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, class: 'sl-cross' + cls }, g);
-      } else if (hintSet.has(e) || cls.includes('bad')) {
-        el('line', { x1: X1, y1: Y1, x2: X2, y2: Y2, class: 'sl-ghost' + cls }, g);
-      }
-      if (!readonly) {
-        const hit = el('line', { x1: X1, y1: Y1, x2: X2, y2: Y2, class: 'sl-hit', 'stroke-width': s * 0.4 }, g);
-        const cycle = (back) => {
-          const order = back ? [EMPTY, CROSS, LINE] : [EMPTY, LINE, CROSS];
-          edges[e] = order[(order.indexOf(edges[e]) + 1) % 3];
-          onChange();
-        };
-        hit.addEventListener('click', () => cycle(false));
-        hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
-      }
+      const pos = { x1: m + x1 * s, y1: m + y1 * s, x2: m + x2 * s, y2: m + y2 * s };
+      const { v, cls } = edgeLook(edges[e], solution[e], result, hintSet.has(e));
+      drawEdge(g, pos, v, cls, hintSet.has(e), s);
+      if (!readonly) addEdgeInput(g, pos, s, (back) => {
+        const order = back ? [EMPTY, CROSS, LINE] : [EMPTY, LINE, CROSS];
+        edges[e] = order[(order.indexOf(edges[e]) + 1) % 3];
+        onChange();
+      });
     }
 
     for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {

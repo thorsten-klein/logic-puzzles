@@ -38,34 +38,47 @@ const Rules = (() => {
   }
 
   // True if the line edges form exactly one closed loop and match clues.
-  function isSolved(p, lines) {
+  // Every clue sees its number of lines.
+  function cluesMet(p, lines) {
     const { R, C, clues } = p;
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       const cl = clues[r * C + c];
-      if (cl < 0) continue;
-      if (cellEdges(R, C, r, c).filter((e) => lines[e] === LINE).length !== cl) return false;
+      if (cl >= 0 && cellEdges(R, C, r, c).filter((e) => lines[e] === LINE).length !== cl) return false;
     }
-    // Every dot has degree 0 or 2, and all line edges are connected.
-    const W = C + 1;
+    return true;
+  }
+
+  // Line edges per dot; null if a dot has neither 0 nor 2 lines.
+  function linesAtDots(R, C, lines) {
     const lineAt = new Map();
     for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {
       const es = vertexEdges(R, C, r, c).filter((e) => lines[e] === LINE);
-      if (es.length !== 0 && es.length !== 2) return false;
-      if (es.length) lineAt.set(r * W + c, es);
+      if (es.length !== 0 && es.length !== 2) return null;
+      if (es.length) lineAt.set(r * (C + 1) + c, es);
     }
-    if (lineAt.size === 0) return false;
-    const ends = (e) => {
-      if (e < (R + 1) * C) { const r = Math.floor(e / C), c = e % C; return [r * W + c, r * W + c + 1]; }
-      const k = e - (R + 1) * C, r = Math.floor(k / W), c = k % W;
-      return [r * W + c, (r + 1) * W + c];
-    };
+    return lineAt;
+  }
+
+  // The two dots of edge e.
+  function edgeEnds(R, C, e) {
+    const W = C + 1;
+    if (e < (R + 1) * C) { const r = Math.floor(e / C), c = e % C; return [r * W + c, r * W + c + 1]; }
+    const k = e - (R + 1) * C, r = Math.floor(k / W), c = k % W;
+    return [r * W + c, (r + 1) * W + c];
+  }
+
+  function isSolved(p, lines) {
+    const { R, C } = p;
+    if (!cluesMet(p, lines)) return false;
+    // Every dot has degree 0 or 2, and all line edges are connected.
+    const lineAt = linesAtDots(R, C, lines);
+    if (!lineAt?.size) return false;
     const start = lineAt.keys().next().value;
     const seen = new Set([start]);
     const stack = [start];
     while (stack.length) {
-      const v = stack.pop();
-      for (const e of lineAt.get(v)) {
-        for (const w of ends(e)) if (!seen.has(w)) { seen.add(w); stack.push(w); }
+      for (const e of lineAt.get(stack.pop())) {
+        for (const w of edgeEnds(R, C, e)) if (!seen.has(w)) { seen.add(w); stack.push(w); }
       }
     }
     return seen.size === lineAt.size;

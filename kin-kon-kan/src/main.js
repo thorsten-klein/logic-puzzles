@@ -79,6 +79,34 @@
     return { solutions: out, capped: nodes > maxNodes };
   }
 
+  // All beams with at least one bounce, each pair once: [in, out, bounces].
+  function beams(n, mir) {
+    const pairs = [];
+    for (let i = 0; i < 4 * n; i++) {
+      const t = trace(n, mir, () => true, i);
+      if (t && t.exit >= i && t.bounces) pairs.push([i, t.exit, t.bounces]);
+    }
+    return pairs;
+  }
+
+  // Every room has a mirror that one of the beams hits.
+  function allHit(n, mir, rooms, list) {
+    const h = new Set();
+    for (const [a] of list) trace(n, mir, () => true, a).hit.forEach((k) => h.add(k));
+    return rooms.every((cells) => cells.some((k) => mir[k] && h.has(k)));
+  }
+
+  // Drops beams while ok(list) holds; returns the kept list.
+  function dropBeams(pairs, ok, deadline) {
+    let list = pairs;
+    for (const pr of PuzzleShell.shuffle(pairs.slice())) {
+      const t = list.filter((x) => x !== pr);
+      if (ok(t)) list = t;
+      if (Date.now() > deadline + 3000) break;
+    }
+    return list;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -89,35 +117,16 @@
       room.forEach((g, k) => { rooms[g] ??= []; rooms[g].push(k); });
       const mir = new Uint8Array(N);
       for (const cells of rooms) mir[cells[Math.floor(Math.random() * cells.length)]] = 1 + Math.floor(Math.random() * 2);
-      // All beams with at least one bounce, each pair once.
-      const pairs = [];
-      const hits = new Set();
-      for (let i = 0; i < 4 * n; i++) {
-        const t = trace(n, mir, () => true, i);
-        if (!t || t.exit < i || !t.bounces) continue;
-        pairs.push([i, t.exit, t.bounces]);
-        t.hit.forEach((k) => hits.add(k));
-      }
-      if (rooms.some((cells) => !cells.some((k) => mir[k] && hits.has(k)))) continue;
+      const pairs = beams(n, mir);
+      if (!allHit(n, mir, rooms, pairs)) continue;
       const make = (list) => {
         const clues = new Array(4 * n).fill(null);
         list.forEach(([a, b, m], i) => { clues[a] = [i, m]; clues[b] = [i, m]; });
         return prepare({ n, room, clues });
       };
-      let list = pairs;
       const unique = (l) => { const r = solve(make(l), 2, 20000); return r.solutions.length === 1 && !r.capped; };
-      if (!unique(list)) continue;
-      // Every mirror must stay hit by a kept beam.
-      const allHit = (l) => {
-        const h = new Set();
-        for (const [a] of l) trace(n, mir, () => true, a).hit.forEach((k) => h.add(k));
-        return rooms.every((cells) => cells.some((k) => mir[k] && h.has(k)));
-      };
-      for (const pr of PuzzleShell.shuffle(pairs.slice())) {
-        const t = list.filter((x) => x !== pr);
-        if (allHit(t) && unique(t)) list = t;
-        if (Date.now() > deadline + 3000) break;
-      }
+      if (!unique(pairs)) continue;
+      const list = dropBeams(pairs, (t) => allHit(n, mir, rooms, t) && unique(t), deadline);
       // Letters in reading order around the board.
       list.sort((a, b) => a[0] - b[0]);
       const p = make(list);
@@ -135,6 +144,55 @@
     return e;
   };
 
+  // Room walls and grid lines between cells.
+  function drawWalls(g, n, room, o, s) {
+    const cls = (a, b) => (room[a] === room[b] ? 'gx-grid' : 'gx-wall');
+    const line = (x1, y1, x2, y2, a, b) => el('line', { x1: o + x1 * s, y1: o + y1 * s, x2: o + x2 * s, y2: o + y2 * s, class: cls(a, b) }, g);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c;
+      if (c < n - 1) line(c + 1, r, c + 1, r + 1, k, k + 1);
+      if (r < n - 1) line(c, r + 1, c + 1, r + 1, k, k + n);
+    }
+  }
+
+  // The mirror in the cell at (x, y), or on the result view a dot for a
+  // wrong mirror. On the result view `check` holds the player's value
+  // (mine) and the answer (want).
+  function drawMirror(g, [x, y, s], v, check) {
+    const d = s * 0.18;
+    if (v) {
+      const cls = check ? ' ' + PuzzleShell.resultClass(check.mine, check.want) : '';
+      const [a, b] = v === 1 ? [[x + d, y + s - d], [x + s - d, y + d]] : [[x + d, y + d], [x + s - d, y + s - d]];
+      el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'kk-mirror' + cls }, g);
+    } else if (check?.mine) {
+      el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.1, class: 'kk-dot bad' }, g); // a mirror where none is
+    }
+  }
+
+  // Click turns the mirror one way, right click the other way.
+  function addCellInput(g, x, y, s, cycle) {
+    const hit = el('rect', { x, y, width: s, height: s, fill: 'transparent' }, g);
+    hit.style.cursor = 'pointer';
+    hit.addEventListener('click', () => cycle(1));
+    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(2); });
+  }
+
+  // Edge labels.
+  function drawLabels(g, n, clues, o, s) {
+    clues.forEach((x, i) => {
+      if (!x) return;
+      const side = Math.floor(i / n), j = i % n;
+      // Label spot by side: top, bottom, left, right.
+      const [cx, cy] = [
+        [o + j * s + s / 2, s / 2],
+        [o + j * s + s / 2, o + n * s + s / 2],
+        [s / 2, o + j * s + s / 2],
+        [o + n * s + s / 2, o + j * s + s / 2],
+      ][side];
+      el('text', { x: cx, y: cy, 'font-size': s * 0.38, class: 'pt-clue kk-label' }, g).textContent = LET[x[0]] + x[1];
+    });
+  }
+
   function render(p, state, opts = {}) {
     const { n, room, clues, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -148,43 +206,13 @@
       const x = o + (k % n) * s, y = o + Math.floor(k / n) * s;
       el('rect', { x, y, width: s, height: s, class: 'gx-bg kk-cell' + (hintSet.has(k) ? ' hint' : '') }, g);
     }
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const k = r * n + c;
-      if (c < n - 1) el('line', { x1: o + (c + 1) * s, y1: o + r * s, x2: o + (c + 1) * s, y2: o + (r + 1) * s, class: room[k] !== room[k + 1] ? 'gx-wall' : 'gx-grid' }, g);
-      if (r < n - 1) el('line', { x1: o + c * s, y1: o + (r + 1) * s, x2: o + (c + 1) * s, y2: o + (r + 1) * s, class: room[k] !== room[k + n] ? 'gx-wall' : 'gx-grid' }, g);
-    }
+    drawWalls(g, n, room, o, s);
     el('rect', { x: o, y: o, width: n * s, height: n * s, class: 'gx-frame', fill: 'none' }, g);
-    // Edge labels.
-    clues.forEach((x, i) => {
-      if (!x) return;
-      const side = Math.floor(i / n), j = i % n;
-      // Label spot by side: top, bottom, left, right.
-      const [cx, cy] = [
-        [o + j * s + s / 2, s / 2],
-        [o + j * s + s / 2, o + n * s + s / 2],
-        [s / 2, o + j * s + s / 2],
-        [o + n * s + s / 2, o + j * s + s / 2],
-      ][side];
-      el('text', { x: cx, y: cy, 'font-size': s * 0.38, class: 'pt-clue kk-label' }, g).textContent = LET[x[0]] + x[1];
-    });
+    drawLabels(g, n, clues, o, s);
     for (let k = 0; k < n * n; k++) {
-      const x = o + (k % n) * s, y = o + Math.floor(k / n) * s, d = s * 0.18;
-      const v = result ? solution[k] : state[k];
-      if (v) {
-        let cls = '';
-        if (result) cls = ' ' + PuzzleShell.resultClass(state[k], solution[k]);
-        const [a, b] = v === 1 ? [[x + d, y + s - d], [x + s - d, y + d]] : [[x + d, y + d], [x + s - d, y + s - d]];
-        el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'kk-mirror' + cls }, g);
-      } else if (result && state[k]) {
-        el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.1, class: 'kk-dot bad' }, g); // a mirror where none is
-      }
-      if (!readonly) {
-        const hit = el('rect', { x, y, width: s, height: s, fill: 'transparent' }, g);
-        hit.style.cursor = 'pointer';
-        const cycle = (step) => { state[k] = (state[k] + step) % 3; onChange(); };
-        hit.addEventListener('click', () => cycle(1));
-        hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(2); });
-      }
+      const x = o + (k % n) * s, y = o + Math.floor(k / n) * s;
+      drawMirror(g, [x, y, s], result ? solution[k] : state[k], result ? { mine: state[k], want: solution[k] } : null);
+      if (!readonly) addCellInput(g, x, y, s, (step) => { state[k] = (state[k] + step) % 3; onChange(); });
     }
     return svg;
   }
