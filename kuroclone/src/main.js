@@ -127,10 +127,19 @@
     return null;
   }
 
+  // A pair of areas in every room. A room tries a few pairs, to find one
+  // that does not touch the shaded cells of other rooms.
   function buildRoomPairs(rooms, C, R, sol) {
+    const N = R * C;
+    const touchesShade = (k) => [k - C, k + C, k % C ? k - 1 : -1, (k + 1) % C ? k + 1 : -1].some((j) => j >= 0 && j < N && sol[j] === YES);
     const pairs = [];
     for (const cells of rooms) {
-      const pair = cells.length >= 3 && placePair(C, R, cells);
+      if (cells.length < 3) return null;
+      let pair = null;
+      for (let t = 0; t < 20 && !pair; t++) {
+        const p = placePair(C, R, cells);
+        if (p && !p.flat().some(touchesShade)) pair = p;
+      }
       if (!pair) return null;
       pairs.push(...pair);
       pair.flat().forEach((k) => { sol[k] = YES; });

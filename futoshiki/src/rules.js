@@ -96,10 +96,14 @@ const Rules = (() => {
 
   // Hints: wrong numbers and singles (Latin), then unit steps.
   function hints(p, s) {
-    const out = Latin.hints(p.n, merged(p, s), p.solution, makePrune(p), 'the signs');
-    if (!out.length || !/^No /.test(out[0].reason)) return out;
-    const st = logicStep(p, merged(p, s));
-    return st ? [{ cells: [st.k], v: st.v, reason: st.reason }] : out;
+    // The answer at entered cells only: hints must not peek at the rest.
+    const val = merged(p, s);
+    const known = Int8Array.from(val, (v, k) => (v ? p.solution[k] : 0));
+    const out = Latin.hints(p.n, val, known, makePrune(p), 'the signs');
+    if (out.length) return out;
+    const st = logicStep(p, val);
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    return Latin.hints(p.n, val, p.solution, makePrune(p), 'the signs');
   }
 
   return { pairs, makePrune, merged, isSolved, hints, makeHumane };

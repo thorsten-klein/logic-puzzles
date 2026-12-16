@@ -138,10 +138,18 @@ const Hint = (() => {
     return { N, cons, propagate, check, whyBroken };
   }
 
+  // The answer at the marked edges only: hints must not peek at the rest.
+  const marked = (p, edges) => Uint8Array.from(edges, (v, e) => {
+    if (v === UNKNOWN) return UNKNOWN;
+    return p.solution[e] ? YES : NO;
+  });
   const answer = (p) => Uint8Array.from(p.solution, (v) => (v ? YES : NO));
 
   function findAll(p, edges) {
-    const out = Binary.hints(model(p), edges, answer(p), 'line', 'cross', (e) => edgeName(p.R, p.C, e));
+    const name = (e) => edgeName(p.R, p.C, e);
+    let out = Binary.hints(model(p), edges, marked(p, edges), 'line', 'cross', name);
+    // No step found: then the answer may show one line (a reveal).
+    if (!out.length && edges.includes(UNKNOWN)) out = Binary.hints(model(p), edges, answer(p), 'line', 'cross', name);
     return out.map((h) => ({ edges: h.cells, v: h.v === YES ? LINE : CROSS, reason: h.reason }));
   }
 
