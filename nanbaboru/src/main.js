@@ -16,26 +16,36 @@
     return out;
   }
 
+  // Number v once in the line. False on a contradiction.
+  function placeValue(cells, cand, v) {
+    const can = cells.filter((x) => cand[x] & (1 << v));
+    if (!can.length) return false;
+    if (can.length === 1) cand[can[0]] = 1 << v;
+    const fixed = cells.filter((x) => cand[x] === 1 << v);
+    if (fixed.length > 1) return false;
+    if (fixed.length === 1) for (const x of cells) if (x !== fixed[0]) cand[x] &= ~(1 << v);
+    return true;
+  }
+
+  // Exactly `empties` empty cells (bit 0) in the line.
+  function placeEmpties(cells, cand, empties) {
+    const sure = cells.filter((x) => cand[x] === 1).length;
+    const maybe = cells.filter((x) => cand[x] & 1);
+    if (sure > empties || maybe.length < empties) return false;
+    if (maybe.length === empties) for (const x of maybe) cand[x] = 1;
+    if (sure === empties) for (const x of cells) if (cand[x] !== 1) cand[x] &= ~1;
+    return true;
+  }
+
+  function lineOk(p, cells, cand) {
+    for (let v = 1; v <= p.k; v++) if (!placeValue(cells, cand, v)) return false;
+    return placeEmpties(cells, cand, p.n - p.k);
+  }
+
   function propagate(p, cand) {
-    const { n, k } = p;
-    const empties = n - k;
     for (let guard = 0; guard < 200; guard++) {
       const before = cand.join(',');
-      for (const cells of p.lines) {
-        for (let v = 1; v <= k; v++) {
-          const can = cells.filter((x) => cand[x] & (1 << v));
-          if (!can.length) return false;
-          if (can.length === 1) cand[can[0]] = 1 << v;
-          const fixed = cells.filter((x) => cand[x] === 1 << v);
-          if (fixed.length > 1) return false;
-          if (fixed.length === 1) for (const x of cells) if (x !== fixed[0]) cand[x] &= ~(1 << v);
-        }
-        const sure = cells.filter((x) => cand[x] === 1).length;
-        const maybe = cells.filter((x) => cand[x] & 1);
-        if (sure > empties || maybe.length < empties) return false;
-        if (maybe.length === empties) for (const x of maybe) cand[x] = 1;
-        if (sure === empties) for (const x of cells) if (cand[x] !== 1) cand[x] &= ~1;
-      }
+      if (!p.lines.every((cells) => lineOk(p, cells, cand))) return false;
       if (cand.some((m) => !m)) return false;
       if (cand.join(',') === before) return true;
     }
@@ -77,24 +87,43 @@
     return Int8Array.from({ length: n * n }, (_, x) => sym[(rows[Math.floor(x / n)] + cols[x % n]) % n]);
   }
 
+  // Swap two symbols in rows a and b where it keeps columns fine (an
+  // intercalate).
+  function swapRows(sq, n, a, b) {
+    for (let c1 = 0; c1 < n; c1++) for (let c2 = c1 + 1; c2 < n; c2++) {
+      const x1 = sq[a * n + c1], x2 = sq[a * n + c2];
+      if (sq[b * n + c1] === x2 && sq[b * n + c2] === x1 && Math.random() < 0.3) {
+        sq[a * n + c1] = x2; sq[a * n + c2] = x1; sq[b * n + c1] = x1; sq[b * n + c2] = x2;
+      }
+    }
+  }
+
+  // A Latin square with jumbled rows gives more variety.
+  function jumbled(n) {
+    const sq = latin(n);
+    for (let t = 0; t < 20; t++) {
+      const a = Math.floor(Math.random() * n), b = Math.floor(Math.random() * n);
+      if (a !== b) swapRows(sq, n, a, b);
+    }
+    return sq;
+  }
+
+  // Drop marks and numbers that are not needed.
+  function thin(p, given, unique) {
+    for (const x of PuzzleShell.shuffle([...given.keys()])) {
+      if (given[x]) { const v = given[x]; given[x] = 0; if (!unique()) given[x] = v; }
+      const m = p.mark[x];
+      p.mark[x] = 0;
+      if (!unique()) p.mark[x] = m;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     const k = Math.max(2, n - 2);
     while (Date.now() < deadline) {
       const N = n * n;
-      // A Latin square with jumbled rows gives more variety.
-      let sq = latin(n);
-      for (let t = 0; t < 20; t++) {
-        const a = Math.floor(Math.random() * n), b = Math.floor(Math.random() * n);
-        if (a === b) continue;
-        // Swap two symbols in two rows where it keeps columns fine (an intercalate).
-        for (let c1 = 0; c1 < n; c1++) for (let c2 = c1 + 1; c2 < n; c2++) {
-          const x1 = sq[a * n + c1], x2 = sq[a * n + c2];
-          if (sq[b * n + c1] === x2 && sq[b * n + c2] === x1 && Math.random() < 0.3) {
-            sq[a * n + c1] = x2; sq[a * n + c2] = x1; sq[b * n + c1] = x1; sq[b * n + c2] = x2;
-          }
-        }
-      }
+      const sq = jumbled(n);
       const sol = Int8Array.from(sq, (v) => (v > k ? 0 : v));
       const p = { n, k, lines: lines(n), mark: Uint8Array.from(sol, (v) => (v ? 1 : 2)) };
       const given = new Int8Array(N);
@@ -106,13 +135,7 @@
         if (sol[x]) given[x] = sol[x];
       }
       if (!unique()) continue;
-      // Drop marks and numbers that are not needed.
-      for (const x of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (given[x]) { const v = given[x]; given[x] = 0; if (!unique()) given[x] = v; }
-        const m = p.mark[x];
-        p.mark[x] = 0;
-        if (!unique()) p.mark[x] = m;
-      }
+      thin(p, given, unique);
       for (let x = 0; x < N; x++) if (given[x]) p.mark[x] = 0;
       p.given = given;
       p.solution = sol;
@@ -133,6 +156,14 @@
     return x === undefined ? [] : [{ cells: [x], v: p.solution[x], reason: `No simple step is left. This cell is ${p.solution[x]}.` }];
   }
 
+  // A cell on the result view.
+  function resultCell(el, v, want) {
+    if (want) el.append(String(want));
+    // No mark on a cell that is rightly empty.
+    const cls = v === want && !want ? '' : PuzzleShell.resultClass(v, want);
+    if (cls) el.classList.add(cls);
+  }
+
   function render(p, s, opts = {}) {
     const { n, k, mark, given, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -144,12 +175,8 @@
         if (mark[x] === 1) { const o = document.createElement('span'); o.className = 'nb-ring'; el.append(o); }
         if (mark[x] === 2) el.classList.add('nb-cross');
         if (given[x]) { el.classList.add('given'); el.append(String(given[x])); return; }
-        if (result) {
-          if (solution[x]) el.append(String(solution[x]));
-          // No mark on a cell that is rightly empty.
-          const cls = s[x] === solution[x] && !solution[x] ? '' : PuzzleShell.resultClass(s[x], solution[x]);
-          if (cls) el.classList.add(cls);
-        } else if (readonly) el.append(s[x] ? String(s[x]) : '');
+        if (result) resultCell(el, s[x], solution[x]);
+        else if (readonly) el.append(s[x] ? String(s[x]) : '');
         else if (mark[x] !== 2) {
           el.appendChild(PuzzleShell.digitInput({ r: Math.floor(x / n), c: x % n, value: s[x], max: k,
             onSet: (v) => { s[x] = v; onChange(false); } }));

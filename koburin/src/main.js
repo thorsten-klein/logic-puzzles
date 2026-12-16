@@ -22,6 +22,62 @@
     const edgesOf = (k) => g.cellEdges[k].filter((e) => e >= 0);
     const shaded = (s, k) => clues[k] < 0 && edgesOf(k).every((e) => s[e] === CROSS);
     const onLoop = (s, k) => edgesOf(k).some((e) => s[e] === LINE);
+    // Each step returns false (broken), the number of edges set, or 0.
+    // The loop never enters a numbered cell.
+    function numberedCells(s, t) {
+      for (let k = 0; k < N; k++) {
+        if (clues[k] < 0) continue;
+        const own = edgesOf(k).filter((e) => s[e] !== CROSS);
+        if (own.some((e) => s[e] === LINE)) return false;
+        if (own.length) return t.push(own, CROSS, 'The loop never enters a numbered cell.', k);
+      }
+      return 0;
+    }
+    // Shaded cells never touch: the loop passes their neighbours.
+    function besideShaded(s, t) {
+      for (let k = 0; k < N; k++) {
+        if (!shaded(s, k)) continue;
+        for (const j of nb(k)) {
+          if (clues[j] >= 0) continue;
+          if (shaded(s, j)) return false;
+          const r = t.visit(j, 'Shaded cells never touch, so the loop must pass through this cell.');
+          if (r !== 0) return r;
+        }
+      }
+      return 0;
+    }
+    // A number with all its shaded neighbours: the loop visits the rest.
+    function numberDone(s, t, v, maybe) {
+      for (const j of maybe) {
+        if (shaded(s, j)) continue;
+        const r = t.visit(j, `This ${v} already has its shaded neighbours, so the loop passes here.`);
+        if (r !== 0) return r;
+      }
+      return 0;
+    }
+    // A number that needs all its open neighbours shaded.
+    function numberFull(s, t, v, maybe, k) {
+      for (const j of maybe) {
+        const open = edgesOf(j).filter((e) => s[e] === UNKNOWN);
+        if (open.length) return t.push(open, CROSS, `This ${v} needs all of these neighbours shaded.`, k);
+      }
+      return 0;
+    }
+    function numbers(s, t) {
+      for (let k = 0; k < N; k++) {
+        const v = clues[k];
+        if (v < 0) continue;
+        const cells = nb(k).filter((j) => clues[j] < 0);
+        const black = cells.filter((j) => shaded(s, j));
+        const maybe = cells.filter((j) => !onLoop(s, j));
+        if (black.length > v || maybe.length < v) return false;
+        const r = black.length === v ? numberDone(s, t, v, maybe) : 0;
+        if (r !== 0) return r;
+        const r2 = maybe.length === v ? numberFull(s, t, v, maybe, k) : 0;
+        if (r2 !== 0) return r2;
+      }
+      return 0;
+    }
     function rule(s, log) {
       const push = (edges, v, reason, at) => {
         edges.forEach((e) => { s[e] = v; });
@@ -36,47 +92,33 @@
         if (free.length === 2 && open.length) return push(open, LINE, reason, k);
         return 0;
       };
-      for (let k = 0; k < N; k++) {
-        if (clues[k] < 0) continue;
-        const own = edgesOf(k).filter((e) => s[e] !== CROSS);
-        if (own.some((e) => s[e] === LINE)) return false;
-        if (own.length) return push(own, CROSS, 'The loop never enters a numbered cell.', k);
-      }
-      for (let k = 0; k < N; k++) {
-        if (!shaded(s, k)) continue;
-        for (const j of nb(k)) {
-          if (clues[j] >= 0) continue;
-          if (shaded(s, j)) return false;
-          const r = visit(j, 'Shaded cells never touch, so the loop must pass through this cell.');
-          if (r === false) return false;
-          if (r) return r;
-        }
-      }
-      for (let k = 0; k < N; k++) {
-        const v = clues[k];
-        if (v < 0) continue;
-        const cells = nb(k).filter((j) => clues[j] < 0);
-        const black = cells.filter((j) => shaded(s, j));
-        const maybe = cells.filter((j) => !onLoop(s, j));
-        if (black.length > v || maybe.length < v) return false;
-        if (black.length === v) {
-          for (const j of maybe) {
-            if (shaded(s, j)) continue;
-            const r = visit(j, `This ${v} already has its shaded neighbours, so the loop passes here.`);
-            if (r === false) return false;
-            if (r) return r;
-          }
-        }
-        if (maybe.length === v) {
-          for (const j of maybe) {
-            const open = edgesOf(j).filter((e) => s[e] === UNKNOWN);
-            if (open.length) return push(open, CROSS, `This ${v} needs all of these neighbours shaded.`, k);
-          }
-        }
+      const t = { push, visit };
+      for (const step of [numberedCells, besideShaded, numbers]) {
+        const r = step(s, t);
+        if (r !== 0) return r;
       }
       return 0;
     }
     return { g, must: null, rule };
+  }
+
+  // Cells off the loop: some shaded (never side by side), the rest numbered.
+  function cluesFor(n, g, loop) {
+    const N = n * n;
+    const on = (k) => g.cellEdges[k].some((e) => e >= 0 && loop[e] === LINE);
+    const black = new Uint8Array(N);
+    const nb = (k) => { const r = Math.floor(k / n), c = k % n; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b); };
+    for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) if (!on(k) && nb(k).every((j) => !black[j]) && Math.random() < 0.6) black[k] = 1;
+    const clues = new Int8Array(N).fill(-1);
+    for (let k = 0; k < N; k++) if (!on(k) && !black[k]) clues[k] = nb(k).filter((j) => black[j]).length;
+    return clues;
+  }
+
+  // Unique: by logic alone, else proven by the full solver.
+  function isUnique(p) {
+    if (Loop.solvedBy(Loop.logicSolve(model(p)))) return true;
+    const r = Loop.solve(model(p), 2, 3000);
+    return r.solutions.length === 1 && !r.capped;
   }
 
   function generate(n) {
@@ -84,21 +126,8 @@
     while (Date.now() < deadline) {
       const loop = Loop.randomLoop(n, n, 0.55);
       if (!loop) continue;
-      const g = Loop.grid(n, n);
-      const N = n * n;
-      const on = (k) => g.cellEdges[k].some((e) => e >= 0 && loop[e] === LINE);
-      // Cells off the loop: some shaded (never side by side), the rest numbered.
-      const black = new Uint8Array(N);
-      const nb = (k) => { const r = Math.floor(k / n), c = k % n; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b); };
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) if (!on(k) && nb(k).every((j) => !black[j]) && Math.random() < 0.6) black[k] = 1;
-      const clues = new Int8Array(N).fill(-1);
-      for (let k = 0; k < N; k++) if (!on(k) && !black[k]) clues[k] = nb(k).filter((j) => black[j]).length;
-      const p = { R: n, C: n, clues };
-      // Unique: by logic alone, else proven by the full solver.
-      if (!Loop.solvedBy(Loop.logicSolve(model(p)))) {
-        const r = Loop.solve(model(p), 2, 3000);
-        if (r.solutions.length !== 1 || r.capped) continue;
-      }
+      const p = { R: n, C: n, clues: cluesFor(n, Loop.grid(n, n), loop) };
+      if (!isUnique(p)) continue;
       p.solution = loop;
       return p;
     }

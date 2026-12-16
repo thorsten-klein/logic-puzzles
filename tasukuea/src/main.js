@@ -35,16 +35,27 @@
       cons.push({ cells: [k], min: 0, max: 0, why: () => 'Clue cells stay white.' });
       if (clues[k] === Q) cons.push({ cells: nb(k), min: 1, max: 4, at: k, why: () => 'A "?" needs a shaded square next to it.' });
     }
+    // One 2x2 block: -1 broken, 1 if a cell was set, else 0.
+    function block(s, log, cells) {
+      const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
+      const open = cells.filter((k) => s[k] === UNKNOWN);
+      if (yes === 3 && no === 1) return -1;
+      if (open.length !== 1) return 0;
+      if (yes === 3) {
+        s[open[0]] = YES;
+        if (log) log.push({ cells: open, v: YES, reason: 'Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.' });
+        return 1;
+      }
+      if (yes !== 2 || no !== 1) return 0;
+      s[open[0]] = NO;
+      if (log) log.push({ cells: open, v: NO, reason: 'Shaded areas are squares. This cell would make an L shape.' });
+      return 1;
+    }
     function propagate(s, log) {
       // Rectangles: no 2x2 block with exactly 3 shaded cells.
       for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) {
-        const cells = [r * C + c, r * C + c + 1, (r + 1) * C + c, (r + 1) * C + c + 1];
-        const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
-        const open = cells.filter((k) => s[k] === UNKNOWN);
-        if (yes === 3 && no === 1) return -1;
-        if (open.length !== 1) continue;
-        if (yes === 3) { s[open[0]] = YES; if (log) { log.push({ cells: open, v: YES, reason: 'Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.' }); } return 1; }
-        if (yes === 2 && no === 1) { s[open[0]] = NO; if (log) { log.push({ cells: open, v: NO, reason: 'Shaded areas are squares. This cell would make an L shape.' }); } return 1; }
+        const r1 = block(s, log, [r * C + c, r * C + c + 1, (r + 1) * C + c, (r + 1) * C + c + 1]);
+        if (r1) return r1;
       }
       return 0;
     }
@@ -103,6 +114,27 @@
     return shade;
   }
 
+  const sides = (n, k) => {
+    const r = Math.floor(k / n), c = k % n;
+    return [r > 0 ? k - n : -1, r < n - 1 ? k + n : -1, c > 0 ? k - 1 : -1, c < n - 1 ? k + 1 : -1].filter((j) => j >= 0);
+  };
+
+  // Per cell: the first cell of its square (black) and the square's size.
+  function squaresOf(n, shade) {
+    const N = n * n;
+    const black = new Int32Array(N).fill(-1);
+    const seen = new Uint8Array(N);
+    const sizeAt = new Int32Array(N);
+    for (let k = 0; k < N; k++) {
+      if (!shade[k] || seen[k]) continue;
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) for (const j of sides(n, cur)) if (shade[j] && !seen[j]) { seen[j] = 1; cells.push(j); }
+      cells.forEach((x) => { black[x] = k; sizeAt[x] = cells.length; });
+    }
+    return { black, sizeAt };
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -110,27 +142,10 @@
       const shade = makeSquares(n);
       const sol = Uint8Array.from(shade, (x) => (x ? YES : NO));
       const p = { R: n, C: n, clues: new Int8Array(N).fill(-1) };
-      const black = new Int32Array(N).fill(-1);
-      // Square sizes by cell, for clue values.
-      const seen = new Uint8Array(N);
-      const sizeAt = new Int32Array(N);
-      for (let k = 0; k < N; k++) {
-        if (!shade[k] || seen[k]) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) {
-          const x = cur, r = Math.floor(x / n), c = x % n;
-          for (const j of [r > 0 ? x - n : -1, r < n - 1 ? x + n : -1, c > 0 ? x - 1 : -1, c < n - 1 ? x + 1 : -1]) {
-            if (j >= 0 && shade[j] && !seen[j]) { seen[j] = 1; cells.push(j); }
-          }
-        }
-        cells.forEach((x) => { black[x] = k; sizeAt[x] = cells.length; });
-      }
+      const { black, sizeAt } = squaresOf(n, shade);
       for (let k = 0; k < N; k++) {
         if (shade[k] || Math.random() < 0.5) continue;
-        const r = Math.floor(k / n), c = k % n;
-        const ids = new Set([r > 0 ? k - n : -1, r < n - 1 ? k + n : -1, c > 0 ? k - 1 : -1, c < n - 1 ? k + 1 : -1]
-          .filter((j) => j >= 0 && shade[j]).map((j) => black[j]));
+        const ids = new Set(sides(n, k).filter((j) => shade[j]).map((j) => black[j]));
         let v = 0;
         for (const id of ids) v += sizeAt[id];
         p.clues[k] = v > 0 && Math.random() < 0.2 ? Q : v;

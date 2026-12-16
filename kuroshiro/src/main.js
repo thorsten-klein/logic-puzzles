@@ -123,74 +123,105 @@
     return order;
   }
 
+  // A loop on a half-size grid, scaled up by two: every straight run then
+  // has a free cell between two turns.
+  function scaledLoop(n) {
+    const m = Math.floor((n + 1) / 2);
+    const small = Loop.randomLoop(m, m, 0.5);
+    if (!small) return null;
+    const sg = Loop.grid(m, m), bg = Loop.grid(n, n);
+    const off = [Math.floor(Math.random() * (n - 2 * m + 2)), Math.floor(Math.random() * (n - 2 * m + 2))];
+    const edge = new Map();
+    for (let e = 0; e < bg.E; e++) edge.set(bg.ends[e].join(','), e);
+    const loop = new Uint8Array(bg.E).fill(CROSS);
+    const big = (k) => (2 * Math.floor(k / m) + off[0]) * n + 2 * (k % m) + off[1];
+    const key = (a, b) => [a, b].sort((x, y) => x - y).join(',');
+    for (let e = 0; e < sg.E; e++) {
+      if (small[e] !== LINE) continue;
+      const [a, b] = sg.ends[e].map(big);
+      const mid = (a + b) / 2;
+      loop[edge.get(key(a, mid))] = LINE;
+      loop[edge.get(key(mid, b))] = LINE;
+    }
+    return loop;
+  }
+
+  // Every straight run between two turns needs at least one circle.
+  // False if a run is empty.
+  function markRuns(ring, mark) {
+    let run = [];
+    const runs = [];
+    for (const o of ring) {
+      if (o.turn) { runs.push(run); run = []; } else run.push(o.k);
+    }
+    if (runs.some((cells) => !cells.length)) return false;
+    for (const cells of runs) {
+      for (const k of cells) if (Math.random() < 0.5) mark[k] = 1;
+      if (!cells.some((k) => mark[k])) mark[cells[Math.floor(Math.random() * cells.length)]] = 1;
+    }
+    return true;
+  }
+
+  // Colours: same after no turn, different after one turn.
+  function colourMarks(ring, mark) {
+    let colour = 1, turns = 0;
+    for (const o of ring) {
+      if (o.turn) { turns++; continue; }
+      if (!mark[o.k]) continue;
+      if (turns % 2) colour = 3 - colour;
+      mark[o.k] = colour;
+      turns = 0;
+    }
+  }
+
+  // Most turns between two circles that follow each other.
+  function turnsBetween(ring, mark) {
+    let t = 0, max = 0, seen = false;
+    for (const o of ring.concat(ring)) {
+      if (o.turn) { t++; continue; }
+      if (!mark[o.k]) continue;
+      if (seen) max = Math.max(max, t);
+      seen = true;
+      t = 0;
+    }
+    return max;
+  }
+
+  // Logic must solve it; a search only near the time limit.
+  function isUnique(p, deadline) {
+    if (Loop.solvedBy(Loop.logicSolve(model(p)))) return true;
+    if (Date.now() <= deadline - 3000) return false;
+    const r = Loop.solve(model(p), 2, 3000);
+    return r.solutions.length === 1 && !r.capped;
+  }
+
+  // Drop circles where the answer keeps at most one turn between circles.
+  function dropCircles(p, ring, deadline) {
+    const { mark } = p;
+    for (const k of PuzzleShell.shuffle([...mark.keys()])) {
+      if (!mark[k]) continue;
+      const keep = mark[k];
+      mark[k] = 0;
+      if (turnsBetween(ring, mark) > 1 || !isUnique(p, deadline)) mark[k] = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      // A loop on a half-size grid, scaled up by two: every straight run
-      // then has a free cell between two turns.
-      const m = Math.floor((n + 1) / 2);
-      const small = Loop.randomLoop(m, m, 0.5);
-      if (!small) continue;
-      const sg = Loop.grid(m, m), bg = Loop.grid(n, n);
-      const off = [Math.floor(Math.random() * (n - 2 * m + 2)), Math.floor(Math.random() * (n - 2 * m + 2))];
-      const edge = new Map();
-      for (let e = 0; e < bg.E; e++) edge.set(bg.ends[e].join(','), e);
-      const loop = new Uint8Array(bg.E).fill(CROSS);
-      const big = (k) => (2 * Math.floor(k / m) + off[0]) * n + 2 * (k % m) + off[1];
-      for (let e = 0; e < sg.E; e++) {
-        if (small[e] !== LINE) continue;
-        const [a, b] = sg.ends[e].map(big);
-        const mid = (a + b) / 2;
-        loop[edge.get([a, mid].sort((x, y) => x - y).join(','))] = LINE;
-        loop[edge.get([mid, b].sort((x, y) => x - y).join(','))] = LINE;
-      }
+      const loop = scaledLoop(n);
+      if (!loop) continue;
       const order = walkLoop(n, loop);
       // Rotate so the walk starts right after a turn.
       const t0 = order.findIndex((o) => o.turn);
       const ring = order.slice(t0 + 1).concat(order.slice(0, t0 + 1));
-      // Every straight run between two turns needs at least one circle.
       const mark = new Uint8Array(n * n);
-      let ok = true, run = [];
-      const runs = [];
-      for (const o of ring) {
-        if (o.turn) { runs.push(run); run = []; } else run.push(o.k);
-      }
-      for (const cells of runs) {
-        if (!cells.length) { ok = false; break; }
-        for (const k of cells) if (Math.random() < 0.5) mark[k] = 1;
-        if (!cells.some((k) => mark[k])) mark[cells[Math.floor(Math.random() * cells.length)]] = 1;
-      }
-      if (!ok) continue;
-      // Colours: same after no turn, different after one turn.
-      let colour = 1, turns = 0;
-      for (const o of ring) {
-        if (o.turn) { turns++; continue; }
-        if (!mark[o.k]) continue;
-        if (turns % 2) colour = 3 - colour;
-        mark[o.k] = colour;
-        turns = 0;
-      }
+      if (!markRuns(ring, mark)) continue;
+      colourMarks(ring, mark);
       const p = { R: n, C: n, mark };
-      const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
-      // Logic must solve it; a search only near the time limit.
-      const unique = () => solved() || (Date.now() > deadline - 3000 && (() => { const r = Loop.solve(model(p), 2, 3000); return r.solutions.length === 1 && !r.capped; })());
-      if (!unique()) continue;
-      // Drop circles where the answer keeps at most one turn between circles.
-      const turnsBetween = () => {
-        let t = 0, max = 0, seen = false;
-        for (const o of ring.concat(ring)) {
-          if (o.turn) t++;
-          else if (mark[o.k]) { if (seen) { max = Math.max(max, t); } seen = true; t = 0; }
-        }
-        return max;
-      };
-      for (const k of PuzzleShell.shuffle([...new Array(n * n).keys()])) {
-        if (!mark[k]) continue;
-        const keep = mark[k];
-        mark[k] = 0;
-        if (turnsBetween() > 1 || !unique()) mark[k] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      if (!isUnique(p, deadline)) continue;
+      dropCircles(p, ring, deadline);
       p.solution = loop;
       return p;
     }

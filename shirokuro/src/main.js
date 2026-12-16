@@ -5,20 +5,25 @@
 
 (() => {
   // Candidate links: a white and a black circle that see each other.
+  // The link from circle k in direction (dr, dc), or null.
+  function linkFrom(p, k, dr, dc) {
+    const { R, C, col } = p;
+    const cells = [];
+    let nr = Math.floor(k / C) + dr, nc = (k % C) + dc;
+    while (nr < R && nc < C && !col[nr * C + nc]) { cells.push(nr * C + nc); nr += dr; nc += dc; }
+    if (nr >= R || nc >= C) return null;
+    const j = nr * C + nc;
+    return col[j] === col[k] ? null : { a: k, b: j, cells, horiz: dr === 0 };
+  }
+
   function prepare(p) {
     const { R, C, col } = p;
     p.links = [];
     for (let k = 0; k < R * C; k++) {
       if (!col[k]) continue;
-      const r = Math.floor(k / C), c = k % C;
       for (const [dr, dc] of [[0, 1], [1, 0]]) {
-        const cells = [];
-        let nr = r + dr, nc = c + dc;
-        while (nr < R && nc < C && !col[nr * C + nc]) { cells.push(nr * C + nc); nr += dr; nc += dc; }
-        if (nr < R && nc < C) {
-          const j = nr * C + nc;
-          if (col[j] !== col[k]) p.links.push({ a: k, b: j, cells, horiz: dr === 0 });
-        }
+        const link = linkFrom(p, k, dr, dc);
+        if (link) p.links.push(link);
       }
     }
     p.of = new Map();
@@ -30,33 +35,66 @@
   }
 
   // st[i]: 0 open, 1 used, 2 not used. Forced moves; false if broken.
+  // Each step returns false (broken), 'log' (logged one step), true if
+  // something changed, or 0.
+  // Each circle has exactly one line.
+  function circleStep(ls, st, log) {
+    const used = ls.filter((i) => st[i] === 1), open = ls.filter((i) => st[i] === 0);
+    if (used.length > 1 || (!used.length && !open.length)) return false;
+    if (used.length === 1 && open.length) {
+      for (const i of open) st[i] = 2;
+      if (!log) return true;
+      log.push({ links: open, v: 2, reason: 'This circle already has its line.' });
+      return 'log';
+    }
+    if (used.length || open.length !== 1) return 0;
+    st[open[0]] = 1;
+    if (!log) return true;
+    log.push({ links: open, v: 1, reason: 'This circle can only be joined one way.' });
+    return 'log';
+  }
+
+  // Lines never cross.
+  function crossStep(p, st, log, i) {
+    let changed = 0;
+    for (const j of p.clash[i]) {
+      if (st[j] === 1) return false;
+      if (st[j] !== 0) continue;
+      st[j] = 2;
+      changed = true;
+      if (log) { log.push({ links: [j], v: 2, reason: 'Lines never cross. Another line already runs here.' }); return 'log'; }
+    }
+    return changed;
+  }
+
+  // One round over all circles and lines: null (broken), 'log', or
+  // whether something changed.
+  // Runs step over items: null (broken), 'log', or whether something changed.
+  function runAll(items, step) {
+    let changed = false;
+    for (const x of items) {
+      const r = step(x);
+      if (r === false) return null;
+      if (r === 'log') return r;
+      if (r) changed = true;
+    }
+    return changed;
+  }
+
+  function settleRound(p, st, log) {
+    const a = runAll([...p.of.values()], (ls) => circleStep(ls, st, log));
+    if (a === null || a === 'log') return a;
+    const on = [...p.links.keys()].filter((i) => st[i] === 1);
+    const b = runAll(on, (i) => crossStep(p, st, log, i));
+    if (b === null || b === 'log') return b;
+    return a || b;
+  }
+
   function settle(p, st, log) {
-    for (let changed = true; changed;) {
-      changed = false;
-      for (const [, ls] of p.of) {
-        const used = ls.filter((i) => st[i] === 1), open = ls.filter((i) => st[i] === 0);
-        if (used.length > 1 || (!used.length && !open.length)) return false;
-        if (used.length === 1 && open.length) {
-          for (const i of open) st[i] = 2;
-          changed = true;
-          if (log) { log.push({ links: open, v: 2, reason: 'This circle already has its line.' }); return true; }
-        } else if (!used.length && open.length === 1) {
-          st[open[0]] = 1;
-          changed = true;
-          if (log) { log.push({ links: open, v: 1, reason: 'This circle can only be joined one way.' }); return true; }
-        }
-      }
-      for (let i = 0; i < p.links.length; i++) {
-        if (st[i] !== 1) continue;
-        for (const j of p.clash[i]) {
-          if (st[j] === 1) return false;
-          if (st[j] === 0) {
-            st[j] = 2;
-            changed = true;
-            if (log) { log.push({ links: [j], v: 2, reason: 'Lines never cross. Another line already runs here.' }); return true; }
-          }
-        }
-      }
+    for (let r = true; r;) {
+      r = settleRound(p, st, log);
+      if (r === null) return false;
+      if (r === 'log') return true;
     }
     // Circles with no possible link at all.
     for (let k = 0; k < p.R * p.C; k++) if (p.col[k] && !p.of.has(k)) return false;
@@ -76,28 +114,33 @@
     return out;
   }
 
+  // Random white–black pairs in a straight line; cells are never shared.
+  function randomPairs(R, C) {
+    const N = R * C;
+    const col = new Int8Array(N), used = new Uint8Array(N);
+    for (let t = 0; t < N * 3; t++) {
+      const k = Math.floor(Math.random() * N);
+      if (used[k]) continue;
+      const r = Math.floor(k / C), c = k % C;
+      const [dr, dc] = Math.random() < 0.5 ? [0, 1] : [1, 0];
+      const len = 1 + Math.floor(Math.random() * 4);
+      if (r + dr * len >= R || c + dc * len >= C) continue;
+      const path = [];
+      for (let i = 0; i <= len; i++) path.push((r + dr * i) * C + c + dc * i);
+      if (path.some((x) => used[x])) continue;
+      path.forEach((x) => { used[x] = 1; });
+      const white = Math.random() < 0.5;
+      col[path[0]] = white ? 1 : 2;
+      col[path.at(-1)] = white ? 2 : 1;
+    }
+    return col;
+  }
+
   function generate(n) {
-    const R = n, C = n, N = R * C;
+    const R = n, C = n;
     const deadline = Date.now() + 6000;
     while (Date.now() < deadline) {
-      const col = new Int8Array(N), used = new Uint8Array(N);
-      for (let t = 0; t < N * 3; t++) {
-        const k = Math.floor(Math.random() * N);
-        if (used[k]) continue;
-        const r = Math.floor(k / C), c = k % C;
-        const [dr, dc] = Math.random() < 0.5 ? [0, 1] : [1, 0];
-        const len = 1 + Math.floor(Math.random() * 4);
-        const er = r + dr * len, ec = c + dc * len;
-        if (er >= R || ec >= C) continue;
-        const path = [];
-        for (let i = 0; i <= len; i++) path.push((r + dr * i) * C + c + dc * i);
-        if (path.some((x) => used[x])) continue;
-        path.forEach((x) => { used[x] = 1; });
-        const white = Math.random() < 0.5;
-        col[path[0]] = white ? 1 : 2;
-        col[path.at(-1)] = white ? 2 : 1;
-      }
-      const p = prepare({ R, C, col });
+      const p = prepare({ R, C, col: randomPairs(R, C) });
       const sols = solve(p);
       if (sols.length !== 1) continue;
       p.solution = sols[0];
