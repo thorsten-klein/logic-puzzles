@@ -62,6 +62,40 @@ const Generator = (() => {
     return color;
   }
 
+  // Walks the hints. Where one is too hard, a removed clue next to the
+  // hinted edge comes back. Then every hint is a step a person can follow.
+  function makeHumane(p, full) {
+    const { R, C, clues } = p;
+    const s = new Uint8Array(Rules.edgeCount(R, C));
+    for (let guard = 0; guard < 4 * s.length; guard++) {
+      const h = Hint.findAll(p, s)[0];
+      if (!h) return;
+      const e = h.edges[0];
+      if (!PuzzleShell.tooHard(h)) {
+        for (const x of h.edges) s[x] = h.v;
+        continue;
+      }
+      const near = beside(R, C, e).filter((k) => clues[k] < 0);
+      const back = near.length ? near : [...clues.keys()].filter((k) => clues[k] < 0);
+      if (!back.length) {
+        for (const x of h.edges) s[x] = h.v;
+        continue;
+      }
+      const k = back[Math.floor(Math.random() * back.length)];
+      clues[k] = full[k];
+    }
+  }
+
+  // The cells on both sides of edge e.
+  function beside(R, C, e) {
+    if (e < (R + 1) * C) {
+      const r = Math.floor(e / C), c = e % C;
+      return [r - 1, r].filter((x) => x >= 0 && x < R).map((x) => x * C + c);
+    }
+    const k = e - (R + 1) * C, r = Math.floor(k / (C + 1)), c = k % (C + 1);
+    return [c - 1, c].filter((x) => x >= 0 && x < C).map((x) => r * C + x);
+  }
+
   function generate(n) {
     const R = n, C = n;
     const deadline = Date.now() + 6000;
@@ -73,14 +107,16 @@ const Generator = (() => {
         clues[r * C + c] = Rules.cellEdges(R, C, r, c).filter((e) => lines[e]).length;
       }
       const p = { R, C, clues, solution: lines };
-      const first = Solver.solve(p, 2);
-      if (first.solutions.length !== 1) continue;
+      // Rule steps and tries must solve it (no search).
+      const unique = () => Binary.isUnique(Hint.model(p), Binary.lastResort(deadline));
+      if (!unique()) continue;
+      const full = clues.slice();
       for (const k of shuffle([...new Array(R * C).keys()])) {
         const keep = clues[k];
         clues[k] = -1;
-        const res = Solver.solve(p, 2, 60000);
-        if (res.solutions.length !== 1 || res.capped) clues[k] = keep;
+        if (!unique()) clues[k] = keep;
       }
+      makeHumane(p, full);
       return p;
     }
     return null;

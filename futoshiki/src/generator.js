@@ -46,6 +46,7 @@ const Generator = (() => {
     }
     p.h = p.h.join('');
     p.v = p.v.join('');
+    Rules.makeHumane(p);
     return p;
   }
 

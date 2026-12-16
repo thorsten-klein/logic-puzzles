@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('double-back', 4, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoiZG91YmxlLWJhY2siLCJkIjp7Im4iOjYsImciOiIwMTAyMDIwMjAyMDMwMTAyMDMwMzAzMDMwMTAyMDIwMjAzMDMwMTAxMDEwMjAwMDMwMTAxMDAwMDAwMDAwNDA0MDQwNDA0MDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiZG91YmxlLWJhY2siLCJkIjp7Im4iOjYsImciOiIwNDA0MDQwNDA0MDQwNDAzMDEwMTAxMDEwMzAzMDMwMzAyMDEwMzAzMDMwMDAyMDEwMDAwMDAwMDAyMDEwMDAyMDIwMjAyMDEifX0',
   steps: [
     // 1
     { hint: "The loop must pass through this cell, and only these sides are open.",
@@ -37,130 +37,139 @@ const board = boardSpec('double-back', 4, {
       set: [[34,2]] },
     // 9
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
+      set: [[1,2]] },
     // 10
     { hint: "The line must go on, and this is its only way out.",
-      set: [[36,1]] },
+      set: [[31,1]] },
     // 11
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[28,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[32,1]] },
     // 12
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[58,2]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[5,2]] },
     // 13
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[37,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[36,1]] },
     // 14
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[10,2]] },
+      set: [[6,2]] },
     // 15
     { hint: "The line must go on, and this is its only way out.",
-      set: [[42,1]] },
+      set: [[37,1]] },
     // 16
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[47,1]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[10,2]] },
     // 17
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[52,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[42,1]] },
     // 18
     { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[56,1]] },
-    // 19
-    { hint: "No simple step is left. Here is one line of the loop.",
-      set: [[1,1]] },
-    // 20
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[31,2]] },
-    // 21
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[32,2]] },
-    // 22
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[6,1]] },
-    // 23
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
       set: [[7,1]] },
-    // 24
+    // 19
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[38,2]] },
-    // 25
+    // 20
     { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
       set: [[8,1]] },
-    // 26
+    // 21
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[39,2]] },
-    // 27
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[11,1]] },
-    // 28
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[43,2]] },
-    // 29
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[12,1]] },
-    // 30
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[44,2]] },
-    // 31
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[13,2]] },
-    // 32
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[45,1]] },
-    // 33
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 22
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
       set: [[9,2]] },
-    // 34
+    // 23
     { hint: "The line must go on, and this is its only way out.",
       set: [[40,1]] },
-    // 35
+    // 24
     { hint: "The line must go on, and this is its only way out.",
       set: [[41,1]] },
-    // 36
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[14,2]] },
-    // 37
+    // 25
+    { hint: "This region is already visited twice. The loop crosses no more of its border.",
+      set: [[14,2],[19,2],[24,2]] },
+    // 26
     { hint: "The line must go on, and this is its only way out.",
-      set: [[46,1]] },
-    // 38
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[18,2],[19,2]] },
-    // 39
+      set: [[47,1]] },
+    // 27
     { hint: "The line must go on, and this is its only way out.",
       set: [[53,1]] },
-    // 40
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[24,2]] },
-    // 41
+    // 28
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[12,1]] },
+    // 29
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[13,2]] },
+    // 30
     { hint: "The line must go on, and this is its only way out.",
-      set: [[23,1]] },
+      set: [[45,1]] },
+    // 31
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[46,1]] },
+    // 32
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[11,1]] },
+    // 33
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[43,2]] },
+    // 34
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[44,2]] },
+    // 35
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[15,1]] },
+    // 36
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[48,2]] },
+    // 37
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[20,1]] },
+    // 38
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[55,2]] },
+    // 39
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[26,1]] },
+    // 40
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[16,1]] },
+    // 41
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[49,2]] },
     // 42
-    { hint: "This region is already visited twice. The loop crosses no more of its border.",
-      set: [[21,2],[50,2],[51,2],[57,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[21,1]] },
     // 43
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[16,1],[17,1]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[17,2]] },
     // 44
     { hint: "The line must go on, and this is its only way out.",
-      set: [[22,1]] },
+      set: [[50,1]] },
     // 45
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[22,2],[56,2]] },
+    // 46
     { hint: "The line must go on, and this is its only way out.",
       set: [[27,1]] },
-    // 46
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[26,2]] },
     // 47
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[55,1]] },
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[18,2]] },
     // 48
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[15,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[51,1]] },
     // 49
     { hint: "The line must go on, and this is its only way out.",
-      set: [[48,1]] },
+      set: [[52,1]] },
     // 50
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[57,2]] },
+    // 51
     { hint: "The line must go on, and this is its only way out.",
-      set: [[49,1]] },
+      set: [[23,1]] },
+    // 52
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[58,2]] },
+    // 53
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[28,1]] },
   ],
 });
 

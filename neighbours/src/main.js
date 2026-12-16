@@ -15,6 +15,26 @@
     return around.size;
   }
 
+  // For some of the pieces: none has more neighbours than its clue, and a
+  // piece with every side taken has exactly its clue.
+  function partialOk(p, pieces) {
+    const owner = new Int32Array(p.R * p.C).fill(-1);
+    pieces.forEach((cells, j) => { for (const k of cells) owner[k] = j; });
+    return pieces.every((cells, i) => {
+      const v = p.clues[cells.find((j) => p.clues[j])];
+      if (v === Q) return true;
+      const around = new Set();
+      let open = false;
+      for (const k of cells) {
+        for (const j of Pieces.neighbours(p.R, p.C, k)) {
+          if (owner[j] < 0) open = true;
+          else if (owner[j] !== i) around.add(owner[j]);
+        }
+      }
+      return around.size <= v - 1 && (open || around.size === v - 1);
+    });
+  }
+
   Pieces.startGame({
     id: 'neighbours',
     name: 'Neighbours',
@@ -27,6 +47,8 @@
       p.size = Math.round((p.R * p.C) / clues);
     },
     sizeOf: (p) => p.size,
+    partialOk,
+    finalWhy: 'a piece would have the wrong number of neighbours',
     final: (p, pieces) => pieces.every((cells, i) => {
       const k = cells.find((j) => p.clues[j]);
       return p.clues[k] === Q || neighbourCount(p, pieces, i) === p.clues[k] - 1;
@@ -38,5 +60,12 @@
       return [k, Math.random() < 0.2 ? Q : neighbourCount(p, pieces, i) + 1];
     },
     clueText: (v) => (v === Q ? '?' : v - 1),
+    // Logic got stuck: a "?" shows its number.
+    sharpen(p, pieces) {
+      const i = pieces.findIndex((cells) => cells.some((k) => p.clues[k] === Q));
+      if (i < 0) return false;
+      p.clues[pieces[i].find((k) => p.clues[k] === Q)] = neighbourCount(p, pieces, i) + 1;
+      return true;
+    },
   });
 })();

@@ -9,89 +9,86 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('norinori', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoibm9yaW5vcmkiLCJkIjp7InIiOjYsImMiOjYsImciOiIwNDAwMDAwMDAzMDMwNDA2MDYwMDAwMDUwNzA2MDYwMDAwMDUwNzA2MDYwMjAwMDUwNzAxMDEwMjAyMDUwNzA3MDEwMjAyMDUifX0',
+  id: 'eyJ2IjoxLCJnIjoibm9yaW5vcmkiLCJkIjp7InIiOjYsImMiOjYsImciOiIwNTA1MDUwNTA1MDQwNTA1MDEwMTA0MDQwMDAxMDEwMjAzMDQwMDAyMDIwMjAzMDQwMDAyMDIwMzAzMDMwNzA3MDIwMjA2MDYifX0',
   steps: [
     // 1
     { hint: "This room needs two shaded cells.",
-      set: [[4,1],[5,1]] },
+      set: [[34,1],[35,1]] },
     // 2
     { hint: "This room needs two shaded cells.",
-      set: [[0,1],[6,1]] },
+      set: [[30,1],[31,1]] },
     // 3
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[1,2]] },
+      set: [[24,2]] },
     // 4
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[10,2],[3,2]] },
+    { hint: "This room needs two shaded cells.",
+      set: [[12,1],[18,1]] },
     // 5
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[11,2]] },
+      set: [[6,2],[13,2]] },
     // 6
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[12,2],[7,2]] },
+      set: [[19,2]] },
     // 7
-    { hint: "Suppose C6 is a white cell.\nThen B5 and C5 are shaded cells, since the room at B5 needs two shaded cells.\nThen B4, B6 and A5 are white cells, since this domino is complete. Dominoes never touch by a side.\nThen A4 and A6 are shaded cells, since the room at A3 needs two shaded cells.\nNow a rule is broken.\nThat is not possible, so C6 must be a shaded cell.",
-      set: [[32,1]] },
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[25,2],[32,2]] },
     // 8
-    { hint: "Suppose B6 is a shaded cell.\nThen B5 and A6 are white cells, since this domino is complete. Dominoes never touch by a side.\nThen C5 is a shaded cell, since the room at B5 needs two shaded cells.\nThen C4 and D5 are white cells, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken.\nThat is not possible, so B6 must be a white cell.",
-      set: [[31,2]] },
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[28,2],[33,2]] },
     // 9
-    { hint: "Suppose A5 is a white cell.\nThen A4 and A6 are shaded cells, since the room at A3 needs two shaded cells.\nThen B4 is a shaded cell, since a shaded cell needs a partner, and only this neighbour is left.\nThen B3, B5 and C4 are white cells, since this domino is complete. Dominoes never touch by a side.\nThen C5 is a shaded cell, since the room at B5 needs two shaded cells.\nThen D5 is a white cell, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken.\nThat is not possible, so A5 must be a shaded cell.",
-      set: [[24,1]] },
-    // 10
-    { hint: "Suppose B5 is a shaded cell.\nThen C5 is a white cell, since the room at B5 already has its two shaded cells.\nThen A4 and A6 are white cells, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken at A3: This room already has its two shaded cells.\nThat is not possible, so B5 must be a white cell.",
-      set: [[25,2]] },
-    // 11
-    { hint: "This room needs two shaded cells.",
-      set: [[26,1]] },
-    // 12
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[20,2],[27,2]] },
-    // 13
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[33,2]] },
-    // 14
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[9,1]] },
-    // 15
-    { hint: "Suppose C1 is a shaded cell.\nThen D3, E3 and E4 are white cells, since the room at B1 already has its two shaded cells.\nThen C2 is a shaded cell, since a shaded cell needs a partner, and only this neighbour is left.\nNow a rule is broken.\nThat is not possible, so C1 must be a white cell.",
-      set: [[2,2]] },
-    // 16
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[13,1]] },
-    // 17
-    { hint: "Suppose C2 is a shaded cell.\nThen C3 and B4 are white cells, since the room at B2 already has its two shaded cells.\nThen D3 is a white cell, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken.\nThat is not possible, so C2 must be a white cell.",
-      set: [[8,2]] },
-    // 18
-    { hint: "A shaded cell needs a partner, and only this neighbour is left.",
-      set: [[15,1]] },
-    // 19
-    { hint: "This room already has its two shaded cells.",
-      set: [[16,2],[22,2]] },
-    // 20
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[21,2],[14,2]] },
-    // 21
-    { hint: "This room needs two shaded cells.",
-      set: [[28,1],[34,1]] },
-    // 22
-    { hint: "This room needs two shaded cells.",
-      set: [[19,1]] },
-    // 23
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[18,2]] },
-    // 24
-    { hint: "This room needs two shaded cells.",
-      set: [[30,1]] },
-    // 25
     { hint: "This domino is complete. Dominoes never touch by a side.",
       set: [[29,2]] },
-    // 26
+    // 10
+    { hint: "Suppose D2 is a white cell.\nThen C2 and C3 are shaded cells, since the room at C2 needs two shaded cells.\nThen C1, B2, C4 and D3 are white cells, since this domino is complete. Dominoes never touch by a side.\nThen D4 and C5 are shaded cells, since the room at D3 needs two shaded cells.\nThen D5 is a shaded cell, since a shaded cell needs a partner, and only this neighbour is left.\nThen E4 is a white cell, since this domino is complete. Dominoes never touch by a side.\nThen E3 is a shaded cell, since the room at E3 needs two shaded cells.\nNow a rule is broken.\nThat is not possible, so D2 must be a shaded cell.",
+      set: [[9,1]] },
+    // 11
+    { hint: "Suppose D3 is a shaded cell.\nThen D1, C2 and E2 are white cells, since this domino is complete. Dominoes never touch by a side.\nThen C3 is a shaded cell, since the room at C2 needs two shaded cells.\nThen C4 is a white cell, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken.\nThat is not possible, so D3 must be a white cell.",
+      set: [[15,2]] },
+    // 12
+    { hint: "Suppose C2 is a white cell.\nThen C3 is a shaded cell, since the room at C2 needs two shaded cells.\nThen C4 is a shaded cell, since a shaded cell needs a partner, and only this neighbour is left.\nThen C5 and D4 are white cells, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken at D3: This room already has its two shaded cells.\nThat is not possible, so C2 must be a shaded cell.",
+      set: [[8,1]] },
+    // 13
+    { hint: "This room already has its two shaded cells.",
+      set: [[14,2]] },
+    // 14
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[35,2]] },
-    // 27
+      set: [[2,2],[7,2]] },
+    // 15
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[3,2],[10,2]] },
+    // 16
+    { hint: "Suppose A1 is a white cell.\nThen B1 and E1 are shaded cells, since the room at A1 needs two shaded cells.\nNow a rule is broken.\nThat is not possible, so A1 must be a shaded cell.",
+      set: [[0,1]] },
+    // 17
+    { hint: "A shaded cell needs a partner, and only this neighbour is left.",
+      set: [[1,1]] },
+    // 18
+    { hint: "This room already has its two shaded cells.",
+      set: [[4,2]] },
+    // 19
+    { hint: "Suppose C5 is a white cell.\nThen C4 and D4 are shaded cells, since the room at D3 needs two shaded cells.\nThen D5 and E4 are white cells, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken at E3: This room already has its two shaded cells.\nThat is not possible, so C5 must be a shaded cell.",
+      set: [[26,1]] },
+    // 20
+    { hint: "Suppose E3 is a white cell.\nThen E4 and D5 are shaded cells, since the room at E3 needs two shaded cells.\nThen C4 is a white cell, since this domino is complete. Dominoes never touch by a side.\nThen D4 is a shaded cell, since the room at D3 needs two shaded cells.\nNow a rule is broken.\nThat is not possible, so E3 must be a shaded cell.",
+      set: [[16,1]] },
+    // 21
+    { hint: "Suppose F3 is a shaded cell.\nThen E4 is a white cell, since this domino is complete. Dominoes never touch by a side.\nThen D5 is a shaded cell, since the room at E3 needs two shaded cells.\nThen F2 and F4 are white cells, since this domino is complete. Dominoes never touch by a side.\nThen F1 is a shaded cell, since the room at F1 needs two shaded cells.\nNow a rule is broken.\nThat is not possible, so F3 must be a white cell.",
+      set: [[17,2]] },
+    // 22
+    { hint: "A shaded cell needs a partner, and only this neighbour is left.",
+      set: [[22,1]] },
+    // 23
+    { hint: "This room already has its two shaded cells.",
+      set: [[27,2]] },
+    // 24
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[21,2],[23,2]] },
+    // 25
     { hint: "This room needs two shaded cells.",
-      set: [[17,1],[23,1]] },
+      set: [[20,1]] },
+    // 26
+    { hint: "This room needs two shaded cells.",
+      set: [[5,1],[11,1]] },
   ],
 });
 

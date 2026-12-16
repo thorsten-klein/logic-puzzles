@@ -9,47 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('shimaguni', 2, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDEwMDAwMDAwMTAwMDIwMjAxMDAwMDAyMDIwMjAyMDIiLCJuIjoiMywyLDQifX0',
+  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDEwMTAwMDAwMTAxMDEwMDAyMDIwMTAwMDIwMTAxMDEiLCJuIjoiNCwzLDAifX0',
   steps: [
     // 1
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[4,1]] },
+    { hint: "This room needs 4 shaded cells.",
+      set: [[2,1],[3,1],[7,1],[11,1]] },
     // 2
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[5,2]] },
+      set: [[1,2]] },
     // 3
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[1,1]] },
-    // 4
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[0,2]] },
-    // 5
-    { hint: "This room needs 2 shaded cells.",
-      set: [[8,1]] },
-    // 6
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[9,2]] },
-    // 7
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[12,2]] },
-    // 8
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[2,1]] },
-    // 9
     { hint: "Shaded cells in different rooms never share a side.",
       set: [[6,2]] },
-    // 10
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[3,1]] },
-    // 11
-    { hint: "This room already has its 3 shaded cells.",
-      set: [[10,2]] },
-    // 12
+    // 4
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[7,2]] },
-    // 13
-    { hint: "This room needs 4 shaded cells.",
-      set: [[11,1],[13,1],[14,1],[15,1]] },
+      set: [[10,2]] },
+    // 5
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[15,2]] },
+    // 6
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[0,1]] },
+    // 7
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[4,1]] },
+    // 8
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[8,2]] },
+    // 9
+    { hint: "Every block that still fits this room covers this cell.",
+      set: [[5,1]] },
+    // 10
+    { hint: "This room already has its 3 shaded cells.",
+      set: [[13,2],[14,2]] },
+    // 11
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[9,2]] },
+    // 12
+    { hint: "Every room has at least one shaded cell.",
+      set: [[12,1]] },
   ],
 });
 

@@ -9,29 +9,29 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('sashikaku', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic2FzaGlrYWt1IiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDMwMDIyMDMwMDEwMTAxMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoic2FzaGlrYWt1IiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMjAwMzAyMDAwMDAwMzE0MSJ9fQ',
   steps: [
     // 1
     { hint: "This clue fits in only one rectangle.",
-      add: [[2,2,2,2]], remove: [] },
+      add: [[1,0,3,0]], remove: [] },
     // 2
     { hint: "This clue fits in only one rectangle.",
-      add: [[3,2,3,2]], remove: [] },
+      add: [[0,0,0,1]], remove: [] },
     // 3
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[1,1,1,2]], remove: [] },
+    { hint: "This clue fits in only one rectangle.",
+      add: [[0,3,2,3]], remove: [] },
     // 4
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[2,0,3,1]], remove: [] },
+    { hint: "This clue fits in only one rectangle.",
+      add: [[3,1,3,1]], remove: [] },
     // 5
     { hint: "This clue fits in only one rectangle.",
-      add: [[0,0,1,0]], remove: [] },
+      add: [[0,2,3,2]], remove: [] },
     // 6
     { hint: "This clue fits in only one rectangle.",
-      add: [[0,1,0,3]], remove: [] },
+      add: [[1,1,2,1]], remove: [] },
     // 7
     { hint: "This clue fits in only one rectangle.",
-      add: [[1,3,3,3]], remove: [] },
+      add: [[3,3,3,3]], remove: [] },
   ],
 });
 

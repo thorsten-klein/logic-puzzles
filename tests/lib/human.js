@@ -94,7 +94,12 @@ function pageHelpers() {
       const spots = [];
       for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) spots.push([r.left + (r.width * i) / 10, r.top + (r.height * j) / 10]);
       spots.sort((a, b) => Math.hypot(a[0] - ax, a[1] - ay) - Math.hypot(b[0] - ax, b[1] - ay));
-      const [x, y] = spots.find(([sx, sy]) => hits(sx, sy)) || spots[0];
+      // Like a person: tap clear of other elements (a phone picks the
+      // nearest element of a touch), else anywhere on the element.
+      const others = new Set(window.__targets || []);
+      others.delete(e);
+      const clear = (sx, sy) => hits(sx, sy) && [[7, 0], [-7, 0], [0, 7], [0, -7]].every(([dx, dy]) => !others.has(document.elementFromPoint(sx + dx, sy + dy)));
+      const [x, y] = spots.find(([sx, sy]) => clear(sx, sy)) || spots.find(([sx, sy]) => hits(sx, sy)) || spots[0];
       const at = document.elementFromPoint(x, y);
       return { x, y, ok: !!hits(x, y), input: e.matches('input, select, textarea'), at: at ? at.outerHTML.slice(0, 80) : null };
     },
@@ -486,10 +491,8 @@ function boardRuns(slug, kind, url, board, nr) {
     const r = await playLikeAPerson(page, slug, kind, touch, board.steps);
     test.info().annotations.push({ type: 'play', description: `${board.steps.length} steps, ${r.taps} taps, ${r.reveals.length} reveals; ms: ${JSON.stringify(r.ms)}` });
     expect(errors, 'page errors').toEqual([]);
-    // Reveals are known hint gaps, being fixed game by game. They are
-    // listed as a note; HUMAN_STRICT=1 makes them fail the test.
-    for (const text of r.reveals) test.info().annotations.push({ type: 'reveal', description: text });
-    if (process.env.HUMAN_STRICT) expect(r.reveals, 'steps a person can not deduce from the board').toEqual([]);
+    // A person can not make a step the hint only reveals.
+    expect(r.reveals, 'steps a person can not deduce from the board').toEqual([]);
   };
   const both = !!process.env.HUMAN_BOTH;
   const { defaultBrowserType, ...phone } = devices['Pixel 7'];

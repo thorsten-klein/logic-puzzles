@@ -9,47 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('numbrix', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibnVtYnJpeCIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAsMCwwLDAsMCwwLDAsMCwwLDE2LDEsMCwwLDAsNCwwIn19',
+  id: 'eyJ2IjoxLCJnIjoibnVtYnJpeCIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAsMCwwLDAsMTEsMCwzLDAsMCwxLDAsMCwwLDAsMCwxNiJ9fQ',
   steps: [
     // 1
-    { hint: "No single step is left. 2 goes here.",
-      set: [[11,2]] },
+    { hint: "13 must be at most 2 steps from 11 at A2 and at most 3 steps from 16 at D4. Only A4 is.",
+      set: [[12,13]] },
     // 2
-    { hint: "3 sits between 2 and 4. Only one free cell touches both.",
-      set: [[15,3]] },
+    { hint: "12 sits between 11 and 13. Only A3 touches both.",
+      set: [[8,12]] },
     // 3
-    { hint: "5 must touch 4, and only one free cell does.",
-      set: [[13,5]] },
+    { hint: "14 must be next to 13 at A4 and at most 2 steps from 16 at D4. Only B4 is.",
+      set: [[13,14]] },
     // 4
-    { hint: "6 must touch 5, and only one free cell does.",
-      set: [[12,6]] },
+    { hint: "15 sits between 14 and 16. Only C4 touches both.",
+      set: [[14,15]] },
     // 5
-    { hint: "7 must touch 6, and only one free cell does.",
-      set: [[8,7]] },
+    { hint: "The numbers between 3 and 11 must form one path. 9 fits only in B1.",
+      set: [[1,9]] },
     // 6
-    { hint: "8 must touch 7, and only one free cell does.",
-      set: [[4,8]] },
+    { hint: "The numbers between 3 and 9 must form one path. 7 fits only in D1.",
+      set: [[3,7]] },
     // 7
-    { hint: "15 must touch 16, and only one free cell does.",
-      set: [[5,15]] },
+    { hint: "8 sits between 7 and 9. Only C1 touches both.",
+      set: [[2,8]] },
     // 8
-    { hint: "9 must touch 8, and only one free cell does.",
-      set: [[0,9]] },
+    { hint: "6 must be at most 3 steps from 3 at C2 and next to 7 at D1. Only D2 is.",
+      set: [[7,6]] },
     // 9
-    { hint: "10 must touch 9, and only one free cell does.",
-      set: [[1,10]] },
+    { hint: "5 must be at most 2 steps from 3 at C2 and next to 6 at D2. Only D3 is.",
+      set: [[11,5]] },
     // 10
-    { hint: "11 must touch 10, and only one free cell does.",
-      set: [[2,11]] },
+    { hint: "4 sits between 3 and 5. Only C3 touches both.",
+      set: [[10,4]] },
     // 11
-    { hint: "14 must touch 15, and only one free cell does.",
-      set: [[6,14]] },
+    { hint: "2 sits between 1 and 3. Only B2 touches both.",
+      set: [[5,2]] },
     // 12
-    { hint: "12 must touch 11, and only one free cell does.",
-      set: [[3,12]] },
-    // 13
-    { hint: "13 sits between 12 and 14. Only one free cell touches both.",
-      set: [[7,13]] },
+    { hint: "10 sits between 9 and 11. Only A1 touches both.",
+      set: [[0,10]] },
   ],
 });
 

@@ -106,8 +106,53 @@
     return null;
   }
 
+  // Hints: each room is a unit. A full room must follow roomOk, and each
+  // of its blocks must touch exactly one block of its kind in another room
+  // (as far as the cells around are known).
+  const WORD = ['', 'a square', 'a circle', 'a triangle'];
+
+  // The block of kind t in room g touches exactly one block of its kind
+  // in another room (as far as known): not two sure ones, and if none is
+  // sure, a cell around may still be of kind t.
+  function touchOk(p, v, cand, cells, g, t) {
+    const block = cells.filter((k) => v[k] === t);
+    if (!block.length) return true;
+    const sure = new Set();
+    let maybe = false;
+    for (const k of block) for (const j of p.nb[k]) {
+      if (p.room[j] === g) continue;
+      if (v[j] === t) sure.add(p.room[j]);
+      else if (!v[j] && cand[j].includes(t)) maybe = true;
+    }
+    return sure.size === 1 || (!sure.size && maybe);
+  }
+  function logicStep(p, s) {
+    const N = p.n * p.n;
+    const cand = Array.from({ length: N }, (_, k) => {
+      const v = p.given[k] || s[k];
+      return v ? [v] : [1, 2, 3];
+    });
+    const units = p.rooms.map((cells, g) => ({
+      name: `the room at ${PuzzleShell.cellName(cells[0], p.n)}`,
+      cells,
+      ok(get, full) {
+        if (!full) return true;
+        const v = Int8Array.from({ length: N }, (_, k) => get(k));
+        return roomOk(p, v, g) && [1, 2, 3].every((t) => touchOk(p, v, cand, cells, g, t));
+      },
+    }));
+    return PuzzleShell.unitHint({
+      cand, units,
+      name: (k) => PuzzleShell.cellName(k, p.n),
+      say: (v) => WORD[v],
+      want: (k, c) => c.length === 1 && !p.given[k] && !s[k],
+    });
+  }
+
   function hints(p, s) {
     for (let k = 0; k < s.length; k++) if (s[k] && !p.given[k] && s[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This figure is wrong.' }];
+    const step = logicStep(p, s);
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
     const k = p.order.find((i) => !p.given[i] && !s[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. A ${['', 'square', 'circle', 'triangle'][p.solution[k]]} goes here.` }];
   }

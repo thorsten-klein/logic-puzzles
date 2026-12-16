@@ -11,7 +11,12 @@
 //   id, name, rules, size, solvedText, generate(n) -> p (with solution:
 //   end cell per piece), encodeExtra / decodeExtra, partial(p, ends, done)
 //   -> false if broken (ends: end cell or -1 per piece), pieceText(p, i),
-//   cellClass(p, k) / cellText(p, k) optional, dark: true for black pieces.
+//   cellClass(p, k) / cellText(p, k) optional, dark: true for black pieces,
+//   noun ("circle") for hint texts, deduce(p, ways, api) optional: game
+//   rules for hints. ways[i] lists the tracks { end, cells } piece i can
+//   still take; api.strike(i, test, reason) removes the ways that match
+//   (true if any), api.bad(reason) reports a broken board, api.at(i)
+//   names a piece. deduce returns true when it changed something.
 
 const Moves = (() => {
   // All tracks for piece i: [{ end, cells }].
@@ -72,6 +77,162 @@ const Moves = (() => {
     const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0);
     for (let r = r0, c = c0; ; r += dr, c += dc) { cells.push(r * C + c); if (r === r1 && c === c1) break; }
     return cells;
+  }
+
+  // --- Hints from the board ------------------------------------------
+  // Each piece keeps a list of ways (tracks) it can still take. Rules
+  // strike ways out; a piece with one way left must take it. A game adds
+  // its own rules with cfg.deduce(p, ways, api) (see `api` below).
+
+  const nameOf = (p, k) => PuzzleShell.cellName(k, p.C);
+
+  // Ways per piece on board s. A moved piece keeps the way it took.
+  function waysOf(p, s) {
+    const starts = new Set(p.pieces.map((q) => q.k));
+    return p.pieces.map((q, i) => {
+      if (s[i] !== q.k) return [{ end: s[i], cells: track(p, i, s[i]) }];
+      return options(p, i).filter((o) => o.cells.every((x) => x === q.k || !starts.has(x)));
+    });
+  }
+
+  // "stay", "go to B2 or C3", "stay or go to B2" for the ways `out`.
+  function goesText(p, i, out) {
+    const stay = out.some((w) => w.end === p.pieces[i].k);
+    const to = out.filter((w) => w.end !== p.pieces[i].k).map((w) => nameOf(p, w.end));
+    const list = to.length > 1 ? `${to.slice(0, -1).join(', ')} or ${to.at(-1)}` : to[0];
+    if (!stay) return `go to ${list}`;
+    return to.length ? `stay or go to ${list}` : 'stay';
+  }
+
+  // The tools the rules use to strike ways (see cfg.deduce). `state.bad`
+  // gets the reason when the board breaks.
+  function rulesApi(cfg, p, ways, log, state) {
+    const at = (i) => `the ${cfg.noun} at ${nameOf(p, p.pieces[i].k)}`;
+    return {
+      at,
+      // Strikes the ways of piece i that match `test`; true if any.
+      // `deps`: the pieces this reason rests on (all, if not given).
+      strike(i, test, reason, deps = null) {
+        const out = ways[i].filter(test);
+        if (!out.length) return false;
+        ways[i] = ways[i].filter((w) => !test(w));
+        log.push({ who: i, deps, lines: [`${at(i).replace(/^t/, 'T')} can not ${goesText(p, i, out)}: ${reason}`] });
+        if (!ways[i].length) state.bad = `Now ${at(i)} has no way left.`;
+        return true;
+      },
+      bad(reason) { state.bad = reason; return true; },
+    };
+  }
+
+  // Tracks never share a cell: a cell that every way of piece i uses is
+  // closed to the others. True when a way was struck.
+  function trackStep(p, ways, api, state) {
+    for (let i = 0; i < ways.length && !state.bad; i++) {
+      if (trackOf(p, ways, api, i)) return true;
+    }
+    return false;
+  }
+
+  // The cells every way of piece i uses are closed to the other pieces.
+  // True when a way was struck.
+  function trackOf(p, ways, api, i) {
+    const core = new Set(ways[i][0].cells.filter((x) => ways[i].every((w) => w.cells.includes(x))));
+    for (let j = 0; j < ways.length; j++) {
+      const x = j === i ? undefined : ways[j].flatMap((w) => w.cells).find((y) => core.has(y));
+      if (x === undefined) continue;
+      const why = ways[i].length === 1 ? `it would cross the track of ${api.at(i)}.` : `every way of ${api.at(i)} uses ${nameOf(p, x)}.`;
+      if (api.strike(j, (w) => w.cells.some((y) => core.has(y)), why, [i])) return true;
+    }
+    return false;
+  }
+
+  // Applies the rules until nothing changes, or until stop(ways) is true.
+  // Lines of text go to `log`. Returns a reason if the board broke, else ''.
+  function settle(cfg, p, ways, log, stop = () => false) {
+    const state = { bad: '' };
+    const api = rulesApi(cfg, p, ways, log, state);
+    for (let round = 0; round < 500; round++) {
+      if (state.bad || stop(ways)) return state.bad;
+      let changed = trackStep(p, ways, api, state);
+      if (state.bad) return state.bad;
+      if (!changed && cfg.deduce) changed = cfg.deduce(p, ways, api);
+      if (state.bad || !changed) return state.bad;
+    }
+    return state.bad;
+  }
+
+  // A piece that has one way left and is not there yet on board s.
+  const forcedOf = (p, s, ways) => ways.findIndex((w, i) => w.length === 1 && w[0].end !== s[i]);
+
+  // Keeps the last lines of a long chain.
+  const tail = (lines, n) => (lines.length > n ? [`(${lines.length - n} steps before)`, ...lines.slice(-n)] : lines);
+
+  // The lines of a hint about piece i, short: the tries the step rests
+  // on (at most 3), then the line that settles piece i.
+  function needed(log, i) {
+    const want = new Set([i]);
+    let all = false;
+    const used = [];
+    for (let t = log.length - 1; t >= 0; t--) {
+      const e = log[t];
+      if (!all && !want.has(e.who)) continue;
+      used.unshift(e);
+      if (!e.deps) all = true;
+      else for (const j of e.deps) want.add(j);
+    }
+    const last = [...used].reverse().find((e) => e.who === i && !e.tried);
+    const tries = used.filter((e) => e.tried).slice(-3);
+    return [...tries, last].filter(Boolean).flatMap((e) => e.lines);
+  }
+
+  // Why piece i has only one way at the start: the edge and other pieces.
+  function startWhy(cfg, p, i) {
+    const q = p.pieces[i];
+    if (q.num === 0) return '';
+    const cells = q.num === 1 ? 'cell' : 'cells';
+    const moves = q.num > 0 ? `It moves exactly ${q.num} ${cells}` : 'It moves in a straight line';
+    return `${moves}, and the edge and the other ${cfg.noun}s block every other way.`;
+  }
+  // Try each way of a piece: if it breaks the rules, strike it and log
+  // why. Returns true, false (no try fails) or null (out of time).
+  function tryWay(cfg, p, ways, log, until) {
+    const order = [...ways.keys()].filter((i) => ways[i].length > 1).sort((a, b) => ways[a].length - ways[b].length);
+    for (const i of order) {
+      for (const w of ways[i]) {
+        if (Date.now() > until) return null;
+        const copy = ways.map((x) => x.slice());
+        copy[i] = [w];
+        const lines = [];
+        const bad = settle(cfg, p, copy, lines);
+        if (!bad) continue;
+        const goes = w.end === p.pieces[i].k ? 'stays' : `goes to ${nameOf(p, w.end)}`;
+        const chain = lines.flatMap((e) => e.lines);
+        log.push({ who: i, deps: null, tried: true, lines: [`Suppose the ${cfg.noun} at ${nameOf(p, p.pieces[i].k)} ${goes}. Then:`, ...tail(chain, 6), bad, 'So it can not.'] });
+        ways[i] = ways[i].filter((x) => x !== w);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // The next move with its reason, or null.
+  function logicStep(cfg, p, s, limitMs = 3000) {
+    const until = Date.now() + limitMs;
+    const ways = waysOf(p, s);
+    const log = [];
+    const done = (w) => forcedOf(p, s, w) >= 0;
+    if (settle(cfg, p, ways, log, done)) return null;
+    for (let round = 0; round < 20 && !done(ways); round++) {
+      if (!tryWay(cfg, p, ways, log, until) || settle(cfg, p, ways, log, done)) return null;
+    }
+    const i = forcedOf(p, s, ways);
+    if (i < 0) return null;
+    const end = ways[i][0].end;
+    const goes = end === p.pieces[i].k ? 'stays where it is' : `goes to ${nameOf(p, end)}`;
+    const lines = needed(log, i);
+    const piece = `${cfg.noun} at ${nameOf(p, p.pieces[i].k)} ${goes}.`;
+    if (!lines.length) return { i, end, reason: `The ${piece} ${startWhy(cfg, p, i)}`.trim() };
+    return { i, end, reason: [...tail(lines, 12), `So the ${piece}`].join('\n') };
   }
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -196,10 +357,13 @@ const Moves = (() => {
       render: (p, s, opts) => render(cfg, p, s, opts),
       check: (p, s) => s.every((e, i) => e === p.solution[i]),
       hints(p, s) {
+        const wrong = s.findIndex((e, j) => e !== p.pieces[j].k && e !== p.solution[j]);
+        if (wrong >= 0) return [{ cells: [wrong], v: p.pieces[wrong].k, reason: 'This piece is in the wrong place.' }];
+        const step = logicStep(cfg, p, s);
+        if (step) return [{ cells: [step.i], v: step.end, reason: step.reason }];
         const i = s.findIndex((e, j) => e !== p.solution[j]);
         if (i < 0) return [];
-        const moved = s[i] !== p.pieces[i].k;
-        return [{ cells: [i], v: p.solution[i], reason: moved && s[i] !== p.solution[i] ? 'This piece is in the wrong place.' : 'No simple step is shown here. This piece goes to the marked place.' }];
+        return [{ cells: [i], v: p.solution[i], reason: 'No simple step is shown here. This piece goes to the marked place.' }];
       },
       applyHint(p, s, h) { for (const i of h.cells) s[i] = h.v; },
     });

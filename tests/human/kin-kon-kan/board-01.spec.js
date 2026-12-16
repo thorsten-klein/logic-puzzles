@@ -9,17 +9,17 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kin-kon-kan', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoia2luLWtvbi1rYW4iLCJkIjp7Im4iOjQsImciOiIwMjAxMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsImMiOiIsQTMsLCwsLCwsLEEzLCwsLCwsIn19',
+  id: 'eyJ2IjoxLCJnIjoia2luLWtvbi1rYW4iLCJkIjp7Im4iOjQsImciOiIwMTAxMDIwMjAwMDIwMjAyMDAwMDAwMDAwMDAwMDAwMCIsImMiOiIsQTEsLCwsLCwsLCxCMiwsQjIsQTEsLCJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. This room's mirror is here.",
-      set: [[0,1]] },
+    { hint: "Suppose B2 is empty. Then:\nNow the room at A2 can not be filled by the rules.\nSo B2 is not empty.\nSo B2 is a \\ mirror.",
+      set: [[5,2]] },
     // 2
-    { hint: "No simple step is left. This room's mirror is here.",
-      set: [[1,1]] },
+    { hint: "The room at A2 can not follow the rules with empty at A3. So A3 is a / mirror.",
+      set: [[8,1]] },
     // 3
-    { hint: "No simple step is left. This room's mirror is here.",
-      set: [[4,1]] },
+    { hint: "The room at A1 can not follow the rules with empty or a \\ mirror at A1. So A1 is a / mirror.",
+      set: [[0,1]] },
   ],
 });
 

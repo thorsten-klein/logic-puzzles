@@ -9,20 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('neighbours', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMDAwMHowMDQwMDAzMDMifX0',
+  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjB6NDMwMDAwMHowMDAwMDAifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[0,1,2,6]], remove: [] },
-    // 2
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
       add: [[3,7,11,15]], remove: [] },
+    // 2
+    { hint: "Suppose the piece of the clue at B1 is A1, B1, A2, B2. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
+      add: [[0,1,4,8]], remove: [] },
     // 3
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[5,9,10,14]], remove: [] },
+    { hint: "Suppose the piece of the clue at C1 is C1, C2, C3, C4. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
+      add: [[2,5,6,10]], remove: [] },
     // 4
     { hint: "This clue fits in only one piece.",
-      add: [[4,8,12,13]], remove: [] },
+      add: [[9,12,13,14]], remove: [] },
   ],
 });
 

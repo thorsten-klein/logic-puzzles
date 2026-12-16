@@ -31,6 +31,42 @@
     return found;
   }
 
+  // Can the path `path` (circles) go on to a word of L letters?
+  function leadsToWord(p, path) {
+    const words = [...(Words.byLen[p.L] || [])];
+    const walk = (str, pth) => {
+      if (str.length === p.L) return words.includes(str);
+      if (!words.some((w) => w.startsWith(str))) return false;
+      return p.adj[pth.at(-1)].some((y) => !pth.includes(y) && walk(str + p.letters[y], [...pth, y]));
+    };
+    const str = path.map((x) => p.letters[x]).join('');
+    return walk(str, path);
+  }
+
+  // Hints like a person searches: of the circles the word can start at
+  // (or go on to), all but one lead to no word of the length.
+  function hints(p, s) {
+    const cur = Array.from(s).filter((x) => x >= 0);
+    if (!cur.every((x, i) => x === p.solution[i])) {
+      return [{ cells: [p.solution[0]], v: 1, reason: `Your path does not spell the word. Start again: the word starts with this ${p.letters[p.solution[0]]}.` }];
+    }
+    const i = cur.length;
+    if (i >= p.L) return [];
+    const all = [...p.letters].map((_, k) => k);
+    const cands = i ? p.adj[cur.at(-1)].filter((y) => !cur.includes(y)) : all;
+    const good = cands.filter((y) => leadsToWord(p, [...cur, y]));
+    if (good.length !== 1) return [];
+    const next = good[0];
+    const letter = p.letters[next];
+    if (!i) return [{ cells: [next], v: 1, reason: `From every other circle no word of ${p.L} letters can be traced, so the word starts with this ${letter}.` }];
+    const from = p.letters[cur.at(-1)];
+    const ways = p.adj[cur.at(-1)].filter((y) => !cur.includes(y));
+    const reason = ways.length === 1
+      ? `From the ${from} only one line is left: to this ${letter}.`
+      : `From the ${from}, the other lines lead to no word of ${p.L} letters, so the word goes on to this ${letter}.`;
+    return [{ cells: [next], v: i + 1, reason }];
+  }
+
   function generate(m) {
     const deadline = Date.now() + 8000;
     const L = Math.min(7, m + 1);
@@ -182,14 +218,7 @@
     // Mistakes: circles on the path that are not the answer's circle there.
     mistakes: (p, s) => Array.from(s).filter((x, i) => x >= 0 && p.letters[x] !== p.letters[p.solution[i]]).length,
     check: (p, s) => Array.from(s).map((x) => (x >= 0 ? p.letters[x] : '')).join('') === p.solution.map((x) => p.letters[x]).join(''),
-    hints(p, s) {
-      const cur = Array.from(s).filter((x) => x >= 0);
-      const ok = cur.every((x, i) => x === p.solution[i]);
-      if (!ok) return [{ cells: [p.solution[0]], v: 1, reason: `No simple step is left. The word starts here, with ${p.letters[p.solution[0]]}.` }];
-      const i = cur.length;
-      if (i >= p.L) return [];
-      return [{ cells: [p.solution[i]], v: i + 1, reason: i ? `No simple step is left. The next letter is ${p.letters[p.solution[i]]}.` : `No simple step is left. The word starts here, with ${p.letters[p.solution[0]]}.` }];
-    },
+    hints,
     applyHint(p, s, h) {
       s.fill(-1);
       for (let i = 0; i < h.v; i++) s[i] = p.solution[i];

@@ -254,6 +254,8 @@
       const sol = Uint8Array.from(black, (v) => (v ? YES : NO));
       if (model(p).check(sol, true) === false) continue;
       if (!repairRooms({ p, N, C, sol }, deadline)) continue;
+      // The hints must reach the answer by logic.
+      if (!Binary.isUnique(model(p))) continue;
       p.solution = sol;
       return p;
     }

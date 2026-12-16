@@ -9,35 +9,29 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hundred', 2, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6NCwiYiI6IjM4MDk1OTU0MTMyOTE5MjIiLCJmIjoiMCwwLDAsMCwwLDQ5LDAsMCwzMSwwLDAsMCwwLDAsMCwwIn19',
+  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6NCwiYiI6IjMyMzMzMzExMjI0NDQ5MzUiLCJmIjoiMzgsMCwwLDAsMCwwLDIxLDExLDIzLDAsMCwwLDAsMCwwLDU1In19',
   steps: [
     // 1
-    { hint: "No simple step is left. This cell is 23.",
-      set: [[0,23]] },
+    { hint: "A2 is 35. The other cells of column A add up to exactly 65.",
+      set: [[4,35]] },
     // 2
-    { hint: "No simple step is left. This cell is 40.",
-      set: [[2,40]] },
+    { hint: "B2 is 33. The other cells of row 2 add up to exactly 67.",
+      set: [[5,33]] },
     // 3
-    { hint: "No simple step is left. This cell is 29.",
-      set: [[3,29]] },
+    { hint: "C4 is 32. The other cells of row 4 add up to exactly 68.",
+      set: [[14,32]] },
     // 4
-    { hint: "No simple step is left. This cell is 41.",
-      set: [[7,41]] },
+    { hint: "C3 is 44. The other cells of column C add up to exactly 56.",
+      set: [[10,44]] },
     // 5
-    { hint: "No simple step is left. This cell is 34.",
-      set: [[9,34]] },
+    { hint: "D1 is 30. The other cells of column D add up to exactly 70.",
+      set: [[3,30]] },
     // 6
-    { hint: "No simple step is left. This cell is 26.",
-      set: [[10,26]] },
+    { hint: "B1 is 29. The other cells of column B add up to at least 44 and at most 71.",
+      set: [[1,29]] },
     // 7
-    { hint: "No simple step is left. This cell is 41.",
-      set: [[12,41]] },
-    // 8
-    { hint: "No simple step is left. This cell is 29.",
-      set: [[14,29]] },
-    // 9
-    { hint: "No simple step is left. This cell is 21.",
-      set: [[15,21]] },
+    { hint: "B3 is 29. The other cells of column B add up to exactly 71.",
+      set: [[9,29]] },
   ],
 });
 

@@ -9,44 +9,32 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('korekutokonekuto', 3, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6OCwiYyI6OCwiaSI6IjYwLi0xLDIwLi0xLDE4Li0xLDUwLi0xLDU3Li0xLDMzLi0xLDkuLTEsNC4tMSwyMi4yLDYyLjEsMi4tMSwxMS4tMSw3Li0xLDM5Li0xIiwiYiI6IiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6OCwiYyI6OCwiaSI6IjMzLjMsNDkuLTEsMzUuNCwzOC4tMSw2Mi4yLDUxLjMsMTEuLTEsOS4yLDEzLjIsNjAuLTEsNTMuLTEsNTYuMiw0MC4tMSwxNS4tMSIsImIiOiIifX0',
   steps: [
     // 1
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[4,1]] },
+    { hint: "This 3 needs every line it can still get.",
+      set: [[0,1],[1,1],[10,1]] },
     // 2
-    { hint: "This 2 needs every line it can still get.",
-      set: [[1,1],[12,1]] },
+    { hint: "This 4 needs every line it can still get.",
+      set: [[3,1],[4,1],[8,1]] },
     // 3
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[8,1]] },
+    { hint: "This 2 needs every line it can still get.",
+      set: [[5,1],[13,1]] },
     // 4
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[15,1]] },
+    { hint: "This 3 needs every line it can still get.",
+      set: [[2,1],[6,1]] },
     // 5
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[13,1]] },
-    // 6
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[2,1]] },
-    // 7
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[3,1]] },
-    // 8
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[5,1]] },
-    // 9
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[7,1]] },
-    // 10
-    { hint: "No simple step is left. These circles are joined here.",
+    { hint: "This 2 needs every line it can still get.",
       set: [[9,1]] },
-    // 11
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[10,1]] },
-    // 12
-    { hint: "No simple step is left. These circles are joined here.",
+    // 6
+    { hint: "This 2 needs every line it can still get.",
+      set: [[14,1],[15,1]] },
+    // 7
+    { hint: "This circle needs at least one line, and only this one is left.",
       set: [[11,1]] },
+    // 8
+    { hint: "This 2 needs every line it can still get.",
+      set: [[7,1]] },
   ],
 });
 

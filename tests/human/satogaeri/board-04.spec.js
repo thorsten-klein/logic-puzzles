@@ -9,29 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('satogaeri', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoic2F0b2dhZXJpIiwiZCI6eyJyIjo3LCJjIjo3LCJwIjpbWzQ2LDIsMF0sWzMsMiwwXSxbMzEsMiwwXSxbNCwyLDBdLFs4LDAsMF0sWzM1LDAsMF0sWzQ3LDAsMF0sWzM4LDIsMF0sWzEzLDMsMF0sWzIzLC0xLDBdXSwieCI6IjAxMDEwMTAxMDMwMzAzMDEwNDA4MDgwMzAzMDMwMTA0MDgwODAzMDMwMzA5MDcwNzAwMDAwMzAzMDIwMjA3MDcwMDAzMDMwNTA3MDcwNzA3MDYwNjA1MDUwNzA3MDcwNjA2In19',
+  id: 'eyJ2IjoxLCJnIjoic2F0b2dhZXJpIiwiZCI6eyJyIjo3LCJjIjo3LCJwIjpbWzIxLDMsMF0sWzIsMCwwXSxbMzcsMywwXSxbNDMsMCwwXSxbNDYsMCwwXSxbNSwwLDBdLFsxMiwzLDBdLFsxMSwxLDBdLFsyMCwwLDBdLFs0OCwwLDBdXSwieCI6IjAwMDAwMTA3MDcwNTA1MDAwMDAxMDIwNzA1MDUwMDAyMDIwMjA2MDYwODAwMDIwMjAyMDIwNjA4MDIwMjAzMDIwMjA2MDYwMzAzMDMwNDA0MDYwNjAzMDMwMzA0MDQwOTA5In19',
   steps: [
     // 1
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[0,32]] },
+    { hint: "The circle at F2 goes to F5. It moves exactly 3 cells, and the edge and the other circles block every other way.",
+      set: [[6,33]] },
     // 2
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[1,1]] },
+    { hint: "The circle at A4 can not go to A7 or D4: it is the only circle that can reach the room at A1.\nSo the circle at A4 goes to A1.",
+      set: [[0,0]] },
     // 3
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[2,29]] },
+    { hint: "The circle at C6 can not go to F6: the circle at F2 ends in the room at E3, and a room holds one circle.\nSo the circle at C6 goes to C3.",
+      set: [[2,16]] },
     // 4
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[3,6]] },
-    // 5
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[7,36]] },
-    // 6
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[8,10]] },
-    // 7
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[9,21]] },
+    { hint: "The circle at E2 can not go to E3: the circle at F2 ends in the room at E3, and a room holds one circle.\nSo the circle at E2 goes to E1.",
+      set: [[7,4]] },
   ],
 });
 

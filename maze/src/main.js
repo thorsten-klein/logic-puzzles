@@ -92,11 +92,26 @@
   // Start and goal are always on the path; marking them is optional.
   const isEnd = (p, k) => k === 0 || k === p.n * p.n - 1;
 
+  // Hints like a person walks a maze: follow the marked cells from the
+  // start; where the way splits, every branch but one ends in a dead end
+  // (the maze is a tree), so the path takes that one.
   function hints(p, state) {
-    const onPath = new Set(p.solution);
-    for (let k = 0; k < state.length; k++) if (state[k] && !onPath.has(k)) return [{ k, v: 0, reason: 'This cell is not on the way to the goal.' }];
-    const k = p.solution.find((x) => !state[x] && !isEnd(p, x));
-    return k === undefined ? [] : [{ k, v: 1, reason: 'No simple step is left. The path goes through this cell.' }];
+    const { n, walls } = p;
+    const path = pathOf(n, walls); // the one way, from the walls alone
+    const onPath = new Set(path);
+    for (let k = 0; k < state.length; k++) {
+      if (state[k] && !onPath.has(k)) return [{ k, v: 0, reason: 'This cell is not on the way to the goal: past it the way only ends in dead ends.' }];
+    }
+    const i = path.findIndex((x) => !state[x] && !isEnd(p, x));
+    if (i < 0) return [];
+    const from = path[i - 1], k = path[i];
+    const ways = [from - n, from + n, from - 1, from + 1]
+      .filter((j) => j >= 0 && j < n * n && open(n, walls, from, j) && j !== path[i - 2]);
+    const where = from === 0 ? 'the start' : 'the end of your path';
+    const others = ways.length === 2 ? 'The other branch ends' : 'The other branches end';
+    let reason = `From ${where} the way splits. ${others} in dead ends, so the path goes this way.`;
+    if (ways.length === 1) reason = `From ${where} there is only one way on.`;
+    return [{ k, v: 1, reason }];
   }
 
   PuzzleShell.start({

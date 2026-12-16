@@ -9,26 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('spider-web', 3, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NSwibCI6IkRSRVRHVklUTkdFUkVBRVdJRU5ZVUVSRUsiLCJlIjoiMjItMjEsMjEtMjAsMjAtMTUsMTUtMTAsMTAtNSw1LTYsNi0xLDEtMCwxLTIsMi03LDctMTIsMTItMTEsMTEtMTYsMTYtMTcsMTctMTgsMTgtMjMsMjMtMjQsMjQtMTksMTktMTQsMTQtMTMsMTMtOCw4LTMsMy00LDQtOSwwLTUsMi0zLDYtMTEsNy04LDgtOSw5LTE0LDEwLTExLDE2LTIxLDItNiwyLTgsNy0xMSwxNC0xOCwxNy0yMSIsIm4iOjZ9fQ',
+  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NSwibCI6IlBLVEVDSVVUUkxIUk5UTlVBWUxWU1BEVEIiLCJlIjoiMTEtMTYsMTYtMjEsMjEtMjIsMjItMjMsMjMtMTgsMTgtMTksMTktMTQsMTQtOSw5LTgsOC0zLDMtNCwzLTIsMi0xLDEtMCwwLTUsNS0xMCwxMC0xNSwxNS0yMCw1LTYsNi03LDctMTIsMTItMTMsMTItMTcsMTktMjQsMS02LDYtMTEsNy04LDExLTEyLDEzLTE0LDE3LTE4LDIwLTIxLDIzLTI0LDItNiw1LTExLDktMTMsMTUtMjEiLCJuIjo2fX0',
   steps: [
     // 1
-    { hint: "No simple step is left. The word starts here, with D.",
-      set: [[0,0]] },
+    { hint: "From every other circle no word of 6 letters can be traced, so the word starts with this R.",
+      set: [[0,8]] },
     // 2
-    { hint: "No simple step is left. The next letter is R.",
-      set: [[1,1]] },
+    { hint: "From the R, the other lines lead to no word of 6 letters, so the word goes on to this E.",
+      set: [[1,3]] },
     // 3
-    { hint: "No simple step is left. The next letter is I.",
-      set: [[2,6]] },
+    { hint: "From the E, the other lines lead to no word of 6 letters, so the word goes on to this T.",
+      set: [[2,2]] },
     // 4
-    { hint: "No simple step is left. The next letter is V.",
-      set: [[3,5]] },
+    { hint: "From the T, the other lines lead to no word of 6 letters, so the word goes on to this U.",
+      set: [[3,6]] },
     // 5
-    { hint: "No simple step is left. The next letter is E.",
-      set: [[4,10]] },
+    { hint: "From the U, the other lines lead to no word of 6 letters, so the word goes on to this R.",
+      set: [[4,11]] },
     // 6
-    { hint: "No simple step is left. The next letter is R.",
-      set: [[5,11]] },
+    { hint: "From the R, the other lines lead to no word of 6 letters, so the word goes on to this N.",
+      set: [[5,12]] },
   ],
 });
 

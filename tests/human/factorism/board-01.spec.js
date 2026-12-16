@@ -12,28 +12,28 @@ const board = boardSpec('factorism', 1, {
   id: 'eyJ2IjoxLCJnIjoiZmFjdG9yaXNtIiwiZCI6eyJuIjo0LCJnIjoiMCwwLDAsMCwwLDAsMCwxMiwwLDEyLDgsMCwwLDAsMiwwIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. This number is 1.",
-      set: [[0,1]] },
-    // 2
-    { hint: "No simple step is left. This number is 3.",
-      set: [[1,3]] },
-    // 3
-    { hint: "12 = 3 × 4, so row 3 starts with 4.",
-      set: [[6,4]] },
-    // 4
-    { hint: "8 = 4 × 2, so column 3 has 2 on top.",
+    { hint: "The product 8 at D4 can not follow the rules with 1, 3 or 4 at D1. So D1 is 2.",
       set: [[2,2]] },
-    // 5
-    { hint: "2 = 2 × 1, so row 4 starts with 1.",
+    // 2
+    { hint: "8 = 2 × 4, so A4 (left of the 8) is 4.",
+      set: [[6,4]] },
+    // 3
+    { hint: "12 = 4 × 3, so C1 (above the 12) is 3.",
+      set: [[1,3]] },
+    // 4
+    { hint: "2 = 2 × 1, so A5 (left of the 2) is 1.",
       set: [[7,1]] },
+    // 5
+    { hint: "The top numbers (each once) can not follow the rules with 2, 3 or 4 at B1. So B1 is 1.",
+      set: [[0,1]] },
     // 6
-    { hint: "No simple step is left. This number is 4.",
+    { hint: "The top numbers (each once) can not follow the rules with 3 at E1. So E1 is 4.",
       set: [[3,4]] },
     // 7
-    { hint: "12 = 4 × 3, so row 2 starts with 3.",
+    { hint: "12 = 4 × 3, so A3 (left of the 12) is 3.",
       set: [[5,3]] },
     // 8
-    { hint: "No simple step is left. This number is 2.",
+    { hint: "The left numbers (each once) can not follow the rules with 1, 3 or 4 at A2. So A2 is 2.",
       set: [[4,2]] },
   ],
 });

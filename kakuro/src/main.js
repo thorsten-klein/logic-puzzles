@@ -73,9 +73,24 @@
     for (let k = 0; k < N; k++) if (!p.layout[k] && valueAt(p, s, k)) filled.set(k, valueAt(p, s, k));
     for (const h of Hint.findAll(p, filled)) out.push({ cells: [h.idx], v: h.digit, reason: h.reason });
     if (out.length) return out;
+    const st = Hint.logicStep(p, filled);
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
     const k = [...new Array(N).keys()].find((j) => !p.layout[j] && !valueAt(p, s, j));
     if (k !== undefined) out.push({ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${p.solution[k]}.` });
     return out;
+  }
+
+  // Walks the hints. Where one is too hard, its cell becomes a given.
+  // Then every hint is a step a person can follow.
+  function makeHumane(p) {
+    const s = new Int8Array(p.rows * p.cols);
+    for (let guard = 0; guard < p.rows * p.cols; guard++) {
+      const h = hints(p, s)[0];
+      if (!h) break;
+      const k = h.cells[0];
+      if (PuzzleShell.tooHard(h)) p.given[k] = p.solution[k];
+      else s[k] = h.v;
+    }
   }
 
   PuzzleShell.start({
@@ -87,7 +102,11 @@
     // Up to 10: bigger boards with at most 45% black cells take too long.
     size: { min: 5, max: 10, def: 7 },
     solvedText: 'Every run adds up — nicely done.',
-    generate: (n) => Generator.generate(n),
+    generate(n) {
+      const p = Generator.generate(n);
+      if (p) makeHumane(p);
+      return p;
+    },
     encode(p) {
       let g = '';
       for (let k = 0; k < p.rows * p.cols; k++) g += p.layout[k] ? '#' : String(p.solution[k]);

@@ -99,9 +99,244 @@ const Fillo = (() => {
         if (Date.now() > deadline + 4000) break;
       }
       p.solution = sol;
+      addGivensForLogic(p);
       return p;
     }
     return null;
+  }
+
+  // Adds a given wherever the hint logic gets stuck, until it solves the
+  // whole board: then a person can solve it by deduction alone.
+  function addGivensForLogic(p) {
+    for (let left = p.given.length; left > 0; left--) {
+      const k = stuckAt(p);
+      if (k < 0) return;
+      p.given[k] = p.solution[k];
+    }
+  }
+
+  // Where a new given helps most: a cell of the answer region with the
+  // most open cells (one number often settles a whole region).
+  function bestGiven(p, entries) {
+    const val = Int8Array.from(entries, (v, k) => p.given[k] || v);
+    const g = groupsOf(p, p.solution);
+    let best = -1, most = 0;
+    for (const gr of g.groups) {
+      const open = gr.cells.filter((k) => !val[k]);
+      if (open.length > most) { most = open.length; best = open[Math.floor(open.length / 2)]; }
+    }
+    return best;
+  }
+
+  // Where the hints get stuck: a cell to give (-1: logic solves it all).
+  function stuckAt(p) {
+    const entries = new Int8Array(p.R * p.C);
+    for (let i = 0; i < 4 * entries.length; i++) {
+      const step = logicStep(p, entries);
+      if (!step) return bestGiven(p, entries);
+      entries[step.k] = step.v;
+    }
+    return -1;
+  }
+
+  // --- Hints from the numbers on the board ---------------------------
+  // A board view: val (number per cell, 0 = empty) and cand (possible
+  // sizes per empty cell, a bit mask: bit s = size s).
+  const name = (p, k) => PuzzleShell.cellName(k, p.C);
+  const SIZES = Array.from({ length: 15 }, (_, i) => i + 1);
+  const bitsOf = (m) => SIZES.filter((s) => m & (1 << s));
+  // May cell j be part of a region of size s?
+  const fits = (val, cand, j, s) => val[j] === s || (!val[j] && cand[j] & (1 << s));
+  const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+  // Groups of side-touching cells with the same number.
+  function groupsOf(p, val) {
+    const N = val.length, id = new Int32Array(N).fill(-1), groups = [];
+    for (let k = 0; k < N; k++) {
+      if (!val[k] || id[k] >= 0) continue;
+      const cells = [k];
+      id[k] = groups.length;
+      for (const x of cells) for (const j of nbs(p.R, p.C, x)) if (id[j] < 0 && val[j] === val[k]) { id[j] = groups.length; cells.push(j); }
+      groups.push({ v: val[k], cells });
+    }
+    return { id, groups };
+  }
+
+  // Cells a region of size s through the start cells can use (empty cells
+  // that may hold s, cells with s), counted up to s.
+  function room(p, val, cand, start, s) {
+    const seen = new Set(start), todo = start.slice();
+    for (const x of todo) {
+      if (seen.size >= s) return seen.size;
+      for (const j of nbs(p.R, p.C, x)) {
+        if (seen.has(j)) continue;
+        if (fits(val, cand, j, s)) { seen.add(j); todo.push(j); }
+      }
+    }
+    return seen.size;
+  }
+
+  // Empty cells a region could still take (within reach of its size).
+  function reachOf(p, val, cand, start, s) {
+    const dist = new Map(start.map((k) => [k, 0])), todo = start.slice();
+    for (const x of todo) {
+      if (dist.get(x) >= s - start.length) continue;
+      for (const j of nbs(p.R, p.C, x)) {
+        if (dist.has(j)) continue;
+        if (fits(val, cand, j, s)) { dist.set(j, dist.get(x) + (val[j] ? 0 : 1)); todo.push(j); }
+      }
+    }
+    return [...dist.keys()].filter((k) => !val[k]);
+  }
+
+  // Why size s can not go in empty cell k, or '' if it can (one look at
+  // the board: neighbour regions and room).
+  function whyNot(p, val, cand, g, k, s) {
+    const near = new Set(nbs(p.R, p.C, k).filter((j) => val[j] === s).map((j) => g.id[j]));
+    const joined = 1 + [...near].reduce((a, i) => a + g.groups[i].cells.length, 0);
+    if (joined > s) return 'join';
+    if (room(p, val, cand, [k], s) < s) return 'room';
+    return '';
+  }
+
+  // Sizes that empty cell k can still take.
+  function candAt(p, val, cand, g, k) {
+    let m = 0;
+    for (const s of bitsOf(cand[k])) if (!whyNot(p, val, cand, g, k, s)) m |= 1 << s;
+    return m;
+  }
+
+  // One look at the board: a forced number with its reason, or null.
+  function directStep(p, val, cand) {
+    const g = groupsOf(p, val);
+    const open = g.groups.filter((gr) => gr.cells.length < gr.v);
+    for (const gr of open) {
+      const step = oneWayOut(p, val, cand, gr);
+      if (step) return step;
+    }
+    for (const gr of open) {
+      const step = mustTake(p, val, cand, gr);
+      if (step) return step;
+    }
+    for (let k = 0; k < val.length; k++) {
+      const step = val[k] ? null : onlySize(p, val, cand, g, k);
+      if (step) return step;
+    }
+    return null;
+  }
+
+  // A region that needs more cells and has one way out.
+  function oneWayOut(p, val, cand, gr) {
+    const out = new Set();
+    for (const x of gr.cells) for (const j of nbs(p.R, p.C, x)) if (!val[j] && cand[j] & (1 << gr.v)) out.add(j);
+    if (out.size !== 1) return null;
+    const k = [...out][0];
+    return { k, v: gr.v, reason: `The region of ${gr.v} at ${name(p, gr.cells[0])} needs more cells, and ${name(p, k)} is its only way out.` };
+  }
+
+  // A cell the region can not do without: blocked, too little room is
+  // left for it.
+  function mustTake(p, val, cand, gr) {
+    const need = gr.v;
+    for (const k of reachOf(p, val, cand, gr.cells, need)) {
+      const keep = cand[k];
+      cand[k] = 0;
+      const left = room(p, val, cand, gr.cells, need);
+      cand[k] = keep;
+      if (left < need) {
+        return { k, v: need, reason: `The region of ${need} at ${name(p, gr.cells[0])} needs ${need} cells. Without ${name(p, k)} it can not reach that many, so ${name(p, k)} belongs to it.` };
+      }
+    }
+    return null;
+  }
+
+  // A cell where only one size fits.
+  function onlySize(p, val, cand, g, k) {
+    const by = { join: [], room: [], '': [] };
+    for (const s of bitsOf(cand[k])) by[whyNot(p, val, cand, g, k, s)].push(s);
+    const ok = by[''];
+    if (ok.length !== 1) return null;
+    const parts = [`${name(p, k)} can only hold ${ok[0]}.`];
+    if (by.join.length) parts.push(`With ${list(by.join)} it would join a region of the same size next to it and make it too big.`);
+    if (by.room.length) parts.push(`For ${list(by.room)} there is not enough room around it.`);
+    return { k, v: ok[0], reason: parts.join(' ') };
+  }
+
+  // What breaks on the board: a region too big, or one that can not
+  // grow to its size. A text, or ''.
+  function brokenGroup(p, val, cand, g) {
+    for (const gr of g.groups) {
+      const at = `the region of ${gr.v} at ${name(p, gr.cells[0])}`;
+      if (gr.cells.length > gr.v) return `Now ${at} has too many cells.`;
+      if (gr.cells.length < gr.v && room(p, val, cand, gr.cells, gr.v) < gr.v) return `Now ${at} can not grow to ${gr.v} cells.`;
+    }
+    return '';
+  }
+
+  // Fills forced numbers until stuck. Returns { log, bad } where bad
+  // tells what broke (text) or null.
+  function settle(p, val, cand, limit = 200) {
+    const log = [];
+    for (let i = 0; i < limit; i++) {
+      const g = groupsOf(p, val);
+      const broken = brokenGroup(p, val, cand, g);
+      if (broken) return { log, bad: broken };
+      for (let k = 0; k < val.length; k++) {
+        if (val[k]) continue;
+        cand[k] = candAt(p, val, cand, g, k);
+        if (!cand[k]) return { log, bad: `Now no number fits in ${name(p, k)}.` };
+      }
+      const step = directStep(p, val, cand);
+      if (!step) return { log, bad: null };
+      val[step.k] = step.v;
+      log.push(`${name(p, step.k)} is ${step.v}: ${step.reason}`);
+    }
+    return { log, bad: null };
+  }
+
+  // Tries every size in cell k. If all but one fail: { k, v, fails,
+  // size } (size: lines to show), else null.
+  function tryCell(p, val, cand, k) {
+    const sizes = bitsOf(cand[k]);
+    if (sizes.length < 2 || sizes.length > 5) return null;
+    const fails = [], left = [];
+    for (const s of sizes) {
+      const v2 = Int8Array.from(val), c2 = Uint16Array.from(cand);
+      v2[k] = s;
+      const r = settle(p, v2, c2, 30);
+      if (r.bad) fails.push({ s, lines: [...r.log, r.bad] });
+      else left.push(s);
+      if (left.length > 1) return null;
+    }
+    if (left.length !== 1) return null;
+    return { k, v: left[0], fails, size: fails.reduce((a, f) => a + f.lines.length, 0) };
+  }
+
+  // Try every size in one cell: if all but one fail, that one is right.
+  function tryStep(p, val, cand) {
+    let best = null;
+    const order = [...val.keys()].filter((k) => !val[k]).sort((a, b) => bitsOf(cand[a]).length - bitsOf(cand[b]).length);
+    for (const k of order) {
+      const t = tryCell(p, val, cand, k);
+      if (t && (!best || t.size < best.size)) best = t;
+      if (best && best.size <= 3) break;
+    }
+    if (!best) return null;
+    const lines = [];
+    for (const f of best.fails) {
+      lines.push(`Suppose ${name(p, best.k)} is ${f.s}. Then:`, ...f.lines.slice(0, 8));
+      if (f.lines.length > 8) lines.push(`(${f.lines.length - 8} more steps)`, f.lines.at(-1));
+    }
+    lines.push(`So ${name(p, best.k)} is ${best.v}.`);
+    return { k: best.k, v: best.v, reason: lines.join('\n') };
+  }
+
+  // The next deduction from the board: { k, v, reason } or null.
+  function logicStep(p, entries) {
+    const val = Int8Array.from(entries, (v, k) => p.given[k] || v);
+    const all = p.sizes.reduce((m, s) => m | (1 << s), 0);
+    const cand = Uint16Array.from(val, (v) => (v ? 0 : all));
+    return directStep(p, val, cand) || tryStep(p, val, cand);
   }
 
   function hints(p, entries) {
@@ -109,14 +344,8 @@ const Fillo = (() => {
     for (let k = 0; k < val.length; k++) {
       if (entries[k] && !p.given[k] && entries[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This number is wrong.' }];
     }
-    // A cell whose neighbour region is complete-size and only one value fits is hard
-    // to explain in general; reveal the first open cell next to a known number.
-    for (let k = 0; k < val.length; k++) {
-      if (val[k]) continue;
-      if (nbs(p.R, p.C, k).some((j) => val[j])) {
-        return [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell belongs to a region of ${p.solution[k]}.` }];
-      }
-    }
+    const step = logicStep(p, entries);
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
     const k = val.findIndex((v) => !v);
     return k >= 0 ? [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell belongs to a region of ${p.solution[k]}.` }] : [];
   }

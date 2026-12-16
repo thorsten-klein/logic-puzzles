@@ -193,7 +193,8 @@ const Binary = (() => {
     // "F2 is a white cell" / "E1 and G1 are white cells".
     const becomes = (ks, v) => {
       const x = v === YES ? noun : noNoun || 'empty cell';
-      return ks.length > 1 ? `${names(ks)} are ${x}s` : `${name(ks[0])} is ${a(x)}`;
+      const xs = /(s|sh|ch|x)$/.test(x) ? `${x}es` : `${x}s`;
+      return ks.length > 1 ? `${names(ks)} are ${xs}` : `${name(ks[0])} is ${a(x)}`;
     };
     const why = (st) => st.reason || (st.con.why ? st.con.why(st.v) : '');
     // Reason as the end of a sentence: ", since the white clue at G1 …".
@@ -252,7 +253,14 @@ const Binary = (() => {
     const end = la.tried === YES
       ? `That is not possible, so ${name(la.k)} must ${beNo}.`
       : `That is not possible, so ${name(la.k)} must be ${a(noun)}.`;
-    return { cells: [la.k], v: la.v, area: la.area, reason: [...chainLines(model, state, w, la.k, la.tried), end].join('\n') };
+    return { cells: [la.k], v: la.v, area: la.area, reason: [...shortChain(chainLines(model, state, w, la.k, la.tried)), end].join('\n') };
+  }
+
+  // A long chain shows only its last steps, like PuzzleShell.unitHint:
+  // "Suppose …", "(12 steps before)", the last 6 lines.
+  function shortChain(lines) {
+    if (lines.length <= 8) return lines;
+    return [lines[0], `(${lines.length - 7} steps before)`, ...lines.slice(-6)];
   }
 
   // Replays a try step by step: what it forces, then the broken rule.
@@ -272,7 +280,8 @@ const Binary = (() => {
       }
       if (r === 0) break;
     }
-    if (model.check?.(t, !t.includes(UNKNOWN)) === false) lines.push('Now the rules can no longer all be met (for example, the cells can no longer connect).');
+    // A model may name the broken rule: whyBroken(s) gives a sentence.
+    if (model.check?.(t, !t.includes(UNKNOWN)) === false) lines.push(model.whyBroken?.(t) || 'Now the rules can no longer all be met (for example, the cells can no longer connect).');
     return lines;
   }
 
@@ -291,6 +300,13 @@ const Binary = (() => {
   // Adds the text line for one step of a try; merges steps that share
   // their reason into one line.
   function chainStepLines(st, lines, merge, w) {
+    const own = st.fail && (st.failText || st.con?.failWhy?.());
+    if (own) {
+      // The rule says itself how it broke.
+      lines.push(`Now ${own}.`);
+      merge.last = null;
+      return;
+    }
     const at = clueAt(st);
     const text = w.why(st);
     if (st.fail) {
@@ -430,6 +446,8 @@ const Binary = (() => {
       check: isSolved,
       hints: (p, s) => hints(cfg.model(p), full(p, s), p.solution, cfg.noun, cfg.noNoun, (k) => PuzzleShell.cellName(k, p.C)),
       applyHint(p, s, h) { for (const k of h.cells) if (!fixed(p, k)) s[k] = h.v; },
+      // For tests: the rules model and the full state (givens filled in).
+      binary: { model: cfg.model, full, logicSolve, settle },
     });
   }
 
@@ -675,16 +693,23 @@ const Binary = (() => {
     }
   }
 
-  // Generator helper: true if the model has exactly one answer. Logic
-  // first (its answer must pass the full check), then a short search
-  // (at most maxNodes) from where it stops.
-  function isUnique(model, maxNodes = 3000) {
+  // Generator helper: true if the model has exactly one answer and the
+  // hints can reach it: rule steps and one-cell tries alone (its answer
+  // must pass the full check). With searchNodes > 0, a short search may
+  // finish what logic leaves open: a last resort for a generator that
+  // runs out of time (such a board may need a reveal hint).
+  function isUnique(model, searchNodes = 0) {
     const t = logicSolve(model);
     if (!t) return false;
     if (!t.includes(UNKNOWN)) return model.check?.(t, true) !== false;
-    const r = solve(model, 2, maxNodes, t);
+    if (!searchNodes) return false;
+    const r = solve(model, 2, searchNodes, t);
     return r.solutions.length === 1 && !r.capped;
   }
+
+  // For generators: search nodes for isUnique, 0 (logic only) until the
+  // last 3 s before the deadline.
+  const lastResort = (deadline) => (Date.now() > deadline - 3000 ? 3000 : 0);
 
   // For share links: logic first (generated boards need no more), then a
   // search from where logic stops. Same result shape as solve().
@@ -983,7 +1008,7 @@ const Binary = (() => {
   }
 
   return {
-    UNKNOWN, YES, NO, step, settle, lookahead, solve, solveFull, logicSolve, isUnique,
+    UNKNOWN, YES, NO, step, settle, lookahead, solve, solveFull, logicSolve, isUnique, lastResort,
     hints, startGame, thinClues, randomFill, openConnected, canConnect, sideNeighbours,
     cornerNeighbours, whiteBorders, areas, cornerGroups, cornerBuilder,
     encodeRoomClues, decodeRoomClues, drawRoomClues, generateRoomClues,

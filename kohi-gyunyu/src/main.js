@@ -119,7 +119,7 @@
       if (!ok) continue;
       const m = model(p);
       if (m.check(sol, true) === false) continue;
-      if (!Binary.isUnique(m, 4000)) continue;
+      if (!Binary.isUnique(m, Binary.lastResort(deadline))) continue;
       p.solution = sol;
       return p;
     }
@@ -139,8 +139,11 @@
     const { readonly, result, hint, onChange } = opts;
     const s = Math.max(28, Math.min(48, Math.floor((Math.min(window.innerWidth, 900) - 40) / n)));
     const W = n * s;
-    const svg = el('svg', { width: W + 4, height: W + 4, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
-    const g = el('g', { transform: 'translate(2 2)' }, svg);
+    // Labels on top and left: the hints name circles like "B2".
+    const L = PuzzleShell.SVG_LABEL;
+    const svg = el('svg', { width: W + 4 + L, height: W + 4 + L, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
+    PuzzleShell.svgLabels(svg, n, n, s);
+    const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
     el('rect', { x: 0, y: 0, width: W, height: W, class: 'gx-bg' }, g);
     for (let i = 1; i < n; i++) {
       el('line', { x1: i * s, y1: 0, x2: i * s, y2: W, class: 'gx-grid' }, g);
@@ -179,15 +182,11 @@
     return svg;
   }
 
+  // Hints: rule steps, then tries ("Suppose ... then a rule breaks").
+  // A step names the two circles, like "B2–B5".
   function hints(p, state) {
-    for (let i = 0; i < state.length; i++) if (state[i] !== UNKNOWN && state[i] !== p.solution[i]) return [{ cells: [i], v: UNKNOWN, reason: state[i] === YES ? 'This line is wrong.' : 'A line goes here.' }];
-    const s = Uint8Array.from(state);
-    const log = [];
-    Binary.settle(model(p), s, log);
-    const step = log.find((x) => x.cells.some((i) => state[i] === UNKNOWN));
-    if (step) return [{ cells: step.cells, v: step.v, reason: step.con?.why ? step.con.why(step.v) : 'This follows from the rules.' }];
-    const i = p.solution.findIndex((v, j) => state[j] === UNKNOWN && v === YES);
-    return i < 0 ? [] : [{ cells: [i], v: YES, reason: 'No one-step deduction is left; this needs a longer chain. A line goes here.' }];
+    const name = (i) => [p.cands[i].a, p.cands[i].b].map((k) => PuzzleShell.cellName(k, p.n)).join('–');
+    return Binary.hints(model(p), state, p.solution, 'line', 'cross', name);
   }
 
   PuzzleShell.start({

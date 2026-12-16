@@ -26,7 +26,13 @@
     });
     // White count around k: exact, or -1 if not known yet.
     const around = (s, k) => (box[k].some((j) => s[j] === UNKNOWN) ? -1 : box[k].filter((j) => s[j] === NO).length);
+    // Numbered cells show their colour (p.shade: YES, NO or 0).
     const cons = [];
+    if (p.shade) p.shade.forEach((v, k) => { if (v) cons.push({ cells: [k], min: v === YES ? 1 : 0, max: v === YES ? 1 : 0, why: () => 'The board shows this colour.' }); });
+    // The broken rule of the last failed check, for the hint text.
+    let why = '';
+    const fail = (text) => { why = text; return false; };
+    const cname = (k) => PuzzleShell.cellName(k, C);
     function check(s, done) {
       const seen = new Uint8Array(N);
       for (let k = 0; k < N; k++) {
@@ -37,25 +43,79 @@
         for (const cur of cells) for (const j of nb(cur)) if (!seen[j] && s[j] === col) { seen[j] = 1; cells.push(j); }
         const nums = cells.filter((x) => clues[x]);
         const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
+        // The most the region can grow: through its colour and open cells.
+        const reach = new Set(cells);
+        for (const cur of reach) for (const j of nb(cur)) if (s[j] === col || s[j] === UNKNOWN) reach.add(j);
+        // It needs a number in reach.
+        if (![...reach].some((x) => clues[x])) return fail(`the region at ${cname(k)} can not reach any number`);
         // A number that can not be its 3×3 count must be the region size.
         for (const y of nums) {
           const w = box[y].filter((j) => s[j] === NO).length, u = box[y].filter((j) => s[j] === UNKNOWN).length;
           const canCount = w <= clues[y] && w + u >= clues[y];
-          if (!canCount && cells.length > clues[y]) return false;
+          if (!canCount && cells.length > clues[y]) return fail(`the ${clues[y]} at ${cname(y)} can not count the white cells around it, and its region is bigger than ${clues[y]}`);
+          if (!canCount && reach.size < clues[y]) return fail(`the ${clues[y]} at ${cname(y)} can not count the white cells around it, and its region can not grow to ${clues[y]} cells`);
         }
         if (!closed) continue;
-        if (!nums.length) return false;
+        if (!nums.length) return fail(`the region at ${cname(k)} is closed without a number`);
         // Some number is the size; all others must match their 3×3 count.
         const fits = nums.some((x) => clues[x] === cells.length && nums.every((y) => {
           if (y === x) return true;
           const a = around(s, y);
           return a < 0 || a === clues[y];
         }));
-        if (!fits) return false;
+        if (!fits) return fail(`no number in the region at ${cname(k)} fits its size of ${cells.length}`);
       }
       return true;
     }
-    return { N, cons, check };
+    const whyBroken = (s) => (check(s, !s.includes(UNKNOWN)) === false ? `Now ${why}.` : '');
+    const name = (k) => PuzzleShell.cellName(k, C);
+    // The region of k (cells of its colour joined to it) and how far it
+    // can grow (through its colour and open cells).
+    function regionOf(s, k) {
+      const cells = [k];
+      const seen = new Set(cells);
+      for (const cur of cells) for (const j of nb(cur)) if (!seen.has(j) && s[j] === s[k]) { seen.add(j); cells.push(j); }
+      const reach = new Set(cells);
+      for (const cur of reach) for (const j of nb(cur)) if (s[j] === s[k] || s[j] === UNKNOWN) reach.add(j);
+      return { cells, reach };
+    }
+    // Settles the role of a number, like a person:
+    //  - its region is already bigger, or can not grow to it: it counts
+    //    the white cells around it;
+    //  - it can not be that count: it is the size, so a full region is
+    //    closed off.
+    function propagate(s, log) {
+      for (let y = 0; y < N; y++) {
+        if (!clues[y] || s[y] === UNKNOWN) continue;
+        const r = roleStep(s, log, y);
+        if (r) return r;
+      }
+      return 0;
+    }
+    // The role steps for the number at y. Returns cells set, or 0.
+    function roleStep(s, log, y) {
+      const v = clues[y];
+      const open = box[y].filter((j) => s[j] === UNKNOWN);
+      const w = box[y].filter((j) => s[j] === NO).length;
+      const { cells, reach } = regionOf(s, y);
+      const canCount = w <= v && w + open.length >= v;
+      const notSize = cells.length > v || reach.size < v;
+      if (open.length && notSize && canCount && (w === v || w + open.length === v)) {
+        const to = w === v ? YES : NO;
+        for (const j of open) s[j] = to;
+        const why = cells.length > v ? `its region is already bigger than ${v}` : `its region can not grow to ${v} cells`;
+        if (log) log.push({ cells: open, v: to, at: y, reason: `The ${v} at ${name(y)} is not its region's size: ${why}. So it counts ${PuzzleShell.plural(v, 'white cell')} around it, and the rest of its 3×3 block is ${to === YES ? 'shaded' : 'white'}.` });
+        return open.length;
+      }
+      if (canCount || cells.length !== v) return 0;
+      const edge = [...new Set(cells.flatMap((x) => nb(x)))].filter((j) => s[j] === UNKNOWN);
+      if (!edge.length) return 0;
+      const to = s[y] === YES ? NO : YES;
+      for (const j of edge) s[j] = to;
+      if (log) log.push({ cells: edge, v: to, at: y, reason: `The ${v} at ${name(y)} can not count the white cells around it, so it is its region's size. The region has ${PuzzleShell.plural(v, 'cell')}, so it is closed off.` });
+      return edge.length;
+    }
+    return { N, cons, check, propagate, whyBroken };
   }
 
   function generate(n) {
@@ -97,18 +157,23 @@
       };
       for (const cells of regions) {
         clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
-        // Extra count clues help logic.
-        for (const k of cells) if (!clues[k] && white(k) && Math.random() < 0.6) clues[k] = white(k);
+        // Count clues everywhere at first; the thinning below drops the
+        // ones logic does not need.
+        for (const k of cells) if (!clues[k] && white(k)) clues[k] = white(k);
       }
-      const p = { R, C, clues };
-      const unique = () => Binary.isUnique(model(p));
+      // Numbered cells show their colour: without it a person can not
+      // start, as a number may be a size or a count.
+      const shade = Uint8Array.from(sol, (v, k) => (clues[k] ? v : 0));
+      const p = { R, C, clues, shade };
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       const sizeClue = new Set(regions.map((cells) => cells.find((k) => clues[k] === cells.length)));
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
         if (!clues[k] || sizeClue.has(k)) continue;
         const keep = clues[k];
         clues[k] = 0;
-        if (!unique()) clues[k] = keep;
+        shade[k] = 0;
+        if (!unique()) { clues[k] = keep; shade[k] = sol[k]; }
         if (Date.now() > deadline + 3000) break;
       }
       p.solution = sol;
@@ -122,20 +187,24 @@
     name: 'Turf',
     rules: 'Shade some cells. The grid splits into shaded and white regions (cells of one colour joined by their sides). ' +
       'Every region holds at least one number. One number in it is the region\'s size; any other number tells how many ' +
-      'white cells are in the 3×3 block around it, itself included. Numbered cells may be shaded or white.',
+      'white cells are in the 3×3 block around it, itself included. Numbered cells may be shaded or white; the board shows which.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
     size: { min: 4, max: 7, def: 5 },
     solvedText: 'Every patch of turf in place — nicely done.',
     generate,
-    encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues).join(',') }),
+    encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues).join(','), h: Array.from(p.shade || []).join('') }),
     decode(d) {
       const R = d?.r, C = d?.c;
       if (![R, C].every((x) => Number.isInteger(x) && x >= 3 && x <= 20)) throw new Error('Invalid board size');
       const clues = Int16Array.from(String(d.g).split(','), Number);
       if (clues.length !== R * C) throw new Error('Invalid clues');
-      return { R, C, clues };
+      // Older links have no colours.
+      if (d.h && (d.h.length !== R * C || !/^[012]+$/.test(d.h))) throw new Error('Invalid colours');
+      const shade = d.h ? Uint8Array.from(d.h, Number) : new Uint8Array(R * C);
+      return { R, C, clues, shade };
     },
     model,
+    fixed: (p, k) => p.shade?.[k] || 0,
     draw(p, k, el) { if (p.clues[k]) el.textContent = p.clues[k]; },
     noun: 'shaded cell', noNoun: 'white cell',
     className: 'nb-board',

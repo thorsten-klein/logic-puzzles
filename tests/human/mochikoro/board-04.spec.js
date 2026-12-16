@@ -9,95 +9,125 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('mochikoro', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoibW9jaGlrb3JvIiwiZCI6eyJyIjo3LCJjIjo3LCJnIjoiMDAwMDAxMDAwMDAzMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwYzAwMDMwMDAyMDAwMDAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAyMDAwMDAwMDIwMDAxMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoibW9jaGlrb3JvIiwiZCI6eyJyIjo3LCJjIjo3LCJnIjoiMDEwMDAwMDAwMDAwMDIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwMDAxMDAwMDAwMDAwMDAwMDAwNDAwMDAwMDAwMDAwMTAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAzMDAifX0',
   steps: [
     // 1
     { hint: "Suppose B1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a shaded cell.",
       set: [[1,1]] },
     // 2
-    { hint: "Suppose D1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a shaded cell.",
-      set: [[3,1]] },
+    { hint: "Suppose G2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G2 must be a shaded cell.",
+      set: [[13,1]] },
     // 3
-    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
-      set: [[23,1]] },
+    { hint: "Suppose F1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a white cell.",
+      set: [[5,2]] },
     // 4
-    { hint: "Suppose E6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be a shaded cell.",
-      set: [[39,1]] },
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[12,1]] },
     // 5
-    { hint: "Suppose C2 is a white cell.\nThen B2 and D2 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
-      set: [[9,1]] },
+    { hint: "Suppose G4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G4 must be a shaded cell.",
+      set: [[27,1]] },
     // 6
-    { hint: "Suppose E7 is a white cell.\nThen D6, F6 and G7 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E7 must be a shaded cell.",
-      set: [[46,1]] },
+    { hint: "Suppose D5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a shaded cell.",
+      set: [[31,1]] },
     // 7
-    { hint: "Suppose F6 is a white cell.\nThen F5, E4, D5 and G5 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nThen G7 is a white cell, since white areas are rectangles. Three white cells in a 2×2 block need the fourth.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F6 must be a shaded cell.",
-      set: [[40,1]] },
+    { hint: "Suppose G6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G6 must be a shaded cell.",
+      set: [[41,1]] },
     // 8
-    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[48,1]] },
+    { hint: "Suppose D7 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D7 must be a shaded cell.",
+      set: [[45,1]] },
     // 9
-    { hint: "Suppose G5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G5 must be a white cell.",
-      set: [[34,2]] },
+    { hint: "Suppose E1 is a white cell.\nThen E2 is a shaded cell, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
+      set: [[4,1]] },
     // 10
-    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[33,1]] },
+    { hint: "Suppose E2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a white cell.",
+      set: [[11,2]] },
     // 11
     { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[25,1]] },
+      set: [[19,1]] },
     // 12
-    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[31,1]] },
+    { hint: "Suppose F4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F4 must be a white cell.",
+      set: [[26,2]] },
     // 13
     { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[27,1]] },
+      set: [[25,1]] },
     // 14
-    { hint: "Suppose D3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a white cell.",
-      set: [[17,2]] },
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[33,1]] },
     // 15
-    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[16,1]] },
+    { hint: "Suppose A2 is a white cell.\nThen B2 is a shaded cell, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a shaded cell.",
+      set: [[7,1]] },
     // 16
-    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[18,1]] },
+    { hint: "Suppose B2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a white cell.",
+      set: [[8,2]] },
     // 17
-    { hint: "Suppose D2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a white cell.",
+    { hint: "Suppose D2 is a shaded cell.\nThen D3 is a shaded cell, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a white cell.",
       set: [[10,2]] },
     // 18
     { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[11,1]] },
+      set: [[3,1]] },
     // 19
-    { hint: "Suppose F3 is a shaded cell.\nThen F2 is a white cell, since a 2×2 block may not be fully shaded.\nThen E1 is a shaded cell, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F3 must be a white cell.",
-      set: [[19,2]] },
+    { hint: "White areas are rectangles. Three white cells in a 2×2 block need the fourth.",
+      set: [[17,2]] },
     // 20
     { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[20,1]] },
+      set: [[24,1]] },
     // 21
-    { hint: "Suppose G2 is a white cell.\nThen F2 and G1 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G2 must be a shaded cell.",
-      set: [[13,1]] },
+    { hint: "A 2×2 block may not be fully shaded.",
+      set: [[32,2]] },
     // 22
-    { hint: "Suppose F2 is a white cell.\nThen E1 and G1 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2 must be a shaded cell.",
-      set: [[12,1]] },
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[39,1]] },
     // 23
-    { hint: "Suppose E1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a white cell.",
-      set: [[4,2]] },
+    { hint: "Suppose C2 is a shaded cell.\nThen C3 is a shaded cell, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a white cell.",
+      set: [[9,2]] },
     // 24
-    { hint: "Suppose G1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G1 must be a white cell.",
-      set: [[6,2]] },
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[2,1]] },
     // 25
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[0,1]] },
+    { hint: "White areas are rectangles. Three white cells in a 2×2 block need the fourth.",
+      set: [[16,2]] },
     // 26
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[30,1]] },
+    { hint: "White areas are rectangles. Three white cells in a 2×2 block need the fourth.",
+      set: [[15,2]] },
     // 27
-    { hint: "Suppose D6 is a shaded cell.\nThen C6 is a white cell, since a 2×2 block may not be fully shaded.\nThen C7 is a shaded cell, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D6 must be a white cell.",
-      set: [[38,2]] },
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[14,1]] },
     // 28
-    { hint: "Suppose C6 is a white cell.\nThen C7 is a white cell, since white areas are rectangles. Three white cells in a 2×2 block need the fourth.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C6 must be a shaded cell.",
-      set: [[37,1]] },
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[23,1]] },
     // 29
     { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
-      set: [[44,1]] },
+      set: [[22,1]] },
+    // 30
+    { hint: "A 2×2 block may not be fully shaded.",
+      set: [[30,2]] },
+    // 31
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[37,1]] },
+    // 32
+    { hint: "Suppose B6 is a white cell.\nThen B5 and A6 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B6 must be a shaded cell.",
+      set: [[36,1]] },
+    // 33
+    { hint: "Suppose B5 is a white cell.\nThen A4 and A6 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a shaded cell.",
+      set: [[29,1]] },
+    // 34
+    { hint: "Suppose A6 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A6 must be a white cell.",
+      set: [[35,2]] },
+    // 35
+    { hint: "Suppose A7 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A7 must be a white cell.",
+      set: [[42,2]] },
+    // 36
+    { hint: "White areas are rectangles. This cell would make an L shape, so it is shaded.",
+      set: [[43,1]] },
+    // 37
+    { hint: "A 2×2 block may not be fully shaded.",
+      set: [[44,2]] },
+    // 38
+    { hint: "Suppose A4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
+      set: [[21,2]] },
+    // 39
+    { hint: "Suppose F6 is a white cell.\nThen E7 and G7 are shaded cells, since white areas are rectangles. This cell would make an L shape, so it is shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F6 must be a shaded cell.",
+      set: [[40,1]] },
   ],
 });
 

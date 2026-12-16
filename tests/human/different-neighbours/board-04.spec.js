@@ -9,47 +9,41 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('different-neighbours', 4, {
   size: 9,
-  id: 'eyJ2IjoxLCJnIjoiZGlmZmVyZW50LW5laWdoYm91cnMiLCJkIjp7InIiOjksImMiOjksImciOiIwMjAyMDIwajBqMGowYjBkMGEwMjAyMDIwajA4MGowYjBmMGEwMzA2MDQwODA4MDgwZjBmMGYwMzA0MDQwODBlMDgwNTBmMGYwMzA0MDQwaTBlMDgwNTA5MDkwMzAzMGkwaTBlMGgwMDAwMDkwZzAzMGkwaTBoMGgwMDAwMDAwZzA3MGkwYzBjMGgwaDAxMDEwNzA3MDcwaDBoMGgwaDAxMDEiLCJ2IjoiMDQwMDAwMDAwMzQwMDE0MDExMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiZGlmZmVyZW50LW5laWdoYm91cnMiLCJkIjp7InIiOjksImMiOjksImciOiIwOTA2MDMwMzBkMGkwaTBpMGEwNzA3MGcwZzBkMGkwaTBhMGEwNzA3MGcwZzAxMGkwaTBpMDIwZTBlMGcwZzAxMDUwaTBpMGkwODA4MGcwajAxMDEwMTBpMGkwYjA4MGowajAxMDEwZjBmMDQwYjBiMDAwYjBmMGYwZjBmMDQwYjBiMGIwYjBiMGgwZjBjMDQwYjBiMGIwYjBoMGgwaDBjMDQiLCJ2IjoiMDA0MDQxMDE0MzIwMDIwMDAyMDAifX0',
   steps: [
     // 1
-    { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
-      set: [[0,2]] },
-    // 2
-    { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
-      set: [[2,2]] },
-    // 3
-    { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
-      set: [[3,3]] },
-    // 4
-    { hint: "Only 4 is left for this region. Its neighbours use the other numbers.",
-      set: [[4,4]] },
-    // 5
-    { hint: "Only 4 is left for this region. Its neighbours use the other numbers.",
-      set: [[5,4]] },
-    // 6
     { hint: "Only 1 is left for this region. Its neighbours use the other numbers.",
-      set: [[6,1]] },
-    // 7
+      set: [[0,1]] },
+    // 2
     { hint: "Only 4 is left for this region. Its neighbours use the other numbers.",
-      set: [[7,4]] },
-    // 8
+      set: [[1,4]] },
+    // 3
+    { hint: "Only 4 is left for this region. Its neighbours use the other numbers.",
+      set: [[3,4]] },
+    // 4
+    { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
+      set: [[6,2]] },
+    // 5
     { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
-      set: [[8,3]] },
-    // 9
-    { hint: "Only 4 is left for this region. Its neighbours use the other numbers.",
-      set: [[11,4]] },
-    // 10
+      set: [[11,3]] },
+    // 6
     { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
       set: [[12,3]] },
+    // 7
+    { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
+      set: [[14,2]] },
+    // 8
+    { hint: "Only 1 is left for this region. Its neighbours use the other numbers.",
+      set: [[15,1]] },
+    // 9
+    { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
+      set: [[16,3]] },
+    // 10
+    { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
+      set: [[18,3]] },
     // 11
     { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
-      set: [[15,2]] },
-    // 12
-    { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
-      set: [[18,2]] },
-    // 13
-    { hint: "Only 1 is left for this region. Its neighbours use the other numbers.",
-      set: [[19,1]] },
+      set: [[19,2]] },
   ],
 });
 

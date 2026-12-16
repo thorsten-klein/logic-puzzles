@@ -9,71 +9,62 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('lits', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoibGl0cyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjAxMDIwMjAyMDIwMTAxMDEwMDAzMDEwMTAwMDAwMzAwMDEwMDAwMDMwMDAwMDAwMzAzIn19',
+  id: 'eyJ2IjoxLCJnIjoibGl0cyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjAwMDAwMzAzMDMwMDAxMDMwMjAyMDAwMTAxMDIwMjAwMDEwMTAxMDIwMTAxMDEwMTAxIn19',
   steps: [
     // 1
     { hint: "Each room needs four shaded cells.",
-      set: [[1,1],[2,1],[3,1],[4,1]] },
+      set: [[2,1],[3,1],[4,1],[7,1]] },
     // 2
-    { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[14,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[8,2]] },
     // 3
-    { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[19,1]] },
-    // 4
-    { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[24,1]] },
-    // 5
-    { hint: "Suppose C2 is a shaded cell.\nThen B2 and D2 are white cells, since no 2×2 block may be all shaded.\nThen C5 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nNow a rule is broken.\nThat is not possible, so C2 must be a white cell.",
-      set: [[7,2]] },
-    // 6
-    { hint: "Suppose E2 is a shaded cell.\nThen D5 is a white cell, since the room at E2 already has its four shaded cells.\nThen D2 is a white cell, since no 2×2 block may be all shaded.\nThen C5 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a white cell.",
-      set: [[9,2]] },
-    // 7
     { hint: "Each room needs four shaded cells.",
-      set: [[23,1]] },
-    // 8
+      set: [[9,1],[13,1],[14,1],[19,1]] },
+    // 4
     { hint: "No 2×2 block may be all shaded.",
       set: [[18,2]] },
-    // 9
-    { hint: "Suppose B3 is a white cell.\nThen A1 and A2 are shaded cells, since every L, I, T or S that still fits this room covers this cell.\nThen B2 is a white cell, since no 2×2 block may be all shaded.\nThen A3 and B4 are shaded cells, since each room needs four shaded cells.\nNow a rule is broken.\nThat is not possible, so B3 must be a shaded cell.",
-      set: [[11,1]] },
-    // 10
-    { hint: "Suppose A2 is a white cell.\nThen A1 is a white cell, since no L, I, T or S that still fits this room covers this cell.\nThen B2, A3 and B4 are shaded cells, since each room needs four shaded cells.\nThen A4 is a white cell, since no 2×2 block may be all shaded.\nThen C4 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen C3 is a white cell, since no 2×2 block may be all shaded.\nThen D2 and D3 are white cells, since no L, I, T or S that still fits this room covers this cell.\nThen A5, B5 and C5 are shaded cells, since each room needs four shaded cells.\nNow a rule is broken at B4, C4, B5 and C5: No 2×2 block may be all shaded.\nThat is not possible, so A2 must be a shaded cell.",
-      set: [[5,1]] },
-    // 11
-    { hint: "Suppose A4 is a shaded cell.\nThen D2, C3, D3 and C4 are white cells, since no L, I, T or S that still fits this room covers this cell.\nThen A5, B5 and C5 are shaded cells, since each room needs four shaded cells.\nThen B4 is a white cell, since no 2×2 block may be all shaded.\nThen A1 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen B2 is a white cell, since no 2×2 block may be all shaded.\nThen A3 is a shaded cell, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
-      set: [[15,2]] },
-    // 12
+    // 5
     { hint: "Every L, I, T or S that still fits this room covers this cell.",
-      set: [[17,1]] },
-    // 13
-    { hint: "Suppose A1 is a white cell.\nThen B4 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen C3 is a white cell, since no 2×2 block may be all shaded.\nThen D2 and D3 are white cells, since no L, I, T or S that still fits this room covers this cell.\nThen A5, B5 and C5 are shaded cells, since each room needs four shaded cells.\nNow a rule is broken at B4, C4, B5 and C5: No 2×2 block may be all shaded.\nThat is not possible, so A1 must be a shaded cell.",
       set: [[0,1]] },
-    // 14
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[6,2]] },
-    // 15
+    // 6
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[5,1]] },
+    // 7
     { hint: "Every L, I, T or S that still fits this room covers this cell.",
       set: [[10,1]] },
-    // 16
-    { hint: "This room already has its four shaded cells.",
-      set: [[16,2]] },
-    // 17
-    { hint: "Suppose C3 is a white cell.\nThen D2 and D3 are white cells, since no L, I, T or S that still fits this room covers this cell.\nThen A5, B5 and C5 are shaded cells, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
-      set: [[12,1]] },
-    // 18
-    { hint: "No L, I, T or S that still fits this room covers this cell.",
+    // 8
+    { hint: "Suppose B1 is a shaded cell.\nThen A4 is a white cell, since the room at A1 already has its four shaded cells.\nThen B2 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
+      set: [[1,2]] },
+    // 9
+    { hint: "Each room needs four shaded cells.",
+      set: [[15,1]] },
+    // 10
+    { hint: "Suppose B2 is a shaded cell.\nThen B3 is a white cell, since no 2×2 block may be all shaded.\nNow a rule is broken.\nThat is not possible, so B2 must be a white cell.",
+      set: [[6,2]] },
+    // 11
+    { hint: "Suppose A5 is a shaded cell.\nThen C3 is a white cell, since no L, I, T or S that still fits this room covers this cell.\nThen B5 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen B4 is a white cell, since no 2×2 block may be all shaded.\nThen B3 is a white cell, since no L, I, T or S that still fits this room covers this cell.\nThen C5 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen E5 is a white cell, since no L, I, T or S that still fits this room covers this cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a white cell.",
       set: [[20,2]] },
-    // 19
-    { hint: "Suppose D3 is a white cell.\nThen D2 is a white cell, since no L, I, T or S that still fits this room covers this cell.\nThen B5 and C5 are shaded cells, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a shaded cell.",
-      set: [[13,1]] },
-    // 20
+    // 12
+    { hint: "Suppose E5 is a shaded cell.\nThen B3, C3 and B4 are white cells, since no L, I, T or S that still fits this room covers this cell.\nThen C5 and D5 are shaded cells, since every L, I, T or S that still fits this room covers this cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white cell.",
+      set: [[24,2]] },
+    // 13
+    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
+      set: [[12,1]] },
+    // 14
+    { hint: "Suppose B3 is a shaded cell.\nThen B4 is a white cell, since no 2×2 block may be all shaded.\nThen C4 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen B5 is a white cell, since no L, I, T or S that still fits this room covers this cell.\nThen C5 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nThen D5 is a white cell, since the room at B2 already has its four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
+      set: [[11,2]] },
+    // 15
+    { hint: "Every L, I, T or S that still fits this room covers this cell.",
+      set: [[17,1]] },
+    // 16
+    { hint: "Suppose B4 is a white cell.\nThen C5 is a shaded cell, since every L, I, T or S that still fits this room covers this cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a shaded cell.",
+      set: [[16,1]] },
+    // 17
     { hint: "No L, I, T or S that still fits this room covers this cell.",
-      set: [[21,2]] },
-    // 21
-    { hint: "Suppose D2 is a white cell.\nThen C5 is a shaded cell, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
-      set: [[8,1]] },
+      set: [[23,2]] },
+    // 18
+    { hint: "Suppose B5 is a white cell.\nThen C5 is a shaded cell, since each room needs four shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a shaded cell.",
+      set: [[21,1]] },
   ],
 });
 

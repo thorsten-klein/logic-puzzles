@@ -18,7 +18,7 @@ const board = boardSpec('peintoeria', 1, {
     { hint: "All cells of a room have the same colour.",
       set: [[5,2]] },
     // 3
-    { hint: "Suppose B1 is a shaded cell.\nThen C1 is a shaded cell, since all cells of a room have the same colour.\nThen B2 is a white cell, since this 1 already has its shaded neighbours.\nThen C2, D2 and C3 are white cells, since all cells of a room have the same colour.\nThen B3 and D3 are shaded cells, since no 2×2 block may be all white.\nThen A3, E3 and D4 are shaded cells, since all cells of a room have the same colour.\nThen E4 is a white cell, since no 2×2 block may be all shaded.\nThen B4, C4, C5, D5 and E5 are white cells, since all cells of a room have the same colour.\nThen B5 is a shaded cell, since no 2×2 block may be all white.\nThen A4 and A5 are shaded cells, since all cells of a room have the same colour.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
+    { hint: "Suppose B1 is a shaded cell.\n(4 steps before)\nThen A3, E3 and D4 are shaded cells, since all cells of a room have the same colour.\nThen E4 is a white cell, since no 2×2 block may be all shaded.\nThen B4, C4, C5, D5 and E5 are white cells, since all cells of a room have the same colour.\nThen B5 is a shaded cell, since no 2×2 block may be all white.\nThen A4 and A5 are shaded cells, since all cells of a room have the same colour.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
       set: [[1,2]] },
     // 4
     { hint: "No 2×2 block may be all white.",

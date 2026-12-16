@@ -9,38 +9,32 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hundred', 3, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6NCwiYiI6IjM4NDEzMTU3OTIzMTE4MjUiLCJmIjoiMCwwLDAsMTQsMCwwLDAsMzcsMCwwLDM4LDAsMCw0OCwwLDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6NCwiYiI6IjAxMzYxMTI0MTMzNDg1NjEiLCJmIjoiNDAsMCw0MywwLDAsMTEsMCwwLDExLDAsMjMsMCwwLDAsMCwxMSJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. This cell is 33.",
-      set: [[0,33]] },
+    { hint: "C2 is 28. The other cells of column C add up to exactly 72.",
+      set: [[6,28]] },
     // 2
-    { hint: "No simple step is left. This cell is 45.",
-      set: [[2,45]] },
+    { hint: "A4 is 28. The other cells of column A add up to at least 63 and at most 72.",
+      set: [[12,28]] },
     // 3
-    { hint: "No simple step is left. This cell is 33.",
-      set: [[4,33]] },
+    { hint: "A2 is 21. The other cells of column A add up to exactly 79.",
+      set: [[4,21]] },
     // 4
-    { hint: "No simple step is left. This cell is 15.",
-      set: [[5,15]] },
+    { hint: "D2 is 40. The other cells of row 2 add up to exactly 60.",
+      set: [[7,40]] },
     // 5
-    { hint: "No simple step is left. This cell is 15.",
-      set: [[6,15]] },
+    { hint: "B4 is 55. The other cells of row 4 add up to exactly 45.",
+      set: [[13,55]] },
     // 6
-    { hint: "No simple step is left. This cell is 19.",
-      set: [[8,19]] },
+    { hint: "B3 is 23. The other cells of column B add up to at least 76 and at most 77.",
+      set: [[9,23]] },
     // 7
-    { hint: "No simple step is left. This cell is 29.",
-      set: [[9,29]] },
+    { hint: "D3 is 43. The other cells of row 3 add up to exactly 57.",
+      set: [[11,43]] },
     // 8
-    { hint: "No simple step is left. This cell is 14.",
-      set: [[11,14]] },
-    // 9
-    { hint: "No simple step is left. This cell is 15.",
-      set: [[12,15]] },
-    // 10
-    { hint: "No simple step is left. This cell is 35.",
-      set: [[15,35]] },
+    { hint: "B1 is 11. The other cells of column B add up to exactly 89.",
+      set: [[1,11]] },
   ],
 });
 

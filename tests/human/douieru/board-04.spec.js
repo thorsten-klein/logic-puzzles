@@ -9,35 +9,38 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('douieru', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoiZG91aWVydSIsImQiOnsiciI6NywiYyI6NywiZyI6IjAyMDAwMDIwMDIwMDAwMDAwMDAwMjAwMDAwMTAxMDAwMDAwMDAwMjAwMDIwMDAyMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiZG91aWVydSIsImQiOnsiciI6NywiYyI6NywiZyI6IjAwMjAwMDEwMDAwMDIwMDIwMDAwMDAyMDAwMDAwMDAwMjEwMjAwMDAwMDAwMDIwMDIifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[0,1,8,15,22]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[38,42,43,44,45]], remove: [] },
     // 2
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[7,14,21,28,29,30,31]], remove: [] },
+      add: [[33,34,40]], remove: [] },
     // 3
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[2,3,4,5,6,13]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[41,46,47,48]], remove: [] },
     // 4
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[9,10,11,12,16,23]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[10,11,12,19]], remove: [] },
     // 5
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[24,25,26,33,40]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[0,1,2,9]], remove: [] },
     // 6
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[17,18,19,20,27,34,41,48]], remove: [] },
+      add: [[3,4,5,6,13,20,27]], remove: [] },
     // 7
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[32,39,46,47]], remove: [] },
+      add: [[7,14,21,28,35,36,37]], remove: [] },
     // 8
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[36,37,38,45]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[22,23,24,25,26,29]], remove: [] },
     // 9
     { hint: "This clue fits in only one piece.",
-      add: [[35,42,43,44]], remove: [] },
+      add: [[30,31,32,39]], remove: [] },
+    // 10
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[8,15,16,17,18]], remove: [] },
   ],
 });
 

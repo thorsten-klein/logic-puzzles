@@ -143,13 +143,8 @@
       const clues = assignIslandSizes(black, nb, N);
       if (!clues) continue;
       const p = { R, C, clues, ring };
-      const unique = () => {
-        const t = Binary.logicSolve(model(p));
-        if (t && !t.includes(UNKNOWN)) return Binary.solve(model(p), 2, 2000, t).solutions.length === 1;
-        if (!t) return false;
-        const r = Binary.solve(model(p), 2, 3000, t);
-        return r.solutions.length === 1 && !r.capped;
-      };
+      // One answer, and the hints can reach it by logic.
+      const unique = () => Binary.isUnique(model(p));
       if (!unique()) continue;
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
         if (!clues[k]) continue;

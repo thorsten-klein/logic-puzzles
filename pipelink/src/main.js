@@ -66,33 +66,81 @@
     return { solutions: out, capped: nodes > maxNodes };
   }
 
+  // A sure step: the cell rule, else a try. Returns { e, v, reason } or
+  // null. s holds the givens.
+  function logicStep(p, g, s) {
+    const t = Uint8Array.from(s);
+    if (!settle(p, g, t)) return null;
+    const e = [...t.keys()].find((i) => t[i] !== s[i]);
+    if (e !== undefined) {
+      return { e, v: t[e], reason: t[e] === LINE ? 'Every cell needs two lines (or four at a crossing), and this side is needed.' : 'This cell already has its two lines.' };
+    }
+    for (let x = 0; x < s.length; x++) {
+      const st = s[x] === UNKNOWN && tryEdge(p, g, s, x);
+      if (st) return st;
+    }
+    return null;
+  }
+
+  // Suppose a line (or a cross) at edge x: if the rules break, the other
+  // is true. Returns a step or null.
+  function tryEdge(p, g, s, x) {
+    for (const v of [LINE, CROSS]) {
+      const u = Uint8Array.from(s);
+      u[x] = v;
+      let why = '';
+      if (!settle(p, g, u)) why = 'some cell can not get two or four lines';
+      else if (!u.includes(UNKNOWN) && !oneLoop(g, u)) why = 'the lines form more than one loop';
+      if (!why) continue;
+      return v === LINE
+        ? { e: x, v: CROSS, reason: `Suppose a line goes here. Then ${why}. So this gets a cross.` }
+        : { e: x, v: LINE, reason: `Suppose this gets a cross. Then ${why}. So a line goes here.` };
+    }
+    return null;
+  }
+
+  // The board the hint steps reach from the givens (null: broken).
+  function logicSolve(p) {
+    const g = Loop.grid(p.R, p.C);
+    const s = new Uint8Array(g.E);
+    for (const e of p.given) s[e] = LINE;
+    for (let guard = 0; guard < g.E; guard++) {
+      const st = logicStep(p, g, s);
+      if (!st) break;
+      s[st.e] = st.v;
+    }
+    return settle(p, g, s) ? s : null;
+  }
+
+  // True if the hint steps fill the whole board with one loop. Each step
+  // is sure, so that loop is then the only answer.
+  function byLogic(p) {
+    const s = logicSolve(p);
+    return !!s && !s.includes(UNKNOWN) && oneLoop(Loop.grid(p.R, p.C), s);
+  }
+
   // The menu size is half the board side (random tours need an even side).
   function generate(half) {
     const n = 2 * half;
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       // A random tour as the answer (it does not cross itself, but the
-      // player has to rule crossings out). Pieces are given until unique.
+      // player has to rule crossings out). Pieces are given until the
+      // hints solve the board, then dropped while they still do.
       const loop = Loop.randomTour(n);
       const p = { R: n, C: n, given: [] };
       const lines = [...loop.keys()].filter((e) => loop[e] === LINE);
-      // At most one round per entry.
-      const rounds = lines.length;
-      for (let guard = 0; guard < rounds; guard++) {
-        const res = solve(p, 2, 20000);
-        if (res.solutions.length === 1 && !res.capped) break;
-        const other = res.solutions.find((x) => x.some((v, e) => v !== loop[e]));
-        const opts = lines.filter((e) => !p.given.includes(e) && (other?.[e] !== LINE));
-        if (!opts.length) break;
-        p.given.push(opts[Math.floor(Math.random() * opts.length)]);
+      for (let left = lines.length; left > 0; left--) {
+        const t = logicSolve(p);
+        if (t && !t.includes(UNKNOWN)) break;
+        const open = lines.filter((e) => !p.given.includes(e) && (!t || t[e] === UNKNOWN));
+        if (!open.length) break;
+        p.given.push(open[Math.floor(Math.random() * open.length)]);
       }
-      const res = solve(p, 2, 20000);
-      if (res.solutions.length !== 1 || res.capped) continue;
+      if (!byLogic(p)) continue;
       for (const e of PuzzleShell.shuffle(p.given.slice())) {
         p.given = p.given.filter((x) => x !== e);
-        const r = solve(p, 2, 20000);
-        if (r.solutions.length !== 1 || r.capped) p.given.push(e);
-        if (Date.now() > deadline + 3000) break;
+        if (!byLogic(p)) p.given.push(e);
       }
       p.given.sort((a, b) => a - b);
       p.solution = loop;
@@ -110,11 +158,8 @@
     const g = Loop.grid(p.R, p.C);
     const s = Uint8Array.from(state);
     for (const e of p.given) s[e] = LINE;
-    const t = Uint8Array.from(s);
-    if (settle(p, g, t)) {
-      const e = [...t.keys()].find((i) => t[i] !== s[i] && state[i] === UNKNOWN && !p.given.includes(i));
-      if (e !== undefined) return [{ edges: [e], v: t[e], reason: t[e] === LINE ? 'Every cell needs two lines (or four at a crossing), and this side is needed.' : 'This cell already has its two lines.' }];
-    }
+    const st = logicStep(p, g, s);
+    if (st) return [{ edges: [st.e], v: st.v, reason: st.reason }];
     const e = p.solution.findIndex((v, i) => v === LINE && state[i] !== LINE && !p.given.includes(i));
     return e < 0 ? [] : [{ edges: [e], v: LINE, reason: 'No simple step is left. Here is one line of the loop.' }];
   }

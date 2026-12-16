@@ -9,35 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yonmasu', 4, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAwMTAxMDAwMDAwMTAwMDAwMTAwMTAxMDAxMDAxMDAwMDEwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAwMDAwMDAwMDEwMDAxMDAwMTAwMDAxMDAxMTAwMDAwMTAxMSJ9fQ',
   steps: [
     // 1
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[0,1,2,6]], remove: [] },
+      add: [[1,2,3,9]], remove: [] },
     // 2
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[3,4,8,9]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[0,6,7,13]], remove: [] },
     // 3
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[5,10,11,16]], remove: [] },
+      add: [[8,14,20,26]], remove: [] },
     // 4
-    { hint: "This clue fits in only one piece.",
-      add: [[17,23,29,35]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[4,5,11,17]], remove: [] },
     // 5
-    { hint: "No simple step is left. Here is one piece.",
-      add: [[7,13,19,20]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[10,15,16,22]], remove: [] },
     // 6
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[12,18,24,25]], remove: [] },
+      add: [[12,18,19,25]], remove: [] },
     // 7
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[14,15,21,22]], remove: [] },
+      add: [[24,30,31,32]], remove: [] },
     // 8
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[30,31,32,33]], remove: [] },
+      add: [[23,28,29,35]], remove: [] },
     // 9
     { hint: "This clue fits in only one piece.",
-      add: [[26,27,28,34]], remove: [] },
+      add: [[21,27,33,34]], remove: [] },
   ],
 });
 

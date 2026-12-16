@@ -77,8 +77,110 @@
     return null;
   }
 
+  // --- Hints: each line adds up to 100 -------------------------------
+  // cand[k] lists the numbers cell k can still hold. A number goes when
+  // the other cells of its row or column can not make up the rest.
+  function lines(n) {
+    const out = [];
+    for (let r = 0; r < n; r++) out.push({ name: `row ${r + 1}`, cells: [...new Array(n).keys()].map((c) => r * n + c) });
+    for (let c = 0; c < n; c++) out.push({ name: `column ${String.fromCodePoint(65 + c)}`, cells: [...new Array(n).keys()].map((r) => r * n + c) });
+    return out;
+  }
+
+  const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}` : String(xs[0]));
+
+  // The rule for cell k in one line: the other cells add up to at least
+  // lo and at most hi, so k is between 100 - hi and 100 - lo. Narrows
+  // cand[k]; returns the log text, or null when nothing changes.
+  function lineStep(p, cand, line, k) {
+    const name = (x) => PuzzleShell.cellName(x, p.n);
+    const others = line.cells.filter((j) => j !== k);
+    const lo = others.reduce((a, j) => a + Math.min(...cand[j]), 0);
+    const hi = others.reduce((a, j) => a + Math.max(...cand[j]), 0);
+    const keep = cand[k].filter((x) => x >= 100 - hi && x <= 100 - lo);
+    if (keep.length === cand[k].length) return null;
+    cand[k] = keep;
+    const range = lo === hi ? `exactly ${lo}` : `at least ${lo} and at most ${hi}`;
+    let is = `is ${keep[0]}`;
+    if (keep.length !== 1) is = `is ${Math.max(0, 100 - hi)} to ${100 - lo}: ${list(keep.slice().sort((x, y) => x - y))}`;
+    return `${name(k)} ${is}. The other cells of ${line.name} add up to ${range}.`;
+  }
+
+  // Strikes numbers until stuck. Log entries { k, text }. Returns a
+  // reason if a cell has no number left, else ''.
+  function settle(p, cand, log, stop = () => false) {
+    const steps = lines(p.n).flatMap((line) => line.cells.map((k) => [line, k]));
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const [line, k] of steps) {
+        const text = cand[k].length > 1 && lineStep(p, cand, line, k);
+        if (!text) continue;
+        if (!cand[k].length) return `Now ${PuzzleShell.cellName(k, p.n)} can hold no number.`;
+        log.push({ k, text });
+        changed = true;
+        if (stop(cand)) return '';
+      }
+    }
+    return '';
+  }
+
+  // A cell with one number left that the player still has to write.
+  const forced = (p, s, cand) => cand.findIndex((c, k) => c.length === 1 && !p.full[k] && !s[k] && c[0] !== p.base[k]);
+
+  // Tries the numbers of a cell with few left: one that breaks a line
+  // goes. Strikes it and logs why; false when no try fails.
+  function tryStep(p, cand, log) {
+    const name = (k) => PuzzleShell.cellName(k, p.n);
+    const order = [...cand.keys()].filter((k) => cand[k].length > 1 && cand[k].length <= 4).sort((a, b) => cand[a].length - cand[b].length);
+    for (const k of order) {
+      for (const x of cand[k]) {
+        const copy = cand.map((c) => c.slice());
+        copy[k] = [x];
+        const chain = [];
+        const bad = settle(p, copy, chain);
+        if (!bad) continue;
+        const shown = chain.map((e) => e.text);
+        if (shown.length > 6) shown.splice(0, shown.length - 6, `(${shown.length - 6} steps before)`);
+        cand[k] = cand[k].filter((y) => y !== x);
+        log.push({ k, tried: true, text: [`Suppose ${name(k)} is ${x}. Then:`, ...shown, bad, `So ${name(k)} is not ${x}.`].join('\n') });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // The start numbers of the cells (given, written or all options).
+  function startCands(p, s) {
+    return Array.from(p.base, (d, k) => {
+      if (p.full[k]) return [p.full[k]];
+      if (s[k]) return [s[k]];
+      return options(d, 0);
+    });
+  }
+
+  function logicStep(p, s) {
+    const name = (k) => PuzzleShell.cellName(k, p.n);
+    const cand = startCands(p, s);
+    const log = [];
+    const stop = (c) => forced(p, s, c) >= 0;
+    if (settle(p, cand, log, stop)) return null;
+    for (let round = 0; round < 10 && forced(p, s, cand) < 0; round++) {
+      if (!tryStep(p, cand, log) || settle(p, cand, log, stop)) return null;
+    }
+    const k = forced(p, s, cand);
+    if (k < 0) return null;
+    // Short: the tries it needs, and the line that settles the cell.
+    const last = log.at(-1);
+    const shown = log.filter((e) => e.tried && e !== last).slice(-3).map((e) => e.text);
+    if (last) shown.push(last.text);
+    if (!last?.text.startsWith(`${name(k)} is ${cand[k][0]}.`)) shown.push(`So ${name(k)} is ${cand[k][0]}.`);
+    return { k, v: cand[k][0], reason: shown.join('\n') };
+  }
+
   function hints(p, s) {
     for (let k = 0; k < s.length; k++) if (s[k] && s[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This number is wrong.' }];
+    const step = logicStep(p, s);
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
     const k = [...s.keys()].find((i) => !p.full[i] && !s[i] && p.solution[i] !== p.base[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${p.solution[k]}.` }];
   }

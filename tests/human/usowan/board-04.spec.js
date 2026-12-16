@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('usowan', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoidXNvd2FuIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDAwMDAwMDEwMjAyMDMwMzAzMDEwNDA0MDMwMzAzMDUwNDA0MDYwNjA2MDUwNDA0MDcwODA4MDgwOTBhMDcwODA4MDgwOTBhIiwibiI6IjEzMDAxMi4uLjQuMzAwLjMuMTMyLjIuLjEuMC4xMDEuLjExMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoidXNvd2FuIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDAwMDAwMDEwMTAyMDMwMzA0MDEwMTAyMDMwMzA0MDUwNTA1MDMwMzA0MDUwNTA1MDYwNjA3MDcwODA4MDkwOTA5MGEwYTBhIiwibiI6IjE0Li4wMC4uMTAzNDEzMC4uMTAuLjIuMTAwMDEwMDMuMi4xMiJ9fQ',
   steps: [
     // 1
     { hint: "Suppose A2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a shaded cell.",
@@ -18,35 +18,32 @@ const board = boardSpec('usowan', 4, {
     { hint: "Shaded cells must never touch by a side.",
       set: [[7,2]] },
     // 3
-    { hint: "Suppose E2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a shaded cell.",
-      set: [[10,1]] },
+    { hint: "Suppose E4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a shaded cell.",
+      set: [[22,1]] },
     // 4
     { hint: "Shaded cells must never touch by a side.",
       set: [[16,2]] },
     // 5
+    { hint: "Suppose D3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a white cell.",
+      set: [[15,2]] },
+    // 6
     { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
       set: [[20,1]] },
-    // 6
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[14,2]] },
     // 7
-    { hint: "Suppose C2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a white cell.",
-      set: [[8,2]] },
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[19,2]] },
     // 8
-    { hint: "Suppose F4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F4 must be a shaded cell.",
-      set: [[23,1]] },
+    { hint: "Suppose C1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
+      set: [[2,1]] },
     // 9
     { hint: "Shaded cells must never touch by a side.",
-      set: [[22,2]] },
+      set: [[3,2]] },
     // 10
-    { hint: "Suppose B5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a shaded cell.",
-      set: [[25,1]] },
+    { hint: "Suppose B6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B6 must be a shaded cell.",
+      set: [[31,1]] },
     // 11
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[31,2]] },
-    // 12
-    { hint: "Suppose D5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a shaded cell.",
-      set: [[27,1]] },
+    { hint: "Suppose D6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D6 must be a shaded cell.",
+      set: [[33,1]] },
   ],
 });
 

@@ -9,20 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yonmasu', 2, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMTEwMDEwMDAwMDAwMDEifX0',
+  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMDAwMDEwMDAxMTAwMDEifX0',
   steps: [
     // 1
     { hint: "This clue fits in only one piece.",
-      add: [[3,7,10,11]], remove: [] },
+      add: [[2,3,7,11]], remove: [] },
     // 2
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[12,13,14,15]], remove: [] },
+      add: [[0,1,5,6]], remove: [] },
     // 3
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[5,6,8,9]], remove: [] },
+      add: [[4,8,9,10]], remove: [] },
     // 4
     { hint: "This clue fits in only one piece.",
-      add: [[0,1,2,4]], remove: [] },
+      add: [[12,13,14,15]], remove: [] },
   ],
 });
 

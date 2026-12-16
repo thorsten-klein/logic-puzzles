@@ -9,119 +9,101 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('maze', 2, {
   size: 10,
-  id: 'eyJ2IjoxLCJnIjoibWF6ZSIsImQiOnsibiI6MTAsInciOiIxMDEyMDIyMDAzMjMyMTEwMTEyMTAyMjMzMTEwMzExMDIyMTExMzAzMjMyMTIzMjEyMTAyMjIxMDIzMDMxMTAyMzIyMTIxMTIzMDIyMTIyMTEwMTEwMTIwMzEyMzIyMzIzMjIzIn19',
+  id: 'eyJ2IjoxLCJnIjoibWF6ZSIsImQiOnsibiI6MTAsInciOiIxMDEyMjAxMDAzMTEyMjExMjMyMTIzMDIzMTIxMDEwMTEwMjMwMzExMTMxMjIyMTAzMzAyMzAxMTEyMjEyMjIzMTIyMTAzMDIyMzIyMTMyMTEwMTAwMzIyMTEyMzIzMjIyMjIzIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. The path goes through this cell.",
+    { hint: "From the start there is only one way on.",
       set: [[10,1]] },
     // 2
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[11,1]] },
-    // 3
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[1,1]] },
-    // 4
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[2,1]] },
-    // 5
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[12,1]] },
-    // 6
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[13,1]] },
-    // 7
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[23,1]] },
-    // 8
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[22,1]] },
-    // 9
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[21,1]] },
-    // 10
-    { hint: "No simple step is left. The path goes through this cell.",
+    { hint: "From the end of your path there is only one way on.",
       set: [[20,1]] },
+    // 3
+    { hint: "From the end of your path there is only one way on.",
+      set: [[21,1]] },
+    // 4
+    { hint: "From the end of your path there is only one way on.",
+      set: [[11,1]] },
+    // 5
+    { hint: "From the end of your path there is only one way on.",
+      set: [[1,1]] },
+    // 6
+    { hint: "From the end of your path there is only one way on.",
+      set: [[2,1]] },
+    // 7
+    { hint: "From the end of your path there is only one way on.",
+      set: [[12,1]] },
+    // 8
+    { hint: "From the end of your path there is only one way on.",
+      set: [[13,1]] },
+    // 9
+    { hint: "From the end of your path there is only one way on.",
+      set: [[14,1]] },
+    // 10
+    { hint: "From the end of your path there is only one way on.",
+      set: [[24,1]] },
     // 11
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[30,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[23,1]] },
     // 12
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[40,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[22,1]] },
     // 13
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[41,1]] },
-    // 14
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[31,1]] },
-    // 15
-    { hint: "No simple step is left. The path goes through this cell.",
+    { hint: "From the end of your path there is only one way on.",
       set: [[32,1]] },
+    // 14
+    { hint: "From the end of your path there is only one way on.",
+      set: [[42,1]] },
+    // 15
+    { hint: "From the end of your path there is only one way on.",
+      set: [[52,1]] },
     // 16
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[33,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[51,1]] },
     // 17
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[34,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[50,1]] },
     // 18
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[44,1]] },
+    { hint: "From the end of your path the way splits. The other branch ends in dead ends, so the path goes this way.",
+      set: [[60,1]] },
     // 19
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[45,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[61,1]] },
     // 20
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[35,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[62,1]] },
     // 21
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[25,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[63,1]] },
     // 22
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[15,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[53,1]] },
     // 23
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[16,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[54,1]] },
     // 24
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[26,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[64,1]] },
     // 25
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[36,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[74,1]] },
     // 26
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[46,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[75,1]] },
     // 27
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[47,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[76,1]] },
     // 28
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[57,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[86,1]] },
     // 29
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[56,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[87,1]] },
     // 30
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[55,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[88,1]] },
     // 31
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[65,1]] },
-    // 32
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[66,1]] },
-    // 33
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[67,1]] },
-    // 34
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[77,1]] },
-    // 35
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[78,1]] },
-    // 36
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[79,1]] },
-    // 37
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[89,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[98,1]] },
   ],
 });
 

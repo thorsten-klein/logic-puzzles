@@ -9,86 +9,80 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kuroclone', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDEwMTAxMDEwMTAwMDQwMTAxMDEwMDAwMDQwMjAyMDAwMDAzMDQwMjAyMDAwMDAzMDQwMjAyMDIwMDAzMDIwMjAyMDIwMzAzIiwibiI6IjAsMTIsMCwwLDAsMCwwLDAsMCwwLDEzLDExLDAsMCwwLDAsMCwwLDAsMCwxMywxNCwwLDAsMCwxNCwwLDAsMTQsMCwwLDAsMCwxNCwwLDAifX0',
+  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDMwMzAzMDEwMTA0MDMwMzAxMDEwMTA0MDMwMzAxMDEwMjA0MDMwMzAxMDEwMjAyMDAwMDAyMDIwMjAyMDAwMDAyMDIwMjAyIiwibiI6IjAsMCwwLDAsMjIsMCwwLDAsMTMsMCwwLDAsMCwwLDIyLDAsMCwwLDExLDAsMCwwLDAsMTEsMCwwLDAsMCwwLDAsMCwxMywxNCwwLDExLDAifX0',
   steps: [
     // 1
     { hint: "The arrow points to a shaded cell.",
-      set: [[7,1]] },
+      set: [[10,1]] },
     // 2
-    { hint: "Shaded cells in different rooms never touch.",
-      set: [[6,2]] },
+    { hint: "The arrow points to a shaded cell.",
+      set: [[7,1]] },
     // 3
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[13,2]] },
+      set: [[11,2]] },
     // 4
-    { hint: "The arrow points to a shaded cell.",
-      set: [[9,1]] },
-    // 5
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[15,2]] },
+      set: [[16,2]] },
+    // 5
+    { hint: "The arrow points to a shaded cell.",
+      set: [[20,1]] },
     // 6
     { hint: "The arrow points to a shaded cell.",
-      set: [[5,1]] },
+      set: [[12,1]] },
     // 7
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[4,2]] },
+      set: [[19,2]] },
     // 8
-    { hint: "The arrow points to a shaded cell.",
-      set: [[19,1]] },
-    // 9
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[18,2]] },
+      set: [[26,2]] },
+    // 9
+    { hint: "The arrow points to a shaded cell.",
+      set: [[17,1]] },
     // 10
     { hint: "The arrow points to a shaded cell.",
-      set: [[22,1]] },
+      set: [[30,1]] },
     // 11
-    { hint: "Shaded cells in different rooms never touch.",
-      set: [[23,2]] },
+    { hint: "The arrow points to a shaded cell.",
+      set: [[33,1]] },
     // 12
     { hint: "The arrow points to a shaded cell.",
-      set: [[26,1]] },
+      set: [[28,1]] },
     // 13
-    { hint: "The arrow points to a shaded cell.",
-      set: [[29,1]] },
+    { hint: "Suppose B1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
+      set: [[1,2]] },
     // 14
-    { hint: "The arrow points to a shaded cell.",
-      set: [[34,1]] },
+    { hint: "Suppose F1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a shaded cell.",
+      set: [[5,1]] },
     // 15
-    { hint: "Suppose D1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a white cell.",
-      set: [[3,2]] },
+    { hint: "Suppose A2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white cell.",
+      set: [[6,2]] },
     // 16
-    { hint: "Suppose D5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a white cell.",
-      set: [[27,2]] },
+    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
+      set: [[9,1]] },
     // 17
-    { hint: "Suppose C6 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C6 must be a white cell.",
-      set: [[32,2]] },
+    { hint: "Suppose B3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
+      set: [[13,2]] },
     // 18
-    { hint: "Suppose F6 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F6 must be a white cell.",
-      set: [[35,2]] },
-    // 19
-    { hint: "Suppose C2 is a shaded cell.\nThen C3 is a white cell, since shaded cells in different rooms never touch.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a white cell.",
-      set: [[8,2]] },
-    // 20
     { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
       set: [[0,2]] },
+    // 19
+    { hint: "Suppose D3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a white cell.",
+      set: [[15,2]] },
+    // 20
+    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
+      set: [[21,1]] },
     // 21
-    { hint: "Suppose C1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white cell.",
-      set: [[2,2]] },
+    { hint: "Shaded cells in different rooms never touch.",
+      set: [[22,2]] },
     // 22
-    { hint: "Suppose C3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a white cell.",
-      set: [[14,2]] },
+    { hint: "Shaded cells in different rooms never touch.",
+      set: [[27,2]] },
     // 23
-    { hint: "Suppose E3 is a shaded cell.\nThen F3 is a white cell, since shaded cells in different rooms never touch.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a white cell.",
-      set: [[16,2]] },
+    { hint: "Suppose A5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a white cell.",
+      set: [[24,2]] },
     // 24
-    { hint: "Suppose F3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F3 must be a white cell.",
-      set: [[17,2]] },
-    // 25
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[12,1]] },
-    // 26
-    { hint: "Suppose A5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
-      set: [[24,1]] },
+    { hint: "Suppose B5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a shaded cell.",
+      set: [[25,1]] },
   ],
 });
 

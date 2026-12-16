@@ -83,14 +83,115 @@
     while (Date.now() < deadline) {
       const trip = randomTrip(n, Math.round(n * 1.6));
       if (!trip) continue;
-      const p = { n, stone: trip.stone };
-      const res = orders(p, 2, 100000);
+      // The board shows the first stone: else a person can not tell where
+      // the trip starts.
+      const p = { n, stone: trip.stone, first: trip.order[0] };
+      const res = orders(p, 2, 100000, p.first);
       if (res.capped || res.orders.length !== 1) continue;
       p.solution = new Int32Array(n * n);
       res.orders[0].forEach((k, i) => { p.solution[k] = i + 1; });
+      if (!byLogic(p)) continue;
       return p;
     }
     return null;
+  }
+
+  // The first stone is shown on the board (older links: none).
+  const withFirst = (p, s) => {
+    if (p.first >= 0) s[p.first] = 1;
+    return s;
+  };
+
+  // True if the hint steps alone number every stone.
+  function byLogic(p) {
+    const entries = withFirst(p, new Int32Array(p.n * p.n));
+    const count = p.stone.reduce((a, b) => a + b, 0);
+    for (let v = entries.includes(1) ? 2 : 1; v <= count; v++) {
+      const step = nextStone(p, entries, v);
+      if (!step || p.solution[step.k] !== v) return false;
+      entries[step.k] = v;
+    }
+    return true;
+  }
+
+  const WAY = ['up', 'right', 'down', 'left'];
+
+  // Helpers for a trip on board p: what is in sight, what is left.
+  function tripTools(p) {
+    const { n, stone } = p;
+    const N = n * n, all = [...new Array(N).keys()];
+    const next = (t, k, d) => {
+      for (let r = Math.floor(k / n) + STEP[d][0], c = (k % n) + STEP[d][1]; r >= 0 && c >= 0 && r < n && c < n; r += STEP[d][0], c += STEP[d][1]) {
+        const j = r * n + c;
+        if (stone[j] && !t[j]) return j;
+      }
+      return -1;
+    };
+    const moves = (t, k, dir) => [0, 1, 2, 3].filter((d) => dir < 0 || d !== (dir + 2) % 4).map((d) => [d, next(t, k, d)]).filter(([, j]) => j >= 0);
+    const inLine = (a, b) => Math.floor(a / n) === Math.floor(b / n) || a % n === b % n;
+    // A stone with no other stone left in its row or column, and not in
+    // line with where the trip is, can never be reached.
+    const lonely = (t, k) => all.find((j) => stone[j] && !t[j] && j !== k && !inLine(j, k) &&
+      !all.some((x) => x !== j && stone[x] && !t[x] && inLine(x, j))) ?? -1;
+    const left = (t) => all.filter((j) => stone[j] && !t[j]).length;
+    const dirOf = (a, b) => {
+      if (a < 0) return -1;
+      const dr = Math.sign(Math.floor(b / n) - Math.floor(a / n)), dc = Math.sign((b % n) - (a % n));
+      return STEP.findIndex(([x, y]) => x === dr && y === dc);
+    };
+    return { N, all, moves, lonely, left, dirOf, name: (k) => PuzzleShell.cellName(k, n) };
+  }
+
+  // Follows the forced moves after picking stone c (coming in direction
+  // dir). Returns the lines and why it fails, or null if it does not.
+  function follow(tt, taken, c, dir) {
+    const t = Uint8Array.from(taken);
+    t[c] = 1;
+    const lines = [];
+    let k = c, d = dir;
+    for (let i = 0; i < tt.N; i++) {
+      if (!tt.left(t)) return null;
+      const lost = tt.lonely(t, k);
+      if (lost >= 0) return { lines, bad: `Then the stone at ${tt.name(lost)} can never be reached.` };
+      const m = tt.moves(t, k, d);
+      if (!m.length) {
+        const n = tt.left(t);
+        return { lines, bad: `Then no stone is in sight from ${tt.name(k)}, but ${n} ${n > 1 ? 'stones are' : 'stone is'} left.` };
+      }
+      if (m.length > 1) return null;
+      [d, k] = m[0];
+      t[k] = 1;
+      lines.push(`From there the only stone in sight is ${tt.name(k)} (${WAY[d]}).`);
+    }
+    return null;
+  }
+
+  // --- Hints: which stone comes next ----------------------------------
+  // From the stones picked so far, each stone in sight is tried: the
+  // trip goes on while only one move is left. If it then gets stuck, or a
+  // stone can never be reached, that stone is not next.
+  function nextStone(p, entries, v) {
+    const tt = tripTools(p), name = tt.name;
+    const taken = Uint8Array.from(entries, (e) => (e > 0 && e < v ? 1 : 0));
+    const at = v > 1 ? entries.indexOf(v - 1) : -1;
+    const before = v > 2 ? entries.indexOf(v - 2) : -1;
+    const cands = at < 0 ? tt.all.filter((j) => p.stone[j]).map((j) => [-1, j]) : tt.moves(taken, at, tt.dirOf(before, at));
+    const ok = [], out = [];
+    for (const [d, c] of cands) {
+      const f = follow(tt, taken, c, d);
+      if (f) out.push([c, f]); else ok.push(c);
+      if (ok.length > 1) return null;
+    }
+    if (ok.length !== 1) return null;
+    const what = v === 1 ? 'the trip starts at' : `stone ${v} is`;
+    if (at >= 0 && cands.length === 1) return { k: ok[0], reason: `From ${name(at)} the only stone in sight is ${name(ok[0])}. So ${what} ${name(ok[0])}.` };
+    const lines = out.map(([c, f]) => {
+      let trip = f.lines.slice(0, 4).join(' ');
+      if (f.lines.length > 4) trip += ' …';
+      return [`Suppose ${what} ${name(c)}.`, trip, f.bad].filter(Boolean).join(' ');
+    });
+    lines.push(`So ${what} ${name(ok[0])}.`);
+    return { k: ok[0], reason: lines.join('\n') };
   }
 
   function hints(p, entries) {
@@ -99,8 +200,10 @@
     // The next number after the highest correct run from 1.
     let v = 1;
     while ([...entries].includes(v)) v++;
+    if (v > p.stone.reduce((a, b) => a + b, 0)) return [];
+    const step = nextStone(p, entries, v);
+    if (step) return [{ cells: [step.k], v, reason: step.reason }];
     const k = p.solution.indexOf(v);
-    if (k < 0) return [];
     return [{ cells: [k], v, reason: v === 1 ? 'No simple step is left. The trip starts at this stone.' : `No simple step is left. Stone ${v} comes next.` }];
   }
 
@@ -115,7 +218,11 @@
         el.classList.add('hr-stone');
         if (hintCells.has(k)) el.classList.add('hint');
         const label = (text) => { const t = document.createElement('span'); t.className = 'hr-num'; t.textContent = text; el.append(t); };
-        if (result) {
+        if (k === p.first) {
+          label(1);
+          el.classList.add('given');
+          if (result) el.classList.add(PuzzleShell.resultClass(entries[k], solution[k]));
+        } else if (result) {
           label(solution[k]);
           el.classList.add(PuzzleShell.resultClass(entries[k], solution[k]));
         } else if (readonly) label(entries[k] || '');
@@ -132,30 +239,32 @@
     name: 'Hiroimono',
     rules: 'Pick up all stones in one trip. Start at any stone and move in a straight line up, down, left or right; the ' +
       'first stone you meet is picked up. At a stone you may go on or turn left or right, but never turn back. Number ' +
-      'the stones in the order you pick them up, starting with 1.',
+      'the stones in the order you pick them up. The trip starts at the stone marked 1.',
     controls: 'Click a stone and type its number. Arrow keys move between cells.',
     size: { min: 5, max: 8, def: 6 },
     solvedText: 'Every stone collected — nicely done.',
     generate,
-    encode: (p) => ({ n: p.n, s: Array.from(p.stone).join('') }),
+    encode: (p) => ({ n: p.n, s: Array.from(p.stone).join(''), f: p.first }),
     decode(d) {
       const n = d?.n;
       if (!Number.isInteger(n) || n < 3 || n > 12) throw new Error('Invalid board size');
       if (typeof d.s !== 'string' || d.s.length !== n * n || !/^[01]+$/.test(d.s)) throw new Error('Invalid stones');
-      const p = { n, stone: Uint8Array.from(d.s, Number) };
-      const res = orders(p, 2, 400000);
+      const first = d.f ?? -1;
+      if (!Number.isInteger(first) || first < -1 || first >= n * n || (first >= 0 && d.s[first] !== '1')) throw new Error('Invalid first stone');
+      const p = { n, stone: Uint8Array.from(d.s, Number), first };
+      const res = orders(p, 2, 400000, first);
       if (res.orders.length !== 1) throw new Error('Puzzle has no unique solution');
       p.solution = new Int32Array(n * n);
       res.orders[0].forEach((k, i) => { p.solution[k] = i + 1; });
       return p;
     },
-    newState: (p) => new Int32Array(p.n * p.n),
+    newState: (p) => withFirst(p, new Int32Array(p.n * p.n)),
     saveState: (s) => Array.from(s).join(','),
     loadState(p, v) {
       const s = new Int32Array(p.n * p.n);
       const parts = String(v).split(',');
       if (parts.length === s.length) parts.forEach((x, k) => { const y = Number(x); if (y >= 0 && y < 100) s[k] = y; });
-      return s;
+      return withFirst(p, s);
     },
     render,
     check: (p, s) => s.every((v, k) => !p.stone[k] || v === p.solution[k]),

@@ -9,68 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('oases', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoib2FzZXMiLCJkIjp7InIiOjUsImMiOjUsImciOiIuLi4uLi4uLi4uLi4uLjAxLi4wMTAzLi4uLi4uMDMuLi4uLi4uLi4uMDIuLi4uLi4uLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoib2FzZXMiLCJkIjp7InIiOjUsImMiOjUsImciOiIuLi4uMDMuLi4uMDIuLi4uLi4wMS4uLi4wMy4uLi4uLi4uLi4uLjAxLi4uLi4uLi4wMiJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose D2 is a white cell.\nThen D3 is a shaded cell, since no 2×2 block may be all white.\nThen C3 and D4 are white cells, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
-      set: [[8,1]] },
+    { hint: "Suppose E3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a shaded cell.",
+      set: [[14,1]] },
     // 2
     { hint: "Shaded cells must never touch by a side.",
-      set: [[3,2]] },
-    // 3
-    { hint: "Shaded cells must never touch by a side.",
       set: [[13,2]] },
+    // 3
+    { hint: "Suppose C4 is a shaded cell.\nThen B4, D4 and C5 are white cells, since shaded cells must never touch by a side.\nThen D5 is a shaded cell, since no 2×2 block may be all white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a white cell.",
+      set: [[17,2]] },
     // 4
-    { hint: "Suppose D5 is a shaded cell.\nThen D4, C5 and E5 are white cells, since shaded cells must never touch by a side.\nThen E4 is a shaded cell, since no 2×2 block may be all white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a white cell.",
-      set: [[23,2]] },
+    { hint: "No 2×2 block may be all white.",
+      set: [[18,1]] },
     // 5
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[4,1]] },
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[23,2]] },
     // 6
-    { hint: "Suppose C1 is a shaded cell.\nThen B1 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white cell.",
-      set: [[2,2]] },
+    { hint: "Suppose C5 is a shaded cell.\nThen B5 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a white cell.",
+      set: [[22,2]] },
     // 7
-    { hint: "Suppose A2 is a shaded cell.\nThen A1 and B2 are white cells, since shaded cells must never touch by a side.\nThen B1 is a shaded cell, since no 2×2 block may be all white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white cell.",
-      set: [[5,2]] },
+    { hint: "Suppose A4 is a shaded cell.\nThen A3, B4 and A5 are white cells, since shaded cells must never touch by a side.\nThen B5 and B3 are shaded cells, since no 2×2 block may be all white.\nThen B2 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
+      set: [[15,2]] },
     // 8
-    { hint: "Suppose B1 is a shaded cell.\nThen A1 and B2 are white cells, since shaded cells must never touch by a side.\nThen B3 is a shaded cell, since no 2×2 block may be all white.\nThen C3 and B4 are white cells, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
-      set: [[1,2]] },
+    { hint: "Suppose B3 is a shaded cell.\nThen B2, A3 and B4 are white cells, since shaded cells must never touch by a side.\nThen B5 is a shaded cell, since no 2×2 block may be all white.\nThen A5 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
+      set: [[11,2]] },
     // 9
     { hint: "No 2×2 block may be all white.",
-      set: [[6,1]] },
+      set: [[16,1]] },
     // 10
     { hint: "Shaded cells must never touch by a side.",
-      set: [[11,2]] },
+      set: [[21,2]] },
     // 11
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
-      set: [[12,1]] },
+    { hint: "Suppose B1 is a shaded cell.\nThen A1 and B2 are white cells, since shaded cells must never touch by a side.\nThen A3 and C2 are shaded cells, since no 2×2 block may be all white.\nThen D2 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
+      set: [[1,2]] },
     // 12
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[17,2]] },
+    { hint: "Suppose B2 is a white cell.\nThen A1, C2 and A3 are shaded cells, since no 2×2 block may be all white.\nThen D2 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a shaded cell.",
+      set: [[6,1]] },
     // 13
-    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
-      set: [[0,2]] },
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[7,2]] },
     // 14
-    { hint: "Suppose A4 is a white cell.\nThen B4 is a shaded cell, since no 2×2 block may be all white.\nThen B5 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a shaded cell.",
-      set: [[15,1]] },
+    { hint: "No 2×2 block may be all white.",
+      set: [[8,1]] },
     // 15
     { hint: "Shaded cells must never touch by a side.",
-      set: [[16,2]] },
+      set: [[3,2]] },
     // 16
-    { hint: "Suppose E5 is a shaded cell.\nThen E4 is a white cell, since shaded cells must never touch by a side.\nThen D4 is a shaded cell, since no 2×2 block may be all white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white cell.",
-      set: [[24,2]] },
+    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
+      set: [[0,2]] },
     // 17
-    { hint: "Suppose B5 is a shaded cell.\nThen C5 is a white cell, since shaded cells must never touch by a side.\nThen D4 is a shaded cell, since no 2×2 block may be all white.\nThen E4 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a white cell.",
-      set: [[21,2]] },
+    { hint: "Suppose E1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a white cell.",
+      set: [[4,2]] },
     // 18
-    { hint: "No 2×2 block may be all white.",
-      set: [[22,1]] },
+    { hint: "Suppose A3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a white cell.",
+      set: [[10,2]] },
     // 19
-    { hint: "Suppose D4 is a shaded cell.\nThen E4 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a white cell.",
-      set: [[18,2]] },
-    // 20
-    { hint: "No 2×2 block may be all white.",
-      set: [[19,1]] },
+    { hint: "Suppose A5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
+      set: [[20,1]] },
   ],
 });
 

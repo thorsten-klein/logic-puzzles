@@ -9,23 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('roma', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoicm9tYSIsImQiOnsibiI6NSwiZyI6IjBmMDUwODA2MGcwZjA1MDkwZTBhMDQwNDBiMDMwYzAxMDIwMjAzMGQwMTAyMDcwaDAwIiwibyI6IjAwMTAwMDAxMDAwMDEwMDAwMDAwMDAxMDAiLCJ2IjoiMDAwMzMyMjAzMzA0MDEzMDIzMzM0MDAzMyJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoicm9tYSIsImQiOnsibiI6NSwiZyI6IjA1MDUwNTA2MGYwZzAxMDEwNjBhMDMwYzBlMDAwMDAzMGQwNDAyMDAwYjBiMDcwODA5IiwibyI6IjAwMDAwMDAwMDAwMDEwMDAxMDEwMDAxMDAiLCJ2IjoiNDAwMjIyMDMzMjAyMDEyNDAzMDAwMTAzMyJ9fQ',
   steps: [
     // 1
-    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[0,4]] },
+    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[1,2]] },
     // 2
-    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[1,4]] },
+    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[2,3]] },
     // 3
     { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[10,2]] },
+      set: [[6,2]] },
     // 4
     { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[15,2]] },
+      set: [[10,2]] },
     // 5
+    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[19,3]] },
+    // 6
     { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[21,4]] },
+      set: [[20,4]] },
   ],
 });
 

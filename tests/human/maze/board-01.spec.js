@@ -9,34 +9,34 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('maze', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoibWF6ZSIsImQiOnsibiI6NSwidyI6IjIxMjIxMTIxMDMxMDMyMTEyMjExMjIyMjMifX0',
+  id: 'eyJ2IjoxLCJnIjoibWF6ZSIsImQiOnsibiI6NSwidyI6IjEwMDIzMTMxMDEyMTExMTAzMjMxMjIyMjMifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[1,1]] },
+    { hint: "From the start there is only one way on.",
+      set: [[5,1]] },
     // 2
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[6,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[10,1]] },
     // 3
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[7,1]] },
-    // 4
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[12,1]] },
-    // 5
-    { hint: "No simple step is left. The path goes through this cell.",
+    { hint: "From the end of your path there is only one way on.",
       set: [[11,1]] },
-    // 6
-    { hint: "No simple step is left. The path goes through this cell.",
+    // 4
+    { hint: "From the end of your path there is only one way on.",
       set: [[16,1]] },
+    // 5
+    { hint: "From the end of your path there is only one way on.",
+      set: [[15,1]] },
+    // 6
+    { hint: "From the end of your path there is only one way on.",
+      set: [[20,1]] },
     // 7
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[17,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[21,1]] },
     // 8
-    { hint: "No simple step is left. The path goes through this cell.",
-      set: [[18,1]] },
+    { hint: "From the end of your path there is only one way on.",
+      set: [[22,1]] },
     // 9
-    { hint: "No simple step is left. The path goes through this cell.",
+    { hint: "From the end of your path there is only one way on.",
       set: [[23,1]] },
   ],
 });

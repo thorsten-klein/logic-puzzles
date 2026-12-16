@@ -9,17 +9,11 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('toichika', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoidG9pY2hpa2EiLCJkIjp7Im4iOjUsImciOiIwMTAxMDUwNTA1MDEwMTAwMDAwMDAxMDEwMDAyMDIwMzAzMDMwMjAyMDMwMzAzMDIwNCIsInYiOiIxN3UsMTByIn19',
+  id: 'eyJ2IjoxLCJnIjoidG9pY2hpa2EiLCJkIjp7Im4iOjUsImciOiIwNDA0MDIwMjAyMDQwNDAyMDIwMjAzMDMwMzAzMDIwMTAxMDUwNTAwMDEwMTA1MDAwMCIsInYiOiI2ZCwyMnUsMjF1LDJkIn19',
   steps: [
     // 1
     { hint: "This region can only get its arrow from this pair.",
-      set: [[9,"d"],[24,"u"]] },
-    // 2
-    { hint: "This region can only get its arrow from this pair.",
-      set: [[2,"d"]] },
-    // 3
-    { hint: "This region can only get its arrow from this pair.",
-      set: [[13,"l"]] },
+      set: [[13,"d"],[23,"u"]] },
   ],
 });
 

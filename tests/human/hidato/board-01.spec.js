@@ -9,44 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hidato', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiaGlkYXRvIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMCwwLDAsMCwwLDgsMCwwLDAsMSwwLDUsMCwwLDE2LDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiaGlkYXRvIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMTEsMCwwLDAsMCw5LDYsMCwxNSwwLDAsMSwwLDE2LDMsMCJ9fQ',
   steps: [
     // 1
-    { hint: "No single step is left. 2 goes here.",
-      set: [[6,2]] },
+    { hint: "Only 7 can reach D1: no other number has a path through it. So D1 is 7.",
+      set: [[3,7]] },
     // 2
-    { hint: "No single step is left. 3 goes here.",
-      set: [[3,3]] },
+    { hint: "8 sits between 7 and 9. Only C1 touches both.",
+      set: [[2,8]] },
     // 3
-    { hint: "4 sits between 3 and 5. Only one free cell touches both.",
-      set: [[7,4]] },
+    { hint: "Only 5 can reach D2: no other number has a path through it. So D2 is 5.",
+      set: [[7,5]] },
     // 4
-    { hint: "No single step is left. 6 goes here.",
-      set: [[15,6]] },
+    { hint: "4 sits between 3 and 5. Only C3 touches both.",
+      set: [[10,4]] },
     // 5
-    { hint: "7 sits between 6 and 8. Only one free cell touches both.",
-      set: [[10,7]] },
+    { hint: "2 sits between 1 and 3. Only D4 touches both.",
+      set: [[15,2]] },
     // 6
-    { hint: "15 must touch 16, and only one free cell does.",
-      set: [[13,15]] },
+    { hint: "Only 14 can reach A4: no other number has a path through it. So A4 is 14.",
+      set: [[12,14]] },
     // 7
-    { hint: "No single step is left. 9 goes here.",
-      set: [[2,9]] },
+    { hint: "12 must be next to 11 at A1 and at most 2 steps from 14 at A4. Only A2 is.",
+      set: [[4,12]] },
     // 8
-    { hint: "10 must touch 9, and only one free cell does.",
+    { hint: "10 sits between 9 and 11. Only B1 touches both.",
       set: [[1,10]] },
     // 9
-    { hint: "No single step is left. 11 goes here.",
-      set: [[0,11]] },
-    // 10
-    { hint: "12 must touch 11, and only one free cell does.",
-      set: [[4,12]] },
-    // 11
-    { hint: "13 must touch 12, and only one free cell does.",
-      set: [[8,13]] },
-    // 12
-    { hint: "14 sits between 13 and 15. Only one free cell touches both.",
-      set: [[12,14]] },
+    { hint: "13 sits between 12 and 14. Only B3 touches both.",
+      set: [[9,13]] },
   ],
 });
 

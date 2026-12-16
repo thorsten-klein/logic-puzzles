@@ -12,6 +12,26 @@
     return true;
   }
 
+  // Hint rules: each room gets exactly one circle.
+  function deduce(p, ways, api) {
+    const roomName = (g) => `the room at ${PuzzleShell.cellName(p.room.indexOf(g), p.C)}`;
+    for (let g = 0; g < p.rooms; g++) {
+      const can = [...ways.keys()].filter((i) => ways[i].some((w) => p.room[w.end] === g));
+      if (!can.length) return api.bad(`Now no circle can reach ${roomName(g)}.`);
+      // The only circle that can reach a room must end in it.
+      // (It rests on every circle that could reach the room at the start.)
+      const rivals = p.pieces.map((_, i) => i).filter((i) => i !== can[0] && Moves.options(p, i).some((w) => p.room[w.end] === g));
+      if (can.length === 1 && api.strike(can[0], (w) => p.room[w.end] !== g, `it is the only circle that can reach ${roomName(g)}.`, rivals)) return true;
+      // A circle that surely ends in this room keeps the others out.
+      const sure = can.find((i) => ways[i].every((w) => p.room[w.end] === g));
+      if (sure === undefined) continue;
+      for (const j of can) {
+        if (j !== sure && api.strike(j, (w) => p.room[w.end] === g, `${api.at(sure)} ends in ${roomName(g)}, and a room holds one circle.`, [sure])) return true;
+      }
+    }
+    return false;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -79,6 +99,8 @@
       p.rooms = Math.max(...p.room) + 1;
     },
     partial,
+    noun: 'circle',
+    deduce,
     pieceText: (p, i) => (p.pieces[i].num >= 0 ? String(p.pieces[i].num) : ''),
   });
 })();

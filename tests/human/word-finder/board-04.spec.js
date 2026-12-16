@@ -9,35 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('word-finder', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjcsImwiOiJGRU1BTEVNQVJWQVdSRVBLRVNIRVJOTkVSSVdFR05BTUNPTElTRURIVFlTVUNDRUVEIiwidyI6IlNVQ0NFRUQsRkVNQUxFLE1FUkVMWSxUT1dFUixXSElDSCxERVNJR04sTUFOTkVSLFNBVkUsUEFSSyJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjcsImwiOiJVVExPU1lNUFNWRU9OT1RQUkVDSExVUk9BRVRBT0VTRE5PQ0JVUkRFQk9QVVJTVUVMIiwidyI6IlBVUlNVRSxMT0NBTCxCT1RILEJVUkRFTixPVVRQVVQsRUNPTk9NWSxTT0xWRSxTUFJFQUQsUk9TRSJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. Look for SUCCEED here.",
-      set: [[42,1],[43,1],[44,1],[45,1],[46,1],[47,1],[48,1]] },
+    { hint: "Only PURSUE can use the E at F7.\nSo PURSUE goes here.",
+      set: [[42,1],[43,1],[44,1],[45,1],[46,1],[47,1]] },
     // 2
-    { hint: "No simple step is left. Look for FEMALE here.",
-      set: [[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]] },
+    { hint: "So LOCAL goes here.",
+      set: [[48,2],[41,2],[34,2],[27,2],[20,2]] },
     // 3
-    { hint: "No simple step is left. Look for MERELY here.",
-      set: [[6,3],[13,3],[20,3],[27,3],[34,3],[41,3]] },
+    { hint: "So BOTH goes here.",
+      set: [[40,3],[33,3],[26,3],[19,3]] },
     // 4
-    { hint: "No simple step is left. Look for TOWER here.",
-      set: [[40,4],[33,4],[26,4],[19,4],[12,4]] },
+    { hint: "So BURDEN goes here.",
+      set: [[35,4],[36,4],[37,4],[38,4],[39,4],[32,4]] },
     // 5
-    { hint: "No simple step is left. Look for WHICH here.",
-      set: [[11,5],[18,5],[25,5],[32,5],[39,5]] },
+    { hint: "So OUTPUT goes here.",
+      set: [[28,5],[21,5],[14,5],[7,5],[0,5],[1,5]] },
     // 6
-    { hint: "No simple step is left. Look for DESIGN here.",
-      set: [[38,6],[37,6],[36,6],[35,6],[28,6],[21,6]] },
+    { hint: "Only ECONOMY can use the E at E4.\nSo ECONOMY goes here.",
+      set: [[25,6],[18,6],[11,6],[12,6],[13,6],[6,6],[5,6]] },
     // 7
-    { hint: "No simple step is left. Look for MANNER here.",
-      set: [[31,7],[30,7],[29,7],[22,7],[23,7],[24,7]] },
+    { hint: "So SOLVE goes here.",
+      set: [[4,7],[3,7],[2,7],[9,7],[10,7]] },
     // 8
-    { hint: "No simple step is left. Look for SAVE here.",
-      set: [[17,8],[10,8],[9,8],[16,8]] },
+    { hint: "So SPREAD goes here.",
+      set: [[8,8],[15,8],[16,8],[17,8],[24,8],[31,8]] },
     // 9
-    { hint: "No simple step is left. Look for PARK here.",
-      set: [[14,9],[7,9],[8,9],[15,9]] },
+    { hint: "ROSE fits in only one place.",
+      set: [[22,9],[23,9],[30,9],[29,9]] },
   ],
 });
 

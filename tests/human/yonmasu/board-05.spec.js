@@ -9,35 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yonmasu', 5, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAxMTAxMTEwMDAwMDAxMDAwMDAxMDAwMDAwMDAxMDEwMDAwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoieW9ubWFzdSIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAwMDAwMDAwMTEwMDAwMDAxMDAwMDAwMDAxMTEwMTAwMDExMCJ9fQ',
   steps: [
     // 1
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[28,29,34,35]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[30,31,32,33]], remove: [] },
     // 2
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[5,11,17,23]], remove: [] },
+      add: [[0,6,7,8]], remove: [] },
     // 3
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[4,10,16,22]], remove: [] },
+      add: [[1,2,3,9]], remove: [] },
     // 4
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[30,31,32,33]], remove: [] },
+      add: [[4,5,10,16]], remove: [] },
     // 5
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[19,25,26,27]], remove: [] },
+      add: [[11,17,23,29]], remove: [] },
     // 6
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[13,14,20,21]], remove: [] },
+      add: [[12,18,24,25]], remove: [] },
     // 7
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[2,3,9,15]], remove: [] },
+      add: [[13,19,20,26]], remove: [] },
     // 8
-    { hint: "This clue fits in only one piece.",
-      add: [[0,1,7,8]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[14,15,21,27]], remove: [] },
     // 9
     { hint: "This clue fits in only one piece.",
-      add: [[6,12,18,24]], remove: [] },
+      add: [[22,28,34,35]], remove: [] },
   ],
 });
 

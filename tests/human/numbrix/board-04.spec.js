@@ -9,173 +9,167 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('numbrix', 4, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoibnVtYnJpeCIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAsMCwwLDAsMCwwLDIxLDAsMCw1MywwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMTQsMCwwLDAsMCwwLDAsNjQsMCwwLDAsMCw1NiwwLDAsMCwwLDAsMCwwLDAsMCwxLDAsMCwwLDAsMCwwLDAsMCwwLDAsNSwyOCwwLDM5LDAsMCwwLDAsMCwwIn19',
+  id: 'eyJ2IjoxLCJnIjoibnVtYnJpeCIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAsMCwwLDQ2LDAsNDgsMCwwLDAsNDEsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsNTcsMCwwLDAsMzQsMCwwLDEsNjQsMCwwLDAsMCwwLDAsMTAsMCwxNiwyOCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwyMCwwIn19',
   steps: [
     // 1
-    { hint: "No single step is left. 2 goes here.",
-      set: [[51,2]] },
+    { hint: "47 sits between 46 and 48. Only E1 touches both.",
+      set: [[4,47]] },
     // 2
-    { hint: "No single step is left. 3 goes here.",
-      set: [[52,3]] },
+    { hint: "The numbers between 57 and 64 must form one path. 62 fits only in H3.",
+      set: [[23,62]] },
     // 3
-    { hint: "4 sits between 3 and 5. Only one free cell touches both.",
-      set: [[53,4]] },
+    { hint: "63 sits between 62 and 64. Only H4 touches both.",
+      set: [[31,63]] },
     // 4
-    { hint: "No single step is left. 6 goes here.",
-      set: [[46,6]] },
+    { hint: "61 must be at most 4 steps from 57 at G3 and next to 62 at H3. Only H2 is.",
+      set: [[15,61]] },
     // 5
-    { hint: "No single step is left. 7 goes here.",
-      set: [[45,7]] },
+    { hint: "Only 26 can reach A8: no other number has a path through it. So A8 is 26.",
+      set: [[56,26]] },
     // 6
-    { hint: "No single step is left. 8 goes here.",
-      set: [[44,8]] },
+    { hint: "21 must be next to 20 at G8 and at most 5 steps from 26 at A8. Only F8 is.",
+      set: [[61,21]] },
     // 7
-    { hint: "9 must touch 8, and only one free cell does.",
-      set: [[36,9]] },
+    { hint: "22 must be next to 21 at F8 and at most 4 steps from 26 at A8. Only E8 is.",
+      set: [[60,22]] },
     // 8
-    { hint: "No single step is left. 10 goes here.",
-      set: [[37,10]] },
+    { hint: "23 must be next to 22 at E8 and at most 3 steps from 26 at A8. Only D8 is.",
+      set: [[59,23]] },
     // 9
-    { hint: "No single step is left. 11 goes here.",
-      set: [[38,11]] },
+    { hint: "24 must be next to 23 at D8 and at most 2 steps from 26 at A8. Only C8 is.",
+      set: [[58,24]] },
     // 10
-    { hint: "No single step is left. 12 goes here.",
-      set: [[30,12]] },
+    { hint: "25 sits between 24 and 26. Only B8 touches both.",
+      set: [[57,25]] },
     // 11
-    { hint: "No single step is left. 13 goes here.",
-      set: [[29,13]] },
+    { hint: "27 sits between 26 and 28. Only A7 touches both.",
+      set: [[48,27]] },
     // 12
-    { hint: "No single step is left. 15 goes here.",
-      set: [[22,15]] },
+    { hint: "Only 30 can reach B7: no other number has a path through it. So B7 is 30.",
+      set: [[49,30]] },
     // 13
-    { hint: "No single step is left. 16 goes here.",
-      set: [[14,16]] },
+    { hint: "29 sits between 28 and 30. Only B6 touches both.",
+      set: [[41,29]] },
     // 14
-    { hint: "No single step is left. 17 goes here.",
-      set: [[13,17]] },
+    { hint: "31 must be next to 30 at B7 and at most 3 steps from 34 at C4. Only C7 is.",
+      set: [[50,31]] },
     // 15
-    { hint: "No single step is left. 18 goes here.",
-      set: [[12,18]] },
+    { hint: "32 must be next to 31 at C7 and at most 2 steps from 34 at C4. Only C6 is.",
+      set: [[42,32]] },
     // 16
-    { hint: "No single step is left. 19 goes here.",
-      set: [[4,19]] },
+    { hint: "33 sits between 32 and 34. Only C5 touches both.",
+      set: [[34,33]] },
     // 17
-    { hint: "20 sits between 19 and 21. Only one free cell touches both.",
-      set: [[5,20]] },
+    { hint: "Only 37 can reach A5: no other number has a path through it. So A5 is 37.",
+      set: [[32,37]] },
     // 18
-    { hint: "22 must touch 21, and only one free cell does.",
-      set: [[7,22]] },
+    { hint: "35 must be next to 34 at C4 and at most 2 steps from 37 at A5. Only B4 is.",
+      set: [[25,35]] },
     // 19
-    { hint: "23 must touch 22, and only one free cell does.",
-      set: [[15,23]] },
+    { hint: "39 must be at most 2 steps from 37 at A5 and at most 2 steps from 41 at B2. Only A3 is.",
+      set: [[16,39]] },
     // 20
-    { hint: "24 must touch 23, and only one free cell does.",
-      set: [[23,24]] },
+    { hint: "38 sits between 37 and 39. Only A4 touches both.",
+      set: [[24,38]] },
     // 21
-    { hint: "25 must touch 24, and only one free cell does.",
-      set: [[31,25]] },
+    { hint: "36 sits between 35 and 37. Only B5 touches both.",
+      set: [[33,36]] },
     // 22
-    { hint: "26 must touch 25, and only one free cell does.",
-      set: [[39,26]] },
+    { hint: "Only 43 can reach A1: no other number has a path through it. So A1 is 43.",
+      set: [[0,43]] },
     // 23
-    { hint: "27 sits between 26 and 28. Only one free cell touches both.",
-      set: [[47,27]] },
+    { hint: "44 must be next to 43 at A1 and at most 2 steps from 46 at D1. Only B1 is.",
+      set: [[1,44]] },
     // 24
-    { hint: "29 must touch 28, and only one free cell does.",
-      set: [[63,29]] },
+    { hint: "42 sits between 41 and 43. Only A2 touches both.",
+      set: [[8,42]] },
     // 25
-    { hint: "30 must touch 29, and only one free cell does.",
-      set: [[62,30]] },
+    { hint: "40 sits between 39 and 41. Only B3 touches both.",
+      set: [[17,40]] },
     // 26
-    { hint: "31 must touch 30, and only one free cell does.",
-      set: [[61,31]] },
+    { hint: "45 sits between 44 and 46. Only C1 touches both.",
+      set: [[2,45]] },
     // 27
-    { hint: "32 must touch 31, and only one free cell does.",
-      set: [[60,32]] },
-    // 28
-    { hint: "33 must touch 32, and only one free cell does.",
-      set: [[59,33]] },
-    // 29
-    { hint: "34 must touch 33, and only one free cell does.",
-      set: [[58,34]] },
-    // 30
-    { hint: "35 must touch 34, and only one free cell does.",
-      set: [[50,35]] },
-    // 31
-    { hint: "No single step is left. 36 goes here.",
-      set: [[42,36]] },
-    // 32
-    { hint: "No single step is left. 37 goes here.",
-      set: [[41,37]] },
-    // 33
-    { hint: "38 sits between 37 and 39. Only one free cell touches both.",
-      set: [[49,38]] },
-    // 34
-    { hint: "40 must touch 39, and only one free cell does.",
-      set: [[56,40]] },
-    // 35
-    { hint: "41 must touch 40, and only one free cell does.",
-      set: [[48,41]] },
-    // 36
-    { hint: "42 must touch 41, and only one free cell does.",
-      set: [[40,42]] },
-    // 37
-    { hint: "43 must touch 42, and only one free cell does.",
-      set: [[32,43]] },
-    // 38
-    { hint: "44 must touch 43, and only one free cell does.",
-      set: [[24,44]] },
-    // 39
-    { hint: "No single step is left. 45 goes here.",
-      set: [[16,45]] },
-    // 40
-    { hint: "No single step is left. 46 goes here.",
-      set: [[8,46]] },
-    // 41
-    { hint: "47 must touch 46, and only one free cell does.",
-      set: [[0,47]] },
-    // 42
-    { hint: "48 must touch 47, and only one free cell does.",
-      set: [[1,48]] },
-    // 43
-    { hint: "49 must touch 48, and only one free cell does.",
-      set: [[2,49]] },
-    // 44
-    { hint: "No single step is left. 50 goes here.",
-      set: [[3,50]] },
-    // 45
-    { hint: "51 must touch 50, and only one free cell does.",
-      set: [[11,51]] },
-    // 46
-    { hint: "52 sits between 51 and 53. Only one free cell touches both.",
+    { hint: "Only 52 can reach C2: no other number has a path through it. So C2 is 52.",
       set: [[10,52]] },
+    // 28
+    { hint: "49 must be next to 48 at F1 and at most 3 steps from 52 at C2. Only F2 is.",
+      set: [[13,49]] },
+    // 29
+    { hint: "50 must be next to 49 at F2 and at most 2 steps from 52 at C2. Only E2 is.",
+      set: [[12,50]] },
+    // 30
+    { hint: "51 sits between 50 and 52. Only D2 touches both.",
+      set: [[11,51]] },
+    // 31
+    { hint: "53 must be next to 52 at C2 and at most 4 steps from 57 at G3. Only C3 is.",
+      set: [[18,53]] },
+    // 32
+    { hint: "54 must be next to 53 at C3 and at most 3 steps from 57 at G3. Only D3 is.",
+      set: [[19,54]] },
+    // 33
+    { hint: "55 must be next to 54 at D3 and at most 2 steps from 57 at G3. Only E3 is.",
+      set: [[20,55]] },
+    // 34
+    { hint: "56 sits between 55 and 57. Only F3 touches both.",
+      set: [[21,56]] },
+    // 35
+    { hint: "2 must be next to 1 at F4 and at most 8 steps from 10 at F5. Only E4 is.",
+      set: [[28,2]] },
+    // 36
+    { hint: "58 must be next to 57 at G3 and at most 3 steps from 61 at H2. Only G2 is.",
+      set: [[14,58]] },
+    // 37
+    { hint: "59 must be next to 58 at G2 and at most 2 steps from 61 at H2. Only G1 is.",
+      set: [[6,59]] },
+    // 38
+    { hint: "60 sits between 59 and 61. Only H1 touches both.",
+      set: [[7,60]] },
+    // 39
+    { hint: "Only 6 can reach D7: no other number has a path through it. So D7 is 6.",
+      set: [[51,6]] },
+    // 40
+    { hint: "Only 3 can reach D4: no other number has a path through it. So D4 is 3.",
+      set: [[27,3]] },
+    // 41
+    { hint: "4 must be next to 3 at D4 and at most 2 steps from 6 at D7. Only D5 is.",
+      set: [[35,4]] },
+    // 42
+    { hint: "5 sits between 4 and 6. Only D6 touches both.",
+      set: [[43,5]] },
+    // 43
+    { hint: "7 must be next to 6 at D7 and at most 3 steps from 10 at F5. Only E7 is.",
+      set: [[52,7]] },
+    // 44
+    { hint: "Only 19 can reach H8: no other number has a path through it. So H8 is 19.",
+      set: [[63,19]] },
+    // 45
+    { hint: "17 must be next to 16 at H5 and at most 2 steps from 19 at H8. Only H6 is.",
+      set: [[47,17]] },
+    // 46
+    { hint: "15 must be at most 5 steps from 10 at F5 and next to 16 at H5. Only G5 is.",
+      set: [[38,15]] },
     // 47
-    { hint: "54 must touch 53, and only one free cell does.",
-      set: [[17,54]] },
+    { hint: "14 must be at most 4 steps from 10 at F5 and next to 15 at G5. Only G6 is.",
+      set: [[46,14]] },
     // 48
-    { hint: "55 sits between 54 and 56. Only one free cell touches both.",
-      set: [[25,55]] },
+    { hint: "18 sits between 17 and 19. Only H7 touches both.",
+      set: [[55,18]] },
     // 49
-    { hint: "57 must touch 56, and only one free cell does.",
-      set: [[34,57]] },
+    { hint: "Only 13 can reach G7: no other number has a path through it. So G7 is 13.",
+      set: [[54,13]] },
     // 50
-    { hint: "No single step is left. 58 goes here.",
-      set: [[35,58]] },
+    { hint: "11 must be next to 10 at F5 and at most 2 steps from 13 at G7. Only F6 is.",
+      set: [[45,11]] },
     // 51
-    { hint: "59 must touch 58, and only one free cell does.",
-      set: [[27,59]] },
+    { hint: "9 must be at most 2 steps from 7 at E7 and next to 10 at F5. Only E5 is.",
+      set: [[36,9]] },
     // 52
-    { hint: "63 must touch 64, and only one free cell does.",
-      set: [[20,63]] },
+    { hint: "8 sits between 7 and 9. Only E6 touches both.",
+      set: [[44,8]] },
     // 53
-    { hint: "62 must touch 63, and only one free cell does.",
-      set: [[19,62]] },
-    // 54
-    { hint: "60 must touch 59, and only one free cell does.",
-      set: [[26,60]] },
-    // 55
-    { hint: "61 sits between 60 and 62. Only one free cell touches both.",
-      set: [[18,61]] },
+    { hint: "12 sits between 11 and 13. Only F7 touches both.",
+      set: [[53,12]] },
   ],
 });
 

@@ -9,47 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kuroclone', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDAwMDAxMDEwMDAwMDEwMTAwMDAwMTAxMDAwMTAxMDEiLCJuIjoiMCwwLDAsMCwwLDM0LDAsMCwwLDEzLDAsMCwwLDAsMCwwIn19',
+  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDEwMTAxMDEwMTAxMDEwMTAxMDEwMDAxMDAwMDAwMDAiLCJuIjoiMCwxMiwxNCwwLDAsMCwxMiwwLDAsMCwwLDAsMTQsMCwwLDAifX0',
   steps: [
     // 1
     { hint: "The arrow points to a shaded cell.",
-      set: [[6,1]] },
+      set: [[5,1]] },
     // 2
     { hint: "The arrow points to a shaded cell.",
-      set: [[8,1]] },
-    // 3
-    { hint: "Suppose A2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white cell.",
-      set: [[4,2]] },
-    // 4
-    { hint: "Suppose A4 is a shaded cell.\nThen B4 is a white cell, since shaded cells in different rooms never touch.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
-      set: [[12,2]] },
-    // 5
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[0,1]] },
-    // 6
-    { hint: "Suppose B1 is a shaded cell.\nThen C1 is a white cell, since shaded cells in different rooms never touch.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
-      set: [[1,2]] },
-    // 7
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[2,1]] },
-    // 8
-    { hint: "No simple step is left. A shaded cell goes here.",
       set: [[3,1]] },
-    // 9
-    { hint: "Suppose D2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a white cell.",
-      set: [[7,2]] },
-    // 10
-    { hint: "Suppose C3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a white cell.",
-      set: [[10,2]] },
-    // 11
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[11,1]] },
-    // 12
-    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
-      set: [[15,1]] },
-    // 13
-    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
-      set: [[14,1]] },
+    // 3
+    { hint: "The arrow points to a shaded cell.",
+      set: [[10,1]] },
+    // 4
+    { hint: "Shaded cells in different rooms never touch.",
+      set: [[9,2]] },
+    // 5
+    { hint: "Shaded cells in different rooms never touch.",
+      set: [[11,2]] },
+    // 6
+    { hint: "The arrow points to a shaded cell.",
+      set: [[13,1]] },
   ],
 });
 

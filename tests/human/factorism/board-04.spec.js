@@ -12,46 +12,46 @@ const board = boardSpec('factorism', 4, {
   id: 'eyJ2IjoxLCJnIjoiZmFjdG9yaXNtIiwiZCI6eyJuIjo3LCJnIjoiMCwwLDAsNywwLDAsMCwwLDI0LDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwyNCwwLDAsMCwwLDAsMCwyMCwwLDAsMCwxNSwwLDAsMCwwLDAsMTAsMCwwLDAsMCwzLDYsMCwwIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. This number is 7.",
-      set: [[0,7]] },
-    // 2
-    { hint: "No simple step is left. This number is 6.",
-      set: [[1,6]] },
-    // 3
-    { hint: "24 = 6 × 4, so row 2 starts with 4.",
-      set: [[8,4]] },
-    // 4
-    { hint: "No simple step is left. This number is 4.",
+    { hint: "The product 20 at D6 can not follow the rules with 6 at D1. So D1 is 4.",
       set: [[2,4]] },
-    // 5
-    { hint: "24 = 4 × 6, so row 4 starts with 6.",
+    // 2
+    { hint: "24 = 4 × 6, so A5 (left of the 24) is 6.",
       set: [[10,6]] },
-    // 6
-    { hint: "20 = 4 × 5, so row 5 starts with 5.",
+    // 3
+    { hint: "20 = 4 × 5, so A6 (left of the 20) is 5.",
       set: [[11,5]] },
-    // 7
-    { hint: "15 = 5 × 3, so column 7 has 3 on top.",
+    // 4
+    { hint: "15 = 5 × 3, so H1 (above the 15) is 3.",
       set: [[6,3]] },
-    // 8
-    { hint: "No simple step is left. This number is 1.",
+    // 5
+    { hint: "The product 3 at E8 can not follow the rules with 7 at E1. So E1 is 1.",
       set: [[3,1]] },
-    // 9
-    { hint: "7 = 1 × 7, so row 1 starts with 7.",
+    // 6
+    { hint: "7 = 1 × 7, so A2 (left of the 7) is 7.",
       set: [[7,7]] },
-    // 10
-    { hint: "3 = 1 × 3, so row 7 starts with 3.",
+    // 7
+    { hint: "3 = 1 × 3, so A8 (left of the 3) is 3.",
       set: [[13,3]] },
-    // 11
-    { hint: "6 = 3 × 2, so column 5 has 2 on top.",
+    // 8
+    { hint: "6 = 3 × 2, so F1 (above the 6) is 2.",
       set: [[4,2]] },
+    // 9
+    { hint: "The top numbers (each once) can not follow the rules with 1, 2, 3, 4, 5 or 6 at B1. So B1 is 7.",
+      set: [[0,7]] },
+    // 10
+    { hint: "The top numbers (each once) can not follow the rules with 4 at C1. So C1 is 6.",
+      set: [[1,6]] },
+    // 11
+    { hint: "24 = 6 × 4, so A3 (left of the 24) is 4.",
+      set: [[8,4]] },
     // 12
-    { hint: "No simple step is left. This number is 5.",
+    { hint: "The top numbers (each once) can not follow the rules with 2 at G1. So G1 is 5.",
       set: [[5,5]] },
     // 13
-    { hint: "10 = 5 × 2, so row 6 starts with 2.",
+    { hint: "10 = 5 × 2, so A7 (left of the 10) is 2.",
       set: [[12,2]] },
     // 14
-    { hint: "No simple step is left. This number is 1.",
+    { hint: "The left numbers (each once) can not follow the rules with 2, 3, 4, 5, 6 or 7 at A4. So A4 is 1.",
       set: [[9,1]] },
   ],
 });

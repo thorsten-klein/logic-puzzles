@@ -90,7 +90,8 @@ function lineGraph(p) {
 // Games that use an engine but not its usual answer form.
 const SKIP = {
   binary: { shakashaka: 'cells hold triangles', 'kin-kon-kan': 'cells hold mirrors', walls: 'cells hold line directions',
-    'kohi-gyunyu': 'the answer is candidate lines', stitches: 'the answer is candidate stitches' },
+    'kohi-gyunyu': 'the answer is candidate lines', stitches: 'the answer is candidate stitches',
+    slitherlink: 'the answer is edges (0 or 1)' },
   latin: {
     str8ts: 'black cells break rows', sutoreto: 'black cells break rows', makaro: 'numbers per room',
     'dosun-fuwari': 'balloons and weights', gyokuseki: 'stones, not numbers', grades: 'grades, not numbers',

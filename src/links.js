@@ -210,13 +210,11 @@ const Links = (() => {
 
   const solvedBy = (s) => s && !s.includes(UNKNOWN);
 
-  // Unique by logic, else proven by the full solver.
-  function unique(m, maxNodes = 4000) {
+  // Unique by logic: the hint steps alone fill the board. Each step is
+  // sure, so the answer is then the only one.
+  function unique(m) {
     const t = logicSolve(m);
-    if (!t) return false;
-    if (solvedBy(t)) return complete(m, t);
-    const r = solve(m, 2, maxNodes, t);
-    return r.solutions.length === 1 && !r.capped;
+    return solvedBy(t) && complete(m, t);
   }
 
   // Random paths covering the grid: a random tour cut into pieces of

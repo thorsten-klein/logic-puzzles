@@ -9,14 +9,11 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('different-neighbours', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiZGlmZmVyZW50LW5laWdoYm91cnMiLCJkIjp7InIiOjUsImMiOjUsImciOiIwMzAzMDMwMDAwMDMwMzAwMDAwMDA0MDIwMTAxMDEwMjAyMDUwNTAxMDIwMjA1MDUwNSIsInYiOiIwMDIzNDQifX0',
+  id: 'eyJ2IjoxLCJnIjoiZGlmZmVyZW50LW5laWdoYm91cnMiLCJkIjp7InIiOjUsImMiOjUsImciOiIwNTA1MDUwNTAzMDUwNTA1MDUwNDAwMDAwMDAwMDAwMDAwMDEwMTAwMDEwMTAxMDEwMiIsInYiOiI0MzEyMzAifX0',
   steps: [
     // 1
-    { hint: "Only 4 is left for this region. Its neighbours use the other numbers.",
-      set: [[0,4]] },
-    // 2
     { hint: "Only 1 is left for this region. Its neighbours use the other numbers.",
-      set: [[1,1]] },
+      set: [[5,1]] },
   ],
 });
 

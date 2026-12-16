@@ -9,23 +9,17 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('toichika', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoidG9pY2hpa2EiLCJkIjp7Im4iOjgsImciOiIwYTA5MDkwOTA5MDIwMjAyMGEwNzA3MDkwMjAyMDIwMjBhMGEwMzA5MDIwMjAwMDAwYTA4MDMwNjA2MDYwMDAwMDgwODAzMDYwNTA2MDUwMDA4MDUwNTA1MDUwNTA1MDAwYjAxMDEwMTAxMDUwNDA0MGIwYjAxMDEwMTA1MDQwNCIsInYiOiIyM2wsNTVsLDU5dSwxNGwsOXIifX0',
+  id: 'eyJ2IjoxLCJnIjoidG9pY2hpa2EiLCJkIjp7Im4iOjgsImciOiIwYjBiMDgwODAyMDIwNDA0MGIwYjA4MDgwMjA0MDQwNDA3MDMwODA4MGEwNDA0MDQwNzA1MDUwNTA0MDQwNjA2MDcwNTA1MDUwNTA2MDYwNjA1MDUwMDAwMDkwMTAxMDEwNTA5MDkwOTA5MDEwMTAxMDkwOTA5MDkwMTAxMDEwMSIsInYiOiIxMHIsNDdsLDMxbCw1bCw1N3UsMHIsNDJyLDEzbCJ9fQ',
   steps: [
     // 1
     { hint: "This region can only get its arrow from this pair.",
-      set: [[18,"r"]] },
+      set: [[24,"r"]] },
     // 2
     { hint: "This region can only get its arrow from this pair.",
-      set: [[48,"r"]] },
+      set: [[17,"d"]] },
     // 3
-    { hint: "No simple step is left. Here is one arrow.",
-      set: [[3,"d"]] },
-    // 4
     { hint: "This region can only get its arrow from this pair.",
-      set: [[17,"d"],[41,"u"]] },
-    // 5
-    { hint: "This region can only get its arrow from this pair.",
-      set: [[32,"r"],[37,"l"]] },
+      set: [[20,"d"],[36,"u"]] },
   ],
 });
 

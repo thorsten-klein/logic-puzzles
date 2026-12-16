@@ -41,6 +41,14 @@
 
   const solve = (p, stopAt = 2, maxNodes = 20000) => PuzzleShell.solveIslandGraph(p, settle, 1, stopAt, maxNodes);
 
+  // True if the hint steps alone decide every pair. Each step is sure,
+  // so the answer is then also the only one.
+  function byLogic(p) {
+    const lo = new Int8Array(p.pairs.length), hi = new Int8Array(p.pairs.length).fill(1);
+    if (!settle(p, lo, hi)) return false;
+    return lo.every((v, j) => v === hi[j]);
+  }
+
   // --- generator ---
   function thinGivensAndObstacles(p, unique, black) {
     for (const x of PuzzleShell.shuffle(p.isl.slice())) {
@@ -62,7 +70,7 @@
       if (!net) continue;
       const black = PuzzleShell.shuffle([...new Array(R * C).keys()].filter((k) => net.grid[k] === -1)).slice(0, Math.round(R * C * 0.08));
       const p = prepare({ R, C, isl: net.isl, black });
-      const unique = () => { const r = solve(p, 2); return r.solutions.length === 1 && !r.capped; };
+      const unique = () => byLogic(p);
       if (!unique()) continue;
       thinGivensAndObstacles(p, unique, black);
       p.solution = solve(p, 1).solutions[0];

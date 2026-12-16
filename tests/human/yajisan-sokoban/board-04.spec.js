@@ -9,14 +9,14 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yajisan-sokoban', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoieWFqaXNhbi1zb2tvYmFuIiwiZCI6eyJyIjo2LCJjIjo2LCJwIjpbWzIyLC0xLDBdLFszMiwtMSwwXSxbMTQsLTEsMF0sWzE2LC0xLDBdLFsyMCwtMSwwXSxbMzUsLTEsMF1dLCJ4IjoiNCwwLDAsMCwwLDAsMTIsMCw0LDAsMCwwLDAsMCwwLDIsMCwwLDAsMywwLDAsMCwwLDAsNCwwLDEsMCwxLDAsMCwxMSwzLDAsMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoieWFqaXNhbi1zb2tvYmFuIiwiZCI6eyJyIjo2LCJjIjo2LCJwIjpbWzksLTEsMF0sWzEzLC0xLDBdLFsxLC0xLDBdLFs2LC0xLDBdLFs3LC0xLDBdLFsyMSwtMSwwXV0sIngiOiIwLDAsMCwyMywwLDAsMTEsMCwxNCwwLDAsMCwwLDAsMCwxMywxLDAsMCwwLDAsMTEsMCwwLDE0LDAsMSwwLDAsMCwxMSwwLDAsMCwwLDEifX0',
   steps: [
     // 1
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[1,34]] },
+    { hint: "(3 steps before)\nThe square at D4 can not stay or go to D6, B4, A4 or E4: the clue 1→ at A5 needs a square on every cell that is left, and only this square can reach D5.\nNow the clue 1↑ at D4 sees too many squares.\nSo it can not.\nSuppose the square at B3 goes to E3. Then:\nThe square at D4 can not go to D3: it would cross the track of the square at B3.\nNow the clue 1← at D3 can not see 1 squares.\nSo it can not.\nSuppose the square at D4 stays. Then:\nThe square at B3 can not go to B5: the clue 1← at D3 needs a square on every cell that is left, and only this square can reach B3.\nNow the clue 1→ at A5 can not see 1 squares.\nSo it can not.\nThe square at A2 can not stay: the clue 2← at D1 needs a square on every cell that is left, and only this square can reach A1.\nSo the square at A2 goes to A1.",
+      set: [[3,0]] },
     // 2
-    { hint: "No simple step is shown here. This piece goes to the marked place.",
-      set: [[2,12]] },
+    { hint: "(3 steps before)\nThe square at D4 can not stay or go to D6, B4 or E4: the clue 1→ at A5 needs a square on every cell that is left, and only this square can reach D5.\nNow the clue 1↑ at D4 sees too many squares.\nSo it can not.\nSuppose the square at B3 goes to E3. Then:\nThe square at D4 can not go to D3: it would cross the track of the square at B3.\nNow the clue 1← at D3 can not see 1 squares.\nSo it can not.\nSuppose the square at D4 stays. Then:\nThe square at B3 can not go to B5: the clue 1← at D3 needs a square on every cell that is left, and only this square can reach B3.\nNow the clue 1→ at A5 can not see 1 squares.\nSo it can not.\nThe square at D4 can not go to D6, B4 or E4: the clue 1→ at A5 needs a square on every cell that is left, and only this square can reach D5.\nSo the square at D4 goes to D5.",
+      set: [[5,27]] },
   ],
 });
 

@@ -91,5 +91,34 @@ const Hint = (() => {
     return { idx: k, r, c, action: 'fill', digit, reason };
   }
 
-  return { findAll };
+  // A step a person can see when singles run out: each run is a unit
+  // (different digits, the right sum). See PuzzleShell.unitHint.
+  // Returns { k, v, reason } or null.
+  function logicStep(puzzle, filled) {
+    const { rows, cols, layout } = puzzle;
+    const name = (k) => PuzzleShell.cellName(k, cols);
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const cand = Array.from({ length: rows * cols }, (_, k) => {
+      if (layout[k]) return [0];
+      if (filled.has(k)) return [filled.get(k)];
+      return all.filter((d) => candidatesFor(puzzle, filled, k) & (1 << (d - 1)));
+    });
+    const unit = (run, way) => {
+      const { cells, sum } = run;
+      return {
+        name: `the ${sum} ${way} in ${name(cells[0])}–${name(cells.at(-1))}`,
+        cells,
+        ok(get, full) {
+          const vs = cells.map(get).filter(Boolean);
+          if (new Set(vs).size !== vs.length) return false;
+          const total = vs.reduce((a, b) => a + b, 0);
+          return full ? total === sum : total + (cells.length - vs.length) <= sum;
+        },
+      };
+    };
+    const units = [...puzzle.rowRuns.map((r) => unit(r, 'across')), ...puzzle.colRuns.map((r) => unit(r, 'down'))];
+    return PuzzleShell.unitHint({ cand, units, name, say: String, want: (k, c) => !layout[k] && !filled.has(k) && c.length === 1 });
+  }
+
+  return { findAll, logicStep };
 })();

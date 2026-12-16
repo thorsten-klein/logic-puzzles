@@ -28,6 +28,59 @@
     return true;
   }
 
+  // Hint rules from the clues. Only clues that no square can cover
+  // surely count.
+  function deduce(p, ways, api) {
+    const N = p.R * p.C;
+    const on = new Int32Array(N).fill(-1);
+    const can = Array.from({ length: N }, () => []);
+    ways.forEach((list, i) => {
+      if (list.length === 1) on[list[0].end] = i;
+      else for (const w of list) can[w.end].push(i);
+    });
+    const ctx = { p, api, on, can, name: (k) => PuzzleShell.cellName(k, p.C) };
+    for (let k = 0; k < N; k++) {
+      if (p.clue[k] && on[k] < 0 && !can[k].length && clueStep(ctx, k)) return true;
+    }
+    return false;
+  }
+
+  // The cells the clue at k looks at, in order.
+  function rayOf(p, k, d) {
+    const { R, C } = p, ray = [];
+    for (let r = Math.floor(k / C) + STEP[d][0], c = (k % C) + STEP[d][1]; r >= 0 && c >= 0 && r < R && c < C; r += STEP[d][0], c += STEP[d][1]) ray.push(r * C + c);
+    return ray;
+  }
+
+  // The rules of the clue at k: how many squares it sees now, and how
+  // many it can still see. True when a step was made (or it broke).
+  function clueStep(ctx, k) {
+    const { p, api, on, can, name } = ctx;
+    const n = Math.floor(p.clue[k] / 10), d = (p.clue[k] % 10) - 1;
+    const ray = rayOf(p, k, d);
+    const got = ray.filter((x) => on[x] >= 0).length;
+    const maybe = ray.filter((x) => on[x] < 0 && can[x].length);
+    const pieces = new Set(maybe.flatMap((x) => can[x]));
+    const most = got + Math.min(maybe.length, pieces.size);
+    const clue = `the clue ${n}${ARROW[d]} at ${name(k)}`;
+    // These steps rest on every square that could reach the clue or its line.
+    const deps = p.pieces.map((_, j) => j).filter((j) => Moves.options(p, j).some((o) => o.end === k || ray.includes(o.end)));
+    const strikeAll = (list, test, why) => [...list].some((i) => api.strike(i, test, why, deps));
+    if (got > n) return api.bad(`Now ${clue} sees too many squares.`);
+    if (most < n) return api.bad(`Now ${clue} can not see ${n} squares.`);
+    const squares = n === 1 ? 'square' : 'squares';
+    if (got === n && strikeAll(pieces, (w) => maybe.includes(w.end), `${clue} already sees ${n} ${squares}.`)) return true;
+    if (most !== n) return false;
+    // Every open cell of the ray needs a square.
+    if (maybe.length <= pieces.size) {
+      const only = maybe.filter((x) => can[x].length === 1);
+      const why = `${clue} needs a square on every cell that is left, and only this square can reach`;
+      if (only.some((x) => api.strike(can[x][0], (w) => w.end !== x, `${why} ${name(x)}.`, deps))) return true;
+    }
+    // Every square that can reach the ray must end in it.
+    return pieces.size <= maybe.length && strikeAll(pieces, (w) => !ray.includes(w.end), `${clue} needs every square that can reach its line.`);
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -100,6 +153,8 @@
       p.clue = clue;
     },
     partial,
+    noun: 'square',
+    deduce,
     dark: true,
     cellText: (p, k) => (p.clue[k] ? Math.floor(p.clue[k] / 10) + ARROW[(p.clue[k] % 10) - 1] + '︎' : ''),
     pieceText: () => '',

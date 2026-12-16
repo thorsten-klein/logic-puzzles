@@ -24,7 +24,7 @@
         for (const cur of cells) {
           for (const j of Pieces.neighbours(R, C, cur)) if (!seen[j] && col[j] === col[k]) { seen[j] = 1; cells.push(j); }
         }
-        if (cells.length > 9) ok = false;
+        if (cells.length > 7) ok = false;
         cells.sort((a, b) => a - b);
         cells.grey = col[k] === 1;
         pieces.push(cells);
@@ -32,6 +32,19 @@
       if (ok) return pieces;
     }
     return null;
+  }
+
+  // Pieces of one colour never touch. Open cells (no piece yet) count
+  // as no colour.
+  function pieceColoursOk(p, pieces) {
+    const owner = new Int32Array(p.R * p.C).fill(-1);
+    const colour = pieces.map((cells) => grey(p.clues[cells.find((k) => p.clues[k])]));
+    pieces.forEach((cells, i) => { for (const k of cells) owner[k] = i; });
+    for (let k = 0; k < p.R * p.C; k++) {
+      if (owner[k] < 0) continue;
+      for (const j of Pieces.neighbours(p.R, p.C, k)) if (owner[j] >= 0 && owner[j] !== owner[k] && colour[owner[j]] === colour[owner[k]]) return false;
+    }
+    return true;
   }
 
   Pieces.startGame({
@@ -43,15 +56,10 @@
     size: { min: 4, max: 7, def: 6 },
     solvedText: 'Light and shadow in balance — nicely done.',
     sizeOf,
-    final(p, pieces) {
-      const owner = new Int32Array(p.R * p.C).fill(-1);
-      const colour = pieces.map((cells) => grey(p.clues[cells.find((k) => p.clues[k])]));
-      pieces.forEach((cells, i) => { for (const k of cells) owner[k] = i; });
-      for (let k = 0; k < p.R * p.C; k++) {
-        for (const j of Pieces.neighbours(p.R, p.C, k)) if (owner[j] !== owner[k] && colour[owner[j]] === colour[owner[k]]) return false;
-      }
-      return true;
-    },
+    // Also for some of the pieces: two that touch stay touching.
+    partialOk: (p, pieces) => pieceColoursOk(p, pieces),
+    finalWhy: 'two pieces of one colour would touch',
+    final: (p, pieces) => pieceColoursOk(p, pieces),
     split,
     clueFor: (p, cells) => [cells[Math.floor(Math.random() * cells.length)], cells.length + (cells.grey ? GREY : 0)],
     clueText: (v) => (v > GREY ? v - GREY : v),

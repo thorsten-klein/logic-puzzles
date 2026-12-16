@@ -193,8 +193,65 @@
     for (let k = 0; k < state.length; k++) {
       if (state[k] && state[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This mirror is wrong.' }];
     }
+    const step = logicStep(p, state);
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
     const k = p.solution.findIndex((v, i) => v && !state[i]);
     return k < 0 ? [] : [{ cells: [k], v: p.solution[k], reason: 'No simple step is left. This room\'s mirror is here.' }];
+  }
+
+  // Hints: each room is a unit with one mirror. Beams are traced as far
+  // as the cells are known: a beam that ends at the wrong spot, or that
+  // bounces too often, breaks the rules. In the hint search 3 = no mirror.
+  const SAY = ['', 'a / mirror', String.raw`a \ mirror`, 'empty'];
+
+  // Walks the beam sent in at spot i as far as the cells are known
+  // (mir: 1 = /, 2 = \, else none). Returns the spot it leaves at (or
+  // -1 when it runs into an unknown cell) and its bounces.
+  function walkBeam(n, i, mir, known) {
+    let [r, c, dr, dc] = entry(n, i);
+    let b = 0;
+    for (;;) {
+      if (r < 0) return { out: c, b };
+      if (r >= n) return { out: n + c, b };
+      if (c < 0) return { out: 2 * n + r, b };
+      if (c >= n) return { out: 3 * n + r, b };
+      const k = r * n + c;
+      if (!known(k)) return { out: -1, b };
+      if (mir[k] === 1) { [dr, dc] = [-dc, -dr]; b++; } else if (mir[k] === 2) { [dr, dc] = [dc, dr]; b++; }
+      r += dr; c += dc;
+    }
+  }
+
+  function logicStep(p, state) {
+    const { n, rooms, clues, partner } = p;
+    const N = n * n;
+    const cand = Array.from({ length: N }, (_, k) => (state[k] ? [state[k]] : [3, 1, 2]));
+    const beamsOk = (get) => {
+      const mir = Uint8Array.from({ length: N }, (_, k) => get(k) % 3);
+      const known = (k) => get(k) > 0;
+      for (let i = 0; i < 4 * n; i++) {
+        if (!clues[i] || partner[i] < i) continue;
+        const { out, b } = walkBeam(n, i, mir, known);
+        if (b > clues[i][1]) return false;
+        if (out >= 0 && (out !== partner[i] || b !== clues[i][1])) return false;
+      }
+      return true;
+    };
+    const units = rooms.map((cells) => ({
+      name: `the room at ${PuzzleShell.cellName(cells[0], n)}`,
+      cells,
+      ok(get, full) {
+        const m = cells.filter((k) => get(k) === 1 || get(k) === 2).length;
+        if (m > 1 || (full && !m)) return false;
+        return !full || beamsOk(get);
+      },
+    }));
+    return PuzzleShell.unitHint({
+      cand, units,
+      name: (k) => PuzzleShell.cellName(k, n),
+      say: (v) => SAY[v],
+      want: (k, c) => c.length === 1 && c[0] !== 3 && !state[k],
+    });
   }
 
   PuzzleShell.start({

@@ -47,7 +47,7 @@
       const even = n % 2 ? n - 1 : n;
       // Paths from a random tour on the even part of the grid; keep some.
       const { paths } = Links.randomPaths(even, 3, n + 2);
-      const keep = PuzzleShell.shuffle(paths).slice(0, Math.max(2, Math.round(paths.length * 0.6)));
+      const keep = PuzzleShell.shuffle(paths).slice(0, Math.max(2, Math.round(paths.length * 0.8)));
       const remap = (k) => Math.floor(k / even) * n + (k % even);
       const lines = keep.map((path) => path.map(remap));
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));

@@ -9,26 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hamle', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiaGFtbGUiLCJkIjp7Im4iOjYsImIiOiIyMS4zLDI1LjIsMTQuMiwwLjEsMS4xLDMzLjMifX0',
+  id: 'eyJ2IjoxLCJnIjoiaGFtbGUiLCJkIjp7Im4iOjYsImIiOiIzMS40LDMyLjEsMzQuNCwzLjQsMS40LDI0LjMifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. This block moves this way.",
-      set: [[0,3]] },
+    { hint: "This block has only one way to go: the others leave the grid or touch another block.",
+      set: [[3,2]] },
     // 2
-    { hint: "No simple step is left. This block moves this way.",
-      set: [[1,1]] },
+    { hint: "This block has only one way to go: the others leave the grid or touch another block.",
+      set: [[1,3]] },
     // 3
-    { hint: "No simple step is left. This block moves this way.",
-      set: [[2,1]] },
+    { hint: "This block has only one way to go: the others leave the grid or touch another block.",
+      set: [[2,0]] },
     // 4
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[5,3]] },
+      set: [[4,1]] },
     // 5
-    { hint: "No simple step is left. This block moves this way.",
-      set: [[3,2]] },
+    { hint: "This block has only one way to go: the others leave the grid or touch another block.",
+      set: [[5,0]] },
     // 6
     { hint: "This block has only one way to go: the others leave the grid or touch another block.",
-      set: [[4,1]] },
+      set: [[0,1]] },
   ],
 });
 

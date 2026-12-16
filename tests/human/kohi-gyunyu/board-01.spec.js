@@ -9,20 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kohi-gyunyu', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjUsImciOiIzMDAwMjAwMDEwMTAwMDAwMDAwMDAyMDMwIn19',
+  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjUsImciOiIwMTAwMzEwMDMwMDAwMDIxMjAyMDAwMDAwIn19',
   steps: [
     // 1
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
+    { hint: "A white or black circle must join a group with a grey circle.",
       set: [[0,1]] },
     // 2
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
+    { hint: "A white or black circle must join a group with a grey circle.",
       set: [[1,1]] },
     // 3
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[2,1]] },
-    // 4
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
+    { hint: "A white or black circle must join a group with a grey circle.",
       set: [[3,1]] },
+    // 4
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[5,1]] },
+    // 5
+    { hint: "Suppose A2–D2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2–D2 must be a line.",
+      set: [[2,1]] },
+    // 6
+    { hint: "Suppose D2–D4 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2–D4 must be a line.",
+      set: [[4,1]] },
   ],
 });
 

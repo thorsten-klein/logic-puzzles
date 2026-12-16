@@ -9,56 +9,77 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('wataridori', 3, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoid2F0YXJpZG9yaSIsImQiOnsibiI6NSwiZyI6IjAzMDMwMzAzMDIwMzAzMDMwMzAyMDMwNDA0MDAwMDAwMDQwMDAwMDAwMDAwMDAwMDAxIiwibyI6IjAyLi4uLi4wLi4uLi4wLi4uLi4uLi4uLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoid2F0YXJpZG9yaSIsImQiOnsibiI6NSwiZyI6IjA0MDQwNDAzMDAwNDA0MDMwMzAwMDIwMzAzMDEwMTAyMDIwMzAxMDEwMjAyMDEwMTAxIiwibyI6Ii4uMDEuLjIwLi4uLjAuLjAuLi4uLi4uLi4ifX0',
   steps: [
     // 1
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[0,2]] },
+      set: [[2,2]] },
     // 2
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[20,1]] },
-    // 3
-    { hint: "No simple step is left. Here is one line.",
-      set: [[1,1]] },
-    // 4
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[21,2]] },
-    // 5
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[2,1]] },
-    // 6
-    { hint: "This cell already has two lines.",
-      set: [[22,2]] },
-    // 7
-    { hint: "No simple step is left. Here is one line.",
-      set: [[4,1]] },
-    // 8
-    { hint: "This cell already has two lines.",
-      set: [[25,2]] },
-    // 9
-    { hint: "No simple step is left. Here is one line.",
-      set: [[5,1]] },
-    // 10
-    { hint: "This cell already has two lines.",
-      set: [[26,2]] },
-    // 11
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[6,2],[27,2]] },
-    // 12
-    { hint: "No simple step is left. Here is one line.",
-      set: [[23,1]] },
-    // 13
-    { hint: "This cell already has two lines.",
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[3,2]] },
-    // 14
+    // 3
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[23,1]] },
+    // 4
     { hint: "A line can not end here, and this cell has only one open side.",
       set: [[24,2]] },
-    // 15
+    // 5
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[7,2]] },
-    // 16
+    // 6
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[29,2]] },
+    // 7
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[1,1]] },
+    // 8
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[22,2]] },
+    // 9
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[0,1]] },
+    // 10
     { hint: "The line must go on, and this is its only way out.",
-      set: [[28,1]] },
+      set: [[20,1]] },
+    // 11
+    { hint: "This cell already has two lines.",
+      set: [[21,2]] },
+    // 12
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[4,2]] },
+    // 13
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[25,1]] },
+    // 14
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[5,2]] },
+    // 15
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[26,1]] },
+    // 16
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[6,1]] },
+    // 17
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[27,2]] },
+    // 18
+    { hint: "This cell already has two lines.",
+      set: [[28,2]] },
+    // 19
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[8,2]] },
+    // 20
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[30,1]] },
+    // 21
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[12,2],[35,2]] },
+    // 22
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[16,2]] },
+    // 23
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[9,1]] },
   ],
 });
 

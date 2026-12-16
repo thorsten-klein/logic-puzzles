@@ -9,74 +9,80 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hanare', 3, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiaGFuYXJlIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDYwNjA2MDIwMzA2MDYwMjAyMDMwNTAxMDEwNDAwMDUwNTAxMDQwNDA1MDEwMTA0MDQifX0',
+  id: 'eyJ2IjoxLCJnIjoiaGFuYXJlIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDMwMDAwMDEwNDAzMDAwMTAxMDQwMzAxMDEwMTA0MDYwNjA2MDYwNjA2MDUwMjAyMDIifX0',
   steps: [
     // 1
     { hint: "This region needs its number, and only this cell is left.",
-      set: [[14,1]] },
+      set: [[21,1]] },
     // 2
-    { hint: "Suppose E1 is a number.\nThen E2 is an empty cell, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be an empty cell.",
-      set: [[4,2]] },
+    { hint: "Suppose C5 is a number.\nThen D5 and E5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be an empty cell.",
+      set: [[22,2]] },
     // 3
-    { hint: "This region needs its number, and only this cell is left.",
-      set: [[9,1]] },
+    { hint: "Suppose D5 is an empty cell.\nThen E5 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a number.",
+      set: [[23,1]] },
     // 4
-    { hint: "Suppose C2 is a number.\nThen D1 and D2 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be an empty cell.",
-      set: [[7,2]] },
-    // 5
-    { hint: "Suppose D3 is a number.\nThen D4, E4, D5 and E5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be an empty cell.",
-      set: [[13,2]] },
-    // 6
-    { hint: "Suppose E4 is a number.\nThen D4, D5 and E5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be an empty cell.",
-      set: [[19,2]] },
-    // 7
-    { hint: "Suppose E5 is a number.\nThen D4 and D5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be an empty cell.",
+    { hint: "This region already has its number.",
       set: [[24,2]] },
+    // 5
+    { hint: "Suppose B4 is a number.\nThen A4, C4, D4, E4 and A5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be an empty cell.",
+      set: [[16,2]] },
+    // 6
+    { hint: "Suppose D4 is a number.\nThen A4, C4, E4 and A5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be an empty cell.",
+      set: [[18,2]] },
+    // 7
+    { hint: "Suppose A5 is a number.\nThen A4, C4 and E4 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be an empty cell.",
+      set: [[20,2]] },
     // 8
-    { hint: "Suppose B3 is a number.\nThen C3, C4, B5 and C5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be an empty cell.",
-      set: [[11,2]] },
+    { hint: "Suppose D1 is a number.\nThen C2, D2, B3, C3 and D3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be an empty cell.",
+      set: [[3,2]] },
     // 9
-    { hint: "Suppose C3 is a number.\nThen C4, B5 and C5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be an empty cell.",
-      set: [[12,2]] },
+    { hint: "Suppose B3 is a number.\nThen C2, D2, C3 and D3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be an empty cell.",
+      set: [[11,2]] },
     // 10
-    { hint: "Suppose A3 is a number.\nThen A4, B4 and A5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be an empty cell.",
-      set: [[10,2]] },
+    { hint: "Suppose B1 is a number.\nThen C1 and B2 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be an empty cell.",
+      set: [[1,2]] },
     // 11
-    { hint: "No simple step is left. A number goes here.",
+    { hint: "Suppose C1 is an empty cell.\nThen B2 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a number.",
       set: [[2,1]] },
     // 12
     { hint: "This region already has its number.",
-      set: [[0,2],[1,2],[5,2],[6,2]] },
+      set: [[6,2]] },
     // 13
-    { hint: "Suppose D1 is a number.\nThen D2 is an empty cell, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be an empty cell.",
-      set: [[3,2]] },
+    { hint: "Suppose A1 is a number.\nThen A2 and A3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be an empty cell.",
+      set: [[0,2]] },
     // 14
-    { hint: "This region needs its number, and only this cell is left.",
-      set: [[8,1]] },
+    { hint: "Suppose E1 is a number.\nThen E2 and E3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be an empty cell.",
+      set: [[4,2]] },
     // 15
-    { hint: "Suppose D4 is an empty cell.\nThen D5 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a number.",
-      set: [[18,1]] },
+    { hint: "Suppose C2 is a number.\nThen D2, C3 and D3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be an empty cell.",
+      set: [[7,2]] },
     // 16
-    { hint: "This region already has its number.",
-      set: [[23,2]] },
+    { hint: "Suppose C3 is a number.\nThen D2 and D3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be an empty cell.",
+      set: [[12,2]] },
     // 17
-    { hint: "Suppose C4 is a number.\nThen B5 and C5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be an empty cell.",
-      set: [[17,2]] },
+    { hint: "Suppose D2 is an empty cell.\nThen D3 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a number.",
+      set: [[8,1]] },
     // 18
-    { hint: "Suppose B5 is an empty cell.\nThen C5 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a number.",
-      set: [[21,1]] },
-    // 19
     { hint: "This region already has its number.",
-      set: [[22,2]] },
+      set: [[13,2]] },
+    // 19
+    { hint: "Suppose E2 is a number.\nThen E3 is an empty cell, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be an empty cell.",
+      set: [[9,2]] },
     // 20
-    { hint: "Suppose A4 is a number.\nThen B4 and A5 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be an empty cell.",
-      set: [[15,2]] },
-    // 21
-    { hint: "Suppose B4 is a number.\nThen A5 is an empty cell, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be an empty cell.",
-      set: [[16,2]] },
-    // 22
     { hint: "This region needs its number, and only this cell is left.",
-      set: [[20,1]] },
+      set: [[14,1]] },
+    // 21
+    { hint: "Suppose A2 is an empty cell.\nThen A3 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a number.",
+      set: [[5,1]] },
+    // 22
+    { hint: "This region already has its number.",
+      set: [[10,2]] },
+    // 23
+    { hint: "Suppose A4 is a number.\nThen C4 and E4 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be an empty cell.",
+      set: [[15,2]] },
+    // 24
+    { hint: "Suppose C4 is an empty cell.\nThen E4 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a number.",
+      set: [[17,1]] },
   ],
 });
 

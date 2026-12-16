@@ -1346,3 +1346,6 @@ html[data-theme="dark"] :is(#board-wrap > *, #hint-board, #modal-board, #solutio
   --accent-hover: #115ca0;
   color: var(--fg);
 }
+
+/* Row and column labels of SVG boards (PuzzleShell.svgLabels). */
+.svg-label { font-size: 12px; fill: #777; }

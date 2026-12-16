@@ -243,22 +243,55 @@ const PuzzleShell = (() => {
     } catch { /* no storage */ }
   }
 
-  // Wraps cfg.generate: a board that counts as solved while still empty
-  // (nothing to do) is thrown away and made again. Used by start(), and
-  // by the tests that load a game's cfg without a page.
+  // Hints that give away a cell because no deduction was found.
+  const REVEAL = /no (simple|single|one-step) (step|deduction)/i;
+
+  // Plays a board with the hints alone. Returns { reveals, steps }, or
+  // null if time ran out first.
+  function revealsOf(cfg, p, until) {
+    if (!cfg.hints || !cfg.applyHint) return { reveals: 0, steps: 0 };
+    const s = cfg.newState(p);
+    let reveals = 0, steps = 0;
+    for (; steps < 2000 && !cfg.check(p, s); steps++) {
+      if (Date.now() > until) return null;
+      const h = cfg.hints(p, s)?.[0];
+      if (!h) break;
+      if (REVEAL.test(h.reason)) reveals++;
+      cfg.applyHint(p, s, h);
+    }
+    return { reveals, steps };
+  }
+
+  // Wraps cfg.generate. A board that counts as solved while still empty
+  // (nothing to do) is thrown away and made again. So is a board that
+  // the hints can not solve by deduction alone, while time is left (else
+  // the board with the fewest reveals is kept). Used by start(), and by
+  // the tests that load a game's cfg without a page.
+  // Makes boards until one has no reveal step (or time runs out); keeps
+  // the one with the fewest. Boards solved at the start are skipped.
+  function fewestReveals(cfg, raw, n, opts) {
+    const until = Date.now() + (cfg.logicTime ?? 3000);
+    let best = null, fewest = Infinity;
+    const safe = (f) => { try { return f(); } catch { return null; } };
+    for (let i = 0; i < 20; i++) {
+      const p = raw(n, opts);
+      if (!p) return best;
+      if (safe(() => cfg.check(p, cfg.newState(p)))) continue;
+      const r = safe(() => revealsOf(cfg, p, until));
+      if (!r?.reveals) return p;
+      // Mostly reveals: this game's hints can not do it, trying again
+      // will not help.
+      if (2 * r.reveals > r.steps) return best || p;
+      if (r.reveals < fewest) { best = p; fewest = r.reveals; }
+      if (Date.now() > until) break;
+    }
+    return best;
+  }
+
   function prepare(cfg) {
     if (cfg.generate.prepared) return cfg;
     const raw = cfg.generate;
-    cfg.generate = (n, opts) => {
-      for (let i = 0; i < 20; i++) {
-        const p = raw(n, opts);
-        if (!p) return p;
-        let done = false;
-        try { done = !!cfg.check(p, cfg.newState(p)); } catch { /* keep the board */ }
-        if (!done) return p;
-      }
-      return null;
-    };
+    cfg.generate = (n, opts) => fewestReveals(cfg, raw, n, opts);
     cfg.generate.prepared = true;
     return cfg;
   }
@@ -1048,6 +1081,18 @@ const PuzzleShell = (() => {
     }
 
     // --- hints ---
+    // The board with the hint done, so the marked cells show the new
+    // value. Falls back to the board as it is.
+    function hintedState(h) {
+      if (!cfg.applyHint) return st.state;
+      try {
+        const copy = cfg.loadState(st.puzzle, cfg.saveState(st.state));
+        cfg.applyHint(st.puzzle, copy, h);
+        return copy;
+      } catch {
+        return st.state;
+      }
+    }
     let hintList = [];
     let hintIndex = 0;
     function renderHint() {
@@ -1066,7 +1111,7 @@ const PuzzleShell = (() => {
       $('hint-reason').replaceChildren(...withCellRefs(h.reason));
       // Several lines: a step-by-step list.
       $('hint-reason').classList.toggle('steps', h.reason.includes('\n'));
-      $('hint-board').replaceChildren(cfg.render(st.puzzle, st.state, { readonly: true, hint: h }));
+      $('hint-board').replaceChildren(cfg.render(st.puzzle, hintedState(h), { readonly: true, hint: h }));
       $('btn-hint-prev').disabled = hintIndex === 0;
       $('btn-hint-next').disabled = hintIndex === hintList.length - 1;
     }
@@ -1244,6 +1289,21 @@ const PuzzleShell = (() => {
   const colName = (c) => (c >= 26 ? colName(Math.floor(c / 26) - 1) : '') + String.fromCodePoint(65 + (c % 26));
   // Cell name like "D2" for cell k of a grid with C columns.
   const cellName = (k, C) => colName(k % C) + (Math.floor(k / C) + 1);
+
+  // Labels for an SVG grid board (A, B, … on top; 1, 2, … on the left),
+  // so hints can name cells like "B2". The board keeps a margin of
+  // SVG_LABEL px on the top and left for them. s: cell size in px.
+  const SVG_LABEL = 18;
+  function svgLabels(svg, R, C, s, pad = 2) {
+    const add = (x, y, text) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      for (const [a, v] of Object.entries({ x, y, class: 'svg-label', 'text-anchor': 'middle' })) t.setAttribute(a, v);
+      t.textContent = text;
+      svg.appendChild(t);
+    };
+    for (let c = 0; c < C; c++) add(SVG_LABEL + pad + (c + 0.5) * s, 13, colName(c));
+    for (let r = 0; r < R; r++) add(9, SVG_LABEL + pad + (r + 0.5) * s + 4, r + 1);
+  }
 
   // Notes which grid rows and columns hold real cells (class "cell").
   function markLabels(board, rows, cols) {
@@ -1744,5 +1804,200 @@ const PuzzleShell = (() => {
     return [];
   }
 
-  return { start, prepare, plural, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  // --- Hints by units ------------------------------------------------
+  // For games where each cell takes one value. A unit is a group of cells
+  // (a room, a row) with a rule. Every way to fill a unit from the cells'
+  // candidates is tried; a value that no good way uses is struck out. If
+  // that is stuck, a value is supposed and followed until a rule breaks.
+  //
+  // o: cand (array of value lists per cell; a list of one = known),
+  //    units [{ name, cells, ok(get, full) }] (get(k): the value of cell k
+  //    in the way being tried, else its only candidate, else 0; ok
+  //    returns false if the rules break; `full`: all unit cells set),
+  //    name(k) (cell name), say(v) (value name, "a circle"),
+  //    want(k, cand) (true if cell k with these candidates is a step to
+  //    show: one value left that the player still has to enter),
+  //    maxWays (per unit, default 20000), ms (time limit, default 2000).
+  // Returns { k, v, reason } or null.
+  function unitHint(o) {
+    const until = Date.now() + (o.ms || 2000);
+    const cand = o.cand.map((c) => c.slice());
+    const found = () => cand.findIndex((c, k) => o.want(k, c));
+    const log = [];
+    if (settleUnits(o, cand, log, () => found() >= 0)) return null;
+    for (let round = 0; round < 10 && found() < 0; round++) {
+      if (!tryUnitCell(o, cand, log, until) || settleUnits(o, cand, log, () => found() >= 0)) return null;
+    }
+    const k = found();
+    if (k < 0) return null;
+    return { k, v: cand[k][0], reason: unitReason(o, log, k, cand[k][0]) };
+  }
+
+  // A hint too hard for a person: a reveal, or a try with a long chain.
+  // Generators use it to add a clue where a hint would be too hard.
+  const tooHard = (h) => h.reason.startsWith('No ') || h.reason.includes('steps before)') || h.reason.split('\n').length > 9;
+
+  // "a, b or c" with o.say for each value.
+  const sayOr = (o, vs) => {
+    const t = vs.map(o.say);
+    return t.length > 1 ? `${t.slice(0, -1).join(', ')} or ${t.at(-1)}` : t[0];
+  };
+
+  // Every way to fill the cells of a unit by the rules: per cell, the
+  // values some way uses (seen), whether any way works, and whether the
+  // search ran over its limit (capped).
+  function unitWays(o, cand, unit) {
+    const { cells } = unit;
+    if (unit.distinct) return distinctWays(cand, cells);
+    const at = new Map(cells.map((k, i) => [k, i]));
+    const val = new Array(cells.length).fill(0);
+    const get = (k) => {
+      if (at.has(k)) return val[at.get(k)];
+      return cand[k].length === 1 ? cand[k][0] : 0;
+    };
+    const seen = cells.map(() => new Set());
+    const max = o.maxWays || 20000;
+    let nodes = 0, any = false;
+    const rec = (i) => {
+      if (++nodes > max) return;
+      if (i === cells.length) {
+        if (!unit.ok(get, true)) return;
+        any = true;
+        val.forEach((v, j) => seen[j].add(v));
+        return;
+      }
+      for (const v of cand[cells[i]]) {
+        val[i] = v;
+        if (unit.ok(get, false)) rec(i + 1);
+      }
+      val[i] = 0;
+    };
+    rec(0);
+    return { seen, any, capped: nodes > max };
+  }
+
+  // unitWays for a unit whose only rule is "all values differ": cell i
+  // can hold v if the other cells can still take different values
+  // (a matching of cells to values).
+  const distinctMemo = new WeakMap();
+  function distinctWays(cand, cells) {
+    // Same candidates as last time: same answer.
+    const key = cells.map((k) => cand[k].join(',')).join('|');
+    const memo = distinctMemo.get(cells);
+    if (memo?.key === key) return memo.res;
+    const match = (skip, used) => {
+      const owner = new Map(used);
+      const tryCell = (i, seen) => {
+        for (const v of cand[cells[i]]) {
+          if (seen.has(v)) continue;
+          seen.add(v);
+          if (!owner.has(v) || tryCell(owner.get(v), seen)) { owner.set(v, i); return true; }
+        }
+        return false;
+      };
+      return cells.every((_, i) => i === skip || tryCell(i, new Set(used.keys())));
+    };
+    const seen = cells.map((k, i) => new Set(cand[k].filter((v) => cand[k].length === 1 || match(i, new Map([[v, i]])))));
+    const res = { seen, any: seen.every((x) => x.size) && match(-1, new Map()), capped: false };
+    distinctMemo.set(cells, { key, res });
+    return res;
+  }
+
+  // Narrows the candidates of one unit: values no way uses go. Returns
+  // { changed } or { bad } when no way works.
+  function narrowUnit(o, cand, unit, log) {
+    const w = unitWays(o, cand, unit);
+    if (w.capped) return { changed: false };
+    if (!w.any) return { bad: `Now ${unit.name} can not be filled by the rules.` };
+    let changed = false;
+    const Unit = unit.name.charAt(0).toUpperCase() + unit.name.slice(1);
+    unit.cells.forEach((k, j) => {
+      const out = cand[k].filter((v) => !w.seen[j].has(v));
+      if (!out.length) return;
+      cand[k] = cand[k].filter((v) => w.seen[j].has(v));
+      changed = true;
+      const left = cand[k].length === 1 ? `So ${o.name(k)} is ${o.say(cand[k][0])}` : `${o.name(k)} is ${sayOr(o, cand[k])}`;
+      log.push({ k, unit, text: `${Unit} can not follow the rules with ${sayOr(o, out)} at ${o.name(k)}. ${left}.` });
+    });
+    return { changed };
+  }
+
+  // Narrows all units until stuck or stop() is true. Returns a reason
+  // when the board breaks, else ''.
+  function settleUnits(o, cand, log, stop) {
+    for (let again = true; again;) {
+      again = false;
+      for (const unit of o.units) {
+        const r = narrowUnit(o, cand, unit, log);
+        if (r.bad) return r.bad;
+        if (r.changed) { again = true; if (stop()) return ''; }
+      }
+    }
+    return '';
+  }
+
+  // Suppose a value in a cell with 2 or 3 left: if the units then break,
+  // the value goes (logged). With o.shortTries it looks a little longer
+  // for the try with the shortest chain, so a person can follow it.
+  // False when no try fails or time is up.
+  function tryUnitCell(o, cand, log, until) {
+    const best = findTry(o, cand, until);
+    if (!best) return false;
+    const { k, v, bad } = best;
+    const shown = best.lines.map((e) => e.text);
+    if (shown.length > 6) shown.splice(0, shown.length - 6, `(${shown.length - 6} steps before)`);
+    cand[k] = cand[k].filter((x) => x !== v);
+    log.push({ k, text: [`Suppose ${o.name(k)} is ${o.say(v)}. Then:`, ...shown, bad, `So ${o.name(k)} is not ${o.say(v)}.`].join('\n') });
+    return true;
+  }
+
+  // The try to show: the first that fails, or with o.shortTries the one
+  // with the shortest chain. After the first failing try, at most 10
+  // more (a count, not a time, so every computer gives the same hint).
+  function findTry(o, cand, until) {
+    const order = [2, 3].flatMap((n) => [...cand.keys()].filter((k) => cand[k].length === n));
+    const st = { best: null, more: 10 };
+    for (const k of order) {
+      tryValues(o, cand, k, until, st);
+      if (st.best && (!o.shortTries || st.best.lines.length <= 3 || st.more < 0)) break;
+    }
+    return st.best;
+  }
+
+  // Tries each value of cell k; keeps the best failing try in st.best.
+  function tryValues(o, cand, k, until, st) {
+    for (const v of cand[k]) {
+      if (Date.now() > until || (st.best && --st.more < 0)) return;
+      const copy = cand.map((c) => c.slice());
+      copy[k] = [v];
+      const lines = [];
+      const bad = settleUnits(o, copy, lines, () => false);
+      if (bad && (!st.best || lines.length < st.best.lines.length)) st.best = { k, v, lines, bad };
+      if (st.best && !o.shortTries) return;
+    }
+  }
+
+  // The hint text for cell k (value v). Short, like a person would say
+  // it: the line that settles the cell, and only the tries ("Suppose
+  // ...") before it; plain steps of one unit each are easy to see.
+  function unitReason(o, log, k, v) {
+    // Lines this step rests on: back from the end, the lines about cells
+    // of the units that the kept lines used.
+    const want = new Set([k]);
+    const keep = [];
+    for (let t = log.length - 1; t >= 0; t--) {
+      const e = log[t];
+      if (!want.has(e.k)) continue;
+      keep.unshift(e.text);
+      if (e.unit) for (const j of e.unit.cells) want.add(j);
+    }
+    const last = keep.at(-1);
+    const shown = keep.slice(0, -1).filter((t) => t.startsWith('Suppose')).slice(-3);
+    shown.push(last);
+    const end = `So ${o.name(k)} is ${o.say(v)}.`;
+    if (!last?.endsWith(end)) shown.push(end);
+    return shown.filter(Boolean).join('\n');
+  }
+
+  return { start, prepare, plural, unitHint, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

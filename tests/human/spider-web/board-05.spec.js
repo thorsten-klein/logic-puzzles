@@ -9,29 +9,29 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('spider-web', 5, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NiwibCI6IkVJRUlPVUxITkZSVFRFU09OSUVPTkhFRU5NRFlJSU9TUkFDQyIsImUiOiIyMC0xNCwxNC0xNSwxNS05LDktMTAsMTAtNCw0LTUsNS0xMSwxMS0xNywxNy0xNiwxNi0yMiwyMi0yMywyMy0yOSwyOS0yOCwyOC0yNywyNy0zMywzMy0zMiwzMi0zMSwzMS0yNSwyNS0xOSwxOS0xOCwxOC0yNCwyNC0zMCwxOC0xMiwxMi02LDYtNyw3LTEzLDctOCw4LTIsMi0zLDItMSwxLTAsMjUtMjYsMzMtMzQsMzQtMzUsMjctMjEsMC02LDMtOSw4LTksMTAtMTYsMTAtMTEsMTItMTMsMTMtMTksMTMtMTQsMjAtMjYsMjItMjgsMjgtMzQsNi0xMywxMC0xNywxMy0xOCwxMy0yMCwxNS0yMiwyNS0zMiwyOS0zNCIsIm4iOjd9fQ',
+  id: 'eyJ2IjoxLCJnIjoic3BpZGVyLXdlYiIsImQiOnsibSI6NiwibCI6IlBTU0VTU09BQ05ITklOU0xVVElUQk9NTURFUFNST0VMRExEUyIsImUiOiIyNC0zMCwzMC0zMSwzMS0zMiwzMi0yNiwyNi0yNywyNy0zMywzMy0zNCwzNC0yOCwyOC0yMiwyMi0yMywyMy0xNywxNy0xNiwxNi0xMCwxMC05LDktMywzLTIsMi0xLDEtNyw3LTgsOC0xNCwxNC0xNSwxNS0yMSwyMS0yMCwyMC0xOSwxOS0yNSwxOS0xMywxMy0xMiwxMi02LDYtMCwxMi0xOCwzLTQsNC01LDUtMTEsMjMtMjksMjktMzUsMC0xLDQtMTAsMTEtMTcsMTYtMjIsMjAtMjYsMjQtMjUsMjUtMjYsMjgtMjksMS04LDMtOCwxMC0xNSwxMi0xOSwxNC0yMSwxNi0yMSwxNi0yMywyMC0yNywyMS0yOCwyNi0zMywyNy0zNCIsIm4iOjd9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. The word starts here, with R.",
-      set: [[0,10]] },
+    { hint: "From every other circle no word of 7 letters can be traced, so the word starts with this P.",
+      set: [[0,0]] },
     // 2
-    { hint: "No simple step is left. The next letter is O.",
-      set: [[1,4]] },
+    { hint: "From the P, the other lines lead to no word of 7 letters, so the word goes on to this O.",
+      set: [[1,6]] },
     // 3
-    { hint: "No simple step is left. The next letter is U.",
-      set: [[2,5]] },
+    { hint: "From the O only one line is left: to this I.",
+      set: [[2,12]] },
     // 4
-    { hint: "No simple step is left. The next letter is T.",
-      set: [[3,11]] },
+    { hint: "From the I, the other lines lead to no word of 7 letters, so the word goes on to this N.",
+      set: [[3,13]] },
     // 5
-    { hint: "No simple step is left. The next letter is I.",
-      set: [[4,17]] },
+    { hint: "From the N only one line is left: to this T.",
+      set: [[4,19]] },
     // 6
-    { hint: "No simple step is left. The next letter is N.",
-      set: [[5,16]] },
+    { hint: "From the T, the other lines lead to no word of 7 letters, so the word goes on to this E.",
+      set: [[5,25]] },
     // 7
-    { hint: "No simple step is left. The next letter is E.",
-      set: [[6,22]] },
+    { hint: "From the E, the other lines lead to no word of 7 letters, so the word goes on to this D.",
+      set: [[6,24]] },
   ],
 });
 

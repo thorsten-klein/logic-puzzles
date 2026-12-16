@@ -9,71 +9,53 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('nawabari', 3, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoibmF3YWJhcmkiLCJkIjp7InIiOjcsImMiOjcsImciOiI0MDUwMDA1MDMwMDAwNTUwMDAyMzQ0MzAwMDAwMDAwMDQ1MDA0MDU1MDQwMzAwNTQ1In19',
+  id: 'eyJ2IjoxLCJnIjoibmF3YWJhcmkiLCJkIjp7InIiOjcsImMiOjcsImciOiIwMDMwMDAwMDAwMDAwMDMwMDAzNDQwNDAwMDAwMDA0MDA0MzQ1NTAwMDA1MDAzMDUwIn19',
   steps: [
     // 1
     { hint: "This clue fits in only one rectangle.",
-      add: [[0,2,0,2]], remove: [] },
+      add: [[5,1,5,1]], remove: [] },
     // 2
     { hint: "This clue fits in only one rectangle.",
-      add: [[0,6,0,6]], remove: [] },
+      add: [[5,2,5,2]], remove: [] },
     // 3
     { hint: "This clue fits in only one rectangle.",
-      add: [[1,6,1,6]], remove: [] },
+      add: [[6,0,6,0]], remove: [] },
     // 4
     { hint: "This clue fits in only one rectangle.",
-      add: [[2,0,2,0]], remove: [] },
+      add: [[6,5,6,5]], remove: [] },
     // 5
-    { hint: "This clue fits in only one rectangle.",
-      add: [[4,5,4,5]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[4,5,5,5]], remove: [] },
     // 6
-    { hint: "This clue fits in only one rectangle.",
-      add: [[5,3,5,3]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[6,1,6,4]], remove: [] },
     // 7
-    { hint: "This clue fits in only one rectangle.",
-      add: [[5,4,5,4]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[2,3,5,4]], remove: [] },
     // 8
-    { hint: "This clue fits in only one rectangle.",
-      add: [[6,4,6,4]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[2,5,3,5]], remove: [] },
     // 9
-    { hint: "This clue fits in only one rectangle.",
-      add: [[5,5,6,5]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[3,1,4,1]], remove: [] },
     // 10
-    { hint: "This clue fits in only one rectangle.",
-      add: [[6,6,6,6]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[0,0,2,1]], remove: [] },
     // 11
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[0,3,3,4]], remove: [] },
+      add: [[3,0,5,0]], remove: [] },
     // 12
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[0,5,3,5]], remove: [] },
+      add: [[3,6,6,6]], remove: [] },
     // 13
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[0,0,0,1]], remove: [] },
+    { hint: "Suppose the clue at C1 uses C1–G2. Then the clue at G3 has no rectangle left. So it does not.\nThis clue fits in only one rectangle.",
+      add: [[0,2,1,5]], remove: [] },
     // 14
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[1,0,1,2]], remove: [] },
+      add: [[0,6,2,6]], remove: [] },
     // 15
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[2,1,3,2]], remove: [] },
-    // 16
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[5,1,5,2]], remove: [] },
-    // 17
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[6,0,6,3]], remove: [] },
-    // 18
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[3,0,5,0]], remove: [] },
-    // 19
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[4,1,4,4]], remove: [] },
-    // 20
-    { hint: "No simple step is left. Here is one rectangle.",
-      add: [[2,6,3,6]], remove: [] },
-    // 21
-    { hint: "This clue fits in only one rectangle.",
-      add: [[4,6,5,6]], remove: [] },
+      add: [[2,2,4,2]], remove: [] },
   ],
 });
 

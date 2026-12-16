@@ -129,7 +129,7 @@
       for (const cells of blocks) clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
       const p = { R: n, C: n, clues };
       if (!model(p).check(sol, true)) continue;
-      const unique = () => Binary.isUnique(model(p));
+      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       thin(clues, unique, deadline + 3000);
       p.solution = sol;

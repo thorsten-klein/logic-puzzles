@@ -18,6 +18,11 @@ const Flow = (() => {
   const TURN = [0, 0, 4, 6, 2];
   const ALL = 0b11110;
   const one = (m) => m && !(m & (m - 1));
+  const bits = (m) => {
+    let c = 0;
+    for (let x = m; x; x &= x - 1) c++;
+    return c;
+  };
   const low = (m) => 31 - Math.clz32(m & -m);
   const has = (m, v) => m & (1 << v);
 
@@ -176,6 +181,19 @@ const Flow = (() => {
     return true;
   }
 
+  // Walks the hints. Where one is too hard, its cell becomes a given.
+  // Then every hint is a step a person can follow.
+  function makeHumane(cfg, p) {
+    const s = new Int8Array(p.R * p.C);
+    for (let left = s.length; left > 0; left--) {
+      const h = hints(cfg, p, s)[0];
+      if (!h) break;
+      const k = h.cells[0];
+      if (PuzzleShell.tooHard(h)) p.given[k] = p.solution[k];
+      else s[k] = h.v;
+    }
+  }
+
   // Hints: a wrong arrow, then a cell where only one arrow fits, then
   // the answer at the first empty cell.
   function hints(cfg, p, entries) {
@@ -183,12 +201,32 @@ const Flow = (() => {
     for (let k = 0; k < val.length; k++) if (entries[k] && !p.given[k] && entries[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This arrow is wrong.' }];
     const cand = startCand(p, val);
     propagate(cfg, p, cand);
+    const open = (k) => !p.circle[k] && !val[k];
     for (let k = 0; k < val.length; k++) {
-      if (p.circle[k] || val[k] || !one(cand[k])) continue;
-      return [{ cells: [k], v: low(cand[k]), reason: `Only ${GLYPH[low(cand[k])]} fits here: ${cfg.why}, and arrows may not leave the grid or run in a loop.` }];
+      if (open(k) && one(cand[k])) {
+        return [{ cells: [k], v: low(cand[k]), reason: `Only ${GLYPH[low(cand[k])]} fits here: ${cfg.why}, and arrows may not leave the grid or run in a loop.` }];
+      }
+    }
+    for (let k = 0; k < val.length; k++) {
+      const h = open(k) && bits(cand[k]) === 2 && tryArrow(cfg, p, cand, k);
+      if (h) return [h];
     }
     const k = [...val.keys()].find((i) => !p.circle[i] && !val[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This arrow is ${GLYPH[p.solution[k]]}.` }];
+  }
+
+  // A try: cell k has two arrows left. If one breaks the rules, it is
+  // the other. Returns a hint or null.
+  function tryArrow(cfg, p, cand, k) {
+    for (let v = 1; v <= 4; v++) {
+      if (!has(cand[k], v)) continue;
+      const t = Int32Array.from(cand);
+      t[k] = 1 << v;
+      if (propagate(cfg, p, t)) continue;
+      const o = low(cand[k] & ~(1 << v));
+      return { cells: [k], v: o, reason: `Suppose ${GLYPH[v]} here. Then the arrows can not follow the rules: ${cfg.why}, and arrows may not leave the grid or run in a loop. So this is ${GLYPH[o]}.` };
+    }
+    return null;
   }
 
   function render(cfg, p, entries, opts = {}) {
@@ -243,5 +281,5 @@ const Flow = (() => {
     });
   }
 
-  return { one, low, target, sides, solve, startCand, randomGoals, arrowForest, setGivens, startGame };
+  return { makeHumane, one, low, target, sides, solve, startCand, randomGoals, arrowForest, setGivens, startGame };
 })();

@@ -9,26 +9,29 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('word-finder', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjYsImwiOiJMTFlDTUVPRUdBRVJHRVJFWFRJTlRSQVBDQUxETk9TSVhUSEIiLCJ3IjoiU0lYVEgsQk9ORCxMT0dJQ0FMLFBBUlRORVIsRVhUUkVNRSxMRUdBQ1kifX0',
+  id: 'eyJ2IjoxLCJnIjoid29yZC1maW5kZXIiLCJkIjp7Im4iOjYsImwiOiJPQ09WRVNVTkRTUlRURUVQVE9EUk5EQUxPVFRGTEVPUlNBRU4iLCJ3IjoiU1RPTEVOLE9VVERPT1IsQ09WRVIsRUFTVCxUUkVORCxTUEVORCxGTEFUIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. Look for SIXTH here.",
-      set: [[30,1],[31,1],[32,1],[33,1],[34,1]] },
+    { hint: "STOLEN fits in only one place.",
+      set: [[5,1],[11,1],[17,1],[23,1],[29,1],[35,1]] },
     // 2
-    { hint: "No simple step is left. Look for BOND here.",
-      set: [[35,2],[29,2],[28,2],[27,2]] },
+    { hint: "OUTDOOR fits in only one place.",
+      set: [[0,2],[6,2],[12,2],[18,2],[24,2],[30,2],[31,2]] },
     // 3
-    { hint: "No simple step is left. Look for LOGICAL here.",
-      set: [[0,3],[6,3],[12,3],[18,3],[24,3],[25,3],[26,3]] },
+    { hint: "COVER fits in only one place.",
+      set: [[1,3],[2,3],[3,3],[4,3],[10,3]] },
     // 4
-    { hint: "No simple step is left. Look for PARTNER here.",
-      set: [[23,4],[22,4],[21,4],[20,4],[19,4],[13,4],[14,4]] },
+    { hint: "EAST fits in only one place.",
+      set: [[34,4],[33,4],[32,4],[26,4]] },
     // 5
-    { hint: "No simple step is left. Look for EXTREME here.",
-      set: [[15,5],[16,5],[17,5],[11,5],[5,5],[4,5],[10,5]] },
+    { hint: "TREND fits in only one place.",
+      set: [[25,5],[19,5],[13,5],[7,5],[8,5]] },
     // 6
-    { hint: "No simple step is left. Look for LEGACY here.",
-      set: [[1,6],[7,6],[8,6],[9,6],[3,6],[2,6]] },
+    { hint: "SPEND fits in only one place.",
+      set: [[9,6],[15,6],[14,6],[20,6],[21,6]] },
+    // 7
+    { hint: "FLAT fits in only one place.",
+      set: [[27,7],[28,7],[22,7],[16,7]] },
   ],
 });
 

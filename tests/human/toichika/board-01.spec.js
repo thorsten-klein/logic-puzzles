@@ -9,14 +9,14 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('toichika', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoidG9pY2hpa2EiLCJkIjp7Im4iOjQsImciOiIwMjAyMDIwMzAyMDIwMjAzMDIwMTAyMDMwMjAxMDEwMCIsInYiOiIifX0',
+  id: 'eyJ2IjoxLCJnIjoidG9pY2hpa2EiLCJkIjp7Im4iOjQsImciOiIwMDAyMDAwMDAwMDAwMDAwMDEwMTAwMDAwMzAxMDAwMCIsInYiOiI5dSwwZCJ9fQ',
   steps: [
     // 1
     { hint: "This region can only get its arrow from this pair.",
-      set: [[12,"r"],[15,"l"]] },
+      set: [[12,"u"]] },
     // 2
     { hint: "This region can only get its arrow from this pair.",
-      set: [[9,"r"],[11,"l"]] },
+      set: [[1,"d"]] },
   ],
 });
 

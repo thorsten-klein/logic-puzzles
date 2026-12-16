@@ -9,47 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hiroimono', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoiaGlyb2ltb25vIiwiZCI6eyJuIjo4LCJzIjoiMDAwMDAwMDAwMDAwMDAwMDAxMTAwMDAwMTAxMDAwMDAwMTEwMDAwMDExMTAwMDAwMTAwMDAwMDAwMDExMDAxMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiaGlyb2ltb25vIiwiZCI6eyJuIjo4LCJzIjoiMDAxMDAwMDEwMDAwMDAwMTAwMTAwMDAwMTEwMDEwMDAwMDEwMDAwMDAwMTAwMDAwMTAwMDAwMDAxMDAwMDAxMSIsImYiOjI4fX0',
   steps: [
     // 1
-    { hint: "No simple step is left. The trip starts at this stone.",
-      set: [[48,1]] },
+    { hint: "From E4 the only stone in sight is B4. So stone 2 is B4.",
+      set: [[25,2]] },
     // 2
-    { hint: "No simple step is left. Stone 2 comes next.",
-      set: [[40,2]] },
-    // 3
-    { hint: "No simple step is left. Stone 3 comes next.",
+    { hint: "From B4 the only stone in sight is A4. So stone 3 is A4.",
       set: [[24,3]] },
+    // 3
+    { hint: "From A4 the only stone in sight is A7. So stone 4 is A7.",
+      set: [[48,4]] },
     // 4
-    { hint: "No simple step is left. Stone 4 comes next.",
-      set: [[26,4]] },
+    { hint: "From A7 the only stone in sight is A8. So stone 5 is A8.",
+      set: [[56,5]] },
     // 5
-    { hint: "No simple step is left. Stone 5 comes next.",
-      set: [[34,5]] },
+    { hint: "From A8 the only stone in sight is G8. So stone 6 is G8.",
+      set: [[62,6]] },
     // 6
-    { hint: "No simple step is left. Stone 6 comes next.",
-      set: [[42,6]] },
+    { hint: "From G8 the only stone in sight is H8. So stone 7 is H8.",
+      set: [[63,7]] },
     // 7
-    { hint: "No simple step is left. Stone 7 comes next.",
-      set: [[41,7]] },
+    { hint: "From H8 the only stone in sight is H2. So stone 8 is H2.",
+      set: [[15,8]] },
     // 8
-    { hint: "No simple step is left. Stone 8 comes next.",
-      set: [[33,8]] },
+    { hint: "From H2 the only stone in sight is H1. So stone 9 is H1.",
+      set: [[7,9]] },
     // 9
-    { hint: "No simple step is left. Stone 9 comes next.",
-      set: [[17,9]] },
+    { hint: "From H1 the only stone in sight is C1. So stone 10 is C1.",
+      set: [[2,10]] },
     // 10
-    { hint: "No simple step is left. Stone 10 comes next.",
-      set: [[18,10]] },
+    { hint: "From C1 the only stone in sight is C3. So stone 11 is C3.",
+      set: [[18,11]] },
     // 11
-    { hint: "No simple step is left. Stone 11 comes next.",
-      set: [[58,11]] },
+    { hint: "From C3 the only stone in sight is C5. So stone 12 is C5.",
+      set: [[34,12]] },
     // 12
-    { hint: "No simple step is left. Stone 12 comes next.",
-      set: [[59,12]] },
-    // 13
-    { hint: "No simple step is left. Stone 13 comes next.",
-      set: [[62,13]] },
+    { hint: "From C5 the only stone in sight is C6. So stone 13 is C6.",
+      set: [[42,13]] },
   ],
 });
 

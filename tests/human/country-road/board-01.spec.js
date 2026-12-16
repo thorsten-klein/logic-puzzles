@@ -9,32 +9,32 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('country-road', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiY291bnRyeS1yb2FkIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDYwMDAxMDEwMjA2MDAwNjAxMDIwNjA2MDYwMTAzMDYwNjA1MDQwMzA2MDYwNTA0MDQiLCJuIjoiLTEsLTEsMiwtMSwtMSwtMSwyIn19',
+  id: 'eyJ2IjoxLCJnIjoiY291bnRyeS1yb2FkIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDIwMjAyMDIwMzAyMDMwMzAzMDMwMTAwMDAwMzAwMDEwMTAwMDAwMDAwMDAwMDAwMDAiLCJuIjoiMiwtMSwtMSwtMSJ9fQ',
   steps: [
     // 1
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[3,1]] },
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[19,2]] },
     // 2
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[24,1]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[39,2]] },
     // 3
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[6,2]] },
+      set: [[15,2]] },
     // 4
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[7,2]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[34,2]] },
     // 5
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[29,1]] },
-    // 6
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[10,2]] },
-    // 7
     { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[11,2]] },
+    // 6
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[29,2]] },
+    // 7
+    { hint: "Skipped cells may not touch across a region border, so the loop visits this cell.",
+      set: [[7,1],[24,1]] },
     // 8
     { hint: "The line must go on, and this is its only way out.",
-      set: [[34,1]] },
+      set: [[3,1]] },
     // 9
     { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
       set: [[2,1]] },
@@ -42,74 +42,65 @@ const board = boardSpec('country-road', 1, {
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[23,2]] },
     // 11
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[28,2]] },
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[1,1]] },
     // 12
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[33,2]] },
-    // 13
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[16,2]] },
-    // 14
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[35,2]] },
-    // 15
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[12,2]] },
-    // 16
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[30,2]] },
-    // 17
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[8,2]] },
-    // 18
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[25,2]] },
-    // 19
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[0,2]] },
-    // 20
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[20,2]] },
-    // 21
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[4,2]] },
-    // 22
-    { hint: "Skipped cells may not touch across a region border, so the loop visits this cell.",
-      set: [[1,1],[21,1]] },
-    // 23
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[22,2]] },
-    // 24
-    { hint: "Skipped cells may not touch across a region border, so the loop visits this cell.",
-      set: [[5,1],[27,1]] },
-    // 25
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[26,2]] },
-    // 26
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[9,2]] },
-    // 27
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[31,2]] },
-    // 28
+    // 13
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[0,1]] },
+    // 14
     { hint: "The line must go on, and this is its only way out.",
-      set: [[32,1]] },
-    // 29
-    { hint: "The loop already enters and leaves this region. It crosses no more of its border.",
-      set: [[13,2],[17,2]] },
-    // 30
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[36,2]] },
-    // 31
-    { hint: "Skipped cells may not touch across a region border, so the loop visits this cell.",
-      set: [[18,1],[37,1]] },
-    // 32
+      set: [[20,1]] },
+    // 15
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[14,2]] },
-    // 33
+      set: [[21,2]] },
+    // 16
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[4,2]] },
+    // 17
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[25,1]] },
+    // 18
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[5,2]] },
+    // 19
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[26,2]] },
+    // 20
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[6,2]] },
+    // 21
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[27,2]] },
+    // 22
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[28,1]] },
+    // 23
+    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+      set: [[8,2]] },
+    // 24
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[30,1]] },
+    // 25
     { hint: "Skipped cells may not touch across a region border, so the loop visits this cell.",
-      set: [[15,1],[38,1]] },
+      set: [[9,1],[31,1]] },
+    // 26
+    { hint: "The loop already enters and leaves this region. It crosses no more of its border.",
+      set: [[13,2],[35,2],[36,2]] },
+    // 27
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[12,1]] },
+    // 28
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[16,2]] },
+    // 29
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[17,2]] },
+    // 30
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[10,1]] },
   ],
 });
 

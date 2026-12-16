@@ -9,23 +9,23 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hashiwokakero', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiaGFzaGl3b2tha2VybyIsImQiOnsiciI6NSwiYyI6NSwiaSI6IjAuMywxMC40LDEzLjEsMjAuMSw0LjIsMjQuMSJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiaGFzaGl3b2tha2VybyIsImQiOnsiciI6NSwiYyI6NSwiaSI6IjAuMiwxMC40LDEyLjEsMjAuMywyNC40LDQuMiJ9fQ',
   steps: [
     // 1
-    { hint: "This 3 can only reach its number if these bridges are built.",
-      set: [[0,1],[1,1]] },
-    // 2
     { hint: "This 1 can only reach its number if these bridges are built.",
       set: [[2,1]] },
-    // 3
+    // 2
     { hint: "This 4 can only reach its number if these bridges are built.",
-      set: [[3,1]] },
+      set: [[1,1],[3,1]] },
+    // 3
+    { hint: "This 3 can only reach its number if these bridges are built.",
+      set: [[4,1]] },
     // 4
     { hint: "This 4 needs every bridge it can still get.",
-      set: [[1,2]] },
+      set: [[4,2],[5,2]] },
     // 5
-    { hint: "This 2 can only reach its number if these bridges are built.",
-      set: [[5,1]] },
+    { hint: "This 4 needs every bridge it can still get.",
+      set: [[1,2]] },
   ],
 });
 

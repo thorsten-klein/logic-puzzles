@@ -9,50 +9,59 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('roma', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoicm9tYSIsImQiOnsibiI6OCwiZyI6IjBmMDUwZDA2MTMwNDA0MHkwdTA1MHQwNjB3MG8wMTBnMGEwYTBiMGIwZTAxMDEwMTBzMHYwcjBsMDgwODA4MTYxMjBoMGgxNDA3MDgwajBwMGkwaDB6MHEwNzEwMDAwMDAyMGswazBjMDcwbTAwMG4wOTA5MTEweDA3MDMxNTBuIiwibyI6IjEwMDAwMDAwMTAwMDEwMDEwMDAwMDAwMDEwMDEwMDAwMDAwMDAwMDEwMDEwMDAwMDEwMDEwMDAwMDAwMDAxMDAiLCJ2IjoiMDMyNDAzMjIwMjIyMDMyMDQwMjQyMDAwMDQ0MDA0MDIyMTIyMDAxMDI0MDIyMjIwMDQwMDAyMzEwNDExNDAzMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoicm9tYSIsImQiOnsibiI6OCwiZyI6IjAyMDIwdTB5MDUwZTBwMGIwNzAwMDAwMDA1MGIwYjBiMDcwZzBnMHgwNTBvMTIwZjBhMGQwaTEzMDgwODA4MGYwMzBrMGgwYzA4MHowbjBmMDMwajB0MHIxNDEwMG4wbTBsMGowMTB3MHcwdjA5MG0wbDA2MDYxMTBxMDQwOTBzIiwibyI6IjAwMDEwMDEwMDAwMDAwMDAwMDAwMDAwMDAwMDEwMDAwMDExMDAxMDAwMDAxMTAwMDAwMTAwMTAwMDAwMDAxMDAiLCJ2IjoiMDIyMDM0MDA0MDAzMjIwMDI0MDIwMjIxNDQ0MDAwMzMwMDA0MTAyMDExNDAwMjAwMDAwMTQwMTExMTQ0NDAwMyJ9fQ',
   steps: [
     // 1
-    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[4,2]] },
-    // 2
-    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[17,2]] },
-    // 3
-    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[28,3]] },
-    // 4
-    { hint: "Only ↑ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[30,1]] },
-    // 5
-    { hint: "Only ↑ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[36,1]] },
-    // 6
-    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[37,2]] },
-    // 7
-    { hint: "Only ↑ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[47,1]] },
-    // 8
-    { hint: "Only ↑ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[50,1]] },
-    // 9
-    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[52,3]] },
-    // 10
-    { hint: "Only ↑ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[56,1]] },
-    // 11
-    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[63,3]] },
-    // 12
-    { hint: "No simple step is left. This arrow is ←.",
-      set: [[21,3]] },
-    // 13
     { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[22,4]] },
-    // 14
+      set: [[0,4]] },
+    // 2
+    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[7,3]] },
+    // 3
+    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[9,4]] },
+    // 4
+    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[10,2]] },
+    // 5
+    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[14,4]] },
+    // 6
     { hint: "Only ↑ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
-      set: [[23,1]] },
+      set: [[15,1]] },
+    // 7
+    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[18,2]] },
+    // 8
+    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[20,4]] },
+    // 9
+    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[28,4]] },
+    // 10
+    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[29,2]] },
+    // 11
+    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[32,4]] },
+    // 12
+    { hint: "Only ↓ fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[39,2]] },
+    // 13
+    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[46,3]] },
+    // 14
+    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[47,3]] },
+    // 15
+    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[48,4]] },
+    // 16
+    { hint: "Only → fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[49,4]] },
+    // 17
+    { hint: "Only ← fits here: its region needs different arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[62,3]] },
   ],
 });
 

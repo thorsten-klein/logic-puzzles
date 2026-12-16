@@ -9,53 +9,38 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('tatamibari', 4, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoidGF0YW1pYmFyaSIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAwMDAxMDAwMDAzMDAzMDAwMDAwMTAwMDAwMDAwMDIzMDAwMzAwMjAyMDAxMDAwMDMwMjAwMDAwMDAwMDEyMDEifX0',
+  id: 'eyJ2IjoxLCJnIjoidGF0YW1pYmFyaSIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAwMDAwMDEwMDAwMDAwMDAwMDAwMzAwMjAwMTAwMDEzMDAwMDAwMDAwMDMwMTAwMzAwMDAwMDAwMDAwMDAwMDEifX0',
   steps: [
     // 1
     { hint: "This clue fits in only one rectangle.",
-      add: [[6,0,7,0]], remove: [] },
+      add: [[3,7,4,7]], remove: [] },
     // 2
     { hint: "This clue fits in only one rectangle.",
-      add: [[7,5,7,6]], remove: [] },
+      add: [[5,7,6,7]], remove: [] },
     // 3
     { hint: "This clue fits in only one rectangle.",
       add: [[7,7,7,7]], remove: [] },
     // 4
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[0,5,2,6]], remove: [] },
+      add: [[0,0,3,3]], remove: [] },
     // 5
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[6,1,7,3]], remove: [] },
+      add: [[0,6,1,7]], remove: [] },
     // 6
-    { hint: "This clue fits in only one rectangle.",
-      add: [[5,3,5,3]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[4,0,7,2]], remove: [] },
     // 7
-    { hint: "This clue fits in only one rectangle.",
-      add: [[7,4,7,4]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[4,3,7,6]], remove: [] },
     // 8
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[4,4,6,7]], remove: [] },
+      add: [[0,4,3,5]], remove: [] },
     // 9
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[0,7,3,7]], remove: [] },
+    { hint: "This clue fits in only one rectangle.",
+      add: [[2,6,2,7]], remove: [] },
     // 10
-    { hint: "No simple step is left. Here is one rectangle.",
-      add: [[0,3,1,4]], remove: [] },
-    // 11
-    { hint: "No simple step is left. Here is one rectangle.",
-      add: [[0,0,3,2]], remove: [] },
-    // 12
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[4,0,5,2]], remove: [] },
-    // 13
-    { hint: "No simple step is left. Here is one rectangle.",
-      add: [[2,4,2,4]], remove: [] },
-    // 14
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[2,3,4,3]], remove: [] },
-    // 15
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[3,4,3,6]], remove: [] },
+    { hint: "This clue fits in only one rectangle.",
+      add: [[3,6,3,6]], remove: [] },
   ],
 });
 

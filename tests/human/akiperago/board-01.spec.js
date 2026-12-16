@@ -9,59 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('akiperago', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiYWtpcGVyYWdvIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiLi4uPy4uLjIuLi4uLi4uLi4uLjIuMS4uLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiYWtpcGVyYWdvIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiPy4uLi4uLjEuLi4uLi4zMi4uNC4uLi4uMSJ9fQ',
   steps: [
     // 1
-    { hint: "The island with 2 would grow too big.",
+    { hint: "The island with 1 would grow too big.",
       set: [[2,2]] },
     // 2
-    { hint: "The island with 2 would grow too big.",
-      set: [[8,2]] },
+    { hint: "The island with 1 would grow too big.",
+      set: [[6,2]] },
     // 3
     { hint: "The island with 1 would grow too big.",
-      set: [[16,2]] },
+      set: [[8,2]] },
     // 4
     { hint: "The island with 1 would grow too big.",
-      set: [[20,2]] },
+      set: [[12,2]] },
     // 5
-    { hint: "The island with 1 would grow too big.",
-      set: [[22,2]] },
-    // 6
-    { hint: "Suppose B3 is a shaded cell.\nThen B2 and C3 are white cells, since the island with 2 would grow too big.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
-      set: [[11,2]] },
-    // 7
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[10,1]] },
-    // 8
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[12,1]] },
-    // 9
-    { hint: "The island with 2 would grow too big.",
-      set: [[6,2]] },
-    // 10
-    { hint: "The island with 2 would grow too big.",
+    { hint: "This cell would join islands with different numbers.",
       set: [[13,2]] },
+    // 6
+    { hint: "This cell would join islands with different numbers.",
+      set: [[19,2]] },
+    // 7
+    { hint: "This cell would join islands with different numbers.",
+      set: [[23,2]] },
+    // 8
+    { hint: "Suppose E2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a shaded cell.",
+      set: [[9,1]] },
+    // 9
+    { hint: "Suppose E1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
+      set: [[4,1]] },
+    // 10
+    { hint: "The island with 3 would grow too big.",
+      set: [[3,2]] },
     // 11
-    { hint: "The island with 2 would grow too big.",
-      set: [[17,2]] },
+    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
+      set: [[17,1]] },
     // 12
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[14,1]] },
+    { hint: "This cell would join islands with different numbers.",
+      set: [[16,2]] },
     // 13
-    { hint: "The island with 2 would grow too big.",
-      set: [[9,2]] },
+    { hint: "Suppose C5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a shaded cell.",
+      set: [[22,1]] },
     // 14
-    { hint: "The island with 2 would grow too big.",
-      set: [[18,2]] },
+    { hint: "Suppose B5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a shaded cell.",
+      set: [[21,1]] },
     // 15
-    { hint: "The island with 2 would grow too big.",
-      set: [[24,2]] },
+    { hint: "This cell would join islands with different numbers.",
+      set: [[20,2]] },
     // 16
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[15,1]] },
+    { hint: "Suppose A3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
+      set: [[10,1]] },
     // 17
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[23,1]] },
+    { hint: "The island with 2 would grow too big.",
+      set: [[5,2]] },
+    // 18
+    { hint: "The island with 2 would grow too big.",
+      set: [[11,2]] },
+    // 19
+    { hint: "Suppose B1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a shaded cell.",
+      set: [[1,1]] },
   ],
 });
 

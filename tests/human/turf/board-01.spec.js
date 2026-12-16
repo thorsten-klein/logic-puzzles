@@ -9,56 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('turf', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoidHVyZiIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjIsMiwwLDAsMCwyLDAsOSwyLDAsMCwwLDAsMCw1LDAifX0',
+  id: 'eyJ2IjoxLCJnIjoidHVyZiIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAsMCwwLDAsMCwxLDAsMCwwLDgsMCwwLDAsOCwwLDQiLCJoIjoiMDAwMDAxMDAwMTAwMDIwMiJ9fQ',
   steps: [
     // 1
-    { hint: "No simple step is left. A shaded cell goes here.",
+    { hint: "Suppose C1 is a white cell.\nThen A1, B1, A2, C2, A3 and C3 are shaded cells, since the 1 at B2 is not its region's size: its region is already bigger than 1. So it counts 1 white cell around it, and the rest of its 3×3 block is shaded.\nThen A4, C4, D3 and D2 are white cells, since the 8 at B3 can not count the white cells around it, so it is its region's size. The region has 8 cells, so it is closed off.\nNow the 4 at D4 can not count the white cells around it, and its region is bigger than 4.\nThat is not possible, so C1 must be a shaded cell.",
       set: [[2,1]] },
     // 2
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[3,1]] },
-    // 3
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[4,1]] },
-    // 4
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[5,1]] },
-    // 5
-    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
-      set: [[0,2]] },
-    // 6
-    { hint: "Suppose B1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
-      set: [[1,2]] },
-    // 7
-    { hint: "No simple step is left. A shaded cell goes here.",
-      set: [[6,1]] },
-    // 8
-    { hint: "Suppose A3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
-      set: [[8,1]] },
-    // 9
-    { hint: "Suppose B3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
-      set: [[9,1]] },
-    // 10
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
-      set: [[10,1]] },
-    // 11
-    { hint: "Suppose A4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
-      set: [[12,2]] },
-    // 12
-    { hint: "Suppose B4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a white cell.",
-      set: [[13,2]] },
-    // 13
-    { hint: "Suppose C4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a white cell.",
+    { hint: "Suppose C4 is a shaded cell.\nNow the 8 at B4 can not count the white cells around it, and its region can not grow to 8 cells.\nThat is not possible, so C4 must be a white cell.",
       set: [[14,2]] },
-    // 14
-    { hint: "Suppose D4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a white cell.",
-      set: [[15,2]] },
-    // 15
-    { hint: "Suppose D3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a white cell.",
-      set: [[11,2]] },
-    // 16
-    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
-      set: [[7,1]] },
+    // 3
+    { hint: "Suppose C2 is a white cell.\nThen A1, B1, A2, A3 and C3 are shaded cells, since the 1 at B2 is not its region's size: its region is already bigger than 1. So it counts 1 white cell around it, and the rest of its 3×3 block is shaded.\nThen A4, D3 and D1 are white cells, since the 8 at B3 can not count the white cells around it, so it is its region's size. The region has 8 cells, so it is closed off.\nNow the 4 at D4 can not count the white cells around it, and its region is bigger than 4.\nThat is not possible, so C2 must be a shaded cell.",
+      set: [[6,1]] },
+    // 4
+    { hint: "Suppose A4 is a shaded cell.\nNow the 8 at B4 can not count the white cells around it, and its region can not grow to 8 cells.\nThat is not possible, so A4 must be a white cell.",
+      set: [[12,2]] },
+    // 5
+    { hint: "Suppose C3 is a shaded cell.\nThen D3 and A3 are shaded cells, since the 4 at D4 can not count the white cells around it, so it is its region's size. The region has 4 cells, so it is closed off.\nNow the 8 at B4 can not count the white cells around it, and its region can not grow to 8 cells.\nThat is not possible, so C3 must be a white cell.",
+      set: [[10,2]] },
+    // 6
+    { hint: "The 1 at B2 is not its region's size: its region is already bigger than 1. So it counts 1 white cell around it, and the rest of its 3×3 block is shaded.",
+      set: [[0,1],[1,1],[4,1],[8,1]] },
   ],
 });
 

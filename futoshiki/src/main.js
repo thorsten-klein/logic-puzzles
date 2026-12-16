@@ -31,7 +31,7 @@ PuzzleShell.start({
   },
   render: (p, s, opts) => UI.render(p, s, opts),
   check: (p, s) => Rules.isSolved(p, s),
-  hints: (p, s) => Latin.hints(p.n, Rules.merged(p, s), p.solution, Rules.makePrune(p), 'the signs'),
+  hints: (p, s) => Rules.hints(p, s),
   applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   solvedText: 'Every row, column and sign checks out — nicely done.',
 });

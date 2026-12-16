@@ -170,7 +170,7 @@
     if (res.solutions.length !== 1 || res.capped) return null;
     p.solution = walls(p, res.solutions[0]);
     p.owner = res.solutions[0];
-    return p;
+    return byLogic(p) ? p : null;
   }
 
   // Wall edges (Loop-style edge indexes) between different owners.
@@ -195,8 +195,12 @@
     const { R, C, dots, solution } = p;
     const { readonly, result, hint, onChange } = opts;
     const s = Math.max(26, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
-    const svg = el('svg', { width: C * s + 4, height: R * s + 4, class: 'gx-board' + (readonly ? ' readonly' : '') });
-    const g = el('g', { transform: 'translate(2 2)' }, svg);
+    // Room for the labels (A, B, … on top; 1, 2, … on the left): the
+    // hints name cells like "B2".
+    const L = PuzzleShell.SVG_LABEL;
+    const svg = el('svg', { width: C * s + 4 + L, height: R * s + 4 + L, class: 'gx-board' + (readonly ? ' readonly' : '') });
+    PuzzleShell.svgLabels(svg, R, C, s);
+    const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-bg' }, g);
     const hintSet = new Set(hint ? hint.edges : []);
     const edges = [];
@@ -222,13 +226,132 @@
     return svg;
   }
 
+  // --- Hints: which dots each cell can still belong to ---------------
+  const name = (p, k) => PuzzleShell.cellName(k, p.C);
+  function dotName(p, d) {
+    const core = coreCells(p, d).map((k) => name(p, k));
+    if (core.length === 1) return `the dot in ${core[0]}`;
+    if (core.length === 2) return `the dot between ${core[0]} and ${core[1]}`;
+    return `the dot between ${core[0]} and ${core[3]}`;
+  }
+
+  // The cells beside wall edge e.
+  function sides(p, e) {
+    const { R, C } = p;
+    if (e < R * (C - 1)) { const r = Math.floor(e / (C - 1)), c = e % (C - 1); return [r * C + c, r * C + c + 1]; }
+    const i = e - R * (C - 1);
+    return [i, i + C];
+  }
+
+  // Drawn walls: a cell fixed to dot d takes d from the cell beyond.
+  function pruneWalls(p, cand, state) {
+    let changed = false;
+    for (let e = 0; e < state.length; e++) {
+      if (!state[e]) continue;
+      const [a, b] = sides(p, e);
+      for (const [x, y] of [[a, b], [b, a]]) {
+        if (cand[x].size !== 1) continue;
+        const [d] = cand[x];
+        if (cand[y].delete(d)) changed = true;
+        if (!cand[y].size) return null;
+      }
+    }
+    return changed;
+  }
+
+  // Rules until stuck; false when the board breaks.
+  function settleCand(p, cand, state) {
+    for (let i = 0; i < 200; i++) {
+      if (!propagate(p, cand)) return false;
+      const w = pruneWalls(p, cand, state);
+      if (w === null) return false;
+      if (!w) return true;
+    }
+    return true;
+  }
+
+  // A wall the player still has to draw: no dot can take both sides.
+  function sureWall(p, cand, state) {
+    for (let e = 0; e < state.length; e++) {
+      if (state[e]) continue;
+      const [a, b] = sides(p, e);
+      if (![...cand[a]].some((d) => cand[b].has(d))) return e;
+    }
+    return -1;
+  }
+
+  // Why cell b can not belong to dot d (one look at the board).
+  function whyNotDot(p, cand, b, d) {
+    const m = mirror(p, b, d);
+    if (m < 0) return `its mirror cell around ${dotName(p, d)} is off the board`;
+    if (!cand[m].has(d)) return `its mirror cell ${name(p, m)} can not belong to ${dotName(p, d)}`;
+    return `it can not join up with ${dotName(p, d)}`;
+  }
+
+  // The text for wall e between a and b.
+  function wallText(p, cand, e) {
+    const [a, b] = sides(p, e);
+    const A = name(p, a), B = name(p, b);
+    for (const [x, y, X, Y] of [[a, b, A, B], [b, a, B, A]]) {
+      if (cand[x].size !== 1) continue;
+      const [d] = cand[x];
+      if (cand[y].size === 1) return `${X} belongs to ${dotName(p, d)} and ${Y} to ${dotName(p, [...cand[y]][0])}, so a wall goes between them.`;
+      return `${X} belongs to ${dotName(p, d)}, but ${Y} can not: ${whyNotDot(p, cand, y, d)}. So a wall goes between them.`;
+    }
+    return `No galaxy can hold both ${A} and ${B}, so a wall goes between them.`;
+  }
+
+  // Suppose a cell belongs to one of its 2 or 3 dots: if the board
+  // breaks, that dot goes. Returns the line, or null.
+  function tryDot(p, cand, state) {
+    const N = p.R * p.C;
+    const order = [2, 3].flatMap((n) => [...new Array(N).keys()].filter((k) => cand[k].size === n));
+    for (const k of order) {
+      for (const d of cand[k]) {
+        const copy = cand.map((x) => new Set(x));
+        copy[k] = new Set([d]);
+        if (settleCand(p, copy, state)) continue;
+        cand[k].delete(d);
+        return `Suppose ${name(p, k)} belongs to ${dotName(p, d)}. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.`;
+      }
+    }
+    return null;
+  }
+
+  function logicStep(p, state) {
+    const cand = startCand(p);
+    const tries = [];
+    if (!settleCand(p, cand, state)) return null;
+    for (let round = 0; round < 100; round++) {
+      const e = sureWall(p, cand, state);
+      if (e >= 0) return { edges: [e], v: 1, reason: [...tries.slice(-3), wallText(p, cand, e)].join('\n') };
+      const t = tryDot(p, cand, state);
+      if (!t || !settleCand(p, cand, state)) return null;
+      tries.push(t);
+    }
+    return null;
+  }
+
   function hints(p, state) {
     const out = [];
     state.forEach((v, e) => { if (v && !p.solution[e]) out.push({ edges: [e], v: 0, reason: 'This wall is wrong.' }); });
     if (out.length) return out.slice(0, 1);
+    const step = logicStep(p, state);
+    if (step) return [step];
     const e = p.solution.findIndex((v, i) => v && !state[i]);
     if (e >= 0) out.push({ edges: [e], v: 1, reason: 'No simple step is shown here. A wall of the answer goes here.' });
     return out;
+  }
+
+  // True if the hints alone draw every wall.
+  function byLogic(p) {
+    const state = new Uint8Array(p.R * (p.C - 1) + (p.R - 1) * p.C);
+    for (let left = state.length; left > 0; left--) {
+      const step = logicStep(p, state);
+      if (!step) break;
+      state[step.edges[0]] = 1;
+    }
+    return state.every((v, e) => v === p.solution[e]);
   }
 
   PuzzleShell.start({

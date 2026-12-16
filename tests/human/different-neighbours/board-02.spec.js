@@ -9,23 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('different-neighbours', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiZGlmZmVyZW50LW5laWdoYm91cnMiLCJkIjp7InIiOjYsImMiOjYsImciOiIwNDA0MDAwMDA1MDUwNDA2MDAwMzA1MDUwNzA2MDAwMzAzMDMwNzA3MDEwMTA4MDIwNzA3MDgwODA4MDIwNzA3MDcwODAyMDIiLCJ2IjoiMTA0MDAzMDQwIn19',
+  id: 'eyJ2IjoxLCJnIjoiZGlmZmVyZW50LW5laWdoYm91cnMiLCJkIjp7InIiOjYsImMiOjYsImciOiIwNTAxMDEwMTAxMDEwNTA1MDMwMzAyMDIwNzAzMDMwMzAyMDIwODAzMDMwNDA0MDIwODAwMDAwNDA0MDYwMDAwMDAwMDA2MDYiLCJ2IjoiMjQzMDAzMDQwIn19',
   steps: [
     // 1
-    { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
-      set: [[1,3]] },
-    // 2
-    { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
-      set: [[3,2]] },
-    // 3
-    { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
-      set: [[4,3]] },
-    // 4
-    { hint: "Only 2 is left for this region. Its neighbours use the other numbers.",
-      set: [[6,2]] },
-    // 5
     { hint: "Only 1 is left for this region. Its neighbours use the other numbers.",
-      set: [[8,1]] },
+      set: [[3,1]] },
+    // 2
+    { hint: "Only 4 is left for this region. Its neighbours use the other numbers.",
+      set: [[4,4]] },
+    // 3
+    { hint: "Only 1 is left for this region. Its neighbours use the other numbers.",
+      set: [[6,1]] },
+    // 4
+    { hint: "Only 3 is left for this region. Its neighbours use the other numbers.",
+      set: [[8,3]] },
   ],
 });
 

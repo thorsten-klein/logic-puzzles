@@ -44,13 +44,61 @@
     const full = Int32Array.from({ length: n * n }, (_, k) => top[k % n] + left[Math.floor(k / n)]);
     const p = { n, prod: Int32Array.from(full) };
     if (solve(p).length !== 1) return null;
+    p.solution = Int8Array.from([...top, ...left]);
+    // Drop sums while the hints still solve the board (then the answer
+    // is also the only one).
     for (const k of PuzzleShell.shuffle([...full.keys()])) {
       const keep = p.prod[k];
       p.prod[k] = 0;
-      if (solve(p).length !== 1) p.prod[k] = keep;
+      if (!byLogic(p)) p.prod[k] = keep;
     }
-    p.solution = Int8Array.from([...top, ...left]);
     return p;
+  }
+
+  // True if the hints alone fill every number.
+  function byLogic(p) {
+    const s = new Int8Array(2 * p.n);
+    for (let guard = 0; guard < 2 * p.n; guard++) {
+      const h = hints(p, s)[0];
+      if (!h) return true;
+      if (h.reason.startsWith('No ') || PuzzleShell.tooHard(h) || h.v !== p.solution[h.slot]) return false;
+      s[h.slot] = h.v;
+    }
+    return s.every(Boolean);
+  }
+
+  // Hints. Units: each sum (its column's top number plus its row's left
+  // number), and the top and the left numbers (1 to N once each).
+  // Slots are named like the board labels: top B1.., left A2...
+  function logicStep(p, s) {
+    const { n, prod } = p;
+    const W = n + 1;
+    const name = (i) => PuzzleShell.cellName(i < n ? i + 1 : (i - n + 1) * W, W);
+    const all = Array.from({ length: n }, (_, v) => v + 1);
+    const cand = Array.from({ length: 2 * n }, (_, i) => (s[i] ? [s[i]] : all.slice()));
+    const units = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const x = prod[r * n + c];
+      if (!x) continue;
+      units.push({
+        name: `the sum ${x} at ${PuzzleShell.cellName((r + 1) * W + c + 1, W)}`,
+        cells: [c, n + r],
+        ok: (get) => { const a = get(c), b = get(n + r); return a && b ? a + b === x : !(a && a >= x) && !(b && b >= x); },
+      });
+    }
+    const once = (cells) => (get) => {
+      const vs = cells.map(get).filter(Boolean);
+      return new Set(vs).size === vs.length;
+    };
+    const top = all.map((_, c) => c), left = all.map((_, r) => n + r);
+    units.push(
+      { name: 'the top numbers (each once)', cells: top, ok: once(top), distinct: true },
+      { name: 'the left numbers (each once)', cells: left, ok: once(left), distinct: true },
+    );
+    return PuzzleShell.unitHint({
+      cand, units, name, say: String, maxWays: 50000,
+      want: (i, c) => c.length === 1 && !s[i],
+    });
   }
 
   function hints(p, s) {
@@ -60,9 +108,12 @@
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const x = p.prod[r * n + c];
       if (!x) continue;
-      if (s[c] && !s[n + r]) return [{ slot: n + r, v: x - s[c], reason: `${x} = ${s[c]} + ${x - s[c]}, so row ${r + 1} starts with ${x - s[c]}.` }];
-      if (s[n + r] && !s[c]) return [{ slot: c, v: x - s[n + r], reason: `${x} = ${s[n + r]} + ${x - s[n + r]}, so column ${c + 1} has ${x - s[n + r]} on top.` }];
+      const name = (K) => PuzzleShell.cellName(K, n + 1);
+      if (s[c] && !s[n + r]) return [{ slot: n + r, v: x - s[c], reason: `${x} = ${s[c]} + ${x - s[c]}, so ${name((r + 1) * (n + 1))} (left of the ${x}) is ${x - s[c]}.` }];
+      if (s[n + r] && !s[c]) return [{ slot: c, v: x - s[n + r], reason: `${x} = ${s[n + r]} + ${x - s[n + r]}, so ${name(c + 1)} (above the ${x}) is ${x - s[n + r]}.` }];
     }
+    const step = logicStep(p, s);
+    if (step) return [{ slot: step.k, v: step.v, reason: step.reason }];
     const i = [...s.keys()].find((j) => !s[j]);
     return i === undefined ? [] : [{ slot: i, v: p.solution[i], reason: `No simple step is left. This number is ${p.solution[i]}.` }];
   }

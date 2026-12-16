@@ -9,65 +9,47 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('korekutokonekuto', 5, {
   size: 10,
-  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6MTAsImMiOjEwLCJpIjoiNDYuLTEsNDQuMywxNi4tMSw5NC4yLDkyLjMsNDIuMiw2Ni4tMSw5Ni4tMSwyLi0xLDkwLi0xLDI0Li0xLDE5Li0xLDU5Li0xLDQwLi0xLDUuLTEsNjguLTEsNTcuLTEsMzUuLTEsNzkuLTEsMjAuLTEsOC4tMSw0OC4tMSIsImIiOiIifX0',
+  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6MTAsImMiOjEwLCJpIjoiNTcuNCw5Ny4tMSwzNy4yLDk5Li0xLDUyLi0xLDkyLjMsNzIuNCwxMi4yLDE3Li0xLDU5LjMsMzUuLTEsNzQuLTEsNzkuMSw1MC4zLDkuLTEsMTAuMSw5MC4tMSw3MC4zLDUuMiwzMy4tMSwzLi0xLDc2Li0xIiwiYiI6IjI3In19',
   steps: [
     // 1
-    { hint: "This 3 needs every line it can still get.",
-      set: [[7,1],[9,1],[14,1]] },
+    { hint: "This 4 needs every line it can still get.",
+      set: [[0,1],[1,1],[3,1],[4,1]] },
     // 2
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[22,1]] },
+    { hint: "This 2 needs every line it can still get.",
+      set: [[12,1]] },
     // 3
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[21,1]] },
+    { hint: "This 3 needs every line it can still get.",
+      set: [[6,1],[8,1],[20,1]] },
     // 4
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[17,1]] },
+    { hint: "This 4 needs every line it can still get.",
+      set: [[5,1],[7,1],[21,1]] },
     // 5
     { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[10,1]] },
+      set: [[9,1]] },
     // 6
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[0,1]] },
-    // 7
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[1,1]] },
-    // 8
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[2,1]] },
-    // 9
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[3,1]] },
-    // 10
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[11,1]] },
-    // 11
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[4,1]] },
-    // 12
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[20,1]] },
-    // 13
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[5,1]] },
-    // 14
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[12,1]] },
-    // 15
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[13,1]] },
-    // 16
     { hint: "This 3 needs every line it can still get.",
-      set: [[15,1]] },
-    // 17
+      set: [[11,1],[17,1]] },
+    // 7
     { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[24,1]] },
-    // 18
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[16,1]] },
-    // 19
-    { hint: "No simple step is left. These circles are joined here.",
-      set: [[19,1]] },
+      set: [[2,1]] },
+    // 8
+    { hint: "This 3 needs every line it can still get.",
+      set: [[15,1],[16,1],[19,1]] },
+    // 9
+    { hint: "This 2 needs every line it can still get.",
+      set: [[10,1]] },
+    // 10
+    { hint: "This 3 needs every line it can still get.",
+      set: [[22,1]] },
+    // 11
+    { hint: "This circle needs at least one line, and only this one is left.",
+      set: [[13,1]] },
+    // 12
+    { hint: "This 2 needs every line it can still get.",
+      set: [[23,1],[26,1]] },
+    // 13
+    { hint: "This circle needs at least one line, and only this one is left.",
+      set: [[25,1]] },
   ],
 });
 
