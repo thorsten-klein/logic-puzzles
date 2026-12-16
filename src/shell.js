@@ -1516,7 +1516,7 @@ const PuzzleShell = (() => {
   // cell without a given. Stops at the time `until`.
   function dropGivens(given, unique, { keep = () => false, until = Infinity, empty = 0 } = {}) {
     for (const k of shuffle([...given.keys()])) {
-      if (given[k] === empty || !given[k] || keep(k)) continue;
+      if (given[k] === empty || (!empty && !given[k]) || keep(k)) continue;
       const v = given[k];
       given[k] = empty;
       if (!unique()) given[k] = v;

@@ -11,20 +11,42 @@
 
   // L shape info: bend cell and the two legs (cell lists from the bend
   // outward), or null if the cells are not an L.
+  // Cells of the set in a straight line from k in direction d.
+  function legFrom(C, set, k, d) {
+    const r = Math.floor(k / C), c = k % C;
+    const leg = [];
+    for (let i = 1; ; i++) {
+      const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
+      if (a < 0 || b < 0 || b >= C || !set.has(a * C + b)) return leg;
+      leg.push(a * C + b);
+    }
+  }
+
+  // The L with its bend at k: a cells up or down (v), b cells left or
+  // right (h). Sorted.
+  function ellCells(C, k, [v, a], [h, b]) {
+    const cells = [k];
+    for (let i = 1; i <= a; i++) cells.push(k + v * i * C);
+    for (let j = 1; j <= b; j++) cells.push(k + h * j);
+    return cells.sort((x, y) => x - y);
+  }
+
+  // Every L with its bend at k: legs of 1..4 cells.
+  function ellsAt(R, C, k) {
+    const r = Math.floor(k / C), c = k % C, out = [];
+    for (const [v, h] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
+        if (r + v * a < 0 || r + v * a >= R || c + h * b < 0 || c + h * b >= C) continue;
+        out.push(ellCells(C, k, [v, a], [h, b]));
+      }
+    }
+    return out;
+  }
+
   function shape(C, cells) {
     const set = new Set(cells);
     for (const k of cells) {
-      const r = Math.floor(k / C), c = k % C;
-      const legs = [];
-      for (let d = 0; d < 4; d++) {
-        const leg = [];
-        for (let i = 1; ; i++) {
-          const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
-          if (a < 0 || b < 0 || b >= C || !set.has(a * C + b)) break;
-          leg.push(a * C + b);
-        }
-        if (leg.length) legs.push({ d, leg });
-      }
+      const legs = [0, 1, 2, 3].map((d) => ({ d, leg: legFrom(C, set, k, d) })).filter((x) => x.leg.length);
       if (legs.length === 2 && (legs[0].d >> 1) !== (legs[1].d >> 1) && 1 + legs[0].leg.length + legs[1].leg.length === cells.length) {
         return { bend: k, legs };
       }
@@ -33,21 +55,16 @@
   }
 
   // Do the clues inside fit this L?
+  // One clue of the L: a circle at the bend (with the size, if any), or
+  // an arrow at a leg end, pointing back toward the bend.
+  function clueFits(v, k, cells, L) {
+    if (!v) return true;
+    if (v < 40) return k === L.bend && (v <= 1 || v - 1 === cells.length);
+    return L.legs.some(({ d, leg }) => leg.at(-1) === k && v - 40 === (d ^ 1));
+  }
+
   function cluesFit(p, cells, L) {
-    for (const k of cells) {
-      const v = p.clues[k];
-      if (!v) continue;
-      if (v < 40) {
-        if (k !== L.bend) return false;
-        if (v > 1 && v - 1 !== cells.length) return false;
-      } else {
-        const d = v - 40;
-        // An arrow at a leg end, pointing back toward the bend.
-        const ok = L.legs.some(({ d: ld, leg }) => leg.at(-1) === k && d === (ld ^ 1));
-        if (!ok) return false;
-      }
-    }
-    return true;
+    return cells.every((k) => clueFits(p.clues[k], k, cells, L));
   }
 
   // Random L tiling (legs up to 4 long).
@@ -56,20 +73,7 @@
     const used = new Uint8Array(N);
     const pieces = [];
     let nodes = 0;
-    const ells = (k) => {
-      const r = Math.floor(k / C), c = k % C, out = [];
-      for (const [v, h] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
-        for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
-          if (r + v * a < 0 || r + v * a >= R || c + h * b < 0 || c + h * b >= C) continue;
-          const cells = [k];
-          for (let i = 1; i <= a; i++) cells.push((r + v * i) * C + c);
-          for (let j = 1; j <= b; j++) cells.push(r * C + c + h * j);
-          cells.sort((x, y) => x - y);
-          out.push(cells);
-        }
-      }
-      return out;
-    };
+    const ells = (k) => ellsAt(R, C, k);
     const all = Array.from({ length: N }, (_, k) => ells(k));
     const rec = (k) => {
       while (k < N && used[k]) k++;
