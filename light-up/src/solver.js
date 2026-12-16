@@ -5,43 +5,66 @@
 const Solver = (() => {
   const { UNKNOWN, BULB, NONE, WHITE } = Rules;
 
-  // Returns false on contradiction, else the number of cells set.
-  function step(p, s, log) {
-    const { R, C, walls, sight, nb } = p;
-    const N = R * C;
-    let set = 0;
-    const put = (cells, v, why, at) => {
+  // Sets cells and logs the move; counts the cells set.
+  function putter(s, log) {
+    const ctx = { set: 0 };
+    ctx.put = (cells, v, why, at) => {
       const todo = cells.filter((j) => s[j] === UNKNOWN);
       if (!todo.length) return;
       for (const j of todo) s[j] = v;
-      set += todo.length;
+      ctx.set += todo.length;
       if (log) log.push({ cells: todo, v, why, at });
     };
-    for (let k = 0; k < N; k++) {
-      if (walls[k] === WHITE && s[k] === BULB) {
-        if (sight[k].some((j) => s[j] === BULB)) return -1;
-        put(sight[k], NONE, 'seen', k);
-      }
+    return ctx;
+  }
+
+  // A bulb sees no other bulb; the cells it sees get none. False if broken.
+  function seenRule(p, s, put) {
+    for (let k = 0; k < p.R * p.C; k++) {
+      if (p.walls[k] !== WHITE || s[k] !== BULB) continue;
+      if (p.sight[k].some((j) => s[j] === BULB)) return false;
+      put(p.sight[k], NONE, 'seen', k);
     }
-    for (let k = 0; k < N; k++) {
+    return true;
+  }
+
+  // A number has that many bulbs beside it. False if broken.
+  function numberRule(p, s, put) {
+    const { walls, nb } = p;
+    for (let k = 0; k < p.R * p.C; k++) {
       const w = walls[k];
       if (w < 0) continue;
       const cells = nb[k].filter((j) => walls[j] === WHITE);
       const bulbs = cells.filter((j) => s[j] === BULB).length;
       const open = cells.filter((j) => s[j] === UNKNOWN);
-      if (bulbs > w || bulbs + open.length < w) return -1;
+      if (bulbs > w || bulbs + open.length < w) return false;
       if (!open.length) continue;
       if (bulbs === w) put(open, NONE, 'full', k);
       else if (bulbs + open.length === w) put(open, BULB, 'needs', k);
     }
+    return true;
+  }
+
+  // A dark cell with one place left for its light. Returns -1 (broken),
+  // 1 (bulb set) or 0.
+  function onlyRule(p, s, put) {
     const lit = Rules.litMap(p, s);
-    for (let k = 0; k < N; k++) {
-      if (walls[k] !== WHITE || lit[k]) continue;
-      const opts = [k, ...sight[k]].filter((j) => s[j] === UNKNOWN);
+    for (let k = 0; k < p.R * p.C; k++) {
+      if (p.walls[k] !== WHITE || lit[k]) continue;
+      const opts = [k, ...p.sight[k]].filter((j) => s[j] === UNKNOWN);
       if (!opts.length) return -1;
-      if (opts.length === 1) { put(opts, BULB, 'only', k); return set; }
+      if (opts.length === 1) { put(opts, BULB, 'only', k); return 1; }
     }
-    return set;
+    return 0;
+  }
+
+  // One round of forced moves. Returns -1 on contradiction, else the
+  // number of cells set.
+  function step(p, s, log) {
+    const ctx = putter(s, log);
+    if (!seenRule(p, s, ctx.put) || !numberRule(p, s, ctx.put)) return -1;
+    if (onlyRule(p, s, ctx.put) < 0) return -1;
+    return ctx.set;
   }
 
   function solve(p, stopAt = 2, maxNodes = 50000) {
