@@ -31,6 +31,35 @@
       if (c < C - 1) out.push(k + 1);
       return out;
     };
+    // Can a rectangle of `v` cells hold circle k, given what is known?
+    // It holds the shaded cells joined to k, no white cell, no other
+    // circle, and no shaded cell touches its sides from outside.
+    function fits(s, k, v, joined) {
+      const r = Math.floor(k / C), c = k % C;
+      for (let h = 1; h <= v; h++) {
+        if (v % h) continue;
+        const w = v / h;
+        for (let r0 = r - h + 1; r0 <= r; r0++) for (let c0 = c - w + 1; c0 <= c; c0++) {
+          if (r0 < 0 || c0 < 0 || r0 + h > R || c0 + w > C) continue;
+          const inside = (x) => { const a = Math.floor(x / C), b = x % C; return a >= r0 && a < r0 + h && b >= c0 && b < c0 + w; };
+          let ok = joined.every(inside);
+          for (let a = r0; ok && a < r0 + h; a++) for (let b = c0; ok && b < c0 + w; b++) {
+            const x = a * C + b;
+            if (s[x] === NO || (x !== k && ring[x])) ok = false;
+            else if (nb(x).some((j) => !inside(j) && s[j] === YES)) ok = false;
+          }
+          if (ok) return true;
+        }
+      }
+      return false;
+    }
+    // Diagonal corner cells of a box that may still touch another rectangle.
+    const cornerCells = (b) => [[b.r0 - 1, b.c0 - 1], [b.r0 - 1, b.c1 + 1], [b.r1 + 1, b.c0 - 1], [b.r1 + 1, b.c1 + 1]]
+      .filter(([a, c]) => a >= 0 && c >= 0 && a < R && c < C).map(([a, c]) => a * C + c);
+    // The broken rule of the last failed check, for the hint text.
+    let why = '';
+    const fail = (text) => { why = text; return false; };
+    const name = (k) => PuzzleShell.cellName(k, C);
     function check(s, done) {
       const seen = new Uint8Array(N);
       const rects = [];
@@ -43,15 +72,20 @@
         const box = { r0: Math.min(...rs), r1: Math.max(...rs), c0: Math.min(...cs), c1: Math.max(...cs) };
         const area = (box.r1 - box.r0 + 1) * (box.c1 - box.c0 + 1);
         // Holes inside the box can never be filled by this area if they are white.
-        for (let r = box.r0; r <= box.r1; r++) for (let c = box.c0; c <= box.c1; c++) if (s[r * C + c] === NO) return false;
+        for (let r = box.r0; r <= box.r1; r++) for (let c = box.c0; c <= box.c1; c++) if (s[r * C + c] === NO) return fail(`the shaded cells at ${name(k)} can no longer form a rectangle`);
         const circ = cells.filter((x) => ring[x]);
-        if (circ.length > 1) return false;
+        if (circ.length > 1) return fail(`the rectangle at ${name(k)} holds two circles`);
         const num = circ.length && ring[circ[0]] > 1 ? ring[circ[0]] - 1 : 0;
-        if (num && area > num) return false;
+        if (num && area > num) return fail(`the rectangle with the ${num} at ${name(circ[0])} is bigger than ${num}`);
+        if (num && !fits(s, circ[0], num, cells)) return fail(`no rectangle of ${num} cells fits the ${num} at ${name(circ[0])}`);
         const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
         if (closed) {
-          if (area !== cells.length) return false;
-          if (num && cells.length !== num) return false;
+          if (area !== cells.length) return fail(`the shaded cells at ${name(k)} are closed but not a rectangle`);
+          if (num && cells.length !== num) return fail(`the rectangle with the ${num} at ${name(circ[0])} is closed with the wrong size`);
+          // It touches exactly two others at its corners.
+          const corners = cornerCells(box);
+          if (corners.filter((x) => s[x] !== NO).length < 2) return fail(`the rectangle at ${name(k)} can no longer touch two others at its corners`);
+          if (corners.filter((x) => s[x] === YES).length > 2) return fail(`the rectangle at ${name(k)} touches more than two others`);
           rects.push(box);
         }
       }
@@ -60,18 +94,19 @@
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
         if (relation(rects[i], rects[j]) === 1) { deg[i]++; deg[j]++; }
       }
-      if (deg.some((d) => d > 2)) return false;
+      if (deg.some((d) => d > 2)) return fail('a rectangle touches more than two others');
       if (done) {
-        if (rects.length < 3 || deg.some((d) => d !== 2)) return false;
+        if (rects.length < 3 || deg.some((d) => d !== 2)) return fail('the rectangles do not form a ring');
         // One ring: walk the contacts.
         const seenR = new Set([0]);
         const st = [0];
         while (st.length) { const i = st.pop(); for (let j = 0; j < rects.length; j++) if (!seenR.has(j) && relation(rects[i], rects[j]) === 1) { seenR.add(j); st.push(j); } }
-        if (seenR.size !== rects.length) return false;
+        if (seenR.size !== rects.length) return fail('the rectangles form more than one ring');
       }
       return true;
     }
-    return { N, cons, check };
+    const whyBroken = (s) => (check(s, !s.includes(UNKNOWN)) === false ? `Now ${why}.` : '');
+    return { N, cons, check, whyBroken };
   }
 
   // A random ring of rectangles that touch at corners (or null).
