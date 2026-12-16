@@ -9,38 +9,47 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kohi-gyunyu', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjcsImciOiIwMTAwMDMwMTAwMDAwMDAzMDAxMjAwMDMwMDEwMzAwMDAwMDAyMDAwMDAyMDIwMjEwIn19',
+  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjcsImciOiIyMDAwMDAwMDAxMDMwMjMwMDMwMDEwMDAwMzAyMDAwMDAwMDEwMDIwMDIwMDAwMTAxIn19',
   steps: [
     // 1
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
+    { hint: "A white or black circle must join a group with a grey circle.",
       set: [[0,1]] },
     // 2
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[2,1]] },
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[1,1]] },
     // 3
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[3,1]] },
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[2,1]] },
     // 4
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[4,1]] },
-    // 5
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[5,1]] },
-    // 6
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
+    { hint: "A white or black circle must join a group with a grey circle.",
       set: [[6,1]] },
+    // 5
+    { hint: "Lines never cross.",
+      set: [[3,2]] },
+    // 6
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[5,1]] },
     // 7
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[7,1]] },
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[12,1]] },
     // 8
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[8,1]] },
+    { hint: "Suppose A3–D3 is a line.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3–D3 must be a cross.",
+      set: [[4,2]] },
     // 9
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
+    { hint: "Suppose E4–E7 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4–E7 must be a line.",
       set: [[9,1]] },
     // 10
-    { hint: "No one-step deduction is left; this needs a longer chain. A line goes here.",
-      set: [[11,1]] },
+    { hint: "Lines never cross.",
+      set: [[11,2]] },
+    // 11
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[7,1]] },
+    // 12
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[10,1]] },
+    // 13
+    { hint: "Suppose E4–G4 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4–G4 must be a line.",
+      set: [[8,1]] },
   ],
 });
 

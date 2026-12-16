@@ -9,23 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('tatamibari', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoidGF0YW1pYmFyaSIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjEwMDMwMDAwMDAwMDEwMjMifX0',
+  id: 'eyJ2IjoxLCJnIjoidGF0YW1pYmFyaSIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMDAwMDEwMDAwMzEwMDIifX0',
   steps: [
     // 1
-    { hint: "This clue fits in only one rectangle.",
-      add: [[3,1,3,2]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[0,0,2,2]], remove: [] },
     // 2
     { hint: "This clue fits in only one rectangle.",
       add: [[3,0,3,0]], remove: [] },
     // 3
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[0,0,2,2]], remove: [] },
+      add: [[0,3,2,3]], remove: [] },
     // 4
-    { hint: "No simple step is left. Here is one rectangle.",
-      add: [[0,3,1,3]], remove: [] },
-    // 5
-    { hint: "This clue fits in only one rectangle.",
-      add: [[2,3,3,3]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[3,1,3,3]], remove: [] },
   ],
 });
 

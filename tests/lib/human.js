@@ -94,7 +94,12 @@ function pageHelpers() {
       const spots = [];
       for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) spots.push([r.left + (r.width * i) / 10, r.top + (r.height * j) / 10]);
       spots.sort((a, b) => Math.hypot(a[0] - ax, a[1] - ay) - Math.hypot(b[0] - ax, b[1] - ay));
-      const [x, y] = spots.find(([sx, sy]) => hits(sx, sy)) || spots[0];
+      // Like a person: tap clear of other elements (a phone picks the
+      // nearest element of a touch), else anywhere on the element.
+      const others = new Set(window.__targets || []);
+      others.delete(e);
+      const clear = (sx, sy) => hits(sx, sy) && [[7, 0], [-7, 0], [0, 7], [0, -7]].every(([dx, dy]) => !others.has(document.elementFromPoint(sx + dx, sy + dy)));
+      const [x, y] = spots.find(([sx, sy]) => clear(sx, sy)) || spots.find(([sx, sy]) => hits(sx, sy)) || spots[0];
       const at = document.elementFromPoint(x, y);
       return { x, y, ok: !!hits(x, y), input: e.matches('input, select, textarea'), at: at ? at.outerHTML.slice(0, 80) : null };
     },

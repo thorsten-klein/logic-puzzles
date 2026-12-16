@@ -272,7 +272,8 @@ const Binary = (() => {
       }
       if (r === 0) break;
     }
-    if (model.check?.(t, !t.includes(UNKNOWN)) === false) lines.push('Now the rules can no longer all be met (for example, the cells can no longer connect).');
+    // A model may name the broken rule: whyBroken(s) gives a sentence.
+    if (model.check?.(t, !t.includes(UNKNOWN)) === false) lines.push(model.whyBroken?.(t) || 'Now the rules can no longer all be met (for example, the cells can no longer connect).');
     return lines;
   }
 
