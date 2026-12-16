@@ -110,6 +110,27 @@
     return k < 0 ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${name[p.solution[k]]}.` }];
   }
 
+  // The clue outside the grid at (r, c), or -1.
+  function clueAt(p, r, c) {
+    const { n } = p;
+    const inRow = r >= 0 && r < n, inCol = c >= 0 && c < n;
+    if (inCol && r < 0) return p.top[c];
+    if (inCol && r >= n) return p.bottom[c];
+    if (inRow && c < 0) return p.left[r];
+    if (inRow && c >= n) return p.right[r];
+    return -1;
+  }
+
+  // A grid cell: white or black circle, empty mark, result marks.
+  function stoneCell(el, mine, want, result) {
+    const v = result ? want : mine;
+    if (v === 2) el.classList.add('gy-white');
+    if (v === 3) el.classList.add('gy-black');
+    if (v === 1 && !result) el.classList.add('gy-empty');
+    if (result && mine) el.classList.add(mine === want ? 'ok' : 'bad');
+    else if (result && want > 1) el.classList.add('miss'); // not entered yet
+  }
+
   function render(p, entries, opts = {}) {
     const { n, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -121,22 +142,13 @@
         const r = Math.floor(K / W) - 1, c = (K % W) - 1;
         if (r < 0 || c < 0 || r >= n || c >= n) {
           el.className = 'clue';
-          let v = -1;
-          if (r < 0 && c >= 0 && c < n) v = p.top[c];
-          else if (r >= n && c >= 0 && c < n) v = p.bottom[c];
-          else if (c < 0 && r >= 0 && r < n) v = p.left[r];
-          else if (c >= n && r >= 0 && r < n) v = p.right[r];
+          const v = clueAt(p, r, c);
           if (v >= 0) el.textContent = v;
           return;
         }
         const k = r * n + c;
         if (hintCells.has(k)) el.classList.add('hint');
-        const v = result ? solution[k] : entries[k];
-        if (v === 2) el.classList.add('gy-white');
-        if (v === 3) el.classList.add('gy-black');
-        if (v === 1 && !result) el.classList.add('gy-empty');
-        if (result && entries[k]) el.classList.add(entries[k] === solution[k] ? 'ok' : 'bad');
-        else if (result && solution[k] > 1) el.classList.add('miss'); // not entered yet
+        stoneCell(el, entries[k], solution[k], result);
       },
       onCell(K, ev) {
         const r = Math.floor(K / W) - 1, c = (K % W) - 1;

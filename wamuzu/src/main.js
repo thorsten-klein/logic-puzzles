@@ -10,19 +10,25 @@
     const g = Loop.grid(p.R, p.C);
     const label = Int8Array.from(p.end, (v) => (v ? 0 : -1));
     // Inside a line, a cell has one across and one down line.
+    // Edges a and b face each other: a line on one rules out the other.
+    // Returns -1 (both lines), the edge to cross, or -2 (nothing to do).
+    function straightPair(s, a, b) {
+      if (a < 0 || b < 0) return -2;
+      if (s[a] === LINE && s[b] === LINE) return -1;
+      let other = -2;
+      if (s[a] === LINE) other = b;
+      else if (s[b] === LINE) other = a;
+      return other >= 0 && s[other] === UNKNOWN ? other : -2;
+    }
     function rule(s, log) {
       let set = 0;
       for (let k = 0; k < p.R * p.C; k++) {
         if (label[k] >= 0) continue;
         const [up, down, left, right] = g.cellEdges[k];
         for (const [a, b] of [[up, down], [left, right]]) {
-          if (a < 0 || b < 0) continue;
-          if (s[a] === LINE && s[b] === LINE) return -1;
-          let other;
-          if (s[a] === LINE) other = b;
-          else if (s[b] === LINE) other = a;
-          else other = -1;
-          if (other < 0 || s[other] !== UNKNOWN) continue;
+          const other = straightPair(s, a, b);
+          if (other === -1) return -1;
+          if (other < 0) continue;
           s[other] = CROSS;
           if (log) { log.push({ edges: [other], v: CROSS, reason: 'A line turns in every cell, so it can not go straight on here.' }); return 1; }
           set++;
