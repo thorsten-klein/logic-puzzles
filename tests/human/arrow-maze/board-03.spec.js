@@ -9,74 +9,68 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('arrow-maze', 3, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiYXJyb3ctbWF6ZSIsImQiOnsibiI6NSwiZCI6IjQyMzQ2NDA1NDYyNjc1MC4wMDI2MTY2MjYiLCJnIjoiMCwxNSwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDI1LDAsMCwwLDAsMCwwLDAsMSwwIn19',
+  id: 'eyJ2IjoxLCJnIjoiYXJyb3ctbWF6ZSIsImQiOnsibiI6NSwiZCI6IjM0NDQ0MTEzNTY0MTAuNTIxMzYwMjI3NzciLCJnIjoiMCwxNSwwLDAsMCwwLDAsMCwyMiwwLDAsMCwwLDI1LDEsMCwwLDAsOCwwLDAsMCwwLDAsMCJ9fQ',
   steps: [
     // 1
-    { hint: "2 follows 1, and only one free cell lies along the arrow of 1.",
-      set: [[24,2]] },
+    { hint: "2 follows 1, and only one free cell, C5, lies along the arrow of 1.",
+      set: [[22,2]] },
     // 2
-    { hint: "No simple step is left. This cell is 23.",
-      set: [[0,23]] },
+    { hint: "14 comes just before 15, and only the arrow of A2 (a free cell) points at 15.",
+      set: [[5,14]] },
     // 3
-    { hint: "No simple step is left. This cell is 7.",
-      set: [[2,7]] },
+    { hint: "The numbers from 22 to 25 must chain along the arrows. 23 fits only in C3.",
+      set: [[12,23]] },
     // 4
-    { hint: "No simple step is left. This cell is 16.",
-      set: [[3,16]] },
+    { hint: "24 lies on the arrow of 23 and its arrow points at 25. Only C2 does both.",
+      set: [[7,24]] },
     // 5
-    { hint: "No simple step is left. This cell is 6.",
-      set: [[4,6]] },
+    { hint: "Only 17 can sit in C1: the arrows link no other number through it. So C1 is 17.",
+      set: [[2,17]] },
     // 6
-    { hint: "No simple step is left. This cell is 24.",
-      set: [[5,24]] },
+    { hint: "16 lies on the arrow of 15 and its arrow points at 17. Only B2 does both.",
+      set: [[6,16]] },
     // 7
-    { hint: "No simple step is left. This cell is 14.",
-      set: [[6,14]] },
-    // 8
-    { hint: "No simple step is left. This cell is 19.",
-      set: [[7,19]] },
-    // 9
-    { hint: "20 follows 19, and only one free cell lies along the arrow of 19.",
-      set: [[11,20]] },
-    // 10
-    { hint: "21 follows 20, and only one free cell lies along the arrow of 20.",
-      set: [[10,21]] },
-    // 11
-    { hint: "No simple step is left. This cell is 10.",
-      set: [[8,10]] },
-    // 12
-    { hint: "8 follows 7, and only one free cell lies along the arrow of 7.",
-      set: [[14,8]] },
-    // 13
-    { hint: "9 follows 8, and only one free cell lies along the arrow of 8.",
-      set: [[9,9]] },
-    // 14
-    { hint: "No simple step is left. This cell is 22.",
-      set: [[12,22]] },
-    // 15
-    { hint: "No simple step is left. This cell is 17.",
-      set: [[13,17]] },
-    // 16
-    { hint: "11 follows 10, and only one free cell lies along the arrow of 10.",
-      set: [[18,11]] },
-    // 17
-    { hint: "12 follows 11, and only one free cell lies along the arrow of 11.",
-      set: [[19,12]] },
-    // 18
-    { hint: "No simple step is left. This cell is 13.",
-      set: [[16,13]] },
-    // 19
-    { hint: "No simple step is left. This cell is 18.",
+    { hint: "18 follows 17, and only one free cell, C4, lies along the arrow of 17.",
       set: [[17,18]] },
+    // 8
+    { hint: "19 follows 18, and only one free cell, D5, lies along the arrow of 18.",
+      set: [[23,19]] },
+    // 9
+    { hint: "13 comes just before 14, and only the arrow of E2 (a free cell) points at 14.",
+      set: [[9,13]] },
+    // 10
+    { hint: "20 follows 19, and only one free cell, B3, lies along the arrow of 19.",
+      set: [[11,20]] },
+    // 11
+    { hint: "21 lies on the arrow of 20 and its arrow points at 22. Only D1 does both.",
+      set: [[3,21]] },
+    // 12
+    { hint: "Only 3 can sit in A3: the arrows link no other number through it. So A3 is 3.",
+      set: [[10,3]] },
+    // 13
+    { hint: "Only 4 can sit in A5: the arrows link no other number through it. So A5 is 4.",
+      set: [[20,4]] },
+    // 14
+    { hint: "Only 9 can sit in A4: the arrows link no other number through it. So A4 is 9.",
+      set: [[15,9]] },
+    // 15
+    { hint: "The numbers from 9 to 13 must chain along the arrows. 11 fits only in E1.",
+      set: [[4,11]] },
+    // 16
+    { hint: "12 lies on the arrow of 11 and its arrow points at 13. Only E4 does both.",
+      set: [[19,12]] },
+    // 17
+    { hint: "10 lies on the arrow of 9 and its arrow points at 11. Only B4 does both.",
+      set: [[16,10]] },
+    // 18
+    { hint: "Only 5 can sit in B5: the arrows link no other number through it. So B5 is 5.",
+      set: [[21,5]] },
+    // 19
+    { hint: "6 follows 5, and only one free cell, E5, lies along the arrow of 5.",
+      set: [[24,6]] },
     // 20
-    { hint: "No simple step is left. This cell is 5.",
-      set: [[20,5]] },
-    // 21
-    { hint: "No simple step is left. This cell is 4.",
-      set: [[21,4]] },
-    // 22
-    { hint: "3 follows 2, and only one free cell lies along the arrow of 2.",
-      set: [[22,3]] },
+    { hint: "7 lies on the arrow of 6 and its arrow points at 8. Only A1 does both.",
+      set: [[0,7]] },
   ],
 });
 

@@ -84,31 +84,104 @@
       const sol = new Int32Array(N);
       rp.path.forEach((k, i) => { sol[k] = i + 1; });
       const p = { n, dir: rp.dir, given: new Int32Array(N) };
-      p.given[rp.path[0]] = 1;
-      p.given[rp.path[N - 1]] = N;
-      PuzzleShell.addGivens(p.given, sol, () => solve(p, 2, 50000));
-      const unique = () => { const r = solve(p, 2, 50000); return r.solutions.length === 1 && !r.capped; };
-      if (!unique()) continue;
-      PuzzleShell.dropGivens(p.given, unique, { keep: (k) => p.given[k] === 1 || p.given[k] === N });
+      // All numbers given, then drop those logic steps can find.
+      p.given = Int32Array.from(sol);
+      PuzzleShell.dropGivens(p.given, () => byLogic(p, sol), { keep: (k) => p.given[k] === 1 || p.given[k] === N });
       p.solution = sol;
       return p;
     }
     return null;
   }
 
+  // --- Logic like a person: where can each missing number go? -------
+  // cand[v]: free cells for a missing number v. v must lie on the arrow
+  // of (a cell for) v - 1, and its own arrow must reach (a cell for) v + 1.
+  // A number with one cell left goes there; a free cell only one number
+  // can take gets that number.
+  function logicStep(p, val) {
+    const { n, dir } = p;
+    const N = n * n;
+    const name = (k) => PuzzleShell.cellName(k, n);
+    const out = Array.from({ length: N }, (_, k) => new Set(dir[k] < 0 ? [] : ray(n, k, dir[k])));
+    const pos = new Int32Array(N + 2).fill(-1);
+    val.forEach((v, k) => { if (v) pos[v] = k; });
+    const free = [...val.keys()].filter((k) => !val[k]);
+    const cand = [];
+    for (let v = 1; v <= N; v++) if (pos[v] < 0) cand[v] = free.slice();
+    const from = (x, v) => (pos[v] >= 0 ? out[pos[v]].has(x) : cand[v].some((y) => out[y].has(x)));
+    const to = (x, v) => (pos[v] >= 0 ? out[x].has(pos[v]) : cand[v].some((y) => out[x].has(y)));
+    const narrow = (v) => {
+      const keep = cand[v].filter((x) => (v === 1 || from(x, v - 1)) && (v === N || to(x, v + 1)));
+      const changed = keep.length < cand[v].length;
+      cand[v] = keep;
+      return changed;
+    };
+    const single = () => {
+      for (let v = 1; v <= N; v++) if (cand[v]?.length === 1) return { k: cand[v][0], v, by: 'number' };
+      for (const k of free) {
+        const vs = [];
+        for (let v = 1; v <= N && vs.length < 2; v++) if (cand[v]?.includes(k)) vs.push(v);
+        if (vs.length === 1) return { k, v: vs[0], by: 'cell' };
+      }
+      return null;
+    };
+    // First pass: each number only against its placed neighbours.
+    for (let v = 1; v <= N; v++) {
+      if (!cand[v]) continue;
+      const keep = cand[v].filter((x) => (v === 1 || pos[v - 1] < 0 || out[pos[v - 1]].has(x)) && (v === N || pos[v + 1] < 0 || out[x].has(pos[v + 1])));
+      if (keep.length !== 1) continue;
+      const k = keep[0];
+      const a = pos[v - 1] >= 0, b = pos[v + 1] >= 0;
+      let reason;
+      if (a && b) reason = `${v} lies on the arrow of ${v - 1} and its arrow points at ${v + 1}. Only ${name(k)} does both.`;
+      else if (a) reason = `${v} follows ${v - 1}, and only one free cell, ${name(k)}, lies along the arrow of ${v - 1}.`;
+      else if (b) reason = `${v} comes just before ${v + 1}, and only the arrow of ${name(k)} (a free cell) points at ${v + 1}.`;
+      else continue;
+      return { k, v, reason };
+    }
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let v = 1; v <= N; v++) if (cand[v] && narrow(v)) changed = true;
+    }
+    const st = single();
+    if (!st) return null;
+    const { k, v } = st;
+    if (st.by === 'cell') return { k, v, reason: `Only ${v} can sit in ${name(k)}: the arrows link no other number through it. So ${name(k)} is ${v}.` };
+    let a = v - 1, b = v + 1;
+    while (a > 0 && pos[a] < 0) a--;
+    while (b <= N && pos[b] < 0) b++;
+    return { k, v, reason: `The numbers from ${a || 1} to ${b > N ? N : b} must chain along the arrows. ${v} fits only in ${name(k)}.` };
+  }
+
+  // The grid filled by logic steps alone, if that is a valid path.
+  function logicFill(p) {
+    const val = Int32Array.from(p.given);
+    for (let st = logicStep(p, val); st; st = logicStep(p, val)) val[st.k] = st.v;
+    const N = val.length, at = new Int32Array(N + 1).fill(-1);
+    val.forEach((v, k) => { if (v) at[v] = k; });
+    for (let v = 1; v <= N; v++) {
+      if (at[v] < 0) return null;
+      if (v > 1 && (p.dir[at[v - 1]] < 0 || !ray(p.n, at[v - 1], p.dir[at[v - 1]]).includes(at[v]))) return null;
+    }
+    return val;
+  }
+
+  // True if logic steps alone fill the grid with the answer.
+  function byLogic(p, sol) {
+    const val = Int32Array.from(p.given);
+    for (let st = logicStep(p, val); st; st = logicStep(p, val)) {
+      if (sol[st.k] !== st.v) return false;
+      val[st.k] = st.v;
+    }
+    return val.every((v, k) => v === sol[k]);
+  }
+
   function hints(p, entries) {
     const N = p.n * p.n;
     for (let k = 0; k < N; k++) if (entries[k] && !p.given[k] && entries[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This number is wrong.' }];
     const val = Int32Array.from(entries, (v, k) => p.given[k] || v);
-    const pos = new Int32Array(N + 2).fill(-1);
-    val.forEach((v, k) => { if (v) pos[v] = k; });
-    // The next number after a placed one, when only one free cell on its arrow fits.
-    for (let v = 1; v < N; v++) {
-      const k = pos[v];
-      if (k < 0 || pos[v + 1] >= 0 || p.dir[k] < 0) continue;
-      const free = ray(p.n, k, p.dir[k]).filter((j) => !val[j]);
-      if (free.length === 1) return [{ cells: free, v: v + 1, reason: `${v + 1} follows ${v}, and only one free cell lies along the arrow of ${v}.` }];
-    }
+    const st = logicStep(p, val);
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
     const k = [...val.keys()].find((i) => !val[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${p.solution[k]}.` }];
   }
@@ -159,6 +232,9 @@
       const given = Int32Array.from(String(d.g).split(','), Number);
       if (given.length !== n * n) throw new Error('Invalid numbers');
       const p = { n, dir: Int8Array.from(d.d, (ch) => (ch === '.' ? -1 : Number(ch))), given };
+      // Logic steps give the answer of a board made here; else search.
+      const byLogic = logicFill(p);
+      if (byLogic) { p.solution = byLogic; return p; }
       const res = solve(p, 2);
       if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
       p.solution = res.solutions[0];
