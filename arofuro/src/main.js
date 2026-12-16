@@ -26,11 +26,48 @@
     return out;
   }
 
-  // Equal arrows never touch by a side.
+  // Equal arrows never touch by a side. Each number gets its count:
+  // when the arrows that surely lead to it are enough, no other arrow
+  // may join them; when the arrows that may lead to it are just enough,
+  // all of them must.
   function rule(p, cand) {
     for (let k = 0; k < cand.length; k++) {
       if (p.circle[k] || !one(cand[k])) continue;
       for (const j of Flow.sides(p, k)) if (!p.circle[j]) cand[j] &= ~cand[k];
+    }
+    for (let x = 0; x < cand.length; x++) if (p.circle[x] && countRule(p, cand, x) === false) return false;
+    return true;
+  }
+
+  // Cells that flow into x: surely (fixed arrows) or maybe (any arrow).
+  function basin(p, cand, x, sure) {
+    const inside = new Set([x]);
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let k = 0; k < cand.length; k++) {
+        if (p.circle[k] || inside.has(k) || (sure && !one(cand[k]))) continue;
+        if ([1, 2, 3, 4].some((v) => (cand[k] & (1 << v)) && inside.has(target(p, k, v)))) { inside.add(k); changed = true; }
+      }
+    }
+    inside.delete(x);
+    return inside;
+  }
+
+  function countRule(p, cand, x) {
+    const n = p.num[x];
+    const sure = basin(p, cand, x, true), maybe = basin(p, cand, x, false);
+    if (sure.size > n || maybe.size < n) return false;
+    const into = (set) => new Set([x, ...set]);
+    if (sure.size === n) {
+      const full = into(sure);
+      for (let k = 0; k < cand.length; k++) {
+        if (p.circle[k] || full.has(k)) continue;
+        for (let v = 1; v <= 4; v++) if (full.has(target(p, k, v))) cand[k] &= ~(1 << v);
+      }
+    }
+    if (maybe.size === n) {
+      const full = into(maybe);
+      for (const k of maybe) for (let v = 1; v <= 4; v++) if (!full.has(target(p, k, v))) cand[k] &= ~(1 << v);
     }
     return true;
   }
@@ -49,6 +86,20 @@
     return arrow ? { circle, arrow } : null;
   }
 
+  // One board with givens a person needs, or null.
+  function makeBoard(n, deadline) {
+    const b = randomBoard(n);
+    if (!b) return null;
+    const cnt = counts(prepare({ R: n, C: n, num: Int8Array.from(b.circle, (x) => (x ? 0 : -1)) }), b.arrow);
+    if (!cnt) return null;
+    const p = prepare({ R: n, C: n, num: Int8Array.from(b.circle, (x, k) => (x ? cnt[k] : -1)) });
+    // Give arrows where another answer differs, then drop extras.
+    if (!Flow.setGivens(cfg, p, b.arrow, { fixNodes: 8000, nodes: 8000, until: deadline })) return null;
+    p.solution = b.arrow;
+    Flow.makeHumane(cfg, p);
+    return p;
+  }
+
   const cfg = {
     id: 'arofuro',
     name: 'Arofuro',
@@ -59,21 +110,14 @@
     solvedText: 'Everything flows home — nicely done.',
     rule,
     accept,
-    why: 'equal arrows may not touch',
+    why: 'equal arrows may not touch, and each number gets just its count of arrows',
     className: 'pz-board af-board',
     goalCell: (p, k, el) => { el.classList.add('af-num'); el.textContent = p.num[k]; },
     generate(n) {
       const deadline = Date.now() + 8000;
       while (Date.now() < deadline) {
-        const b = randomBoard(n);
-        if (!b) continue;
-        const cnt = counts(prepare({ R: n, C: n, num: Int8Array.from(b.circle, (x) => (x ? 0 : -1)) }), b.arrow);
-        if (!cnt) continue;
-        const p = prepare({ R: n, C: n, num: Int8Array.from(b.circle, (x, k) => (x ? cnt[k] : -1)) });
-        // Give arrows where another answer differs, then drop extras.
-        if (!Flow.setGivens(cfg, p, b.arrow, { fixNodes: 8000, nodes: 8000, until: deadline })) continue;
-        p.solution = b.arrow;
-        return p;
+        const p = makeBoard(n, deadline);
+        if (p) return p;
       }
       return null;
     },

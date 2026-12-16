@@ -9,44 +9,41 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('arofuro', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiYXJvZnVybyIsImQiOnsibiI6NCwiZyI6IjIuLi4uLi5jLi4uLi4uLi4iLCJ2IjoiMDAwMDAwMjAwMDAwMDMwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiYXJvZnVybyIsImQiOnsibiI6NCwiZyI6Ii4uLjIuYy4uLi4uLi4uLi4iLCJ2IjoiMDAwMDIwMjAwMDAwMDMwMCJ9fQ',
   steps: [
     // 1
-    { hint: "Only → fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[8,4]] },
+    { hint: "Only → fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[0,4]] },
     // 2
-    { hint: "Only ↑ fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[12,1]] },
+    { hint: "Only ↓ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[1,2]] },
     // 3
-    { hint: "No simple step is left. This arrow is ←.",
-      set: [[1,3]] },
+    { hint: "Only → fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[8,4]] },
     // 4
-    { hint: "Only → fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[2,4]] },
+    { hint: "Only ↑ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[12,1]] },
     // 5
-    { hint: "Only ↓ fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[3,2]] },
+    { hint: "Suppose ← here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ↑.",
+      set: [[7,1]] },
     // 6
-    { hint: "No simple step is left. This arrow is ↑.",
-      set: [[4,1]] },
+    { hint: "Only → fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[2,4]] },
     // 7
-    { hint: "Only → fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[5,4]] },
-    // 8
-    { hint: "No simple step is left. This arrow is ↑.",
+    { hint: "Suppose ↓ here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ↑.",
       set: [[9,1]] },
+    // 8
+    { hint: "Suppose → here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ←.",
+      set: [[10,3]] },
     // 9
-    { hint: "No simple step is left. This arrow is →.",
-      set: [[10,4]] },
+    { hint: "Only ↓ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[11,2]] },
     // 10
-    { hint: "Only ↑ fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
+    { hint: "Only ↑ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
       set: [[14,1]] },
     // 11
-    { hint: "Only ← fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
+    { hint: "Only ← fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
       set: [[15,3]] },
-    // 12
-    { hint: "No simple step is left. This arrow is ↑.",
-      set: [[11,1]] },
   ],
 });
 

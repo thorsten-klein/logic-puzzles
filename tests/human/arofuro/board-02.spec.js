@@ -9,41 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('arofuro', 2, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiYXJvZnVybyIsImQiOnsibiI6NCwiZyI6Ii4uMy4uYi4uLi4uLi4uLi4iLCJ2IjoiMDAwMDAwMDAxNDAwMDAzMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiYXJvZnVybyIsImQiOnsibiI6NCwiZyI6Ii4uLi5jLi4uLi4uLjIuLi4iLCJ2IjoiMDAwMDAwMDExMDAwMDAwMCJ9fQ',
   steps: [
     // 1
-    { hint: "Only ↓ fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[0,2]] },
+    { hint: "Only ↓ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[2,2]] },
     // 2
-    { hint: "Only → fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[4,4]] },
+    { hint: "Only ← fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[3,3]] },
     // 3
-    { hint: "Only ← fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[11,3]] },
+    { hint: "Suppose → here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ↓.",
+      set: [[0,2]] },
     // 4
-    { hint: "Only → fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[12,4]] },
+    { hint: "Suppose → here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ←.",
+      set: [[6,3]] },
     // 5
-    { hint: "Only ↑ fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
-      set: [[13,1]] },
+    { hint: "Suppose ↓ here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ←.",
+      set: [[11,3]] },
     // 6
-    { hint: "Only ↑ fits here: equal arrows may not touch, and arrows may not leave the grid or run in a loop.",
+    { hint: "Only ↑ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
       set: [[15,1]] },
     // 7
-    { hint: "No simple step is left. This arrow is →.",
-      set: [[1,4]] },
+    { hint: "Suppose ← here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is →.",
+      set: [[14,4]] },
     // 8
-    { hint: "No simple step is left. This arrow is ←.",
-      set: [[3,3]] },
+    { hint: "Suppose ↓ here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ↑.",
+      set: [[5,1]] },
     // 9
-    { hint: "No simple step is left. This arrow is ←.",
-      set: [[6,3]] },
+    { hint: "Only ↓ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[9,2]] },
     // 10
-    { hint: "No simple step is left. This arrow is ↑.",
-      set: [[7,1]] },
-    // 11
-    { hint: "No simple step is left. This arrow is ↑.",
+    { hint: "Only ↑ fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
       set: [[10,1]] },
+    // 11
+    { hint: "Only ← fits here: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop.",
+      set: [[13,3]] },
+    // 12
+    { hint: "Suppose → here. Then the arrows can not follow the rules: equal arrows may not touch, and each number gets just its count of arrows, and arrows may not leave the grid or run in a loop. So this is ←.",
+      set: [[1,3]] },
   ],
 });
 
