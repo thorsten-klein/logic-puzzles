@@ -37,11 +37,19 @@
     return p;
   }
 
+  // A fixed sun, moon or star rules out the same figure diagonally.
+  function diagRule(p, cand) {
+    for (let k = 0; k < cand.length; k++) {
+      if (!one(cand[k]) || cand[k] === 2) continue;
+      for (const j of p.diag[k]) cand[j] &= ~cand[k];
+    }
+  }
+
   function propagate(p, cand) {
     for (let guard = 0; guard < 100; guard++) {
       const before = cand.join(',');
-      for (let k = 0; k < cand.length; k++) if (one(cand[k]) && cand[k] !== 2) for (const j of p.diag[k]) cand[j] &= ~cand[k];
-      for (const L of p.lines) if (!Latin.filterGroup(L.cells, cand, L.ok, false)) return false;
+      diagRule(p, cand);
+      if (!p.lines.every((L) => Latin.filterGroup(L.cells, cand, L.ok, false))) return false;
       if (cand.some((m) => !m)) return false;
       if (cand.join(',') === before) return true;
     }
@@ -64,6 +72,30 @@
 
   const startCand = (p, given) => Int32Array.from({ length: p.n * p.n }, (_, k) => (given?.[k] ? 1 << given[k] : ALL));
 
+  // Figures given where clues alone are not enough.
+  function addFigures(p, sol, solved) {
+    const N = sol.length;
+    for (let guard = 0; guard < N && !solved(); guard++) {
+      const c = startCand(p, p.given);
+      propagate(p, c);
+      const open = [...new Array(N).keys()].filter((k) => !one(c[k]) && sol[k] > 1);
+      if (!open.length) return;
+      const k = open[Math.floor(Math.random() * open.length)];
+      p.given[k] = sol[k];
+    }
+  }
+
+  // Drop row and column clues while logic still solves the board.
+  function dropClues(p, solved) {
+    const n = p.n;
+    for (const [arr, i] of PuzzleShell.shuffle([...new Array(n).keys()].flatMap((i) => [[p.rowClue, i], [p.colClue, i]]))) {
+      const keep = arr[i];
+      arr[i] = 0;
+      prepare(p);
+      if (!solved()) { arr[i] = keep; prepare(p); }
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -80,27 +112,10 @@
       p.given = new Int8Array(N);
       prepare(p);
       const solved = () => { const c = startCand(p, p.given); return propagate(p, c) && c.every(one); };
-      for (let guard = 0; guard < N && !solved(); guard++) {
-        const c = startCand(p, p.given);
-        propagate(p, c);
-        const open = [...new Array(N).keys()].filter((k) => !one(c[k]) && sol[k] > 1);
-        if (!open.length) break;
-        const k = open[Math.floor(Math.random() * open.length)];
-        p.given[k] = sol[k];
-      }
+      addFigures(p, sol, solved);
       if (!solved()) continue;
-      for (const [arr, i] of PuzzleShell.shuffle([...new Array(n).keys()].flatMap((i) => [[p.rowClue, i], [p.colClue, i]]))) {
-        const keep = arr[i];
-        arr[i] = 0;
-        prepare(p);
-        if (!solved()) { arr[i] = keep; prepare(p); }
-      }
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!p.given[k]) continue;
-        const keep = p.given[k];
-        p.given[k] = 0;
-        if (!solved()) p.given[k] = keep;
-      }
+      dropClues(p, solved);
+      PuzzleShell.dropGivens(p.given, solved);
       p.solution = sol;
       return p;
     }
@@ -131,6 +146,24 @@
     return span;
   }
 
+  // A clue above or left of the grid: its figure, if any.
+  function clueCell(el, p, r, c) {
+    el.className = 'clue';
+    let v = 0;
+    if (r < 0 && c >= 0) v = p.colClue[c];
+    else if (c < 0 && r >= 0) v = p.rowClue[r];
+    if (v) el.append(figureEl(Math.min(v + 1, 4))); // 1 → 2, 2 → 3, else 4
+  }
+
+  // A grid cell that is not given.
+  function figureCell(el, mine, want, result) {
+    const v = result ? want : mine;
+    if (v > 1) el.append(figureEl(v));
+    if (v === 1 && !result) el.classList.add('sn-empty');
+    if (result && mine) el.classList.add(mine === want ? 'ok' : 'bad');
+    else if (result) el.classList.add('miss'); // not entered yet
+  }
+
   function render(p, entries, opts = {}) {
     const { n, solution, given } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -141,22 +174,13 @@
       renderCell(K, el) {
         const r = Math.floor(K / W) - 1, c = (K % W) - 1;
         if (r < 0 || c < 0) {
-          el.className = 'clue';
-          let v;
-          if (r < 0 && c >= 0) v = p.colClue[c];
-          else if (c < 0 && r >= 0) v = p.rowClue[r];
-          else v = 0;
-          if (v) el.append(figureEl(Math.min(v + 1, 4))); // 1 → 2, 2 → 3, else 4
+          clueCell(el, p, r, c);
           return;
         }
         const k = r * n + c;
         if (hintCells.has(k)) el.classList.add('hint');
         if (given[k]) { el.classList.add('given'); el.append(figureEl(given[k])); return; }
-        const v = result ? solution[k] : entries[k];
-        if (v > 1) el.append(figureEl(v));
-        if (v === 1 && !result) el.classList.add('sn-empty');
-        if (result && entries[k]) el.classList.add(entries[k] === solution[k] ? 'ok' : 'bad');
-        else if (result) el.classList.add('miss'); // not entered yet
+        figureCell(el, entries[k], solution[k], result);
       },
       onCell(K, ev) {
         const r = Math.floor(K / W) - 1, c = (K % W) - 1;

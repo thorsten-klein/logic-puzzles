@@ -51,9 +51,19 @@
   // Grows a random connected set of numbered cells, then repairs it by
   // local search: toggle cells while the number of equal neighbouring
   // numbers does not grow (connected sets only).
-  function grow(n) {
-    const N = n * n;
-    const nb = nbsOf(n, n);
+  // Pairs of side neighbours with the same number (count of shaded
+  // neighbours).
+  function clashCost(s, nb) {
+    const val = Int8Array.from(s, (v, k) => (v === YES ? nb[k].filter((j) => s[j] === YES).length : -1));
+    let bad = 0;
+    for (let k = 0; k < s.length; k++) {
+      if (s[k] === YES) bad += nb[k].filter((j) => j > k && s[j] === YES && val[j] === val[k]).length;
+    }
+    return bad;
+  }
+
+  // A random connected blob of shaded cells.
+  function blob(N, nb) {
     const s = new Uint8Array(N).fill(NO);
     s[Math.floor(Math.random() * N)] = YES;
     const target = Math.round(N * (0.4 + Math.random() * 0.1));
@@ -62,26 +72,28 @@
       for (let k = 0; k < N; k++) if (s[k] === NO && nb[k].some((j) => s[j] === YES)) front.push(k);
       s[front[Math.floor(Math.random() * front.length)]] = YES;
     }
-    const cost = () => {
-      let bad = 0;
-      const val = Int8Array.from(s, (v, k) => (v === YES ? nb[k].filter((j) => s[j] === YES).length : -1));
-      for (let k = 0; k < N; k++) {
-        if (s[k] !== YES) continue;
-        for (const j of nb[k]) if (j > k && s[j] === YES && val[j] === val[k]) bad++;
-      }
-      return bad;
-    };
-    let c = cost();
+    return s;
+  }
+
+  function grow(n) {
+    const N = n * n;
+    const nb = nbsOf(n, n);
+    const s = blob(N, nb);
+    const flip = (k) => { s[k] = s[k] === YES ? NO : YES; };
+    const connected = () => s.includes(YES) && Binary.openConnected(n, n, Uint8Array.from(s, (v) => (v === YES ? NO : YES)));
+    // Flip cells while that keeps the shape connected and lowers the
+    // clashes (or by luck).
+    let c = clashCost(s, nb);
     for (let it = 0; it < 3000 && c > 0; it++) {
       const k = Math.floor(Math.random() * N);
-      s[k] = s[k] === YES ? NO : YES;
-      if (!s.includes(YES) || !Binary.openConnected(n, n, Uint8Array.from(s, (v) => (v === YES ? NO : YES)))) {
-        s[k] = s[k] === YES ? NO : YES;
+      flip(k);
+      if (!connected()) {
+        flip(k);
         continue;
       }
-      const c2 = cost();
+      const c2 = clashCost(s, nb);
       if (c2 <= c || Math.random() < 0.02) c = c2;
-      else s[k] = s[k] === YES ? NO : YES;
+      else flip(k);
     }
     const count = s.filter((v) => v === YES).length;
     return c === 0 && count >= N * 0.3 ? s : null;
