@@ -153,9 +153,41 @@
       }
       return true;
     }
+    // A group of touching cells with the same number m, closed off from
+    // all other cells, is m-sized regions only. With 2m cells it is one
+    // region: no wall inside.
+    function propagate(s, log) {
+      const seen = new Uint8Array(n * n);
+      for (let k = 0; k < n * n; k++) {
+        const m = num[k];
+        if (!m || seen[k]) continue;
+        const group = [k];
+        seen[k] = 1;
+        let open = false;
+        for (const cur of group) {
+          for (const [e, o] of at[cur]) {
+            if (s[e] === YES) continue;
+            if (num[o] === m) { if (!seen[o]) { seen[o] = 1; group.push(o); } } else if (!num[o]) open = true;
+          }
+        }
+        if (open) continue;
+        if (group.length % (2 * m)) return -1;
+        if (group.length !== 2 * m) continue;
+        const inside = new Set(group);
+        const walls = [];
+        for (const cur of group) for (const [e, o] of at[cur]) if (inside.has(o) && s[e] === UNKNOWN && !walls.includes(e)) walls.push(e);
+        if (!walls.length) continue;
+        for (const e of walls) s[e] = NO;
+        if (log) {
+          log.push({ cells: walls, v: NO, reason: `The ${m}s with ${PuzzleShell.cellName(k, n)} are ${2 * m} cells that no other cell can join, so they are one region. No wall goes inside it.` });
+        }
+        return walls.length;
+      }
+      return 0;
+    }
     // The broken rule, for the hint text.
     const whyBroken = (s) => (check(s, !s.includes(UNKNOWN)) === false ? why : '');
-    return { N: edges.length, cons, check, whyBroken };
+    return { N: edges.length, cons, check, propagate, whyBroken };
   }
 
   // Tile the grid with regions: a small shape plus a turned or mirrored
@@ -233,7 +265,7 @@
     const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
       const N = n * n;
-      const til = randomTiling(n, Math.min(deadline, Date.now() + 1000));
+      const til = randomTiling(n, Math.min(deadline, Date.now() + 200));
       if (!til) continue;
       const { reg, grey } = til;
       const p = prepare({ n, grey, num: new Uint8Array(N) });

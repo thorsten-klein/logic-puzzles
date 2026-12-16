@@ -99,7 +99,7 @@ const board = boardSpec('double-choco', 4, {
     { hint: "Suppose E4–F4 is a cross.\nNow the region with F1 holds more than 3 white or grey cells.\nThat is not possible, so E4–F4 must be a wall.",
       set: [[41,1]] },
     // 30
-    { hint: "Suppose E4–E5 is a wall.\nNow the region with E4 can not reach 1 white and 1 grey cell.\nThat is not possible, so E4–E5 must be a cross.",
+    { hint: "Suppose E4–E5 is a wall.\nNow a rule is broken.\nThat is not possible, so E4–E5 must be a cross.",
       set: [[42,2]] },
     // 31
     { hint: "Suppose F4–F5 is a cross.\nNow the region with F1 holds more than 3 white or grey cells.\nThat is not possible, so F4–F5 must be a wall.",
@@ -108,7 +108,7 @@ const board = boardSpec('double-choco', 4, {
     { hint: "Suppose C5–D5 is a cross.\nNow the region with C5 holds more than 1 white or grey cell.\nThat is not possible, so C5–D5 must be a wall.",
       set: [[48,1]] },
     // 33
-    { hint: "Suppose B5–C5 is a wall.\nNow the region with C5 can not reach 1 white and 1 grey cell.\nThat is not possible, so B5–C5 must be a cross.",
+    { hint: "Suppose B5–C5 is a wall.\nNow a rule is broken.\nThat is not possible, so B5–C5 must be a cross.",
       set: [[46,2]] },
     // 34
     { hint: "Suppose B4–B5 is a cross.\nNow the region with C5 holds more than 1 white or grey cell.\nThat is not possible, so B4–B5 must be a wall.",
@@ -156,7 +156,7 @@ const board = boardSpec('double-choco', 4, {
     { hint: "Suppose C3–C4 is a cross.\nNow the region with C3 holds more than 2 white or grey cells.\nThat is not possible, so C3–C4 must be a wall.",
       set: [[27,1]] },
     // 49
-    { hint: "Suppose D3–D4 is a wall.\nNow the region with C3 can not reach 2 white and 2 grey cells.\nThat is not possible, so D3–D4 must be a cross.",
+    { hint: "Suppose D3–D4 is a wall.\nNow a rule is broken.\nThat is not possible, so D3–D4 must be a cross.",
       set: [[29,2]] },
     // 50
     { hint: "Suppose C4–D4 is a cross.\nNow the region with D3 holds more than 2 white or grey cells.\nThat is not possible, so C4–D4 must be a wall.",
@@ -183,10 +183,10 @@ const board = boardSpec('double-choco', 4, {
     { hint: "Suppose A6–B6 is a wall.\nNow the region with A4 can not reach 3 white and 3 grey cells.\nThat is not possible, so A6–B6 must be a cross.",
       set: [[55,2]] },
     // 58
-    { hint: "Suppose B6–C6 is a wall.\nNow the region with A4 can not reach 3 white and 3 grey cells.\nThat is not possible, so B6–C6 must be a cross.",
+    { hint: "Suppose B6–C6 is a wall.\nNow a rule is broken.\nThat is not possible, so B6–C6 must be a cross.",
       set: [[56,2]] },
     // 59
-    { hint: "Suppose D6–E6 is a wall.\nNow the region with D6 can not reach 1 white and 1 grey cell.\nThat is not possible, so D6–E6 must be a cross.",
+    { hint: "Suppose D6–E6 is a wall.\nNow a rule is broken.\nThat is not possible, so D6–E6 must be a cross.",
       set: [[58,2]] },
     // 60
     { hint: "Suppose E6–F6 is a cross.\nNow the region with D6 holds more than 1 white or grey cell.\nThat is not possible, so E6–F6 must be a wall.",

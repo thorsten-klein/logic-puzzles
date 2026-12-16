@@ -36,7 +36,7 @@ const board = boardSpec('double-choco', 2, {
     { hint: "Suppose A3–B3 is a cross.\nNow the region with A3 holds more than 1 white or grey cell.\nThat is not possible, so A3–B3 must be a wall.",
       set: [[14,1]] },
     // 9
-    { hint: "Suppose A2–A3 is a wall.\nNow the region with A3 can not reach 1 white and 1 grey cell.\nThat is not possible, so A2–A3 must be a cross.",
+    { hint: "Suppose A2–A3 is a wall.\nNow a rule is broken.\nThat is not possible, so A2–A3 must be a cross.",
       set: [[8,2]] },
     // 10
     { hint: "Suppose A1–A2 is a cross.\nNow the region with A3 holds more than 1 white or grey cell.\nThat is not possible, so A1–A2 must be a wall.",

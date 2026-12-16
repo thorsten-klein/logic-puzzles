@@ -21,7 +21,7 @@ const board = boardSpec('double-choco', 1, {
     { hint: "Suppose B1–B2 is a cross.\nNow the region with C1 holds more than 2 white or grey cells.\nThat is not possible, so B1–B2 must be a wall.",
       set: [[3,1]] },
     // 4
-    { hint: "Suppose D1–D2 is a wall.\nNow the region with D1 can not reach 3 white and 3 grey cells.\nThat is not possible, so D1–D2 must be a cross.",
+    { hint: "Suppose D1–D2 is a wall.\nNow a rule is broken.\nThat is not possible, so D1–D2 must be a cross.",
       set: [[6,2]] },
     // 5
     { hint: "Suppose D2–D3 is a wall.\nNow the region with D1 can not reach 3 white and 3 grey cells.\nThat is not possible, so D2–D3 must be a cross.",
