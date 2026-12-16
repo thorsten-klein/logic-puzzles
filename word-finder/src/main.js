@@ -44,33 +44,37 @@
     return rec(0) ? paths : null;
   }
 
+  // Random snake paths of 4..7 cells that fill the grid; null if a path
+  // gets too short. Paths start at cells with few free neighbours.
+  function snakePaths(n) {
+    const N = n * n;
+    const used = new Int8Array(N).fill(-1);
+    const paths = [];
+    const deg = (k) => nbs(n, k).filter((j) => used[j] < 0).length;
+    const fewest = (list, luck) => list.reduce((a, b) => (deg(b) < deg(a) || (deg(b) === deg(a) && Math.random() < luck) ? b : a), list[0]);
+    for (;;) {
+      const free = [...new Array(N).keys()].filter((k) => used[k] < 0);
+      if (!free.length) return paths;
+      const path = [fewest(free, 0.3)];
+      used[path[0]] = paths.length;
+      const want = 4 + Math.floor(Math.random() * 4);
+      while (path.length < want) {
+        const opts = nbs(n, path.at(-1)).filter((j) => used[j] < 0);
+        if (!opts.length) break;
+        const j = fewest(opts, 0.5);
+        used[j] = paths.length;
+        path.push(j);
+      }
+      if (path.length < 4 || !Words.byLen[path.length]) return null;
+      paths.push(path);
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      const N = n * n;
-      // Random snake paths of 4..7 cells that fill the grid.
-      const used = new Int8Array(N).fill(-1);
-      const paths = [];
-      let ok = true;
-      while (ok) {
-        const free = [...new Array(N).keys()].filter((k) => used[k] < 0);
-        if (!free.length) break;
-        const deg = (k) => nbs(n, k).filter((j) => used[j] < 0).length;
-        const start = free.reduce((a, b) => (deg(b) < deg(a) || (deg(b) === deg(a) && Math.random() < 0.3) ? b : a), free[0]);
-        const path = [start];
-        used[start] = paths.length;
-        const want = 4 + Math.floor(Math.random() * 4);
-        while (path.length < want) {
-          const opts = nbs(n, path.at(-1)).filter((j) => used[j] < 0);
-          if (!opts.length) break;
-          const j = opts.reduce((a, b) => (deg(b) < deg(a) || (deg(b) === deg(a) && Math.random() < 0.5) ? b : a), opts[0]);
-          used[j] = paths.length;
-          path.push(j);
-        }
-        if (path.length < 4 || !Words.byLen[path.length]) { ok = false; break; }
-        paths.push(path);
-      }
-      if (!ok) continue;
+      const paths = snakePaths(n);
+      if (!paths) continue;
       // A different word for each path.
       const taken = new Set();
       const words = paths.map((path) => {
@@ -79,7 +83,7 @@
         taken.add(w);
         return w;
       });
-      const letters = new Array(N);
+      const letters = new Array(n * n);
       paths.forEach((path, i) => path.forEach((k, j) => { letters[k] = words[i][j]; }));
       const p = { n, letters: letters.join(''), words };
       p.solution = paths;
@@ -90,6 +94,23 @@
   }
 
   let sel = [];
+
+  // Clear the word that covers cell k.
+  function unmark(s, k) {
+    const w = s[k];
+    if (!w) return;
+    for (let i = 0; i < s.length; i++) if (s[i] === w) s[i] = 0;
+  }
+
+  // Selection after a click on k: back one step, one cell longer, or a
+  // new start.
+  function nextSelection(n, sel, k) {
+    const last = sel.at(-1);
+    if (k === last) return sel.slice(0, -1);
+    if (sel.length && nbs(n, last).includes(k) && !sel.includes(k)) return [...sel, k];
+    return [k];
+  }
+
   function render(p, s, opts = {}) {
     const { n, letters, words, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -114,18 +135,14 @@
         if (!readonly && sel.includes(k)) el.classList.add('wf-sel');
       },
       onCell(k, ev) {
-        if (ev.button === 2) {
-          // Right click: unmark the word on this cell.
-          if (s[k]) { const w = s[k]; for (let i = 0; i < s.length; i++) if (s[i] === w) s[i] = 0; }
+        // Right click: unmark the word on this cell.
+        if (ev.button === 2) unmark(s, k);
+        if (ev.button === 2 || s[k]) {
           sel = [];
           onChange();
           return;
         }
-        if (s[k]) { sel = []; onChange(); return; }
-        const last = sel.at(-1);
-        if (k === last) sel.pop();
-        else if (sel.length && nbs(n, last).includes(k) && !sel.includes(k)) sel.push(k);
-        else sel = [k];
+        sel = nextSelection(n, sel, k);
         const typed = sel.map((x) => letters[x]).join('');
         const w = words.findIndex((x, i) => x === typed && !s.includes(i + 1));
         if (w >= 0) { sel.forEach((x) => { s[x] = w + 1; }); sel = []; }

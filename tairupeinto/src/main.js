@@ -28,17 +28,23 @@
       cons.push({ cells, min: cols[c], max: cols[c], area: cells, why: lineWhy(`Column ${c + 1}`, cols[c]) });
     }
     const tiles = groups(region);
+    // A tile is all shaded or all empty. Returns -1 (broken), cells set,
+    // or 0.
+    function tileStep(s, log, cells) {
+      const yes = cells.some((k) => s[k] === YES), no = cells.some((k) => s[k] === NO);
+      if (yes && no) return -1;
+      const open = cells.filter((k) => s[k] === UNKNOWN);
+      if (!open.length || (!yes && !no)) return 0;
+      const v = yes ? YES : NO;
+      for (const k of open) s[k] = v;
+      if (log) log.push({ cells: open, v, area: cells, reason: `A tile is either fully shaded or empty. This tile is ${yes ? 'shaded' : 'empty'}.` });
+      return open.length;
+    }
     function propagate(s, log) {
       for (const cells of tiles) {
-        const yes = cells.some((k) => s[k] === YES), no = cells.some((k) => s[k] === NO);
-        if (yes && no) return false;
-        const open = cells.filter((k) => s[k] === UNKNOWN);
-        if (open.length && (yes || no)) {
-          const v = yes ? YES : NO;
-          for (const k of open) s[k] = v;
-          if (log) log.push({ cells: open, v, area: cells, reason: `A tile is either fully shaded or empty. This tile is ${yes ? 'shaded' : 'empty'}.` });
-          return open.length;
-        }
+        const r = tileStep(s, log, cells);
+        if (r < 0) return false;
+        if (r) return r;
       }
       return 0;
     }
