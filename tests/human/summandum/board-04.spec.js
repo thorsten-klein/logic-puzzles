@@ -9,44 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('summandum', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoic3VtbWFuZHVtIiwiZCI6eyJuIjo2LCJnIjoiMCwwLDAsNSwwLDcsNCwwLDAsMCwwLDAsMCw1LDAsMCwwLDAsMCwwLDExLDAsMCwxMiwwLDAsMCwwLDAsMCwwLDYsMCwwLDAsMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoic3VtbWFuZHVtIiwiZCI6eyJuIjo2LCJnIjoiMCwwLDAsOSwwLDAsNCwwLDMsMCwwLDYsMCwwLDgsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwxMCwwLDAsMCw0LDAsMCwwIn19',
   steps: [
     // 1
-    { hint: "No simple step is left. This number is 2.",
-      set: [[0,2]] },
+    { hint: "The sum 8 at D4 can not follow the rules with 1 at D1. So D1 is 2.",
+      set: [[2,2]] },
     // 2
-    { hint: "4 = 2 + 2, so row 2 starts with 2.",
-      set: [[7,2]] },
+    { hint: "3 = 2 + 1, so A3 (left of the 3) is 1.",
+      set: [[7,1]] },
     // 3
-    { hint: "No simple step is left. This number is 1.",
-      set: [[1,1]] },
+    { hint: "4 = 1 + 3, so B1 (above the 4) is 3.",
+      set: [[0,3]] },
     // 4
-    { hint: "5 = 1 + 4, so row 3 starts with 4.",
-      set: [[8,4]] },
+    { hint: "6 = 1 + 5, so G1 (above the 6) is 5.",
+      set: [[5,5]] },
     // 5
-    { hint: "6 = 1 + 5, so row 6 starts with 5.",
-      set: [[11,5]] },
+    { hint: "8 = 2 + 6, so A4 (left of the 8) is 6.",
+      set: [[8,6]] },
     // 6
-    { hint: "No simple step is left. This number is 5.",
-      set: [[2,5]] },
+    { hint: "4 = 2 + 2, so A7 (left of the 4) is 2.",
+      set: [[11,2]] },
     // 7
-    { hint: "11 = 5 + 6, so row 4 starts with 6.",
-      set: [[9,6]] },
+    { hint: "The top numbers (each once) can not follow the rules with 2, 3, 4, 5 or 6 at C1. So C1 is 1.",
+      set: [[1,1]] },
     // 8
-    { hint: "12 = 6 + 6, so column 6 has 6 on top.",
-      set: [[5,6]] },
+    { hint: "The sum 10 at F6 can not follow the rules with 4 at F1. So F1 is 6.",
+      set: [[4,6]] },
     // 9
-    { hint: "7 = 6 + 1, so row 1 starts with 1.",
-      set: [[6,1]] },
+    { hint: "10 = 6 + 4, so A6 (left of the 10) is 4.",
+      set: [[10,4]] },
     // 10
-    { hint: "5 = 1 + 4, so column 4 has 4 on top.",
+    { hint: "The top numbers (each once) can not follow the rules with 3, 5 or 6 at E1. So E1 is 4.",
       set: [[3,4]] },
     // 11
-    { hint: "No simple step is left. This number is 3.",
-      set: [[4,3]] },
+    { hint: "9 = 4 + 5, so A2 (left of the 9) is 5.",
+      set: [[6,5]] },
     // 12
-    { hint: "No simple step is left. This number is 3.",
-      set: [[10,3]] },
+    { hint: "The left numbers (each once) can not follow the rules with 1, 2, 4, 5 or 6 at A5. So A5 is 3.",
+      set: [[9,3]] },
   ],
 });
 
