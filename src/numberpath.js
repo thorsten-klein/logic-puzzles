@@ -99,25 +99,127 @@ const NumberPath = (() => {
     return { solutions, capped: nodes > maxNodes };
   }
 
-  // Removes givens while the puzzle stays unique. Keeps 1 and N.
+  // --- Logic like a person: where can each missing number go? -------
+  // cand[v]: free cells for a missing number v. Rules, in order:
+  //  near: close enough to the placed numbers just below and above it;
+  //  path: next to a cell that the number before (and after) can take.
+  // A number with one cell left goes there; a free cell only one number
+  // can take gets that number.
+  function candidates(p, val, pos) {
+    const { R, C, diag } = p;
+    const N = R * C;
+    const nb = neighbours(R, C, diag);
+    const below = new Int32Array(N + 2), above = new Int32Array(N + 2);
+    let last = 0;
+    for (let v = 1; v <= N; v++) { below[v] = last; if (pos[v] >= 0) last = v; }
+    last = 0;
+    for (let v = N; v >= 1; v--) { above[v] = last; if (pos[v] >= 0) last = v; }
+    const free = [...new Array(N).keys()].filter((k) => !val[k]);
+    const cand = [];
+    for (let v = 1; v <= N; v++) {
+      if (pos[v] >= 0) continue;
+      const a = below[v], b = above[v];
+      cand[v] = free.filter((k) => (!a || dist(k, pos[a], C, diag) <= v - a) && (!b || dist(k, pos[b], C, diag) <= b - v));
+    }
+    return { nb, cand, below, above, free };
+  }
+
+  // Cells next to one of `cells`, or next to placed cell `at`.
+  const touches = (nb, k, v, cand, pos) => (pos[v] >= 0 ? nb[k].includes(pos[v]) : (cand[v] || []).some((x) => nb[k].includes(x)));
+
+  // Narrows cand by the path rule until nothing changes.
+  function narrowPath(nb, cand, pos, N) {
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let v = 1; v <= N; v++) {
+        if (!cand[v]) continue;
+        const keep = cand[v].filter((k) => (v === 1 || touches(nb, k, v - 1, cand, pos)) && (v === N || touches(nb, k, v + 1, cand, pos)));
+        if (keep.length < cand[v].length) { cand[v] = keep; changed = true; }
+      }
+    }
+  }
+
+  // The number with one cell left, or the cell only one number can take.
+  function single(cand, free, N) {
+    for (let v = 1; v <= N; v++) if (cand[v]?.length === 1) return { k: cand[v][0], v, by: 'number' };
+    for (const k of free) {
+      const vs = [];
+      for (let v = 1; v <= N && vs.length < 2; v++) if (cand[v]?.includes(k)) vs.push(v);
+      if (vs.length === 1) return { k, v: vs[0], by: 'cell' };
+    }
+    return null;
+  }
+
+  function stepText(p, st, near, below, above, pos) {
+    const name = (k) => PuzzleShell.cellName(k, p.C);
+    const { k, v } = st;
+    if (st.by === 'cell' && near) return `Only ${v} can reach ${name(k)}: every other number is too far from its neighbours. So ${name(k)} is ${v}.`;
+    if (st.by === 'cell') return `Only ${v} can reach ${name(k)}: no other number has a path through it. So ${name(k)} is ${v}.`;
+    const a = below[v], b = above[v];
+    if (!near) return `The numbers between ${a || 'the start'} and ${b || 'the end'} must form one path. ${v} fits only in ${name(k)}.`;
+    if (a === v - 1 && b === v + 1) return `${v} sits between ${v - 1} and ${v + 1}. Only ${name(k)} touches both.`;
+    const parts = [];
+    if (a) parts.push(`${v - a === 1 ? 'next to' : `at most ${v - a} steps from`} ${a} at ${name(pos[a])}`);
+    if (b) parts.push(`${b - v === 1 ? 'next to' : `at most ${b - v} steps from`} ${b} at ${name(pos[b])}`);
+    return `${v} must be ${parts.join(' and ')}. Only ${name(k)} is.`;
+  }
+
+  // The next step a person can see, or null.
+  function logicStep(p, val) {
+    const N = p.R * p.C;
+    const pos = new Int32Array(N + 2).fill(-1);
+    for (let k = 0; k < N; k++) if (val[k]) pos[val[k]] = k;
+    const { nb, cand, below, above, free } = candidates(p, val, pos);
+    let st = single(cand, free, N);
+    if (st && st.by === 'number') return { ...st, reason: stepText(p, st, true, below, above, pos) };
+    narrowPath(nb, cand, pos, N);
+    st = single(cand, free, N);
+    return st && { ...st, reason: stepText(p, st, false, below, above, pos) };
+  }
+
+  // The grid filled by logic steps alone, or null if they get stuck.
+  function logicSolve(p, given) {
+    const val = Int32Array.from(given);
+    for (let st = logicStep(p, val); st; st = logicStep(p, val)) val[st.k] = st.v;
+    if (!val.every((v) => v)) return null;
+    // Each number once, and each next to the one before.
+    const N = val.length, at = new Int32Array(N + 1).fill(-1);
+    val.forEach((v, k) => { at[v] = k; });
+    const nb = neighbours(p.R, p.C, p.diag);
+    for (let v = 1; v <= N; v++) if (at[v] < 0 || (v > 1 && !nb[at[v]].includes(at[v - 1]))) return null;
+    return val;
+  }
+
+  // True if logic steps alone fill the grid with `sol`.
+  function byLogic(p, given, sol) {
+    const val = Int32Array.from(given);
+    for (;;) {
+      const st = logicStep(p, val);
+      if (!st) break;
+      if (sol[st.k] !== st.v) return false;
+      val[st.k] = st.v;
+    }
+    return val.every((v, k) => v === sol[k]);
+  }
+
+  // Removes givens while logic steps still solve the puzzle. Keeps 1 and N.
   function makePuzzle(R, C, diag, keepRate = 0) {
     const N = R * C;
     const sol = randomPath(R, C, diag);
     const given = Int32Array.from(sol);
+    const p = { R, C, diag };
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
       if (sol[k] === 1 || sol[k] === N) continue;
       if (Math.random() < keepRate) continue;
       given[k] = 0;
-      const res = solve(R, C, diag, given, 2, 30000);
-      if (res.solutions.length !== 1 || res.capped) given[k] = sol[k];
+      if (!byLogic(p, given, sol)) given[k] = sol[k];
     }
     return { R, C, diag, given, solution: sol };
   }
 
-  // Hints: wrong numbers, then a number with only one free cell left
-  // between its placed neighbours, then the next number of a chain.
+  // Hints: wrong numbers, then the next logic step.
   function hints(p, entries) {
-    const { R, C, diag, given, solution } = p;
+    const { R, C, given, solution } = p;
     const N = R * C;
     const wrong = [];
     for (let k = 0; k < N; k++) {
@@ -125,38 +227,10 @@ const NumberPath = (() => {
     }
     if (wrong.length) return wrong;
     const val = Int32Array.from(entries, (v, k) => given[k] || v);
-    const pos = new Int32Array(N + 2).fill(-1);
-    for (let k = 0; k < N; k++) if (val[k]) pos[val[k]] = k;
-    const out = onlyCellHints(neighbours(R, C, diag), val, pos, N);
-    if (out.length) return out;
-    // No single step: reveal the next number of a chain.
-    for (let v = 1; v <= N; v++) {
-      if (pos[v] >= 0 || (pos[v - 1] < 0 && pos[v + 1] < 0)) continue;
-      return [{ cells: [solution.indexOf(v)], v, reason: `No single step is left. ${v} goes here.` }];
-    }
-    return [];
-  }
-
-  // Free cells next to every cell in `at`.
-  function freeNear(nb, val, at, N) {
-    return [...new Array(N).keys()].filter((k) => !val[k] && at.every((x) => nb[x].includes(k)));
-  }
-
-  // A number with only one free cell left next to its placed neighbours.
-  function onlyCellHints(nb, val, pos, N) {
-    const out = [];
-    for (let v = 1; v <= N; v++) {
-      if (pos[v] >= 0) continue;
-      const a = pos[v - 1], b = pos[v + 1];
-      if (a < 0 && b < 0) continue;
-      const opts = freeNear(nb, val, [a, b].filter((x) => x >= 0), N);
-      if (opts.length !== 1) continue;
-      const near = a >= 0 ? v - 1 : v + 1;
-      out.push({ cells: opts, v, reason: a >= 0 && b >= 0
-        ? `${v} sits between ${v - 1} and ${v + 1}. Only one free cell touches both.`
-        : `${v} must touch ${near}, and only one free cell does.` });
-    }
-    return out;
+    const st = logicStep(p, val);
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    const k = val.findIndex((v) => !v);
+    return k < 0 ? [] : [{ cells: [k], v: solution[k], reason: `No single step is left. ${solution[k]} goes here.` }];
   }
 
   // Shared board renderer with digit inputs.
@@ -190,5 +264,5 @@ const NumberPath = (() => {
     return val.every((v, k) => v === p.solution[k]);
   }
 
-  return { neighbours, randomPath, solve, makePuzzle, hints, render, isSolved };
+  return { neighbours, randomPath, solve, logicSolve, makePuzzle, hints, render, isSolved };
 })();
