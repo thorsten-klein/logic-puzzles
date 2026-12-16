@@ -9,22 +9,19 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('korekutokonekuto', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6NiwiYyI6NiwiaSI6IjE3LjMsMjkuLTEsMTQuLTEsNS4xLDI3Li0xLDEyLi0xLDIuLTEsMC4tMSIsImIiOiI2In19',
+  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6NiwiYyI6NiwiaSI6IjM0LjIsMzEuLTEsMTYuMywxLjIsNC4tMSwxNC4tMSwyNi4tMSIsImIiOiIifX0',
   steps: [
     // 1
-    { hint: "This 3 needs every line it can still get.",
-      set: [[0,1],[1,1],[2,1]] },
+    { hint: "This 2 needs every line it can still get.",
+      set: [[0,1],[1,1]] },
     // 2
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[3,1]] },
+    { hint: "This 3 needs every line it can still get.",
+      set: [[4,1],[5,1]] },
     // 3
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[4,1]] },
+    { hint: "This 2 needs every line it can still get.",
+      set: [[2,1],[3,1]] },
     // 4
     { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[7,1]] },
-    // 5
-    { hint: "No simple step is left. These circles are joined here.",
       set: [[6,1]] },
   ],
 });

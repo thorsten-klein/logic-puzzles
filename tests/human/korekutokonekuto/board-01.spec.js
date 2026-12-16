@@ -9,17 +9,17 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('korekutokonekuto', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6NSwiYyI6NSwiaSI6IjIuMywxNy4tMSwxOS4tMSw0LjEsMTUuLTEsMC4xIiwiYiI6IiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoia29yZWt1dG9rb25la3V0byIsImQiOnsiciI6NSwiYyI6NSwiaSI6IjIyLi0xLDcuMiwyNC4yLDUuLTEsMTUuLTEsMTQuLTEiLCJiIjoiIn19',
   steps: [
     // 1
-    { hint: "This 3 needs every line it can still get.",
-      set: [[0,1],[1,1],[5,1]] },
+    { hint: "This 2 needs every line it can still get.",
+      set: [[1,1],[2,1]] },
     // 2
-    { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[2,1]] },
+    { hint: "This 2 needs every line it can still get.",
+      set: [[0,1],[4,1]] },
     // 3
     { hint: "This circle needs at least one line, and only this one is left.",
-      set: [[4,1]] },
+      set: [[3,1]] },
   ],
 });
 
