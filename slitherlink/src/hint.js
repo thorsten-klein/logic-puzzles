@@ -84,17 +84,22 @@ const Hint = (() => {
     };
 
     // Dots: 0 or 2 lines. Returns changes made, or -1.
+    // What dot needs: broken text, or the value v for its open edges.
+    function dotMove(s, { r, c, es }) {
+      const lines = es.filter((e) => s[e] === YES).length;
+      const open = es.filter((e) => s[e] === UNKNOWN);
+      const broken = dotBroken(lines, open.length, dotName(R, C, r, c));
+      if (broken || !open.length) return { open, broken };
+      return { open, ...dotRule(lines, open.length, dotName(R, C, r, c)) };
+    }
     function dotStep(s, log) {
       let n = 0;
-      for (const { r, c, es } of dots) {
-        const lines = es.filter((e) => s[e] === YES).length;
-        const open = es.filter((e) => s[e] === UNKNOWN);
-        const broken = dotBroken(lines, open.length, dotName(R, C, r, c));
+      for (const dot of dots) {
+        const { open, broken, v, reason } = dotMove(s, dot);
         if (broken) {
           if (log) log.push({ fail: true, cells: [], failText: broken });
           return -1;
         }
-        const { v, reason } = open.length ? dotRule(lines, open.length, dotName(R, C, r, c)) : {};
         if (!v) continue;
         for (const e of open) s[e] = v;
         if (log) log.push({ cells: open, v, reason: reason[0].toUpperCase() + reason.slice(1) + '.' });
