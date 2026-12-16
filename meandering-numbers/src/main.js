@@ -3,6 +3,13 @@
 // number touches the next one by a side, so 1, 2, 3, ... form a path.
 // Uses the shared RegionNum engine.
 
+// Value v has its neighbours v - 1 and v + 1 (as far as they exist)
+// among the mates.
+function hasMates(cand, mates, v, size) {
+  if (v > 1 && !mates.some((j) => cand[j] & (1 << (v - 1)))) return false;
+  return v >= size || mates.some((j) => cand[j] & (1 << (v + 1)));
+}
+
 RegionNum.startGame({
   id: 'meandering-numbers',
   name: 'Meandering Numbers',
@@ -29,25 +36,12 @@ RegionNum.startGame({
   },
   rule(p, cand) {
     const { R, C, region } = p;
-    const one = (m) => RegionNum.bitCount(m) === 1;
     for (let k = 0; k < R * C; k++) {
-      const r = Math.floor(k / C), c = k % C;
-      const around = [], side = [];
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        const a = r + dr, b = c + dc;
-        if ((!dr && !dc) || a < 0 || b < 0 || a >= R || b >= C) continue;
-        around.push(a * C + b);
-        if (!dr || !dc) side.push(a * C + b);
-      }
-      if (one(cand[k])) for (const j of around) cand[j] &= ~cand[k];
+      if (RegionNum.bitCount(cand[k]) === 1) for (const j of PuzzleShell.around(R, C, k)) cand[j] &= ~cand[k];
       // Each value needs its neighbours v - 1 and v + 1 beside it (same region).
+      const mates = PuzzleShell.sides(R, C, k).filter((j) => region[j] === region[k]);
       const size = p.groups[region[k]].length;
-      for (const v of RegionNum.values(cand[k])) {
-        const mates = side.filter((j) => region[j] === region[k]);
-        const needDown = v > 1 && !mates.some((j) => cand[j] & (1 << (v - 1)));
-        const needUp = v < size && !mates.some((j) => cand[j] & (1 << (v + 1)));
-        if (needDown || needUp) cand[k] &= ~(1 << v);
-      }
+      for (const v of RegionNum.values(cand[k])) if (!hasMates(cand, mates, v, size)) cand[k] &= ~(1 << v);
       if (!cand[k]) return false;
     }
     return true;
