@@ -5,32 +5,34 @@
 (() => {
   const { UNKNOWN, LINE, CROSS } = Loop;
 
+  // Each step returns false (broken), the number of edges set, or 0.
+  // A clue that already sees its v loop cells: the loop avoids the rest.
+  function avoidRest(s, t, k, v, open) {
+    const es = [...new Set(open.flatMap(t.edgesOf))].filter((e) => s[e] === UNKNOWN);
+    if (!es.length) return 0;
+    return t.push(es, CROSS, v === 0 ? 'A 0 means the loop avoids every cell around it.'
+      : `This ${v} already sees the loop in ${PuzzleShell.plural(v, 'cell')}. The loop avoids the other cells around it.`, k);
+  }
+
+  // A clue that needs the loop in every open cell around it.
+  function fillRest(s, t, k, v, open) {
+    for (const j of open) {
+      const es = t.edgesOf(j);
+      const lines = es.filter((e) => s[e] === LINE).length;
+      const free = es.filter((e) => s[e] === UNKNOWN);
+      if (lines + free.length < 2) return false;
+      if (lines + free.length === 2 && free.length) {
+        return t.push(free, LINE, `This ${v} needs the loop in every open cell around it. This cell has only two ways in and out.`, k);
+      }
+    }
+    return 0;
+  }
+
   function model(p) {
     const { R, C, clues } = p;
     const g = Loop.grid(R, C);
     const near = Array.from(clues, (v, k) => (v >= 0 ? PuzzleShell.around(R, C, k) : null));
 
-    // Each step returns false (broken), the number of edges set, or 0.
-    // A clue that already sees its v loop cells: the loop avoids the rest.
-    function avoidRest(s, t, k, v, open) {
-      const es = [...new Set(open.flatMap(t.edgesOf))].filter((e) => s[e] === UNKNOWN);
-      if (!es.length) return 0;
-      return t.push(es, CROSS, v === 0 ? 'A 0 means the loop avoids every cell around it.'
-        : `This ${v} already sees the loop in ${PuzzleShell.plural(v, 'cell')}. The loop avoids the other cells around it.`, k);
-    }
-    // A clue that needs the loop in every open cell around it.
-    function fillRest(s, t, k, v, open) {
-      for (const j of open) {
-        const es = t.edgesOf(j);
-        const lines = es.filter((e) => s[e] === LINE).length;
-        const free = es.filter((e) => s[e] === UNKNOWN);
-        if (lines + free.length < 2) return false;
-        if (lines + free.length === 2 && free.length) {
-          return t.push(free, LINE, `This ${v} needs the loop in every open cell around it. This cell has only two ways in and out.`, k);
-        }
-      }
-      return 0;
-    }
     function clueStep(s, t, k, v) {
       // The clue cell itself is never crossed.
       const own = t.edgesOf(k).filter((e) => s[e] !== CROSS);
@@ -86,7 +88,7 @@
       if (!loop) continue;
       const g = Loop.grid(n, n);
       const onLoop = (k) => g.cellEdges[k].some((e) => e >= 0 && loop[e] === LINE);
-      const clues = Int8Array.from({ length: n * n }, (_, k) => (onLoop(k) ? -1 : PuzzleShell.around(n, n, k).filter(onLoop).length));
+      const clues = Int8Array.from({ length: n * n }, (_, k) => (onLoop(k) ? -1 : PuzzleShell.around(n, n, k).filter((j) => onLoop(j)).length));
       const p = { R: n, C: n, clues };
       if (!thinClues(p)) continue;
       p.solution = loop;

@@ -37,6 +37,24 @@
     return true;
   }
 
+  // A 2×2 block: three shaded need the fourth; two shaded and one
+  // white leave the last one white. Returns -1, 1 (cell set) or 0.
+  function blockStep(s, log, cells) {
+    const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
+    const open = cells.filter((k) => s[k] === UNKNOWN);
+    if (yes === 3 && no === 1) return -1;
+    if (open.length !== 1) return 0;
+    if (yes === 3) {
+      s[open[0]] = YES;
+      if (log) log.push({ cells: open, v: YES, reason: 'Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.' });
+      return 1;
+    }
+    if (yes !== 2 || no !== 1) return 0;
+    s[open[0]] = NO;
+    if (log) log.push({ cells: open, v: NO, reason: 'Shaded areas are squares. This cell would make an L shape.' });
+    return 1;
+  }
+
   function model(p) {
     const { R, C, clues } = p;
     const N = R * C;
@@ -49,23 +67,6 @@
       const v = clues[k];
       cons.push({ cells: [k, ...nb(k)], min: v, max: v, at: k,
         why: (x) => (x === YES ? `This ${v} needs more shaded cells in its plus shape.` : `This ${v} already has its shaded cells.`) });
-    }
-    // A 2×2 block: three shaded need the fourth; two shaded and one
-    // white leave the last one white. Returns -1, 1 (cell set) or 0.
-    function blockStep(s, log, cells) {
-      const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
-      const open = cells.filter((k) => s[k] === UNKNOWN);
-      if (yes === 3 && no === 1) return -1;
-      if (open.length !== 1) return 0;
-      if (yes === 3) {
-        s[open[0]] = YES;
-        if (log) log.push({ cells: open, v: YES, reason: 'Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.' });
-        return 1;
-      }
-      if (yes !== 2 || no !== 1) return 0;
-      s[open[0]] = NO;
-      if (log) log.push({ cells: open, v: NO, reason: 'Shaded areas are squares. This cell would make an L shape.' });
-      return 1;
     }
     function propagate(s, log) {
       for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) {

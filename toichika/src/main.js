@@ -59,48 +59,13 @@
   const clash = (x, y) => x.ra === y.ra || x.ra === y.rb || x.rb === y.ra || x.rb === y.rb ||
     x.between.includes(y.a) || x.between.includes(y.b) || y.between.includes(x.a) || y.between.includes(x.b);
 
-  // One arrow per region. Returns null (broken), 'log', or whether
-  // something changed.
-  function regionRound(p, st, log) {
-    let changed = false;
-    for (let g = 0; g < p.list.length; g++) {
-      const used = p.byRegion[g].filter((i) => st[i] === 1), open = p.byRegion[g].filter((i) => st[i] === 0);
-      if (used.length > 1 || (!used.length && !open.length)) return null;
-      if (used.length || open.length !== 1) continue;
-      st[open[0]] = 1;
-      changed = true;
-      if (log) { log.push({ opts: open, reason: 'This region can only get its arrow from this pair.' }); return 'log'; }
-    }
-    return changed;
-  }
-
-  // Used pairs rule out the pairs they clash with. Null if two used
-  // pairs clash, else whether something changed.
-  function clashRound(p, st) {
-    let changed = false;
-    for (let i = 0; i < st.length; i++) {
-      if (st[i] !== 1) continue;
-      for (let j = 0; j < st.length; j++) {
-        if (j === i || st[j] === 2 || !clash(p.opts[i], p.opts[j])) continue;
-        if (st[j] === 1) return null;
-        st[j] = 2;
-        changed = true;
-      }
-    }
-    return changed;
-  }
-
+  // One arrow per region; clashing pairs rule each other out. Returns
+  // false if broken.
   function settle(p, st, log) {
-    for (let changed = true; changed;) {
-      const a = regionRound(p, st, log);
-      if (a === null) return false;
-      if (a === 'log') return true;
-      const b = clashRound(p, st);
-      if (b === null) return false;
-      changed = a || b;
-    }
-    return true;
+    return PuzzleShell.settleOptions(p.byRegion, st, (i, j) => clash(p.opts[i], p.opts[j]), log,
+      (open) => ({ opts: open, reason: 'This region can only get its arrow from this pair.' }));
   }
+
 
   // Givens fix an arrow (cell + direction): options must match them.
   function startState(p) {
@@ -147,7 +112,7 @@
   // Give arrows where another answer differs, until unique. At most one
   // round per region.
   function addGivens(p, truth) {
-    for (let guard = 0; guard < p.list.length; guard++) {
+    for (let left = p.list.length; left > 0; left--) {
       const res = solve(p, 2);
       if (res.solutions.length === 1 && !res.capped) return;
       const other = res.solutions.map((x) => arrowsOf(p, x)).find((m) => [...truth].some(([k, d]) => m.get(k) !== d));

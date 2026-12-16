@@ -118,7 +118,7 @@
 
   // Add given digits until the answer is unique.
   function addGivens(p, sol, run) {
-    for (let guard = 0; guard < sol.length; guard++) {
+    for (let left = sol.length; left > 0; left--) {
       const res = run();
       if (res.solutions.length === 1 && !res.capped) return;
       const other = res.solutions.find((x) => x.some((v, k) => v !== sol[k]));

@@ -22,6 +22,31 @@ const Rules = (() => {
     return out;
   }
 
+  // Clue k with value v, looking along ray d. Returns cells set.
+  function rayStep(s, log, k, v, view) {
+    const { dirs, white, open, min, max } = view;
+    for (let d = 0; d < 4; d++) {
+      const cells = dirs[d];
+      // Must see at least `need` cells this way.
+      const need = v - (max - open[d]);
+      const forced = cells.slice(0, Math.max(0, need)).filter((j) => s[j] === UNKNOWN);
+      if (forced.length) {
+        for (const j of forced) s[j] = NO;
+        if (log) log.push({ cells: forced, v: NO, at: k,
+          reason: `This ${v} can not see enough cells in the other directions. These cells must be white.` });
+        return forced.length;
+      }
+      // Sees the most it may this way: the next cell is shaded.
+      const next = cells[white[d]];
+      if (white[d] !== v - (min - white[d]) || next === undefined || s[next] !== UNKNOWN) continue;
+      s[next] = YES;
+      if (log) log.push({ cells: [next], v: YES, at: k,
+        reason: `This ${v} already sees enough cells this way. The next cell must be shaded to stop the view.` });
+      return 1;
+    }
+    return 0;
+  }
+
   function model(p) {
     const { n, clues } = p;
     const N = n * n;
@@ -40,30 +65,6 @@ const Rules = (() => {
     // Cells seen from the start of each ray: up to the first non-white
     // cell (white) and up to the first shaded cell (open).
     const runLength = (cells, ok) => { const i = cells.findIndex((j) => !ok(j)); return i < 0 ? cells.length : i; };
-    // Clue k with value v, looking along ray d. Returns cells set.
-    function rayStep(s, log, k, v, view) {
-      const { dirs, white, open, min, max } = view;
-      for (let d = 0; d < 4; d++) {
-        const cells = dirs[d];
-        // Must see at least `need` cells this way.
-        const need = v - (max - open[d]);
-        const forced = cells.slice(0, Math.max(0, need)).filter((j) => s[j] === UNKNOWN);
-        if (forced.length) {
-          for (const j of forced) s[j] = NO;
-          if (log) log.push({ cells: forced, v: NO, at: k,
-            reason: `This ${v} can not see enough cells in the other directions. These cells must be white.` });
-          return forced.length;
-        }
-        // Sees the most it may this way: the next cell is shaded.
-        const next = cells[white[d]];
-        if (white[d] !== v - (min - white[d]) || next === undefined || s[next] !== UNKNOWN) continue;
-        s[next] = YES;
-        if (log) log.push({ cells: [next], v: YES, at: k,
-          reason: `This ${v} already sees enough cells this way. The next cell must be shaded to stop the view.` });
-        return 1;
-      }
-      return 0;
-    }
     function propagate(s, log) {
       for (const [k, dirs] of rays) {
         const v = clues[k];

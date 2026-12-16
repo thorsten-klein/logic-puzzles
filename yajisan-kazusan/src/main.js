@@ -16,6 +16,21 @@
     return out;
   };
 
+  // Why a white clue is false.
+  function falseText(v, yes, open) {
+    const seen = yes > v ? yes : yes + open;
+    const sees = yes > v ? `already sees ${seen}` : `can see at most ${seen}`;
+    return `This white clue must be true, but it ${sees} shaded ${seen === 1 ? 'cell' : 'cells'}, not ${v}.`;
+  }
+
+  // A clue that can not be true any more: its cell is shaded.
+  function openClue(s, log, k, v, yes, open) {
+    if (yes <= v && yes + open.length >= v) return 0;
+    s[k] = YES;
+    if (log) log.push({ cells: [k], v: YES, at: k, reason: `This clue can not be true any more, so its cell must be shaded.` });
+    return 1;
+  }
+
   function model(p) {
     const { R, C, num, dir } = p;
     const N = R * C;
@@ -27,12 +42,6 @@
       }
     }
     const rays = Array.from(num, (v, k) => (v >= 0 ? ray(R, C, k, dir[k]) : null));
-    // Why a white clue is false.
-    function falseText(v, yes, open) {
-      const seen = yes > v ? yes : yes + open;
-      const sees = yes > v ? `already sees ${seen}` : `can see at most ${seen}`;
-      return `This white clue must be true, but it ${sees} shaded ${seen === 1 ? 'cell' : 'cells'}, not ${v}.`;
-    }
     // A white clue at k is true. Returns -1 (broken), cells set, or 0.
     function whiteClue(s, log, k, v, yes, open) {
       if (yes > v || yes + open.length < v) {
@@ -49,13 +58,6 @@
       open.forEach((j) => { s[j] = YES; });
       if (log) log.push({ cells: open, v: YES, at: k, reason: `This white clue needs every open cell in its direction shaded.` });
       return open.length;
-    }
-    // A clue that can not be true any more: its cell is shaded.
-    function openClue(s, log, k, v, yes, open) {
-      if (yes <= v && yes + open.length >= v) return 0;
-      s[k] = YES;
-      if (log) log.push({ cells: [k], v: YES, at: k, reason: `This clue can not be true any more, so its cell must be shaded.` });
-      return 1;
     }
     function propagate(s, log) {
       for (let k = 0; k < N; k++) {

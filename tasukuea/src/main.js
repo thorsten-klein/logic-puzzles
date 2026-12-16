@@ -23,6 +23,23 @@
     return true;
   }
 
+  // One 2x2 block: -1 broken, 1 if a cell was set, else 0.
+  function block(s, log, cells) {
+    const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
+    const open = cells.filter((k) => s[k] === UNKNOWN);
+    if (yes === 3 && no === 1) return -1;
+    if (open.length !== 1) return 0;
+    if (yes === 3) {
+      s[open[0]] = YES;
+      if (log) log.push({ cells: open, v: YES, reason: 'Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.' });
+      return 1;
+    }
+    if (yes !== 2 || no !== 1) return 0;
+    s[open[0]] = NO;
+    if (log) log.push({ cells: open, v: NO, reason: 'Shaded areas are squares. This cell would make an L shape.' });
+    return 1;
+  }
+
   function model(p) {
     const { R, C, clues } = p;
     const N = R * C;
@@ -34,22 +51,6 @@
       if (clues[k] === -1) continue;
       cons.push({ cells: [k], min: 0, max: 0, why: () => 'Clue cells stay white.' });
       if (clues[k] === Q) cons.push({ cells: nb(k), min: 1, max: 4, at: k, why: () => 'A "?" needs a shaded square next to it.' });
-    }
-    // One 2x2 block: -1 broken, 1 if a cell was set, else 0.
-    function block(s, log, cells) {
-      const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
-      const open = cells.filter((k) => s[k] === UNKNOWN);
-      if (yes === 3 && no === 1) return -1;
-      if (open.length !== 1) return 0;
-      if (yes === 3) {
-        s[open[0]] = YES;
-        if (log) log.push({ cells: open, v: YES, reason: 'Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.' });
-        return 1;
-      }
-      if (yes !== 2 || no !== 1) return 0;
-      s[open[0]] = NO;
-      if (log) log.push({ cells: open, v: NO, reason: 'Shaded areas are squares. This cell would make an L shape.' });
-      return 1;
     }
     function propagate(s, log) {
       // Rectangles: no 2x2 block with exactly 3 shaded cells.

@@ -35,71 +35,72 @@
   }
 
   // st[i]: 0 open, 1 used, 2 not used. Forced moves; false if broken.
-  // Each step returns false (broken), 'log' (logged one step), true if
-  // something changed, or 0.
+  // Each step returns BROKEN, SAME, CHANGED or LOGGED (one step logged).
+  const BROKEN = -1, SAME = 0, CHANGED = 1, LOGGED = 2;
+
   // Each circle has exactly one line.
   function circleStep(ls, st, log) {
     const used = ls.filter((i) => st[i] === 1), open = ls.filter((i) => st[i] === 0);
-    if (used.length > 1 || (!used.length && !open.length)) return false;
+    if (used.length > 1 || (!used.length && !open.length)) return BROKEN;
     if (used.length === 1 && open.length) {
       for (const i of open) st[i] = 2;
-      if (!log) return true;
+      if (!log) return CHANGED;
       log.push({ links: open, v: 2, reason: 'This circle already has its line.' });
-      return 'log';
+      return LOGGED;
     }
-    if (used.length || open.length !== 1) return 0;
+    if (used.length || open.length !== 1) return SAME;
     st[open[0]] = 1;
-    if (!log) return true;
+    if (!log) return CHANGED;
     log.push({ links: open, v: 1, reason: 'This circle can only be joined one way.' });
-    return 'log';
+    return LOGGED;
   }
 
   // Lines never cross.
   function crossStep(p, st, log, i) {
-    let changed = 0;
+    let changed = SAME;
     for (const j of p.clash[i]) {
-      if (st[j] === 1) return false;
+      if (st[j] === 1) return BROKEN;
       if (st[j] !== 0) continue;
       st[j] = 2;
-      changed = true;
-      if (log) { log.push({ links: [j], v: 2, reason: 'Lines never cross. Another line already runs here.' }); return 'log'; }
+      changed = CHANGED;
+      if (log) { log.push({ links: [j], v: 2, reason: 'Lines never cross. Another line already runs here.' }); return LOGGED; }
     }
     return changed;
   }
 
-  // One round over all circles and lines: null (broken), 'log', or
-  // whether something changed.
-  // Runs step over items: null (broken), 'log', or whether something changed.
+  // Runs step over items. Stops at BROKEN or LOGGED, else says whether
+  // something changed.
   function runAll(items, step) {
-    let changed = false;
+    let changed = SAME;
     for (const x of items) {
       const r = step(x);
-      if (r === false) return null;
-      if (r === 'log') return r;
-      if (r) changed = true;
+      if (r === BROKEN || r === LOGGED) return r;
+      if (r === CHANGED) changed = CHANGED;
     }
     return changed;
   }
 
+  // One round over all circles and lines.
   function settleRound(p, st, log) {
     const a = runAll([...p.of.values()], (ls) => circleStep(ls, st, log));
-    if (a === null || a === 'log') return a;
+    if (a === BROKEN || a === LOGGED) return a;
     const on = [...p.links.keys()].filter((i) => st[i] === 1);
     const b = runAll(on, (i) => crossStep(p, st, log, i));
-    if (b === null || b === 'log') return b;
-    return a || b;
+    if (b === BROKEN || b === LOGGED) return b;
+    return Math.max(a, b);
   }
 
   function settle(p, st, log) {
-    for (let r = true; r;) {
+    for (let r = CHANGED; r === CHANGED;) {
       r = settleRound(p, st, log);
-      if (r === null) return false;
-      if (r === 'log') return true;
+      if (r === BROKEN) return false;
+      if (r === LOGGED) return true;
     }
     // Circles with no possible link at all.
     for (let k = 0; k < p.R * p.C; k++) if (p.col[k] && !p.of.has(k)) return false;
     return true;
   }
+
 
   function solve(p, stopAt = 2) {
     const out = [];

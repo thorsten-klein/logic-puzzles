@@ -33,44 +33,48 @@
     return out;
   }
 
+  // Each point returns -1 (broken), LOGGED (logged one step), or the
+  // number of steps made (0 or 1).
+  const LOGGED = 2;
+
+  // Three walls meet at a dot: the road crosses pieces - 3 borders here.
+  function atDot(s, log, lines, open, pieces) {
+    const need = pieces - 3;
+    if (lines > need || lines + open.length < need) return -1;
+    if (!open.length) return 0;
+    let v = 0;
+    if (lines === need) v = CROSS;
+    else if (lines + open.length === need) v = LINE;
+    if (!v) return 0;
+    for (const e of open) s[e] = v;
+    if (!log) return 1;
+    log.push({ edges: open, v, reason: v === CROSS ? 'Three walls meet at this dot, so the road crosses no more borders here.' : 'Three walls meet at this dot, so the road must cross the open borders here.' });
+    return LOGGED;
+  }
+
+  // At most two walls meet at a point without a dot.
+  function atPlain(s, log, lines, open, pieces) {
+    const need = pieces - 2;
+    if (lines + open.length < need) return -1;
+    if (!open.length || lines + open.length !== need) return 0;
+    for (const e of open) s[e] = LINE;
+    if (!log) return 1;
+    log.push({ edges: open, v: LINE, reason: 'At most two walls meet at a point without a dot, so the road must cross the open borders here.' });
+    return LOGGED;
+  }
+
   function model(p) {
     const { R: n, dot } = p;
     const g = Loop.grid(n, n);
     const must = new Uint8Array(n * n).fill(1);
     const pts = points(n);
-    // Each point returns -1 (broken), 'log' (logged one step), or the
-    // number of steps made.
-    // Three walls meet at a dot: the road crosses pieces - 3 borders here.
-    function atDot(s, log, lines, open, pieces) {
-      const need = pieces - 3;
-      if (lines > need || lines + open.length < need) return -1;
-      if (!open.length) return 0;
-      let v = 0;
-      if (lines === need) v = CROSS;
-      else if (lines + open.length === need) v = LINE;
-      if (!v) return 0;
-      for (const e of open) s[e] = v;
-      if (!log) return 1;
-      log.push({ edges: open, v, reason: v === CROSS ? 'Three walls meet at this dot, so the road crosses no more borders here.' : 'Three walls meet at this dot, so the road must cross the open borders here.' });
-      return 'log';
-    }
-    // At most two walls meet at a point without a dot.
-    function atPlain(s, log, lines, open, pieces) {
-      const need = pieces - 2;
-      if (lines + open.length < need) return -1;
-      if (!open.length || lines + open.length !== need) return 0;
-      for (const e of open) s[e] = LINE;
-      if (!log) return 1;
-      log.push({ edges: open, v: LINE, reason: 'At most two walls meet at a point without a dot, so the road must cross the open borders here.' });
-      return 'log';
-    }
     function rule(s, log) {
       let changed = 0;
       for (const { k, es, pieces } of pts) {
         const lines = es.filter((e) => s[e] === LINE).length, open = es.filter((e) => s[e] === UNKNOWN);
         const r = (dot[k] ? atDot : atPlain)(s, log, lines, open, pieces);
         if (r === -1) return -1;
-        if (r === 'log') return 1;
+        if (r === LOGGED) return 1;
         changed += r;
       }
       return changed;

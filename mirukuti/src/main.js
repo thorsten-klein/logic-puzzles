@@ -53,49 +53,14 @@
 
   const clash = (a, b) => a.black === b.black || a.whites.some((w) => b.whites.includes(w)) || a.cells.some((x) => b.cells.includes(x));
 
-  // Each circle is used once. Returns null (broken), 'log', or whether
-  // something changed.
-  function circleRound(p, st, log) {
-    let changed = false;
-    for (const [, list] of p.by) {
-      const used = list.filter((i) => st[i] === 1), open = list.filter((i) => st[i] === 0);
-      if (used.length > 1 || (!used.length && !open.length)) return null;
-      if (used.length || open.length !== 1) continue;
-      st[open[0]] = 1;
-      changed = true;
-      if (log) { log.push({ opts: open, v: 1, reason: 'This circle can only be joined in one way.' }); return 'log'; }
-    }
-    return changed;
-  }
-
-  // Used shapes rule out the shapes they clash with. Null if two used
-  // shapes clash, else whether something changed.
-  function clashRound(p, st) {
-    let changed = false;
-    for (let i = 0; i < st.length; i++) {
-      if (st[i] !== 1) continue;
-      for (let j = 0; j < st.length; j++) {
-        if (j === i || st[j] === 2 || !clash(p.opts[i], p.opts[j])) continue;
-        if (st[j] === 1) return null;
-        st[j] = 2;
-        changed = true;
-      }
-    }
-    return changed;
-  }
-
+  // Each circle is used once; clashing shapes rule each other out.
+  // Returns false if broken.
   function settle(p, st, log) {
-    for (let changed = true; changed;) {
-      const a = circleRound(p, st, log);
-      if (a === null) return false;
-      if (a === 'log') return true;
-      const b = clashRound(p, st);
-      if (b === null) return false;
-      changed = a || b;
-    }
     for (let k = 0; k < p.R * p.C; k++) if (p.col[k] && !p.by.has(k)) return false;
-    return true;
+    return PuzzleShell.settleOptions([...p.by.values()], st, (i, j) => clash(p.opts[i], p.opts[j]), log,
+      (open) => ({ opts: open, v: 1, reason: 'This circle can only be joined in one way.' }));
   }
+
 
   function solve(p, stopAt = 2) {
     const out = [];

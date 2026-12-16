@@ -6,53 +6,9 @@
 // (d: 0 up, 1 down, 2 left, 3 right).
 
 (() => {
-  const STEP = [[-1, 0], [1, 0], [0, -1], [0, 1]];
   const ARROW = ['↑︎', '↓︎', '←︎', '→︎'];
 
-  // L shape info: bend cell and the two legs (cell lists from the bend
-  // outward), or null if the cells are not an L.
-  // Cells of the set in a straight line from k in direction d.
-  function legFrom(C, set, k, d) {
-    const r = Math.floor(k / C), c = k % C;
-    const leg = [];
-    for (let i = 1; ; i++) {
-      const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
-      if (a < 0 || b < 0 || b >= C || !set.has(a * C + b)) return leg;
-      leg.push(a * C + b);
-    }
-  }
-
-  // The L with its bend at k: a cells up or down (v), b cells left or
-  // right (h). Sorted.
-  function ellCells(C, k, [v, a], [h, b]) {
-    const cells = [k];
-    for (let i = 1; i <= a; i++) cells.push(k + v * i * C);
-    for (let j = 1; j <= b; j++) cells.push(k + h * j);
-    return cells.sort((x, y) => x - y);
-  }
-
-  // Every L with its bend at k: legs of 1..4 cells.
-  function ellsAt(R, C, k) {
-    const r = Math.floor(k / C), c = k % C, out = [];
-    for (const [v, h] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
-      for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
-        if (r + v * a < 0 || r + v * a >= R || c + h * b < 0 || c + h * b >= C) continue;
-        out.push(ellCells(C, k, [v, a], [h, b]));
-      }
-    }
-    return out;
-  }
-
-  function shape(C, cells) {
-    const set = new Set(cells);
-    for (const k of cells) {
-      const legs = [0, 1, 2, 3].map((d) => ({ d, leg: legFrom(C, set, k, d) })).filter((x) => x.leg.length);
-      if (legs.length === 2 && (legs[0].d >> 1) !== (legs[1].d >> 1) && 1 + legs[0].leg.length + legs[1].leg.length === cells.length) {
-        return { bend: k, legs };
-      }
-    }
-    return null;
-  }
+  // L shapes come from Parts.ellShape and Parts.ellsAt.
 
   // Do the clues inside fit this L?
   // One clue of the L: a circle at the bend (with the size, if any), or
@@ -73,7 +29,7 @@
     const used = new Uint8Array(N);
     const pieces = [];
     let nodes = 0;
-    const ells = (k) => ellsAt(R, C, k);
+    const ells = (k) => Parts.ellsAt(R, C, k);
     const all = Array.from({ length: N }, (_, k) => ells(k));
     const rec = (k) => {
       while (k < N && used[k]) k++;
@@ -113,13 +69,13 @@
       return cells.filter((k) => p.clues[k] && p.clues[k] < 40).length <= 1;
     },
     region(p, cells) {
-      const L = shape(p.C, cells);
+      const L = Parts.ellShape(p.C, cells);
       return !!L && cluesFit(p, cells, L);
     },
     split,
     clues(p, pieces) {
       for (const cells of pieces) {
-        const L = shape(p.C, cells);
+        const L = Parts.ellShape(p.C, cells);
         if (!L) return false;
         // Circle (sometimes with the size) and arrows on both leg ends.
         p.clues[L.bend] = Math.random() < 0.5 ? cells.length + 1 : 1;

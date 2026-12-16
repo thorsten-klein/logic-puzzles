@@ -155,14 +155,16 @@
     }
   }
 
-  // The mirror in a cell, or on the result view a dot for a wrong mirror.
-  function drawMirror(g, x, y, s, v, mine, want, result) {
+  // The mirror in the cell at (x, y), or on the result view a dot for a
+  // wrong mirror. On the result view `check` holds the player's value
+  // (mine) and the answer (want).
+  function drawMirror(g, [x, y, s], v, check) {
     const d = s * 0.18;
     if (v) {
-      const cls = result ? ' ' + PuzzleShell.resultClass(mine, want) : '';
+      const cls = check ? ' ' + PuzzleShell.resultClass(check.mine, check.want) : '';
       const [a, b] = v === 1 ? [[x + d, y + s - d], [x + s - d, y + d]] : [[x + d, y + d], [x + s - d, y + s - d]];
       el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'kk-mirror' + cls }, g);
-    } else if (result && mine) {
+    } else if (check?.mine) {
       el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.1, class: 'kk-dot bad' }, g); // a mirror where none is
     }
   }
@@ -209,7 +211,7 @@
     drawLabels(g, n, clues, o, s);
     for (let k = 0; k < n * n; k++) {
       const x = o + (k % n) * s, y = o + Math.floor(k / n) * s;
-      drawMirror(g, x, y, s, result ? solution[k] : state[k], state[k], solution[k], result);
+      drawMirror(g, [x, y, s], result ? solution[k] : state[k], result ? { mine: state[k], want: solution[k] } : null);
       if (!readonly) addCellInput(g, x, y, s, (step) => { state[k] = (state[k] + step) % 3; onChange(); });
     }
     return svg;

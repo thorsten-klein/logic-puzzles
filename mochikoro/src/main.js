@@ -13,6 +13,14 @@
     return seen;
   }
 
+  // The forced value for the last open cell of a 2x2 block, with why.
+  function forced(white, black) {
+    if (white === 3) return [NO, 'White areas are rectangles. Three white cells in a 2×2 block need the fourth.'];
+    if (black === 3) return [NO, 'A 2×2 block may not be fully shaded.'];
+    if (white === 2 && black === 1) return [YES, 'White areas are rectangles. This cell would make an L shape, so it is shaded.'];
+    return null;
+  }
+
   function model(p) {
     const { R, C, clues } = p;
     const N = R * C;
@@ -35,13 +43,6 @@
       return out;
     };
     // 2x2 blocks: white count is never 3 (rectangles) and never 0.
-    // The forced value for the last open cell of a 2x2 block, with why.
-    function forced(white, black) {
-      if (white === 3) return [NO, 'White areas are rectangles. Three white cells in a 2×2 block need the fourth.'];
-      if (black === 3) return [NO, 'A 2×2 block may not be fully shaded.'];
-      if (white === 2 && black === 1) return [YES, 'White areas are rectangles. This cell would make an L shape, so it is shaded.'];
-      return null;
-    }
     // One 2x2 block: -1 broken, 1 if a cell was set, else 0.
     function block(s, log, cells) {
       const white = cells.filter((k) => s[k] === NO).length, black = cells.filter((k) => s[k] === YES).length;

@@ -6,20 +6,21 @@
 (() => {
   const { UNKNOWN, LINE, CROSS } = Loop;
 
+  // Edges a and b face each other: a line on one rules out the other.
+  // Returns -1 (both lines), the edge to cross, or -2 (nothing to do).
+  function straightPair(s, a, b) {
+    if (a < 0 || b < 0) return -2;
+    if (s[a] === LINE && s[b] === LINE) return -1;
+    let other = -2;
+    if (s[a] === LINE) other = b;
+    else if (s[b] === LINE) other = a;
+    return other >= 0 && s[other] === UNKNOWN ? other : -2;
+  }
+
   function model(p) {
     const g = Loop.grid(p.R, p.C);
     const label = Int8Array.from(p.end, (v) => (v ? 0 : -1));
     // Inside a line, a cell has one across and one down line.
-    // Edges a and b face each other: a line on one rules out the other.
-    // Returns -1 (both lines), the edge to cross, or -2 (nothing to do).
-    function straightPair(s, a, b) {
-      if (a < 0 || b < 0) return -2;
-      if (s[a] === LINE && s[b] === LINE) return -1;
-      let other = -2;
-      if (s[a] === LINE) other = b;
-      else if (s[b] === LINE) other = a;
-      return other >= 0 && s[other] === UNKNOWN ? other : -2;
-    }
     function rule(s, log) {
       let set = 0;
       for (let k = 0; k < p.R * p.C; k++) {

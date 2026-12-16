@@ -5,6 +5,27 @@
 (() => {
   const { UNKNOWN, YES, NO } = Binary;
 
+  // One thermometer: everything below a filled cell is filled, and
+  // everything above an empty cell is empty. Returns -1, cells set, or 0.
+  function thermoStep(s, log, t) {
+    // Highest filled cell and lowest empty cell.
+    const top = t.findLastIndex((k) => s[k] === YES);
+    const lowAt = t.findIndex((k) => s[k] === NO);
+    const low = lowAt < 0 ? t.length : lowAt;
+    if (top >= low) return -1;
+    const fill = t.slice(0, Math.max(0, top)).filter((k) => s[k] === UNKNOWN);
+    if (fill.length) {
+      for (const k of fill) s[k] = YES;
+      if (log) log.push({ cells: fill, v: YES, reason: 'A thermometer fills from its bulb. Everything below a filled cell is filled too.' });
+      return fill.length;
+    }
+    const empty = t.slice(low + 1).filter((k) => s[k] === UNKNOWN);
+    if (!empty.length) return 0;
+    for (const k of empty) s[k] = NO;
+    if (log) log.push({ cells: empty, v: NO, reason: 'A thermometer fills from its bulb. Everything above an empty cell is empty too.' });
+    return empty.length;
+  }
+
   function model(p) {
     const { R, C, rows, cols, thermos } = p;
     const cons = [];
@@ -20,26 +41,6 @@
     for (let c = 0; c < C; c++) {
       const cells = Array.from({ length: R }, (_, r) => r * C + c);
       cons.push({ cells, min: cols[c], max: cols[c], area: cells, why: lineWhy(`Column ${c + 1}`, cols[c]) });
-    }
-    // One thermometer: everything below a filled cell is filled, and
-    // everything above an empty cell is empty. Returns -1, cells set, or 0.
-    function thermoStep(s, log, t) {
-      // Highest filled cell and lowest empty cell.
-      const top = t.findLastIndex((k) => s[k] === YES);
-      const lowAt = t.findIndex((k) => s[k] === NO);
-      const low = lowAt < 0 ? t.length : lowAt;
-      if (top >= low) return -1;
-      const fill = t.slice(0, Math.max(0, top)).filter((k) => s[k] === UNKNOWN);
-      if (fill.length) {
-        for (const k of fill) s[k] = YES;
-        if (log) log.push({ cells: fill, v: YES, reason: 'A thermometer fills from its bulb. Everything below a filled cell is filled too.' });
-        return fill.length;
-      }
-      const empty = t.slice(low + 1).filter((k) => s[k] === UNKNOWN);
-      if (!empty.length) return 0;
-      for (const k of empty) s[k] = NO;
-      if (log) log.push({ cells: empty, v: NO, reason: 'A thermometer fills from its bulb. Everything above an empty cell is empty too.' });
-      return empty.length;
     }
     function propagate(s, log) {
       for (const t of thermos) {

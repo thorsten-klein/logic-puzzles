@@ -43,7 +43,7 @@
 
   // Add crosses until logic alone solves it.
   function addCrosses(p, sol) {
-    for (let guard = 0; guard < sol.length; guard++) {
+    for (let left = sol.length; left > 0; left--) {
       const s = Binary.logicSolve(model(p));
       if (s && !s.includes(UNKNOWN)) return;
       const open = [...sol.keys()].filter((k) => s?.[k] === UNKNOWN && sol[k] === NO);

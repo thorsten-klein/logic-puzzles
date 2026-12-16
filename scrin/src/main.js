@@ -18,6 +18,17 @@
     return 0;
   }
 
+  // One ring: walk the contacts.
+  function oneRing(rects) {
+    const seenR = new Set([0]);
+    const st = [0];
+    while (st.length) {
+      const i = st.pop();
+      for (let j = 0; j < rects.length; j++) if (!seenR.has(j) && relation(rects[i], rects[j]) === 1) { seenR.add(j); st.push(j); }
+    }
+    return seenR.size === rects.length;
+  }
+
   function model(p) {
     const { R, C, ring } = p;
     const N = R * C;
@@ -96,8 +107,9 @@
       if (!fits(s, x, num, cells)) return fail(`no rectangle of ${num} cells fits the ${num} at ${name(x)}`);
       return true;
     }
-    // Checks the shaded area at k. Returns false, its box if closed, or null.
-    function areaOk(s, done, cells, k) {
+    // Checks the shaded area at k; adds its box to rects once it is
+    // closed. False if broken.
+    function areaOk(s, done, cells, k, rects) {
       const box = boxOf(cells);
       const area = (box.r1 - box.r0 + 1) * (box.c1 - box.c0 + 1);
       if (hasHole(s, box)) return fail(`the shaded cells at ${name(k)} can no longer form a rectangle`);
@@ -106,18 +118,10 @@
       const num = circ.length && ring[circ[0]] > 1 ? ring[circ[0]] - 1 : 0;
       if (num && !numberOk(s, cells, area, num, circ[0])) return false;
       const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
-      if (!closed) return null;
-      return closedOk(s, k, cells, box, num, circ) && box;
-    }
-    // One ring: walk the contacts.
-    function oneRing(rects) {
-      const seenR = new Set([0]);
-      const st = [0];
-      while (st.length) {
-        const i = st.pop();
-        for (let j = 0; j < rects.length; j++) if (!seenR.has(j) && relation(rects[i], rects[j]) === 1) { seenR.add(j); st.push(j); }
-      }
-      return seenR.size === rects.length;
+      if (!closed) return true;
+      if (!closedOk(s, k, cells, box, num, circ)) return false;
+      rects.push(box);
+      return true;
     }
     // Finished rectangles form one ring.
     function ringOk(rects, done) {
@@ -143,9 +147,7 @@
       const rects = [];
       for (let k = 0; k < N; k++) {
         if (seen[k] || s[k] !== YES) continue;
-        const box = areaOk(s, done, areaAt(s, seen, k), k);
-        if (box === false) return false;
-        if (box) rects.push(box);
+        if (!areaOk(s, done, areaAt(s, seen, k), k, rects)) return false;
       }
       return ringOk(rects, done);
     }
