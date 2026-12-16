@@ -9,185 +9,119 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('number-chain', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoibnVtYmVyLWNoYWluIiwiZCI6eyJuIjo2LCJ0IjoxMSwiZyI6IjViNTIzODgyNTMxOTE0YTE2MzY1N2E4MTgzODFiODg2NjEzOSJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibnVtYmVyLWNoYWluIiwiZCI6eyJuIjo2LCJ0IjoxNSwiZyI6ImQ3NmY1YTNkYzlkNGQ5ZGM5ZTM3OTRkYzljYzE4YjgzOTIzOSJ9fQ',
   steps: [
     // 1
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[25,2]] },
+    { hint: "This cell has the same number as the start cell, which is on the line. So the line does not pass here.",
+      set: [[5,2],[6,2],[31,2],[37,2]] },
     // 2
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[54,2]] },
+    { hint: "This cell has the same number as the end cell, which is on the line. So the line does not pass here.",
+      set: [[7,2],[8,2],[33,2],[39,2]] },
     // 3
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[26,2]] },
+    { hint: "This cell has the same number as the start cell, which is on the line. So the line does not pass here.",
+      set: [[9,2],[34,2],[40,2]] },
     // 4
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[55,2]] },
+    { hint: "This cell has the same number as the start cell, which is on the line. So the line does not pass here.",
+      set: [[10,2],[36,2],[42,2]] },
     // 5
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[32,2]] },
-    // 6
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[57,2]] },
-    // 7
-    { hint: "No simple step is left. Here is one line.",
-      set: [[0,1]] },
-    // 8
-    { hint: "An end cell has exactly one line, and it has it.",
+    { hint: "A line can not end here, and this cell has only one open side.",
       set: [[30,2]] },
+    // 6
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[0,1]] },
+    // 7
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[1,1]] },
+    // 8
+    { hint: "This cell has the same number as the end cell, which is on the line. So the line does not pass here.",
+      set: [[11,2],[43,2]] },
     // 9
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[1,2]] },
+    { hint: "This cell has the same number as the start cell, which is on the line. So the line does not pass here.",
+      set: [[12,2],[38,2],[44,2]] },
     // 10
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[31,1]] },
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[32,2]] },
     // 11
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[2,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[2,1]] },
     // 12
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[3,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[3,1]] },
     // 13
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[33,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[4,1]] },
     // 14
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[4,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[35,1]] },
     // 15
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[34,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[41,1]] },
     // 16
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[35,2]] },
+    { hint: "This cell has the same number as the end cell, which is on the line. So the line does not pass here.",
+      set: [[13,2],[14,2],[46,2]] },
     // 17
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[6,2]] },
-    // 18
-    { hint: "No simple step is left. Here is one line.",
-      set: [[11,1]] },
-    // 19
-    { hint: "No simple step is left. Here is one line.",
-      set: [[27,1]] },
-    // 20
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[56,1]] },
-    // 21
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[28,1]] },
-    // 22
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[9,2]] },
-    // 23
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[41,2]] },
-    // 24
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[8,2]] },
-    // 25
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[40,2]] },
-    // 26
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[7,2]] },
-    // 27
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[38,2]] },
-    // 28
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[39,2]] },
-    // 29
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[14,2]] },
-    // 30
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[47,2]] },
-    // 31
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[13,2]] },
-    // 32
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[46,2]] },
-    // 33
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[12,2]] },
-    // 34
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[44,1]] },
-    // 35
     { hint: "A line can not end here, and this cell has only one open side.",
       set: [[45,2]] },
-    // 36
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
-    // 37
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[36,2]] },
-    // 38
+    // 18
     { hint: "The line must go on, and this is its only way out.",
-      set: [[37,1]] },
-    // 39
-    { hint: "This cell already has two lines.",
-      set: [[10,2],[43,2]] },
-    // 40
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[42,2]] },
-    // 41
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[15,2]] },
-    // 42
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[48,2]] },
-    // 43
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[20,2]] },
-    // 44
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[16,2]] },
-    // 45
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[49,2]] },
-    // 46
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[21,2]] },
-    // 47
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[17,2]] },
-    // 48
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[50,1]] },
-    // 49
-    { hint: "This cell already has two lines.",
-      set: [[22,2]] },
-    // 50
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[18,2]] },
-    // 51
+      set: [[47,1]] },
+    // 19
+    { hint: "This cell has the same number as the end cell, which is on the line. So the line does not pass here.",
+      set: [[16,2],[17,2],[50,2]] },
+    // 20
+    { hint: "This cell has the same number as the start cell, which is on the line. So the line does not pass here.",
+      set: [[18,2],[19,2],[52,2]] },
+    // 21
     { hint: "A line can not end here, and this cell has only one open side.",
       set: [[51,2]] },
-    // 52
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[23,2]] },
-    // 53
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[19,2]] },
-    // 54
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[52,2]] },
-    // 55
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[53,2]] },
-    // 56
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[24,2]] },
-    // 57
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[58,2]] },
-    // 58
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[59,2]] },
-    // 59
+    // 22
     { hint: "The line must go on, and this is its only way out.",
+      set: [[53,1]] },
+    // 23
+    { hint: "This cell has the same number as the end cell, which is on the line. So the line does not pass here.",
+      set: [[20,2],[48,2],[54,2]] },
+    // 24
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[15,2]] },
+    // 25
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[49,2]] },
+    // 26
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[25,2]] },
+    // 27
+    { hint: "This cell has the same number as the end cell, which is on the line. So the line does not pass here.",
+      set: [[26,2],[27,2],[56,2]] },
+    // 28
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[55,2]] },
+    // 29
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[21,2]] },
+    // 30
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[22,2]] },
+    // 31
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[24,1]] },
+    // 32
+    { hint: "This cell already has two lines.",
+      set: [[59,2]] },
+    // 33
+    { hint: "An end cell needs one line, and only this side is open.",
       set: [[29,1]] },
+    // 34
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[23,1]] },
+    // 35
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[57,1]] },
+    // 36
+    { hint: "This cell already has two lines.",
+      set: [[58,2]] },
+    // 37
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[28,1]] },
   ],
 });
 

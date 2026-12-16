@@ -13,7 +13,18 @@
     label[0] = 1;
     label[R * C - 1] = 1;
     const step = [-C, C, -1, 1];
-    function rule(s) {
+    function rule(s, log) {
+      // A cell with the start's or the end's number is not on the line.
+      for (let k = 1; k < R * C - 1; k++) {
+        const end = num[k] === num[0] ? 'start' : num[k] === num[R * C - 1] && 'end';
+        if (!end) continue;
+        const open = g.cellEdges[k].filter((e) => e >= 0 && s[e] !== Loop.CROSS);
+        if (!open.length) continue;
+        if (open.some((e) => s[e] === LINE)) return -1;
+        for (const e of open) s[e] = Loop.CROSS;
+        if (log) log.push({ edges: open, v: Loop.CROSS, reason: `This cell has the same number as the ${end} cell, which is on the line. So the line does not pass here.` });
+        return open.length;
+      }
       // Every piece of line: its numbers differ. All line cells: at most N.
       const seenCell = new Uint8Array(R * C);
       let used = 0;
@@ -88,22 +99,20 @@
       path.forEach((k, i) => { num[k] = vals[i]; });
       for (let k = 0; k < N; k++) if (!num[k]) num[k] = 1 + Math.floor(Math.random() * len);
       const p = { R: n, C: n, num, top: len };
-      // Repair: while another path works, give one of its cells (off our
-      // path) a number that path already has.
+      // Repair: while logic is stuck, a cell off the path next to an open
+      // edge gets the number of the start or the end. Those numbers are on
+      // the line already, so the line can not use that cell.
       const g = Loop.grid(n, n);
       const onPath = new Set(path);
       let unique = false;
-      for (let fix = 0; fix < 60 && Date.now() < deadline; fix++) {
-        if (Links.unique(model(p), 8000)) { unique = true; break; }
-        const r = Links.solve(model(p), 2, 8000);
-        if (r.capped && !r.solutions.length) break;
-        const cellsOf = (st) => { const set = new Set(); g.ends.forEach(([a, b], e) => { if (st[e] === LINE) { set.add(a); set.add(b); } }); return [...set]; };
-        const alt = r.solutions.map(cellsOf).find((cs) => cs.some((x) => !onPath.has(x)));
-        if (!alt) break;
-        const free = alt.filter((x) => !onPath.has(x));
-        const x = free[Math.floor(Math.random() * free.length)];
-        const others = alt.filter((y) => y !== x);
-        num[x] = num[others[Math.floor(Math.random() * others.length)]];
+      for (let fix = 0; fix < 60; fix++) {
+        const t = Links.logicSolve(model(p));
+        if (!t) break;
+        if (Links.solvedBy(t)) { unique = Links.complete(model(p), t); break; }
+        const sure = [num[0], num[N - 1]];
+        const open = [...new Set(g.ends.filter((_, e) => t[e] === Loop.UNKNOWN).flat())].filter((x) => !onPath.has(x) && !sure.includes(num[x]));
+        if (!open.length) break;
+        num[open[Math.floor(Math.random() * open.length)]] = sure[Math.floor(Math.random() * 2)];
       }
       if (!unique) continue;
       const state = new Uint8Array(g.E).fill(2);

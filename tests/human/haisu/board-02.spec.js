@@ -9,62 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('haisu', 2, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoiaGFpc3UiLCJkIjp7Im4iOjQsInMiOjEsInQiOjIsImciOiIwMTAxMDAwMDAxMDEwMDAyMDEwMTAyMDIwMTAxMDIwMiIsImMiOiItMSwtMSwtMSIsImUiOiIwMDAwMDAwMTAwMDAwMDAwIn19',
+  id: 'eyJ2IjoxLCJnIjoiaGFpc3UiLCJkIjp7Im4iOjQsInMiOjcsInQiOjExLCJnIjoiMDEwMTAxMDIwMTAxMDEwMjAxMDAwMDAwMDEwMTAwMDAiLCJjIjoiLTEsLTEsLTEiLCJlIjoiMDAwMDAxMDAwMDAyMDAwMCJ9fQ',
   steps: [
     // 1
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[0,1],[12,1]] },
     // 2
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[1,2],[13,2]] },
-    // 3
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[2,1],[15,1]] },
-    // 4
+    // 3
     { hint: "An end cell has exactly one line, and it has it.",
-      set: [[14,2]] },
-    // 5
+      set: [[5,2],[19,2]] },
+    // 4
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[9,1],[20,1]] },
-    // 6
+    // 5
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[11,1],[23,1]] },
+    // 6
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[8,2]] },
     // 7
     { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
       set: [[4,1]] },
     // 8
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[3,2]] },
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[1,1]] },
     // 9
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[16,1]] },
-    // 10
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[17,1]] },
-    // 11
     { hint: "This cell already has two lines.",
-      set: [[6,2]] },
-    // 12
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
-    // 13
+      set: [[13,2]] },
+    // 10
+    { hint: "This cell already has two lines.",
+      set: [[14,2]] },
+    // 11
     { hint: "The line must go on, and this is its only way out.",
       set: [[18,1]] },
-    // 14
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[19,1]] },
-    // 15
+    // 12
+    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[3,1]] },
+    // 13
     { hint: "This cell already has two lines.",
-      set: [[8,2]] },
+      set: [[16,2]] },
+    // 14
+    { hint: "This cell already has two lines.",
+      set: [[17,2]] },
+    // 15
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[6,1]] },
     // 16
     { hint: "A line here would close a loop. Lines run from end to end.",
-      set: [[7,2]] },
+      set: [[21,2]] },
     // 17
     { hint: "The line must go on, and this is its only way out.",
-      set: [[21,1]] },
+      set: [[7,1]] },
     // 18
+    { hint: "This cell already has two lines.",
+      set: [[22,2]] },
+    // 19
     { hint: "The line must go on, and this is its only way out.",
-      set: [[22,1]] },
+      set: [[10,1]] },
   ],
 });
 
