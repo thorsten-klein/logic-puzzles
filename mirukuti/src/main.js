@@ -5,36 +5,44 @@
 
 (() => {
   // All T shapes for each black circle.
+  // From joint j, the cells of the bar arm in direction (br, bc) up to a
+  // white circle; null if it runs into the edge or another circle.
+  function arm(p, at, j, br, bc) {
+    const { C, col } = p;
+    const cells = [];
+    for (let t = 1; ; t++) {
+      const x = at(Math.floor(j / C) + br * t, (j % C) + bc * t);
+      if (x < 0) return null;
+      if (col[x] === 1) return { cells, end: x };
+      if (col[x]) return null;
+      cells.push(x);
+    }
+  }
+
+  // Every way for black circle k to go out by a stem in direction
+  // (dr, dc) and meet a bar with a white circle at each end.
+  function stemOptions(p, at, k, dr, dc) {
+    const { C, col } = p;
+    const r0 = Math.floor(k / C), c0 = k % C;
+    const out = [];
+    const stem = [];
+    for (let i = 1; ; i++) {
+      const j = at(r0 + dr * i, c0 + dc * i);
+      if (j < 0 || col[j]) return out;
+      stem.push(j);
+      // Bar through j, perpendicular to the stem.
+      const a = arm(p, at, j, dc, dr), b = arm(p, at, j, -dc, -dr);
+      if (a && b) out.push({ black: k, whites: [a.end, b.end], cells: [...stem, ...a.cells, ...b.cells], stem: stem.slice(), joint: j });
+    }
+  }
+
   function prepare(p) {
     const { R, C, col } = p;
     const at = (r, c) => (r >= 0 && c >= 0 && r < R && c < C ? r * C + c : -1);
     p.opts = [];
     for (let k = 0; k < R * C; k++) {
       if (col[k] !== 2) continue;
-      const r0 = Math.floor(k / C), c0 = k % C;
-      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-        const stem = [];
-        for (let i = 1; ; i++) {
-          const j = at(r0 + dr * i, c0 + dc * i);
-          if (j < 0 || col[j]) break;
-          stem.push(j);
-          // Bar through j, perpendicular to the stem.
-          const [br, bc] = [dc, dr];
-          const arm = (sign) => {
-            const cells = [];
-            for (let t = 1; ; t++) {
-              const x = at(Math.floor(j / C) + br * t * sign, (j % C) + bc * t * sign);
-              if (x < 0) return null;
-              if (col[x] === 1) return { cells, end: x };
-              if (col[x]) return null;
-              cells.push(x);
-            }
-          };
-          const a = arm(1), b = arm(-1);
-          if (!a || !b) continue;
-          p.opts.push({ black: k, whites: [a.end, b.end], cells: [...stem, ...a.cells, ...b.cells], stem: stem.slice(), joint: j });
-        }
-      }
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) p.opts.push(...stemOptions(p, at, k, dr, dc));
     }
     p.by = new Map();
     p.opts.forEach((o, i) => {
@@ -45,27 +53,45 @@
 
   const clash = (a, b) => a.black === b.black || a.whites.some((w) => b.whites.includes(w)) || a.cells.some((x) => b.cells.includes(x));
 
+  // Each circle is used once. Returns null (broken), 'log', or whether
+  // something changed.
+  function circleRound(p, st, log) {
+    let changed = false;
+    for (const [, list] of p.by) {
+      const used = list.filter((i) => st[i] === 1), open = list.filter((i) => st[i] === 0);
+      if (used.length > 1 || (!used.length && !open.length)) return null;
+      if (used.length || open.length !== 1) continue;
+      st[open[0]] = 1;
+      changed = true;
+      if (log) { log.push({ opts: open, v: 1, reason: 'This circle can only be joined in one way.' }); return 'log'; }
+    }
+    return changed;
+  }
+
+  // Used shapes rule out the shapes they clash with. Null if two used
+  // shapes clash, else whether something changed.
+  function clashRound(p, st) {
+    let changed = false;
+    for (let i = 0; i < st.length; i++) {
+      if (st[i] !== 1) continue;
+      for (let j = 0; j < st.length; j++) {
+        if (j === i || st[j] === 2 || !clash(p.opts[i], p.opts[j])) continue;
+        if (st[j] === 1) return null;
+        st[j] = 2;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function settle(p, st, log) {
     for (let changed = true; changed;) {
-      changed = false;
-      for (const [, list] of p.by) {
-        const used = list.filter((i) => st[i] === 1), open = list.filter((i) => st[i] === 0);
-        if (used.length > 1 || (!used.length && !open.length)) return false;
-        if (!used.length && open.length === 1) {
-          st[open[0]] = 1;
-          changed = true;
-          if (log) { log.push({ opts: open, v: 1, reason: 'This circle can only be joined in one way.' }); return true; }
-        }
-      }
-      for (let i = 0; i < st.length; i++) {
-        if (st[i] !== 1) continue;
-        for (let j = 0; j < st.length; j++) {
-          if (j === i || st[j] === 2 || !clash(p.opts[i], p.opts[j])) continue;
-          if (st[j] === 1) return false;
-          st[j] = 2;
-          changed = true;
-        }
-      }
+      const a = circleRound(p, st, log);
+      if (a === null) return false;
+      if (a === 'log') return true;
+      const b = clashRound(p, st);
+      if (b === null) return false;
+      changed = a || b;
     }
     for (let k = 0; k < p.R * p.C; k++) if (p.col[k] && !p.by.has(k)) return false;
     return true;
@@ -84,31 +110,42 @@
     return out;
   }
 
+  // A random T shape: a bar with white ends and a stem with a black tip.
+  // Null if it leaves the board or hits a used cell.
+  function randomShape(R, C, used) {
+    const horiz = Math.random() < 0.5;
+    const len = 2 + Math.floor(Math.random() * 4);
+    const stemLen = 1 + Math.floor(Math.random() * 3);
+    const r = Math.floor(Math.random() * R), c = Math.floor(Math.random() * C);
+    const bar = [];
+    for (let i = 0; i <= len; i++) bar.push(horiz ? [r, c + i] : [r + i, c]);
+    const mid = 1 + Math.floor(Math.random() * (len - 1));
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const stem = [];
+    for (let i = 1; i <= stemLen; i++) stem.push(horiz ? [r + side * i, c + mid] : [r + mid, c + side * i]);
+    const all = [...bar, ...stem];
+    if (all.some(([a, b]) => a < 0 || b < 0 || a >= R || b >= C || used[a * C + b])) return null;
+    return { all, ends: [bar[0], bar[len]], tip: stem.at(-1) };
+  }
+
+  function randomCircles(R, C) {
+    const N = R * C;
+    const col = new Int8Array(N), used = new Uint8Array(N);
+    for (let t = 0; t < N * 4; t++) {
+      const shape = randomShape(R, C, used);
+      if (!shape) continue;
+      shape.all.forEach(([a, b]) => { used[a * C + b] = 1; });
+      for (const [a, b] of shape.ends) col[a * C + b] = 1;
+      col[shape.tip[0] * C + shape.tip[1]] = 2;
+    }
+    return col;
+  }
+
   function generate(n) {
-    const R = n, C = n, N = R * C;
+    const R = n, C = n;
     const deadline = Date.now() + 6000;
     while (Date.now() < deadline) {
-      const col = new Int8Array(N), used = new Uint8Array(N);
-      for (let t = 0; t < N * 4; t++) {
-        const horiz = Math.random() < 0.5;
-        const len = 2 + Math.floor(Math.random() * 4);
-        const stemLen = 1 + Math.floor(Math.random() * 3);
-        const r = Math.floor(Math.random() * R), c = Math.floor(Math.random() * C);
-        const bar = [];
-        for (let i = 0; i <= len; i++) bar.push(horiz ? [r, c + i] : [r + i, c]);
-        const mid = 1 + Math.floor(Math.random() * (len - 1));
-        const side = Math.random() < 0.5 ? -1 : 1;
-        const stem = [];
-        for (let i = 1; i <= stemLen; i++) stem.push(horiz ? [r + side * i, c + mid] : [r + mid, c + side * i]);
-        const all = [...bar, ...stem];
-        if (all.some(([a, b]) => a < 0 || b < 0 || a >= R || b >= C || used[a * C + b])) continue;
-        all.forEach(([a, b]) => { used[a * C + b] = 1; });
-        col[bar[0][0] * C + bar[0][1]] = 1;
-        col[bar[len][0] * C + bar[len][1]] = 1;
-        const tip = stem.at(-1);
-        col[tip[0] * C + tip[1]] = 2;
-      }
-      const p = prepare({ R, C, col });
+      const p = prepare({ R, C, col: randomCircles(R, C) });
       if (!p.opts.length) continue;
       const sols = solve(p);
       if (sols.length !== 1) continue;
