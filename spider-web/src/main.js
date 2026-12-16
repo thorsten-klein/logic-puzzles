@@ -67,44 +67,60 @@
     return [{ cells: [next], v: i + 1, reason }];
   }
 
+  // Random spanning tree plus extra lines (some diagonal).
+  function randomLinks(m) {
+    const N = m * m;
+    const links = [];
+    const seen = new Uint8Array(N);
+    const st = [Math.floor(Math.random() * N)];
+    seen[st[0]] = 1;
+    const near = (k) => PuzzleShell.sides(m, m, k);
+    while (st.length) {
+      const k = st.at(-1);
+      const opts = near(k).filter((j) => !seen[j]);
+      if (!opts.length) { st.pop(); continue; }
+      const j = opts[Math.floor(Math.random() * opts.length)];
+      seen[j] = 1; links.push([k, j]); st.push(j);
+    }
+    addExtraLinks(m, links);
+    return links;
+  }
+
+  // Extra lines beside the tree, some of them diagonal.
+  function addExtraLinks(m, links) {
+    const has = (a, b) => links.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    for (let k = 0; k < m * m; k++) for (const j of PuzzleShell.sides(m, m, k)) if (j > k && !has(k, j) && Math.random() < 0.35) links.push([k, j]);
+    for (let r = 0; r + 1 < m; r++) for (let c = 0; c + 1 < m; c++) {
+      const x = Math.random();
+      if (x < 0.2) links.push([r * m + c, (r + 1) * m + c + 1]);
+      else if (x < 0.36) links.push([r * m + c + 1, (r + 1) * m + c]);
+    }
+  }
+
+  // A random path of L circles; null if none was found.
+  function randomPath(adj, N, L) {
+    for (let t = 0; t < 50; t++) {
+      const pth = [Math.floor(Math.random() * N)];
+      while (pth.length < L) {
+        const opts = adj[pth.at(-1)].filter((y) => !pth.includes(y));
+        if (!opts.length) break;
+        pth.push(opts[Math.floor(Math.random() * opts.length)]);
+      }
+      if (pth.length === L) return pth;
+    }
+    return null;
+  }
+
   function generate(m) {
     const deadline = Date.now() + 8000;
     const L = Math.min(7, m + 1);
     while (Date.now() < deadline) {
       const N = m * m;
-      // Random spanning tree plus extra lines (some diagonal).
-      const links = [];
-      const seen = new Uint8Array(N);
-      const st = [Math.floor(Math.random() * N)];
-      seen[st[0]] = 1;
-      const near = (k) => { const r = Math.floor(k / m), c = k % m; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < m && b < m).map(([a, b]) => a * m + b); };
-      while (st.length) {
-        const k = st.at(-1);
-        const opts = near(k).filter((j) => !seen[j]);
-        if (!opts.length) { st.pop(); continue; }
-        const j = opts[Math.floor(Math.random() * opts.length)];
-        seen[j] = 1; links.push([k, j]); st.push(j);
-      }
-      const has = (a, b) => links.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
-      for (let k = 0; k < N; k++) for (const j of near(k)) if (j > k && !has(k, j) && Math.random() < 0.35) links.push([k, j]);
-      for (let r = 0; r + 1 < m; r++) for (let c = 0; c + 1 < m; c++) {
-        const x = Math.random();
-        if (x < 0.2) links.push([r * m + c, (r + 1) * m + c + 1]);
-        else if (x < 0.36) links.push([r * m + c + 1, (r + 1) * m + c]);
-      }
+      const links = randomLinks(m);
       const adj = edgesOf(m, links);
       // The key word along a random path.
       const word = Words.byLen[L][Math.floor(Math.random() * Words.byLen[L].length)];
-      let path = null;
-      for (let t = 0; t < 50 && !path; t++) {
-        const pth = [Math.floor(Math.random() * N)];
-        while (pth.length < L) {
-          const opts = adj[pth.at(-1)].filter((y) => !pth.includes(y));
-          if (!opts.length) break;
-          pth.push(opts[Math.floor(Math.random() * opts.length)]);
-        }
-        if (pth.length === L) path = pth;
-      }
+      const path = randomPath(adj, N, L);
       if (!path) continue;
       const letters = Array.from({ length: N }, () => FREQ[Math.floor(Math.random() * FREQ.length)]);
       path.forEach((k, i) => { letters[k] = word[i]; });
@@ -125,6 +141,23 @@
     return e;
   };
 
+  // The traced path after a click on circle k: undo the last circle,
+  // add a joined one, or start again at k.
+  function nextPath(cur, k, adj, L) {
+    const last = cur.at(-1);
+    if (k === last) return cur.slice(0, -1);
+    if (cur.length && adj[last].includes(k) && !cur.includes(k) && cur.length < L) return cur.concat([k]);
+    return [k];
+  }
+
+  // Class of a circle on the shown path. Result: answer circles the
+  // player has on the path are ok, the rest are not entered yet.
+  function nodeClass(onPath, result, solved, entered) {
+    if (!onPath) return '';
+    if (result) return entered ? ' ok' : ' miss';
+    return solved ? ' ok' : ' on';
+  }
+
   function render(p, s, opts = {}) {
     const { m, links, adj, letters, solution, L } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -143,22 +176,13 @@
     const solved = !result && path.length === L && path.map((x) => letters[x]).join('') === solution.map((x) => letters[x]).join('');
     for (let k = 0; k < m * m; k++) {
       const [x, y] = xy(k);
-      let cls = 'sw-node';
-      // Result: answer circles the player has on the path are ok, the rest
-      // are not entered yet.
-      if (path.includes(k) && result) cls += Array.from(s).includes(k) ? ' ok' : ' miss';
-      else if (path.includes(k)) cls += solved ? ' ok' : ' on';
+      let cls = 'sw-node' + nodeClass(path.includes(k), result, solved, Array.from(s).includes(k));
       if (hintSet.has(k)) cls += ' hint';
       const c = el('circle', { cx: x, cy: y, r: gap * 0.3, class: cls }, svg);
       el('text', { x, y, 'font-size': gap * 0.32, class: 'sw-letter' }, svg).textContent = letters[k];
       if (!readonly && !result) {
         c.addEventListener('click', () => {
-          const cur = Array.from(s).filter((x) => x >= 0);
-          const last = cur.at(-1);
-          let next;
-          if (k === last) next = cur.slice(0, -1);
-          else if (cur.length && adj[last].includes(k) && !cur.includes(k) && cur.length < L) next = cur.concat([k]);
-          else next = [k];
+          const next = nextPath(Array.from(s).filter((x) => x >= 0), k, adj, L);
           s.fill(-1);
           next.forEach((x, i) => { s[i] = x; });
           onChange();
