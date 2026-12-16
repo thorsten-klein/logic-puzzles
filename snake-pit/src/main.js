@@ -7,21 +7,25 @@
 
 (() => {
   // Is this connected set a snake (or part of one)?
+  // Cell k of the set: at most two side neighbours, and a corner touch
+  // only at a turn.
+  function cellFits(C, set, k) {
+    const r = Math.floor(k / C), c = k % C;
+    const side = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => b >= 0 && b < C && set.has(a * C + b)).length;
+    if (side > 2) return false;
+    return [[r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]].every(([a, b]) =>
+      b < 0 || b >= C || !set.has(a * C + b) || set.has(r * C + b) || set.has(a * C + c));
+  }
+
   function snakeLike(C, cells) {
     const set = new Set(cells);
-    for (const k of cells) {
-      const r = Math.floor(k / C), c = k % C;
-      const side = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => b >= 0 && b < C && set.has(a * C + b)).length;
-      if (side > 2) return false;
-      // A corner touch needs a shared side neighbour (a turn).
-      for (const [a, b] of [[r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]]) {
-        if (b < 0 || b >= C || !set.has(a * C + b)) continue;
-        if (!set.has(r * C + b) && !set.has(a * C + c)) return false;
-      }
-    }
+    if (!cells.every((k) => cellFits(C, set, k))) return false;
     // No loops: a path has one edge less than its cells.
     let edges = 0;
-    for (const k of cells) { if (set.has(k + 1) && (k + 1) % C) { edges++; } if (set.has(k + C)) { edges++; } }
+    for (const k of cells) {
+      if (set.has(k + 1) && (k + 1) % C) edges++;
+      if (set.has(k + C)) edges++;
+    }
     return edges === cells.length - 1;
   }
   const ends = (C, cells) => {
