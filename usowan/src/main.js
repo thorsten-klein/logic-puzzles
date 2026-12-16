@@ -53,6 +53,53 @@
     return { N, cons, check };
   }
 
+  // Rectangular regions, cut from the top left: region id per cell.
+  function randomRects(R, C) {
+    const N = R * C;
+    const id = new Int32Array(N).fill(-1);
+    let count = 0;
+    for (let k = 0; k < N; k++) {
+      if (id[k] >= 0) continue;
+      const r = Math.floor(k / C), c = k % C;
+      let w = 1 + Math.floor(Math.random() * 3), h = 1 + Math.floor(Math.random() * 3);
+      while (c + w > C || [...new Array(w).keys()].some((i) => id[r * C + c + i] >= 0)) w--;
+      while (r + h > R) h--;
+      for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) id[(r + i) * C + c + j] = count;
+      count++;
+    }
+    return id;
+  }
+
+  // Shaded neighbours of k in the answer.
+  function shadedAround(R, C, sol, k) {
+    const r = Math.floor(k / C), c = k % C;
+    return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
+      .filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C && sol[a * C + b] === YES).length;
+  }
+
+  // Numbers in one region: two or three, one of them a lie. False if
+  // the region has fewer than two white cells.
+  function regionClues(R, C, sol, clues, cells) {
+    const white = cells.filter((k) => sol[k] === NO);
+    if (white.length < 2) return false;
+    const picks = PuzzleShell.shuffle(white.slice()).slice(0, Math.min(white.length, 1 + Math.floor(Math.random() * 3)));
+    if (picks.length < 2) picks.push(...white.filter((k) => !picks.includes(k)).slice(0, 1));
+    const liar = picks[Math.floor(Math.random() * picks.length)];
+    for (const k of picks) {
+      const truth = shadedAround(R, C, sol, k);
+      const lies = [0, 1, 2, 3, 4].filter((v) => v !== truth);
+      clues[k] = k === liar ? lies[Math.floor(Math.random() * lies.length)] : truth;
+    }
+    return true;
+  }
+
+  function isUnique(p) {
+    const s = Binary.logicSolve(model(p));
+    if (s && !s.includes(UNKNOWN)) return true;
+    const res = Binary.solve(model(p), 2, 20000);
+    return res.solutions.length === 1 && !res.capped;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -60,43 +107,11 @@
       const sol = Binary.randomFill({ N, cons: model({ R, C, region: new Int32Array(N), clues: new Int8Array(N).fill(-1) }).cons,
         check: (s) => Binary.canConnect(R, C, s, NO) }, 0.3, 3);
       if (!sol) continue;
-      // Rectangular regions, each with at least two white cells.
-      const rects = [];
-      const id = new Int32Array(N).fill(-1);
-      for (let k = 0; k < N; k++) {
-        if (id[k] >= 0) continue;
-        const r = Math.floor(k / C), c = k % C;
-        let w = 1 + Math.floor(Math.random() * 3), h = 1 + Math.floor(Math.random() * 3);
-        while (c + w > C || [...new Array(w).keys()].some((i) => id[r * C + c + i] >= 0)) w--;
-        while (r + h > R) h--;
-        for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) id[(r + i) * C + c + j] = rects.length;
-        rects.push(true);
-      }
+      const id = randomRects(R, C);
       const clues = new Int8Array(N).fill(-1);
-      let ok = true;
-      for (const cells of groups(id)) {
-        const white = cells.filter((k) => sol[k] === NO);
-        if (white.length < 2) { ok = false; break; }
-        const picks = PuzzleShell.shuffle(white.slice()).slice(0, Math.min(white.length, 1 + Math.floor(Math.random() * 3)));
-        if (picks.length < 2) picks.push(...white.filter((k) => !picks.includes(k)).slice(0, 1));
-        const liar = picks[Math.floor(Math.random() * picks.length)];
-        for (const k of picks) {
-          const r = Math.floor(k / C), c = k % C;
-          const truth = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
-            .filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C && sol[a * C + b] === YES).length;
-          if (k === liar) {
-            const lies = [0, 1, 2, 3, 4].filter((v) => v !== truth);
-            clues[k] = lies[Math.floor(Math.random() * lies.length)];
-          } else clues[k] = truth;
-        }
-      }
-      if (!ok) continue;
+      if (!groups(id).every((cells) => regionClues(R, C, sol, clues, cells))) continue;
       const p = { R, C, region: id, clues };
-      const s = Binary.logicSolve(model(p));
-      if (!s || s.includes(UNKNOWN)) {
-        const res = Binary.solve(model(p), 2, 20000);
-        if (res.solutions.length !== 1 || res.capped) continue;
-      }
+      if (!isUnique(p)) continue;
       p.solution = sol;
       return p;
     }

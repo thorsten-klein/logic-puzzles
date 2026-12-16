@@ -12,20 +12,21 @@
   const STEP = [[-1, 0], [1, 0], [0, -1], [0, 1]];
   const ARROW = ['↑︎', '↓︎', '←︎', '→︎'];
 
+  // Cells in a straight line from k in direction d inside the set.
+  function legFrom(C, set, k, d) {
+    const r = Math.floor(k / C), c = k % C;
+    const leg = [];
+    for (let i = 1; ; i++) {
+      const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
+      if (a < 0 || b < 0 || b >= C || !set.has(a * C + b)) return leg;
+      leg.push(a * C + b);
+    }
+  }
+
   function shape(C, cells) {
     const set = new Set(cells);
     for (const k of cells) {
-      const r = Math.floor(k / C), c = k % C;
-      const legs = [];
-      for (let d = 0; d < 4; d++) {
-        const leg = [];
-        for (let i = 1; ; i++) {
-          const a = r + STEP[d][0] * i, b = c + STEP[d][1] * i;
-          if (a < 0 || b < 0 || b >= C || !set.has(a * C + b)) break;
-          leg.push(a * C + b);
-        }
-        if (leg.length) legs.push({ d, leg });
-      }
+      const legs = [0, 1, 2, 3].map((d) => ({ d, leg: legFrom(C, set, k, d) })).filter((l) => l.leg.length);
       if (legs.length === 2 && (legs[0].d >> 1) !== (legs[1].d >> 1) && 1 + legs[0].leg.length + legs[1].leg.length === cells.length) return { bend: k, legs };
     }
     return null;
@@ -53,6 +54,19 @@
       if (c < C - 1) out.push(k + 1);
       return out;
     };
+    // Must fit one row plus one column through a common cell.
+    const crossFits = (cells) => cells.some((x) => {
+      const r = Math.floor(x / C), c = x % C;
+      return cells.every((y) => Math.floor(y / C) === r || y % C === c);
+    });
+    function islandOk(s, done, cells) {
+      if (!crossFits(cells)) return false;
+      if (cells.filter((x) => clues[x] && clues[x] < 40).length > 1) return false;
+      const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
+      if (!closed) return true;
+      const L = shape(C, cells);
+      return !!L && cluesFit(clues, cells, L);
+    }
     function check(s, done) {
       const id = new Int32Array(N).fill(-1);
       for (let k = 0; k < N; k++) {
@@ -60,19 +74,45 @@
         const cells = [k];
         id[k] = k;
         for (const cur of cells) for (const j of nb(cur)) if (id[j] < 0 && s[j] === NO) { id[j] = k; cells.push(j); }
-        // Must fit one row plus one column through a common cell.
-        const fits = cells.some((x) => { const r = Math.floor(x / C), c = x % C; return cells.every((y) => Math.floor(y / C) === r || y % C === c); });
-        if (!fits) return false;
-        if (cells.filter((x) => clues[x] && clues[x] < 40).length > 1) return false;
-        const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
-        if (closed) {
-          const L = shape(C, cells);
-          if (!L || !cluesFit(clues, cells, L)) return false;
-        }
+        if (!islandOk(s, done, cells)) return false;
       }
       return Binary.canConnect(R, C, s, YES);
     }
     return { N, cons, check };
+  }
+
+  // Clues: a circle (often with the size) and the arrows of each island.
+  // Null if an island is no L.
+  function islandClues(R, C, fill) {
+    const N = R * C;
+    const clues = new Int16Array(N);
+    const seen = new Uint8Array(N);
+    const sides = (x) => {
+      const r = Math.floor(x / C), c = x % C;
+      return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b);
+    };
+    for (let k = 0; k < N; k++) {
+      if (fill[k] !== NO || seen[k]) continue;
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) sides(cur).forEach((j) => { if (!seen[j] && fill[j] === NO) { seen[j] = 1; cells.push(j); } });
+      const L = shape(C, cells);
+      if (!L) return null;
+      clues[L.bend] = Math.random() < 0.6 ? cells.length + 1 : 1;
+      for (const { d, leg } of L.legs) clues[leg.at(-1)] = 40 + (d ^ 1);
+    }
+    return clues;
+  }
+
+  // Drop clues the answer does not need.
+  function dropClues(clues, unique, deadline) {
+    for (const k of PuzzleShell.shuffle([...clues.keys()])) {
+      if (!clues[k]) continue;
+      const keep = clues[k];
+      clues[k] = 0;
+      if (!unique()) clues[k] = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
   }
 
   function generate(n) {
@@ -82,37 +122,12 @@
       const base = { R, C, clues: new Int16Array(N) };
       const fill = Binary.randomFill(model(base), 0.5, 10);
       if (!fill) continue;
-      // Clues: a circle (often with the size) and the arrows of each island.
-      const clues = new Int16Array(N);
-      const seen = new Uint8Array(N);
-      let ok = true;
-      for (let k = 0; k < N && ok; k++) {
-        if (fill[k] !== NO || seen[k]) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) {
-          const x = cur, r = Math.floor(x / C), c = x % C;
-          for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
-            const j = a * C + b;
-            if (a >= 0 && b >= 0 && a < R && b < C && !seen[j] && fill[j] === NO) { seen[j] = 1; cells.push(j); }
-          }
-        }
-        const L = shape(C, cells);
-        if (!L) { ok = false; break; }
-        clues[L.bend] = Math.random() < 0.6 ? cells.length + 1 : 1;
-        for (const { d, leg } of L.legs) clues[leg.at(-1)] = 40 + (d ^ 1);
-      }
-      if (!ok) continue;
+      const clues = islandClues(R, C, fill);
+      if (!clues) continue;
       const p = { R, C, clues };
       const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!clues[k]) continue;
-        const keep = clues[k];
-        clues[k] = 0;
-        if (!unique()) clues[k] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      dropClues(clues, unique, deadline);
       p.solution = fill;
       return p;
     }

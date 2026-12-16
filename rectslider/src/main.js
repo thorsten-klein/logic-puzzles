@@ -152,42 +152,6 @@
     return on;
   }
 
-  // A straight free track of d cells from end; null if blocked.
-  function freeTrack(n, used, end, d, dr, dc) {
-    const r0 = Math.floor(end / n), c0 = end % n;
-    const track = [];
-    for (let i = 1; i <= d; i++) {
-      const r = r0 + dr * i, c = c0 + dc * i;
-      if (r < 0 || c < 0 || r >= n || c >= n || used[r * n + c]) return null;
-      track.push(r * n + c);
-    }
-    return track;
-  }
-
-  // A piece that moves from end along a random free track; null if none.
-  function placePiece(n, used, end) {
-    for (let t = 0; t < 20; t++) {
-      const d = Math.random() < 0.3 ? 0 : 1 + Math.floor(Math.random() * 3);
-      const [dr, dc] = [[-1, 0], [1, 0], [0, -1], [0, 1]][Math.floor(Math.random() * 4)];
-      const track = freeTrack(n, used, end, d, dr, dc);
-      if (!track) continue;
-      track.forEach((x) => { used[x] = 1; });
-      return { k: d ? track[d - 1] : end, num: d };
-    }
-    return null;
-  }
-
-  function placePieces(n, on, ends) {
-    const used = Uint8Array.from(on);
-    const pieces = [];
-    for (const end of PuzzleShell.shuffle(ends)) {
-      const piece = placePiece(n, used, end);
-      if (!piece) return null;
-      pieces.push(piece);
-    }
-    return pieces;
-  }
-
   function isUnique(p) {
     const r = Moves.solve(p, partial, 2, 30000);
     return r.solutions.length === 1 && !r.capped;
@@ -211,8 +175,9 @@
       const on = placeRects(n);
       const ends = [...new Array(N).keys()].filter((k) => on[k]);
       if (ends.length < 4) continue;
-      const pieces = placePieces(n, on, ends);
-      if (!pieces) continue;
+      const tracks = Moves.placeTracks(n, Uint8Array.from(on), PuzzleShell.shuffle(ends), 0.3);
+      if (!tracks) continue;
+      const pieces = tracks.map(({ k, d }) => ({ k, num: d }));
       const p = { R: n, C: n, pieces };
       if (!isUnique(p)) continue;
       hideNumbers(p, deadline);

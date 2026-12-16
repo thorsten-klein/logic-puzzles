@@ -35,42 +35,73 @@
       return out;
     };
     // 2x2 blocks: white count is never 3 (rectangles) and never 0.
+    // The forced value for the last open cell of a 2x2 block, with why.
+    function forced(white, black) {
+      if (white === 3) return [NO, 'White areas are rectangles. Three white cells in a 2×2 block need the fourth.'];
+      if (black === 3) return [NO, 'A 2×2 block may not be fully shaded.'];
+      if (white === 2 && black === 1) return [YES, 'White areas are rectangles. This cell would make an L shape, so it is shaded.'];
+      return null;
+    }
+    // One 2x2 block: -1 broken, 1 if a cell was set, else 0.
+    function block(s, log, cells) {
+      const white = cells.filter((k) => s[k] === NO).length, black = cells.filter((k) => s[k] === YES).length;
+      const open = cells.filter((k) => s[k] === UNKNOWN);
+      if (black === 4 || (white === 3 && black === 1)) return -1;
+      const f = open.length === 1 && forced(white, black);
+      if (!f) return 0;
+      const [v, why] = f;
+      s[open[0]] = v;
+      if (log) log.push({ cells: open, v, reason: why });
+      return 1;
+    }
     function propagate(s, log) {
       for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) {
-        const cells = [r * C + c, r * C + c + 1, (r + 1) * C + c, (r + 1) * C + c + 1];
-        const white = cells.filter((k) => s[k] === NO).length, black = cells.filter((k) => s[k] === YES).length;
-        const open = cells.filter((k) => s[k] === UNKNOWN);
-        if (black === 4 || (white === 3 && black === 1)) return -1;
-        if (open.length !== 1) continue;
-        let v = 0, why = '';
-        if (white === 3) { v = NO; why = 'White areas are rectangles. Three white cells in a 2×2 block need the fourth.'; }
-        else if (black === 3) { v = NO; why = 'A 2×2 block may not be fully shaded.'; }
-        else if (white === 2 && black === 1) { v = YES; why = 'White areas are rectangles. This cell would make an L shape, so it is shaded.'; }
-        if (!v) continue;
-        s[open[0]] = v;
-        if (log) log.push({ cells: open, v, reason: why });
-        return 1;
+        const res = block(s, log, [r * C + c, r * C + c + 1, (r + 1) * C + c, (r + 1) * C + c + 1]);
+        if (res) return res;
       }
       return 0;
     }
-    function check(s) {
-      // All white cells joinable through corners.
+    // All white cells joinable through corners.
+    function joined(s) {
       const start = s.indexOf(NO);
-      if (start >= 0) {
-        const seen = flood([start], (j) => s[j] !== YES, nb8);
-        for (let k = 0; k < N; k++) if (s[k] === NO && !seen.has(k)) return false;
-      }
-      for (let k = 0; k < N; k++) {
-        const v = clues[k];
-        if (v <= 0) continue;
-        const low = flood([k], (j) => s[j] === NO, nb4);
-        if (low.size > v) return false;
-        for (const j of low) if (j !== k && clues[j] > 0) return false;
-        if (flood([k], (j) => s[j] !== YES && !(clues[j] > 0 && j !== k), nb4).size < v) return false;
-      }
+      if (start < 0) return true;
+      const seen = flood([start], (j) => s[j] !== YES, nb8);
+      for (let k = 0; k < N; k++) if (s[k] === NO && !seen.has(k)) return false;
+      return true;
+    }
+    // The number v at k: its white area is not too big, holds no other
+    // number, and can still grow to v.
+    function numberOk(s, k, v) {
+      const low = flood([k], (j) => s[j] === NO, nb4);
+      if (low.size > v) return false;
+      for (const j of low) if (j !== k && clues[j] > 0) return false;
+      return flood([k], (j) => s[j] !== YES && !(clues[j] > 0 && j !== k), nb4).size >= v;
+    }
+    function check(s) {
+      if (!joined(s)) return false;
+      for (let k = 0; k < N; k++) if (clues[k] > 0 && !numberOk(s, k, clues[k])) return false;
       return true;
     }
     return { N, cons, propagate, check };
+  }
+
+  // Number one cell in most white rectangles.
+  function numberAreas(R, C, sol) {
+    const N = R * C;
+    const clues = new Int16Array(N);
+    const seen = new Uint8Array(N);
+    const sides = (x) => {
+      const r = Math.floor(x / C), c = x % C;
+      return [r > 0 ? x - C : -1, r < R - 1 ? x + C : -1, c > 0 ? x - 1 : -1, c < C - 1 ? x + 1 : -1];
+    };
+    for (let k = 0; k < N; k++) {
+      if (sol[k] !== NO || seen[k]) continue;
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) for (const j of sides(cur)) if (j >= 0 && !seen[j] && sol[j] === NO) { seen[j] = 1; cells.push(j); }
+      if (Math.random() < 0.85) clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
+    }
+    return clues;
   }
 
   function generate(n) {
@@ -80,21 +111,7 @@
       const blank = { R, C, clues: new Int8Array(N) };
       const sol = Binary.randomFill(model(blank), 0.45, 3);
       if (!sol) continue;
-      // Number one cell in most white rectangles.
-      const clues = new Int16Array(N);
-      const seen = new Uint8Array(N);
-      for (let k = 0; k < N; k++) {
-        if (sol[k] !== NO || seen[k]) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) {
-          const x = cur, r = Math.floor(x / C), c = x % C;
-          for (const j of [r > 0 ? x - C : -1, r < R - 1 ? x + C : -1, c > 0 ? x - 1 : -1, c < C - 1 ? x + 1 : -1]) {
-            if (j >= 0 && !seen[j] && sol[j] === NO) { seen[j] = 1; cells.push(j); }
-          }
-        }
-        if (Math.random() < 0.85) clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
-      }
+      const clues = numberAreas(R, C, sol);
       const p = { R, C, clues };
       const s = Binary.logicSolve(model(p));
       if (s && !s.includes(UNKNOWN)) Binary.thinClues(clues, 0, () => model(p));

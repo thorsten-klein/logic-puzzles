@@ -32,6 +32,22 @@
     return false;
   }
 
+  function isUnique(p) {
+    const r = Moves.solve(p, partial, 2, 20000);
+    return r.solutions.length === 1 && !r.capped;
+  }
+
+  // Hide the numbers that the answer does not need.
+  function hideNumbers(p, deadline) {
+    const { pieces } = p;
+    for (const i of PuzzleShell.shuffle([...pieces.keys()])) {
+      const keep = pieces[i].num;
+      pieces[i].num = -1;
+      if (!isUnique(p)) pieces[i].num = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -44,37 +60,12 @@
       const used = new Uint8Array(N);
       const ends = cells.map((list) => list[Math.floor(Math.random() * list.length)]);
       ends.forEach((k) => { used[k] = 1; });
-      const pieces = [];
-      let ok = true;
-      for (const end of ends) {
-        let placed = false;
-        for (let t = 0; t < 20 && !placed; t++) {
-          const d = Math.random() < 0.2 ? 0 : 1 + Math.floor(Math.random() * 3);
-          const [dr, dc] = [[-1, 0], [1, 0], [0, -1], [0, 1]][Math.floor(Math.random() * 4)];
-          const r0 = Math.floor(end / n), c0 = end % n;
-          const track = [];
-          for (let i = 1; i <= d; i++) {
-            const r = r0 + dr * i, c = c0 + dc * i;
-            if (r < 0 || c < 0 || r >= n || c >= n || used[r * n + c]) { track.length = 0; break; }
-            track.push(r * n + c);
-          }
-          if (track.length !== d) continue;
-          track.forEach((x) => { used[x] = 1; });
-          pieces.push({ k: d ? track[d - 1] : end, num: d });
-          placed = true;
-        }
-        if (!placed) { ok = false; break; }
-      }
-      if (!ok) continue;
+      const tracks = Moves.placeTracks(n, used, ends, 0.2);
+      if (!tracks) continue;
+      const pieces = tracks.map(({ k, d }) => ({ k, num: d }));
       const p = { R: n, C: n, pieces, room, rooms };
-      const unique = () => { const r = Moves.solve(p, partial, 2, 20000); return r.solutions.length === 1 && !r.capped; };
-      if (!unique()) continue;
-      for (const i of PuzzleShell.shuffle([...pieces.keys()])) {
-        const keep = pieces[i].num;
-        pieces[i].num = -1;
-        if (!unique()) pieces[i].num = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      if (!isUnique(p)) continue;
+      hideNumbers(p, deadline);
       p.solution = Moves.solve(p, partial, 1).solutions[0];
       // At least one circle must move.
       if (p.solution.every((e, i) => e === pieces[i].k)) continue;
