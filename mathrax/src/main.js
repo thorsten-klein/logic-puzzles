@@ -62,6 +62,15 @@
   const solveP = (p, nodes = 20000) =>
     Latin.solve(p.n, Latin.startCand(p.n, p.given), makePrune(p), 2, nodes);
 
+  // Drop givens, then clues, while the answer stays unique.
+  function thin(p, unique) {
+    PuzzleShell.dropGivens(p.given, unique);
+    for (const cl of PuzzleShell.shuffle(p.clues.slice())) {
+      p.clues = p.clues.filter((x) => x !== cl);
+      if (!unique()) p.clues.push(cl);
+    }
+  }
+
   function generate(n) {
     for (let t = 0; t < 40; t++) {
       const sol = Latin.randomSquare(n);
@@ -72,25 +81,10 @@
       }
       const p = { n, clues, given: new Int8Array(n * n), solution: sol };
       // Add givens where another answer differs, until unique.
-      for (let guard = 0; guard < n * n; guard++) {
-        const res = solveP(p, 5000);
-        if (res.solutions.length === 1 && !res.capped) break;
-        const other = res.solutions.find((x) => x.some((v, k) => v !== sol[k]));
-        const diff = [...sol.keys()].filter((k) => !p.given[k] && (other?.[k] !== sol[k]));
-        const k = diff[Math.floor(Math.random() * diff.length)];
-        p.given[k] = sol[k];
-      }
+      PuzzleShell.addGivens(p.given, sol, () => solveP(p, 5000));
       const unique = () => { const r = solveP(p, 5000); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
-      for (const k of PuzzleShell.shuffle([...sol.keys()])) {
-        if (!p.given[k]) continue;
-        p.given[k] = 0;
-        if (!unique()) p.given[k] = sol[k];
-      }
-      for (const cl of PuzzleShell.shuffle(p.clues.slice())) {
-        p.clues = p.clues.filter((x) => x !== cl);
-        if (!unique()) p.clues.push(cl);
-      }
+      thin(p, unique);
       return p;
     }
     return null;
