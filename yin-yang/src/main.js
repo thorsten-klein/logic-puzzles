@@ -25,38 +25,37 @@
 
   // Grows the black area from a border cell. A cell turns black only if
   // the white area stays connected and no 2x2 block becomes all black.
+  // True if cell k is part of a 2×2 block all of value v.
+  function inBlock(s, n, k, v) {
+    const r = Math.floor(k / n), c = k % n;
+    for (const [dr, dc] of [[-1, -1], [-1, 0], [0, -1], [0, 0]]) {
+      const r0 = r + dr, c0 = c + dc;
+      if (r0 < 0 || c0 < 0 || r0 >= n - 1 || c0 >= n - 1) continue;
+      const t = r0 * n + c0;
+      if ([t, t + 1, t + n, t + n + 1].every((j) => s[j] === v)) return true;
+    }
+    return false;
+  }
+
+  // Shade one more cell next to the shaded area, if one fits. True if
+  // it did.
+  function growOnce(s, n) {
+    const front = [...s.keys()].filter((k) => s[k] === NO && PuzzleShell.sides(n, n, k).some((j) => s[j] === YES));
+    for (const k of PuzzleShell.shuffle(front)) {
+      s[k] = YES;
+      if (!inBlock(s, n, k, YES) && Binary.canConnect(n, n, s, NO)) return true;
+      s[k] = NO;
+    }
+    return false;
+  }
+
   function grow(n) {
     const N = n * n;
     const s = new Uint8Array(N).fill(NO);
-    const block = (k, v) => {
-      const r = Math.floor(k / n), c = k % n;
-      for (const [dr, dc] of [[-1, -1], [-1, 0], [0, -1], [0, 0]]) {
-        const r0 = r + dr, c0 = c + dc;
-        if (r0 < 0 || c0 < 0 || r0 >= n - 1 || c0 >= n - 1) continue;
-        const t = r0 * n + c0;
-        if ([t, t + 1, t + n, t + n + 1].every((j) => s[j] === v)) return true;
-      }
-      return false;
-    };
     const edge = [...new Array(N).keys()].filter((k) => k < n || k % n === 0);
     s[edge[Math.floor(Math.random() * edge.length)]] = YES;
-    for (let changed = true; changed;) {
-      changed = false;
-      const front = [];
-      for (let k = 0; k < N; k++) {
-        if (s[k] !== NO) continue;
-        const r = Math.floor(k / n), c = k % n;
-        if ((r > 0 && s[k - n] === YES) || (r < n - 1 && s[k + n] === YES) ||
-            (c > 0 && s[k - 1] === YES) || (c < n - 1 && s[k + 1] === YES)) front.push(k);
-      }
-      for (const k of PuzzleShell.shuffle(front)) {
-        s[k] = YES;
-        if (block(k, YES) || !Binary.canConnect(n, n, s, NO)) { s[k] = NO; continue; }
-        changed = true;
-        break;
-      }
-    }
-    for (let k = 0; k < N; k++) if (s[k] === NO && block(k, NO)) return null;
+    for (let grown = true; grown;) grown = growOnce(s, n);
+    for (let k = 0; k < N; k++) if (s[k] === NO && inBlock(s, n, k, NO)) return null;
     return s;
   }
 

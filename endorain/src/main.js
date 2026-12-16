@@ -107,6 +107,19 @@
     return rec(0) ? lines : null;
   }
 
+  // Clues (line ends per room) and the answer from the lines.
+  function fromLines(p, lines) {
+    const { room } = p;
+    const sol = new Uint8Array(p.cands.length).fill(NO);
+    const key = new Map(p.cands.map(([a, b], i) => [a + ',' + b, i]));
+    for (const cells of lines) {
+      p.clues[room[cells[0]]]++;
+      p.clues[room[cells.at(-1)]]++;
+      for (let i = 0; i + 1 < cells.length; i++) sol[key.get(cells[i] + ',' + cells[i + 1])] = YES;
+    }
+    return sol;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -117,13 +130,7 @@
       if (!lines) continue;
       const count = Math.max(...room) + 1;
       const p = prepare({ n, room, clues: new Int8Array(count) });
-      const sol = new Uint8Array(p.cands.length).fill(NO);
-      const key = new Map(p.cands.map(([a, b], i) => [a + ',' + b, i]));
-      for (const cells of lines) {
-        p.clues[room[cells[0]]]++;
-        p.clues[room[cells.at(-1)]]++;
-        for (let i = 0; i + 1 < cells.length; i++) sol[key.get(cells[i] + ',' + cells[i + 1])] = YES;
-      }
+      const sol = fromLines(p, lines);
       const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       for (const g of PuzzleShell.shuffle([...new Array(count).keys()])) {
@@ -146,6 +153,46 @@
     return e;
   };
 
+  // Grid and room walls.
+  function drawWalls(g, n, room, s) {
+    const cls = (a, b) => (room[a] === room[b] ? 'gx-grid' : 'gx-wall');
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c;
+      if (c < n - 1) el('line', { x1: (c + 1) * s, y1: r * s, x2: (c + 1) * s, y2: (r + 1) * s, class: cls(k, k + 1) }, g);
+      if (r < n - 1) el('line', { x1: c * s, y1: (r + 1) * s, x2: (c + 1) * s, y2: (r + 1) * s, class: cls(k, k + n) }, g);
+    }
+  }
+
+  // Result marks of a line: ok, bad (wrong, or marked "no"), or miss
+  // (not entered yet).
+  function lineClass(mine, want, result) {
+    if (!result) return '';
+    if (mine === YES) return want === YES ? ' ok' : ' bad';
+    if (want !== YES) return '';
+    return mine ? ' bad' : ' miss';
+  }
+
+  // One possible line from (x1, y1) to (x2, y2): drawn, crossed, or
+  // nothing; plus its hit area.
+  function drawCand(g, pos, i, view) {
+    const { state, show, result, hintSet, readonly, onChange, s, solution } = view;
+    const { x1, y1, x2, y2 } = pos;
+    let cls = lineClass(state[i], solution[i], result);
+    if (hintSet.has(i)) cls += ' hint';
+    // The answer's lines; on the result view also wrong lines (red).
+    // A hinted line shows in the hint colour, also before it is drawn.
+    if (show[i] === YES || cls.includes('bad') || hintSet.has(i)) el('line', { ...pos, class: 'sti-line' + cls }, g);
+    else if (state[i] === NO && !result) {
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, d = s * 0.08;
+      el('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, class: 'lp-cross' }, g);
+    }
+    if (readonly) return;
+    const hit = el('line', { ...pos, class: 'gx-hit', 'stroke-width': s * 0.45 }, g);
+    const cycle = (back) => { const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO]; state[i] = order[(order.indexOf(state[i]) + 1) % 3]; onChange(); };
+    hit.addEventListener('click', () => cycle(false));
+    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
+  }
+
   function render(p, state, opts = {}) {
     const { n, room, cands, solution, clues, rooms, at } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -154,11 +201,7 @@
     const svg = el('svg', { width: W + 4, height: W + 4, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
     const g = el('g', { transform: 'translate(2 2)' }, svg);
     el('rect', { x: 0, y: 0, width: W, height: W, class: 'gx-bg' }, g);
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const k = r * n + c;
-      if (c < n - 1) el('line', { x1: (c + 1) * s, y1: r * s, x2: (c + 1) * s, y2: (r + 1) * s, class: room[k] !== room[k + 1] ? 'gx-wall' : 'gx-grid' }, g);
-      if (r < n - 1) el('line', { x1: c * s, y1: (r + 1) * s, x2: (c + 1) * s, y2: (r + 1) * s, class: room[k] !== room[k + n] ? 'gx-wall' : 'gx-grid' }, g);
-    }
+    drawWalls(g, n, room, s);
     el('rect', { x: 0, y: 0, width: W, height: W, class: 'gx-frame' }, g);
     rooms.forEach((cells, i) => {
       if (clues[i] < 0) return;
@@ -173,25 +216,10 @@
       const d = at[k][0].concat(at[k][1]).filter((i) => show[i] === YES).length;
       if (d === 1) { const [x, y] = xy(k); el('circle', { cx: x, cy: y, r: s * 0.13, class: 'sti-end' }, g); }
     }
+    const view = { state, show, result, hintSet, readonly, onChange, s, solution };
     cands.forEach(([a, b], i) => {
       const [x1, y1] = xy(a), [x2, y2] = xy(b);
-      let cls = '';
-      if (result && state[i] === YES) cls = solution[i] === YES ? ' ok' : ' bad';
-      else if (result && solution[i] === YES) cls = state[i] ? ' bad' : ' miss'; // marked "no", or not entered yet
-      if (hintSet.has(i)) cls += ' hint';
-      // The answer's lines; on the result view also wrong lines (red).
-      // A hinted line shows in the hint colour, also before it is drawn.
-      if (show[i] === YES || cls.includes('bad') || hintSet.has(i)) el('line', { x1, y1, x2, y2, class: 'sti-line' + cls }, g);
-      else if (state[i] === NO && !result) {
-        const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, d = s * 0.08;
-        el('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, class: 'lp-cross' }, g);
-      }
-      if (!readonly) {
-        const hit = el('line', { x1, y1, x2, y2, class: 'gx-hit', 'stroke-width': s * 0.45 }, g);
-        const cycle = (back) => { const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO]; state[i] = order[(order.indexOf(state[i]) + 1) % 3]; onChange(); };
-        hit.addEventListener('click', () => cycle(false));
-        hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
-      }
+      drawCand(g, { x1, y1, x2, y2 }, i, view);
     });
     return svg;
   }
