@@ -61,18 +61,20 @@
     return true;
   }
 
+  // A fixed figure leaves the cells around it.
+  function nearRule(p, cand) {
+    for (let k = 0; k < cand.length; k++) {
+      if (!one(cand[k]) || cand[k] === 1) continue;
+      for (const j of p.near[k]) cand[j] &= ~cand[k];
+    }
+  }
+
   function propagate(p, cand) {
     for (let guard = 0; guard < 200; guard++) {
       const before = cand.join(',');
-      for (let k = 0; k < cand.length; k++) {
-        if (!one(cand[k]) || cand[k] === 1) continue;
-        for (const j of p.near[k]) cand[j] &= ~cand[k];
-      }
-      for (const cells of p.rooms) {
-        if (!propagateRoom(cells, cand)) return false;
-      }
-      if (cand.some((m) => !m)) return false;
-      if (!linked(p, cand)) return false;
+      nearRule(p, cand);
+      if (!p.rooms.every((cells) => propagateRoom(cells, cand))) return false;
+      if (cand.some((m) => !m) || !linked(p, cand)) return false;
       if (cand.join(',') === before) return true;
     }
     return true;
@@ -127,13 +129,20 @@
     return null;
   }
 
-  function hints(p, entries) {
-    const val = Int8Array.from(entries, (v, k) => p.given[k] || (v === 4 ? 0 : v));
-    for (let k = 0; k < val.length; k++) {
+  // The first wrong entry, as a hint, or null.
+  function wrongEntry(p, entries) {
+    for (let k = 0; k < entries.length; k++) {
       const e = entries[k];
       if (!e || p.given[k]) continue;
-      if ((e === 4 ? 0 : e) !== p.solution[k]) return [{ cells: [k], v: 0, reason: e === 4 ? 'This cell is not empty.' : 'This figure is wrong.' }];
+      if ((e === 4 ? 0 : e) !== p.solution[k]) return { cells: [k], v: 0, reason: e === 4 ? 'This cell is not empty.' : 'This figure is wrong.' };
     }
+    return null;
+  }
+
+  function hints(p, entries) {
+    const val = Int8Array.from(entries, (v, k) => p.given[k] || (v === 4 ? 0 : v));
+    const wrong = wrongEntry(p, entries);
+    if (wrong) return [wrong];
     const cand = Int32Array.from(startCand(p, Int8Array.from(val)), (m, k) => (entries[k] === 4 ? 1 : m));
     propagate(p, cand);
     for (let k = 0; k < val.length; k++) {
