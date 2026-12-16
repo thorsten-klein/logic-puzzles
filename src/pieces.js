@@ -226,7 +226,7 @@ const Pieces = (() => {
     for (let k = 0; k < who.length; k++) {
       if (who[k].length !== 2) continue;
       for (const i of who[k]) {
-        const [j] = who[k].filter((x) => x !== i);
+        const j = who[k].find((x) => x !== i);
         const copy = copyState(st);
         copy.opts[i] = copy.opts[i].filter((cells) => cells.includes(k));
         copy.opts[j] = copy.opts[j].filter((cells) => !cells.includes(k));
@@ -475,7 +475,8 @@ const Pieces = (() => {
     if (solved()) return p;
     const unique = fixUnique(cfg, p, pieces, deadline, solved);
     if (unique === 'solved') return p;
-    if (!unique || solved()) return unique ? p : null;
+    if (!unique) return null;
+    if (solved()) return p;
     return helpLogic(cfg, p, pieces, solved) ? p : null;
   }
 
@@ -489,7 +490,7 @@ const Pieces = (() => {
 
   // Another answer: move a clue inside its true piece to a cell the
   // wrong piece does not cover. The wrong piece then loses its clue.
-  // Returns 'solved' (logic solves it), true (one answer) or false.
+  // Returns 'solved' (logic solves it), 'unique' (one answer) or ''.
   function fixUnique(cfg, p, pieces, deadline, solved) {
     let res = count(cfg, p, 2, 20000);
     for (let tries = 0; res.count > 1 && !res.capped && tries < 40 && Date.now() < deadline; tries++) {
@@ -500,7 +501,7 @@ const Pieces = (() => {
       if (solved()) return 'solved';
       res = count(cfg, p, 2, 20000);
     }
-    return res.count === 1 && !res.capped;
+    return res.count === 1 && !res.capped ? 'unique' : '';
   }
 
   // Logic is stuck: move clues inside their pieces, or (cfg.sharpen)

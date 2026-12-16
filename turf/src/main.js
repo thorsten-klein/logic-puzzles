@@ -100,14 +100,23 @@
       const { cells, reach } = regionOf(s, y);
       const canCount = w <= v && w + open.length >= v;
       const notSize = cells.length > v || reach.size < v;
-      if (open.length && notSize && canCount && (w === v || w + open.length === v)) {
-        const to = w === v ? YES : NO;
-        for (const j of open) s[j] = to;
-        const why = cells.length > v ? `its region is already bigger than ${v}` : `its region can not grow to ${v} cells`;
-        if (log) log.push({ cells: open, v: to, at: y, reason: `The ${v} at ${name(y)} is not its region's size: ${why}. So it counts ${PuzzleShell.plural(v, 'white cell')} around it, and the rest of its 3×3 block is ${to === YES ? 'shaded' : 'white'}.` });
-        return open.length;
-      }
+      if (open.length && notSize && canCount && (w === v || w + open.length === v)) return countStep(s, log, y, open, w === v ? YES : NO, cells.length > v);
       if (canCount || cells.length !== v) return 0;
+      return sizeStep(s, log, y, cells);
+    }
+    // The number can not be its region's size, so it counts the white
+    // cells in its block: the open ones all get value `to`.
+    function countStep(s, log, y, open, to, tooBig) {
+      const v = clues[y];
+      for (const j of open) s[j] = to;
+      const why = tooBig ? `its region is already bigger than ${v}` : `its region can not grow to ${v} cells`;
+      if (log) log.push({ cells: open, v: to, at: y, reason: `The ${v} at ${name(y)} is not its region's size: ${why}. So it counts ${PuzzleShell.plural(v, 'white cell')} around it, and the rest of its 3×3 block is ${to === YES ? 'shaded' : 'white'}.` });
+      return open.length;
+    }
+    // The number can not count, so it is the size of its full region:
+    // close the region off.
+    function sizeStep(s, log, y, cells) {
+      const v = clues[y];
       const edge = [...new Set(cells.flatMap((x) => nb(x)))].filter((j) => s[j] === UNKNOWN);
       if (!edge.length) return 0;
       const to = s[y] === YES ? NO : YES;

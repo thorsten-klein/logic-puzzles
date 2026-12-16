@@ -25,6 +25,42 @@ const Hint = (() => {
     return `the ${v}-${h} corner of ${cellName(C, Math.min(r, R - 1), Math.min(c, C - 1))}`;
   }
 
+  // What a dot with these lines and open sides forces: { v, reason }.
+  function dotRule(lines, open, dot) {
+    if (lines === 2) return { v: NO, reason: `two lines already meet at ${dot}` };
+    if (open !== 1) return {};
+    if (lines === 1) return { v: YES, reason: `the line at ${dot} must go on, and only one way is open` };
+    return { v: NO, reason: `only one side of ${dot} is open, so no line can pass it` };
+  }
+
+  // Adds the line between dots a and b to the components.
+  function joinDots(id, size, a, b) {
+    if (id[a] < 0 && id[b] < 0) {
+      id[a] = size.length;
+      id[b] = size.length;
+      size.push(1);
+    } else if (id[a] < 0 || id[b] < 0) {
+      const to = Math.max(id[a], id[b]);
+      id[a] = to;
+      id[b] = to;
+      size[to]++;
+    } else {
+      const from = id[b], to = id[a];
+      size[to]++;
+      if (from === to) return;
+      for (let d = 0; d < id.length; d++) if (id[d] === from) id[d] = to;
+      size[to] += size[from];
+      size[from] = 0;
+    }
+  }
+
+  // Why a dot breaks the rules, or ''.
+  function dotBroken(lines, open, dot) {
+    if (lines > 2) return `three lines meet at ${dot}`;
+    if (lines === 1 && !open) return `the line at ${dot} has nowhere to go`;
+    return '';
+  }
+
   function model(p) {
     const { R, C, clues } = p;
     const N = Rules.edgeCount(R, C);
@@ -47,23 +83,15 @@ const Hint = (() => {
       return [r * W + c, (r + 1) * W + c];
     };
 
-    // What a dot with these lines and open sides forces: { v, reason }.
-    function dotRule(lines, open, dot) {
-      if (lines === 2) return { v: NO, reason: `two lines already meet at ${dot}` };
-      if (open !== 1) return {};
-      if (lines === 1) return { v: YES, reason: `the line at ${dot} must go on, and only one way is open` };
-      return { v: NO, reason: `only one side of ${dot} is open, so no line can pass it` };
-    }
-
     // Dots: 0 or 2 lines. Returns changes made, or -1.
     function dotStep(s, log) {
       let n = 0;
       for (const { r, c, es } of dots) {
         const lines = es.filter((e) => s[e] === YES).length;
         const open = es.filter((e) => s[e] === UNKNOWN);
-        if (lines > 2 || (lines === 1 && !open.length)) {
-          const why = lines > 2 ? `three lines meet at ${dotName(R, C, r, c)}` : `the line at ${dotName(R, C, r, c)} has nowhere to go`;
-          if (log) log.push({ fail: true, cells: [], failText: why });
+        const broken = dotBroken(lines, open.length, dotName(R, C, r, c));
+        if (broken) {
+          if (log) log.push({ fail: true, cells: [], failText: broken });
           return -1;
         }
         const { v, reason } = open.length ? dotRule(lines, open.length, dotName(R, C, r, c)) : {};
@@ -82,27 +110,6 @@ const Hint = (() => {
       const size = [];
       for (let e = 0; e < N; e++) if (s[e] === YES) joinDots(id, size, ...ends(e));
       return { id, size, total: size.reduce((x, y) => x + y, 0) };
-    }
-
-    // Adds the line between dots a and b to the components.
-    function joinDots(id, size, a, b) {
-      if (id[a] < 0 && id[b] < 0) {
-        id[a] = size.length;
-        id[b] = size.length;
-        size.push(1);
-      } else if (id[a] < 0 || id[b] < 0) {
-        const to = Math.max(id[a], id[b]);
-        id[a] = to;
-        id[b] = to;
-        size[to]++;
-      } else {
-        const from = id[b], to = id[a];
-        size[to]++;
-        if (from === to) return;
-        for (let d = 0; d < id.length; d++) if (id[d] === from) id[d] = to;
-        size[to] += size[from];
-        size[from] = 0;
-      }
     }
 
     // An edge that would close a loop while other lines are left: cross.
