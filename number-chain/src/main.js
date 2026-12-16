@@ -109,6 +109,38 @@
     return null;
   }
 
+  // Repair: while logic is stuck, a cell off the path next to an open
+  // edge gets the number of the start or the end. Those numbers are on
+  // the line already, so the line can not use that cell. True once the
+  // answer is unique.
+  function repair(p, path) {
+    const { num } = p;
+    const N = num.length;
+    const g = Loop.grid(p.R, p.C);
+    const onPath = new Set(path);
+    for (let fix = 0; fix < 60; fix++) {
+      const t = Links.logicSolve(model(p));
+      if (!t) return false;
+      if (Links.solvedBy(t)) return Links.complete(model(p), t);
+      const sure = [num[0], num[N - 1]];
+      const open = [...new Set(g.ends.filter((_, e) => t[e] === Loop.UNKNOWN).flat())].filter((x) => !onPath.has(x) && !sure.includes(num[x]));
+      if (!open.length) return false;
+      num[open[Math.floor(Math.random() * open.length)]] = sure[Math.floor(Math.random() * 2)];
+    }
+    return false;
+  }
+
+  // Edge states of the path: LINE on its edges, the rest crossed.
+  function pathEdges(n, path) {
+    const state = new Uint8Array(Loop.grid(n, n).E).fill(2);
+    for (let i = 0; i + 1 < path.length; i++) {
+      const [a, b] = [path[i], path[i + 1]].sort((x, y) => x - y);
+      const e = b - a === 1 ? Math.floor(a / n) * (n - 1) + (a % n) : n * (n - 1) + a;
+      state[e] = LINE;
+    }
+    return state;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -121,29 +153,8 @@
       path.forEach((k, i) => { num[k] = vals[i]; });
       for (let k = 0; k < N; k++) if (!num[k]) num[k] = 1 + Math.floor(Math.random() * len);
       const p = { R: n, C: n, num, top: len };
-      // Repair: while logic is stuck, a cell off the path next to an open
-      // edge gets the number of the start or the end. Those numbers are on
-      // the line already, so the line can not use that cell.
-      const g = Loop.grid(n, n);
-      const onPath = new Set(path);
-      let unique = false;
-      for (let fix = 0; fix < 60; fix++) {
-        const t = Links.logicSolve(model(p));
-        if (!t) break;
-        if (Links.solvedBy(t)) { unique = Links.complete(model(p), t); break; }
-        const sure = [num[0], num[N - 1]];
-        const open = [...new Set(g.ends.filter((_, e) => t[e] === Loop.UNKNOWN).flat())].filter((x) => !onPath.has(x) && !sure.includes(num[x]));
-        if (!open.length) break;
-        num[open[Math.floor(Math.random() * open.length)]] = sure[Math.floor(Math.random() * 2)];
-      }
-      if (!unique) continue;
-      const state = new Uint8Array(g.E).fill(2);
-      for (let i = 0; i + 1 < path.length; i++) {
-        const [a, b] = [path[i], path[i + 1]].sort((x, y) => x - y);
-        const e = b - a === 1 ? Math.floor(a / n) * (n - 1) + (a % n) : n * (n - 1) + a;
-        state[e] = LINE;
-      }
-      p.solution = state;
+      if (!repair(p, path)) continue;
+      p.solution = pathEdges(n, path);
       return p;
     }
     return null;

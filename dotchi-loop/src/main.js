@@ -56,40 +56,39 @@
     return { g, must, rule };
   }
 
+  // Each room picks straight or turn; circles on its loop cells of that
+  // kind. Cells off the loop get a black circle.
+  function placeMarks(n, loop, room) {
+    const g = Loop.grid(n, n);
+    const shapeOf = (k) => {
+      const dirs = [0, 1, 2, 3].filter((d) => g.cellEdges[k][d] >= 0 && loop[g.cellEdges[k][d]] === LINE);
+      if (dirs.length !== 2) return '';
+      return (dirs[0] >> 1) === (dirs[1] >> 1) ? 'S' : 'T';
+    };
+    const mark = new Uint8Array(n * n);
+    const pick = new Map();
+    for (let k = 0; k < n * n; k++) {
+      const sh = shapeOf(k);
+      if (!sh) { mark[k] = 2; continue; }
+      if (!pick.has(room[k])) pick.set(room[k], sh);
+      if (pick.get(room[k]) === sh) mark[k] = 1;
+    }
+    return mark;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const loop = Loop.randomLoop(n, n, 0.5);
       if (!loop) continue;
-      const g = Loop.grid(n, n);
       const N = n * n;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));
       const room = PuzzleShell.growRegions(n, n, seeds.map((k) => [k]));
-      const shapeOf = (k) => {
-        const dirs = [0, 1, 2, 3].filter((d) => g.cellEdges[k][d] >= 0 && loop[g.cellEdges[k][d]] === LINE);
-        if (dirs.length !== 2) return '';
-        if ((dirs[0] >> 1) === (dirs[1] >> 1)) return 'S';
-        return 'T';
-      };
-      // Each room picks straight or turn; circles on its loop cells of that kind.
-      const mark = new Uint8Array(N);
-      const pick = new Map();
-      for (let k = 0; k < N; k++) {
-        const sh = shapeOf(k);
-        if (!sh) { mark[k] = 2; continue; }
-        if (!pick.has(room[k])) pick.set(room[k], sh);
-        if (pick.get(room[k]) === sh) mark[k] = 1;
-      }
+      const mark = placeMarks(n, loop, room);
       const p = { R: n, C: n, room, mark };
       const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
       if (!solved()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!mark[k]) continue;
-        const keep = mark[k];
-        mark[k] = 0;
-        if (!solved()) mark[k] = keep;
-        if (Date.now() > deadline + 4000) break;
-      }
+      PuzzleShell.dropGivens(mark, solved, { until: deadline + 4000 });
       p.solution = loop;
       return p;
     }
