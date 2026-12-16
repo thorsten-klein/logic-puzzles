@@ -28,31 +28,37 @@
       }
     };
     const same = (a, b) => !(a.final && b.final && a.len !== b.len) && !(a.final && b.len > a.len) && !(b.final && a.len > b.len);
+    // A dot on edge e: the loop runs there, with equal stretches on both
+    // sides. Returns -1 (broken), 1 (edge set) or 0.
+    function edgeDot(s, log, e) {
+      if (s[e] === CROSS) return -1;
+      if (s[e] === UNKNOWN) {
+        s[e] = LINE;
+        if (log) log.push({ edges: [e], v: LINE, reason: 'The loop passes every dot.' });
+        return 1;
+      }
+      const [a, b] = g.ends[e];
+      const d = b - a === 1 ? 3 : 1; // direction from a to b
+      return same(run(s, a, d ^ 1), run(s, b, d)) ? 0 : -1;
+    }
+    // A dot in cell k: the loop goes straight, with equal stretches.
+    function cellDotOk(s, k) {
+      const dirs = [0, 1, 2, 3].filter((d) => g.cellEdges[k][d] >= 0 && s[g.cellEdges[k][d]] === LINE);
+      if (dirs.length === 1) {
+        const o = g.cellEdges[k][dirs[0] ^ 1];
+        return o >= 0 && s[o] !== CROSS;
+      }
+      if (dirs.length !== 2) return true;
+      if ((dirs[0] >> 1) !== (dirs[1] >> 1)) return false;
+      const walk = (d) => { const r = run(s, k + step[d], d); return { len: r.len + 1, final: r.final }; };
+      return same(walk(dirs[0]), walk(dirs[1]));
+    }
     function rule(s, log) {
       for (const e of edot) {
-        if (s[e] === CROSS) return -1;
-        if (s[e] === UNKNOWN) {
-          s[e] = LINE;
-          if (log) log.push({ edges: [e], v: LINE, reason: 'The loop passes every dot.' });
-          return 1;
-        }
-        const [a, b] = g.ends[e];
-        const d = b - a === 1 ? 3 : 1; // direction from a to b
-        if (!same(run(s, a, d ^ 1), run(s, b, d))) return -1;
+        const r = edgeDot(s, log, e);
+        if (r) return r;
       }
-      for (let k = 0; k < R * C; k++) {
-        if (!cdot[k]) continue;
-        const dirs = [0, 1, 2, 3].filter((d) => g.cellEdges[k][d] >= 0 && s[g.cellEdges[k][d]] === LINE);
-        if (dirs.length === 2 && (dirs[0] >> 1) !== (dirs[1] >> 1)) return -1;
-        if (dirs.length === 1) {
-          const o = g.cellEdges[k][dirs[0] ^ 1];
-          if (o < 0 || s[o] === CROSS) return -1;
-        }
-        if (dirs.length === 2) {
-          const walk = (d) => { const r = run(s, k + step[d], d); return { len: r.len + 1, final: r.final }; };
-          if (!same(walk(dirs[0]), walk(dirs[1]))) return -1;
-        }
-      }
+      for (let k = 0; k < R * C; k++) if (cdot[k] && !cellDotOk(s, k)) return -1;
       return 0;
     }
     return { g, must, rule };
@@ -77,6 +83,18 @@
     return { cells, edges };
   }
 
+  // Drop dots while logic still solves the board.
+  function dropDots(p, cells, edges, deadline) {
+    const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
+    const items = PuzzleShell.shuffle([...cells.map((k) => ['c', k]), ...edges.map((e) => ['e', e])]);
+    for (const [t, x] of items) {
+      if (t === 'c') { p.cdot[x] = 0; if (!solved()) p.cdot[x] = 1; }
+      else { p.edot = p.edot.filter((e) => e !== x); if (!solved()) p.edot.push(x); }
+      if (Date.now() > deadline + 4000) break;
+    }
+    p.edot.sort((a, b) => a - b);
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -85,15 +103,8 @@
       const { cells, edges } = dotsOf(n, loop);
       const p = { R: n, C: n, cdot: new Uint8Array(n * n), edot: edges.slice() };
       cells.forEach((k) => { p.cdot[k] = 1; });
-      const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
-      if (!solved()) continue;
-      const items = PuzzleShell.shuffle([...cells.map((k) => ['c', k]), ...edges.map((e) => ['e', e])]);
-      for (const [t, x] of items) {
-        if (t === 'c') { p.cdot[x] = 0; if (!solved()) p.cdot[x] = 1; }
-        else { p.edot = p.edot.filter((e) => e !== x); if (!solved()) p.edot.push(x); }
-        if (Date.now() > deadline + 4000) break;
-      }
-      p.edot.sort((a, b) => a - b);
+      if (!Loop.solvedBy(Loop.logicSolve(model(p)))) continue;
+      dropDots(p, cells, edges, deadline);
       p.solution = loop;
       return p;
     }

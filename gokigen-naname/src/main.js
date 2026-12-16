@@ -62,21 +62,19 @@
     return { N: R * C, cons, propagate };
   }
 
+  // Lines that touch point (r, c) in the answer.
+  function touches(R, C, sol, r, c) {
+    const at = (rr, cc) => (rr < 0 || cc < 0 || rr >= R || cc >= C ? 0 : sol[rr * C + cc]);
+    return [at(r - 1, c - 1) === YES, at(r, c) === YES, at(r - 1, c) === NO, at(r, c - 1) === NO].filter(Boolean).length;
+  }
+
   function generate(n) {
     for (let t = 0; t < 30; t++) {
       const R = n, C = n, W = C + 1;
       const p = { R, C, clues: new Int8Array((R + 1) * W).fill(-1) };
       const sol = Binary.randomFill(model(p), 0.5, 10);
       if (!sol) continue;
-      for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {
-        let v = 0;
-        const at = (rr, cc) => (rr < 0 || cc < 0 || rr >= R || cc >= C ? 0 : sol[rr * C + cc]);
-        if (at(r - 1, c - 1) === YES) v++;
-        if (at(r, c) === YES) v++;
-        if (at(r - 1, c) === NO) v++;
-        if (at(r, c - 1) === NO) v++;
-        p.clues[r * W + c] = v;
-      }
+      for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) p.clues[r * W + c] = touches(R, C, sol, r, c);
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN)) continue;
       Binary.thinClues(p.clues, -1, () => model(p));
@@ -94,35 +92,23 @@
     return e;
   }
 
-  function render(p, state, opts = {}) {
-    const { R, C, clues, solution } = p;
-    const { readonly, result, hint, onChange } = opts;
-    const s = Math.max(28, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 60) / C)));
-    const m = 14;
-    const svg = el('svg', { width: C * s + 2 * m, height: R * s + 2 * m, class: 'gn-board' + (readonly ? ' readonly' : '') });
-    const g = el('g', { transform: `translate(${m} ${m})` }, svg);
-    const hintCells = new Set(hint ? hint.cells : []);
-    for (let k = 0; k < R * C; k++) {
-      const r = Math.floor(k / C), c = k % C;
-      const x = c * s, y = r * s;
-      const v = result ? solution[k] : state[k];
-      let cls = 'gn-cell';
-      if (hintCells.has(k)) cls += ' hint';
-      if (result && state[k]) cls += state[k] === solution[k] ? ' ok' : ' bad';
-      else if (result) cls += ' miss'; // not entered yet
-      const cell = el('rect', { x, y, width: s, height: s, class: cls }, g);
-      if (v === YES) el('line', { x1: x + 4, y1: y + 4, x2: x + s - 4, y2: y + s - 4, class: 'gn-line' }, g);
-      if (v === NO) el('line', { x1: x + s - 4, y1: y + 4, x2: x + 4, y2: y + s - 4, class: 'gn-line' }, g);
-      if (!readonly) {
-        const cycle = (back) => {
-          const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO];
-          state[k] = order[(order.indexOf(state[k]) + 1) % 3];
-          onChange();
-        };
-        cell.addEventListener('click', () => cycle(false));
-        cell.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
-      }
-    }
+  // Class of a cell: hint, then result marks.
+  function cellClass(mine, want, result, hinted) {
+    let cls = 'gn-cell';
+    if (hinted) cls += ' hint';
+    if (result && mine) cls += mine === want ? ' ok' : ' bad';
+    else if (result) cls += ' miss'; // not entered yet
+    return cls;
+  }
+
+  // The slant line in a cell at (x, y).
+  function drawSlant(g, x, y, s, v) {
+    if (v === YES) el('line', { x1: x + 4, y1: y + 4, x2: x + s - 4, y2: y + s - 4, class: 'gn-line' }, g);
+    if (v === NO) el('line', { x1: x + s - 4, y1: y + 4, x2: x + 4, y2: y + s - 4, class: 'gn-line' }, g);
+  }
+
+  function drawClues(g, p, s, hint) {
+    const { R, C, clues } = p;
     for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {
       const v = clues[r * (C + 1) + c];
       if (v < 0) continue;
@@ -131,6 +117,30 @@
       const t = el('text', { x: cx, y: cy, 'font-size': s * 0.3, class: 'gn-num' }, g);
       t.textContent = v;
     }
+  }
+
+  function render(p, state, opts = {}) {
+    const { R, C, solution } = p;
+    const { readonly, result, hint, onChange } = opts;
+    const s = Math.max(28, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 60) / C)));
+    const m = 14;
+    const svg = el('svg', { width: C * s + 2 * m, height: R * s + 2 * m, class: 'gn-board' + (readonly ? ' readonly' : '') });
+    const g = el('g', { transform: `translate(${m} ${m})` }, svg);
+    const hintCells = new Set(hint ? hint.cells : []);
+    for (let k = 0; k < R * C; k++) {
+      const x = (k % C) * s, y = Math.floor(k / C) * s;
+      const cell = el('rect', { x, y, width: s, height: s, class: cellClass(state[k], solution[k], result, hintCells.has(k)) }, g);
+      drawSlant(g, x, y, s, result ? solution[k] : state[k]);
+      if (readonly) continue;
+      const cycle = (back) => {
+        const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO];
+        state[k] = order[(order.indexOf(state[k]) + 1) % 3];
+        onChange();
+      };
+      cell.addEventListener('click', () => cycle(false));
+      cell.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
+    }
+    drawClues(g, p, s, hint);
     return svg;
   }
 
