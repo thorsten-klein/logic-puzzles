@@ -8,59 +8,76 @@
   function model(p) {
     const { R, C, clues } = p;
     const g = Loop.grid(R, C);
-    const around = (k) => {
-      const r = Math.floor(k / C), c = k % C, out = [];
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        const nr = r + dr, nc = c + dc;
-        if ((dr || dc) && nr >= 0 && nc >= 0 && nr < R && nc < C) out.push(nr * C + nc);
-      }
-      return out;
-    };
-    const near = Array.from(clues, (v, k) => (v >= 0 ? around(k) : null));
+    const near = Array.from(clues, (v, k) => (v >= 0 ? PuzzleShell.around(R, C, k) : null));
 
-    function rule(s, log) {
-      const edgesOf = (k) => g.cellEdges[k].filter((e) => e >= 0);
-      const on = (k) => edgesOf(k).some((e) => s[e] === LINE);
-      const off = (k) => edgesOf(k).every((e) => s[e] === CROSS);
-      const push = (edges, v, reason, at) => {
-        for (const e of edges) s[e] = v;
-        if (log) log.push({ edges, v, reason, at });
-        return edges.length;
-      };
-      for (let k = 0; k < R * C; k++) {
-        const v = clues[k];
-        if (v < 0) continue;
-        // The clue cell itself is never crossed.
-        const own = edgesOf(k).filter((e) => s[e] !== CROSS);
-        if (own.some((e) => s[e] === LINE)) return false;
-        if (own.length) return push(own, CROSS, 'The loop never passes through a numbered cell.', k);
-        const cells = near[k];
-        const yes = cells.filter(on);
-        const open = cells.filter((j) => !on(j) && !off(j));
-        if (yes.length > v || yes.length + open.length < v) return false;
-        if (!open.length) continue;
-        if (yes.length === v) {
-          const es = [...new Set(open.flatMap(edgesOf))].filter((e) => s[e] === UNKNOWN);
-          if (es.length) {
-            return push(es, CROSS, v === 0 ? 'A 0 means the loop avoids every cell around it.'
-              : `This ${v} already sees the loop in ${PuzzleShell.plural(v, 'cell')}. The loop avoids the other cells around it.`, k);
-          }
-        }
-        if (yes.length + open.length === v) {
-          for (const j of open) {
-            const es = edgesOf(j);
-            const lines = es.filter((e) => s[e] === LINE).length;
-            const free = es.filter((e) => s[e] === UNKNOWN);
-            if (lines + free.length < 2) return false;
-            if (lines + free.length === 2 && free.length) {
-              return push(free, LINE, `This ${v} needs the loop in every open cell around it. This cell has only two ways in and out.`, k);
-            }
-          }
+    // Each step returns false (broken), the number of edges set, or 0.
+    // A clue that already sees its v loop cells: the loop avoids the rest.
+    function avoidRest(s, t, k, v, open) {
+      const es = [...new Set(open.flatMap(t.edgesOf))].filter((e) => s[e] === UNKNOWN);
+      if (!es.length) return 0;
+      return t.push(es, CROSS, v === 0 ? 'A 0 means the loop avoids every cell around it.'
+        : `This ${v} already sees the loop in ${PuzzleShell.plural(v, 'cell')}. The loop avoids the other cells around it.`, k);
+    }
+    // A clue that needs the loop in every open cell around it.
+    function fillRest(s, t, k, v, open) {
+      for (const j of open) {
+        const es = t.edgesOf(j);
+        const lines = es.filter((e) => s[e] === LINE).length;
+        const free = es.filter((e) => s[e] === UNKNOWN);
+        if (lines + free.length < 2) return false;
+        if (lines + free.length === 2 && free.length) {
+          return t.push(free, LINE, `This ${v} needs the loop in every open cell around it. This cell has only two ways in and out.`, k);
         }
       }
       return 0;
     }
+    function clueStep(s, t, k, v) {
+      // The clue cell itself is never crossed.
+      const own = t.edgesOf(k).filter((e) => s[e] !== CROSS);
+      if (own.some((e) => s[e] === LINE)) return false;
+      if (own.length) return t.push(own, CROSS, 'The loop never passes through a numbered cell.', k);
+      const yes = near[k].filter(t.on);
+      const open = near[k].filter((j) => !t.on(j) && !t.off(j));
+      if (yes.length > v || yes.length + open.length < v) return false;
+      if (!open.length) return 0;
+      const r = yes.length === v ? avoidRest(s, t, k, v, open) : 0;
+      if (r) return r;
+      return yes.length + open.length === v ? fillRest(s, t, k, v, open) : 0;
+    }
+    function rule(s, log) {
+      const edgesOf = (k) => g.cellEdges[k].filter((e) => e >= 0);
+      const t = {
+        edgesOf,
+        on: (k) => edgesOf(k).some((e) => s[e] === LINE),
+        off: (k) => edgesOf(k).every((e) => s[e] === CROSS),
+        push: (edges, v, reason, at) => {
+          for (const e of edges) s[e] = v;
+          if (log) log.push({ edges, v, reason, at });
+          return edges.length;
+        },
+      };
+      for (let k = 0; k < R * C; k++) {
+        if (clues[k] < 0) continue;
+        const r = clueStep(s, t, k, clues[k]);
+        if (r !== 0) return r;
+      }
+      return 0;
+    }
     return { g, must: null, rule };
+  }
+
+  // Logic alone solves it; then drop the clues it does not need.
+  function thinClues(p) {
+    const { clues } = p;
+    const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
+    if (!solved()) return false;
+    for (const k of PuzzleShell.shuffle([...clues.keys()])) {
+      if (clues[k] < 0) continue;
+      const keep = clues[k];
+      clues[k] = -1;
+      if (!solved()) clues[k] = keep;
+    }
+    return true;
   }
 
   function generate(n) {
@@ -69,26 +86,9 @@
       if (!loop) continue;
       const g = Loop.grid(n, n);
       const onLoop = (k) => g.cellEdges[k].some((e) => e >= 0 && loop[e] === LINE);
-      const clues = new Int8Array(n * n).fill(-1);
-      for (let k = 0; k < n * n; k++) {
-        if (onLoop(k)) continue;
-        const r = Math.floor(k / n), c = k % n;
-        let v = 0;
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          const nr = r + dr, nc = c + dc;
-          if ((dr || dc) && nr >= 0 && nc >= 0 && nr < n && nc < n && onLoop(nr * n + nc)) v++;
-        }
-        clues[k] = v;
-      }
+      const clues = Int8Array.from({ length: n * n }, (_, k) => (onLoop(k) ? -1 : PuzzleShell.around(n, n, k).filter(onLoop).length));
       const p = { R: n, C: n, clues };
-      const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
-      if (!solved()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(n * n).keys()])) {
-        if (clues[k] < 0) continue;
-        const keep = clues[k];
-        clues[k] = -1;
-        if (!solved()) clues[k] = keep;
-      }
+      if (!thinClues(p)) continue;
       p.solution = loop;
       return p;
     }

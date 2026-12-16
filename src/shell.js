@@ -1502,6 +1502,15 @@ const PuzzleShell = (() => {
     return out;
   }
 
+  // The up to eight cells around k on an R×C board, row by row.
+  function around(R, C, k) {
+    const r = Math.floor(k / C), c = k % C, out = [];
+    for (let a = Math.max(0, r - 1); a <= Math.min(R - 1, r + 1); a++) {
+      for (let b = Math.max(0, c - 1); b <= Math.min(C - 1, c + 1); b++) if (a !== r || b !== c) out.push(a * C + b);
+    }
+    return out;
+  }
+
   // Generator helper: drops givens in random order while `unique()`
   // holds. `keep(k)` marks givens that stay. Stops at the time `until`.
   function dropGivens(given, unique, { keep = () => false, until = Infinity } = {}) {
@@ -2015,5 +2024,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, plural, unitHint, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, plural, unitHint, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();
