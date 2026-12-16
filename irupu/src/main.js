@@ -119,49 +119,64 @@
       const r = Math.floor(y / C), c = y % C;
       for (const [dir, perp] of [[3, [0, 1]], [1, [2, 3]]]) {
         for (let back = 0; back < 3; back++) {
-          const first = dir === 3 ? c - back : r - back;
-          const last = first + 2;
-          if (first < 0 || last >= (dir === 3 ? C : R)) continue;
-          const cells = [0, 1, 2].map((i) => (dir === 3 ? r * C + first + i : (first + i) * C + c));
-          if (cells.filter((k) => circle[k]).length !== 1) continue;
-          const inner = [edgeAt(cells[0], dir), edgeAt(cells[1], dir)];
-          if (inner.some((e) => s[e] === Loop.CROSS)) continue;
-          if (perp.some((d) => edgeAt(cells[1], d) >= 0 && s[edgeAt(cells[1], d)] === LINE)) continue;
-          out.push(cells);
+          const cells = blockCells(r, c, dir, back);
+          if (cells && blockFits(s, cells, dir, perp)) out.push(cells);
         }
       }
       return out;
     }
+    // Cells of the block through (r, c) in direction dir (3 across, 1
+    // down), starting `back` cells before it; null if off the grid.
+    function blockCells(r, c, dir, back) {
+      const first = dir === 3 ? c - back : r - back;
+      if (first < 0 || first + 2 >= (dir === 3 ? C : R)) return null;
+      return [0, 1, 2].map((i) => (dir === 3 ? r * C + first + i : (first + i) * C + c));
+    }
+    // One circle, no cross inside, and the middle cell goes straight.
+    function blockFits(s, cells, dir, perp) {
+      if (cells.filter((k) => circle[k]).length !== 1) return false;
+      if ([edgeAt(cells[0], dir), edgeAt(cells[1], dir)].some((e) => s[e] === Loop.CROSS)) return false;
+      return !perp.some((d) => edgeAt(cells[1], d) >= 0 && s[edgeAt(cells[1], d)] === LINE);
+    }
 
-    function rule(s, log) {
-      // A cell in no block of three with one circle is not on the loop.
+    // A cell in no block of three with one circle is not on the loop.
+    function blockRule(s, log) {
       for (let y = 0; y < R * C; y++) {
         const es = g.cellEdges[y].filter((e) => e >= 0);
-        if (es.every((e) => s[e] === Loop.CROSS)) { if (circle[y]) return -1; continue; }
-        if (blocksAt(s, y).length) continue;
+        const off = es.every((e) => s[e] === Loop.CROSS);
+        if (off && circle[y]) return -1;
+        if (off || blocksAt(s, y).length) continue;
         if (circle[y] || es.some((e) => s[e] === LINE)) return -1;
         const open = es.filter((e) => s[e] === UNKNOWN);
         for (const e of open) s[e] = Loop.CROSS;
         if (log) log.push({ edges: open, v: Loop.CROSS, reason: 'This cell fits in no straight block of three cells with exactly one circle. So the loop does not pass here.' });
         return open.length;
       }
+      return 0;
+    }
+
+    // The loop has 3 cells per circle. With all of them on it, no other
+    // cell can join: their open sides get crosses.
+    function fullRule(s, log) {
+      const off = new Set();
+      for (let k = 0; k < R * C; k++) {
+        const es = g.cellEdges[k].filter((e) => e >= 0);
+        if (!es.some((e) => s[e] === LINE)) for (const e of es) if (s[e] === UNKNOWN) off.add(e);
+      }
+      if (!off.size) return 0;
+      for (const e of off) s[e] = Loop.CROSS;
+      if (log) log.push({ edges: [...off], v: Loop.CROSS, reason: `The loop has 3 cells per circle, ${3 * count} in all, and it already reaches that many. No other cell can join it.` });
+      return off.size;
+    }
+
+    function rule(s, log) {
+      const r = blockRule(s, log);
+      if (r) return r;
       let cells = 0;
       for (let k = 0; k < R * C; k++) if (g.cellEdges[k].some((e) => e >= 0 && s[e] === LINE)) cells++;
       if (cells > 3 * count) return -1;
-      // The loop has 3 cells per circle. With all of them on it, no other
-      // cell can join: their open sides get crosses.
-      if (cells === 3 * count) {
-        const off = [];
-        for (let k = 0; k < R * C; k++) {
-          const es = g.cellEdges[k].filter((e) => e >= 0);
-          if (!es.some((e) => s[e] === LINE)) for (const e of es) if (s[e] === UNKNOWN && !off.includes(e)) off.push(e);
-        }
-        if (off.length) {
-          for (const e of off) s[e] = Loop.CROSS;
-          if (log) log.push({ edges: off, v: Loop.CROSS, reason: `The loop has 3 cells per circle, ${3 * count} in all, and it already reaches that many. No other cell can join it.` });
-          return off.length;
-        }
-      }
+      const f = cells === 3 * count ? fullRule(s, log) : 0;
+      if (f) return f;
       if (!checkAllStraightRuns(R, C, g, s, circle)) return -1;
       if (s.includes(UNKNOWN)) return 0;
       const ring = order(g, s);

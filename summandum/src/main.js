@@ -61,7 +61,7 @@
     for (let guard = 0; guard < 2 * p.n; guard++) {
       const h = hints(p, s)[0];
       if (!h) return true;
-      if (/^No /.test(h.reason) || PuzzleShell.tooHard(h) || h.v !== p.solution[h.slot]) return false;
+      if (h.reason.startsWith('No ') || PuzzleShell.tooHard(h) || h.v !== p.solution[h.slot]) return false;
       s[h.slot] = h.v;
     }
     return s.every(Boolean);

@@ -50,7 +50,7 @@
   function colourReach(ctx, from, isGrey) {
     const { grey, at, s } = ctx;
     const seen = new Set(from);
-    for (const cur of seen) for (const [e, o] of at[cur]) if (s[e] !== YES && !grey[o] === !isGrey) seen.add(o);
+    for (const cur of seen) for (const [e, o] of at[cur]) if (s[e] !== YES && Boolean(grey[o]) === Boolean(isGrey)) seen.add(o);
     return seen;
   }
 
@@ -80,49 +80,69 @@
   function otherHalfFits(ctx, done, have, room, m) {
     const { n, num } = ctx;
     const doneSet = new Set(done);
+    const fits = (cells) => cells.every((k) => room.has(k) && (!num[k] || !m || num[k] === m)) && have.every((k) => cells.includes(k));
+    const touches = (cells) => cells.some((k) => [k - n, k + n, k % n ? k - 1 : -1, (k + 1) % n ? k + 1 : -1].some((j) => doneSet.has(j)));
     for (const shape of orientations(n, done)) {
       const h = Math.max(...shape.map((v) => v[0])), w = Math.max(...shape.map((v) => v[1]));
-      for (let r = 0; r + h < n; r++) for (let c = 0; c + w < n; c++) {
-        const cells = shape.map(([x, y]) => (r + x) * n + c + y);
-        if (!cells.every((k) => room.has(k) && (!num[k] || !m || num[k] === m))) continue;
-        if (!have.every((k) => cells.includes(k))) continue;
-        const touches = cells.some((k) => [k - n, k + n, k % n ? k - 1 : -1, (k + 1) % n ? k + 1 : -1].some((j) => doneSet.has(j)));
-        if (touches) return true;
+      for (let r = 0; r + h < n; r++) {
+        for (let c = 0; c + w < n; c++) {
+          const cells = shape.map(([x, y]) => (r + x) * n + c + y);
+          if (fits(cells) && touches(cells)) return true;
+        }
       }
     }
     return false;
   }
 
+  // Checks one region (cells, id g). On a broken rule it sets ctx.why
+  // and returns false.
   function checkRegion(ctx, cells, g) {
-    const { n, grey, num, at, id, s, done } = ctx;
-    const white = cells.filter((x) => !grey[x]), dark = cells.filter((x) => grey[x]);
+    const { n, grey, num } = ctx;
+    const r = { cells, g, white: cells.filter((x) => !grey[x]), dark: cells.filter((x) => grey[x]) };
     // A region with number m holds m white and m grey cells.
-    const m = Math.max(0, ...cells.map((x) => num[x]));
+    r.m = Math.max(0, ...cells.map((x) => num[x]));
+    const why = countWhy(ctx, r) || halvesWhy(ctx, r) || closedWhy(ctx, r);
+    if (!why) return true;
     const at0 = cells.find((x) => num[x]) ?? cells[0];
-    const say = (text) => { ctx.why = text.replace('#', PuzzleShell.cellName(at0, n)); return false; };
-    if (m && (dark.length > m || white.length > m)) return say(`Now the region with # holds more than ${m} white or grey ${m > 1 ? 'cells' : 'cell'}.`);
-    if (cells.some((x) => num[x] && num[x] !== m)) return say('Now the region with # holds two different numbers.');
-    // Each half must be able to grow, through its own colour, to its size.
+    ctx.why = why.replace('#', PuzzleShell.cellName(at0, n));
+    return false;
+  }
+
+  const many = (k) => (k > 1 ? 'cells' : 'cell');
+
+  function countWhy(ctx, { cells, white, dark, m }) {
+    if (m && (dark.length > m || white.length > m)) return `Now the region with # holds more than ${m} white or grey ${many(m)}.`;
+    if (cells.some((x) => ctx.num[x] && ctx.num[x] !== m)) return 'Now the region with # holds two different numbers.';
+    return '';
+  }
+
+  // Each half must be able to grow, through its own colour, to its size.
+  // A finished half needs a same-shaped other half next to it.
+  function halvesWhy(ctx, { cells, g, white, dark, m }) {
+    const { grey, at, id, s } = ctx;
     const need = Math.max(1, m, white.length, dark.length);
     const reachAll = new Set(cells);
     for (const cur of reachAll) for (const [e, o] of at[cur]) if (s[e] !== YES) reachAll.add(o);
     const whiteRoom = white.length ? colourReach(ctx, white, false) : new Set([...reachAll].filter((x) => !grey[x]));
     const greyRoom = dark.length ? colourReach(ctx, dark, true) : new Set([...reachAll].filter((x) => grey[x]));
-    if (whiteRoom.size < need || greyRoom.size < need) return say(`Now the region with # can not reach ${need} white and ${need} grey ${need > 1 ? 'cells' : 'cell'}.`);
+    if (whiteRoom.size < need || greyRoom.size < need) return `Now the region with # can not reach ${need} white and ${need} grey ${many(need)}.`;
     // A half is finished when it has m cells, or no border lets it grow.
     const shut = (half) => half.every((x) => at[x].every(([e, o]) => grey[o] !== grey[x] || id[o] === g || s[e] === YES));
-    const whiteDone = white.length && (white.length === m || shut(white));
-    const darkDone = dark.length && (dark.length === m || shut(dark));
-    if (whiteDone && !otherHalfFits(ctx, white, dark, greyRoom, m)) return say('Now the white half of the region with # is complete, but no grey half of the same shape fits next to it.');
-    if (darkDone && !otherHalfFits(ctx, dark, white, whiteRoom, m)) return say('Now the grey half of the region with # is complete, but no white half of the same shape fits next to it.');
+    const finished = (half) => half.length && (half.length === m || shut(half));
+    if (finished(white) && !otherHalfFits(ctx, white, dark, greyRoom, m)) return 'Now the white half of the region with # is complete, but no grey half of the same shape fits next to it.';
+    if (finished(dark) && !otherHalfFits(ctx, dark, white, whiteRoom, m)) return 'Now the grey half of the region with # is complete, but no white half of the same shape fits next to it.';
+    return '';
+  }
+
+  function closedWhy(ctx, { cells, g, white, dark, m }) {
+    const { n, at, id, s, done } = ctx;
     const closed = done || cells.every((x) => at[x].every(([e, o]) => id[o] === g || s[e] === YES));
-    if (closed) {
-      if (white.length !== dark.length) return say('Now the region with # is closed, with more cells of one colour.');
-      if (!connected(n, white) || !connected(n, dark)) return say('Now the region with # is closed, but one colour is split in two.');
-      if (shapeKey(n, white) !== shapeKey(n, dark)) return say('Now the region with # is closed, but its white and grey halves have different shapes.');
-      if (m && m !== white.length) return say('Now the region with # is closed with the wrong size.');
-    }
-    return true;
+    if (!closed) return '';
+    if (white.length !== dark.length) return 'Now the region with # is closed, with more cells of one colour.';
+    if (!connected(n, white) || !connected(n, dark)) return 'Now the region with # is closed, but one colour is split in two.';
+    if (shapeKey(n, white) !== shapeKey(n, dark)) return 'Now the region with # is closed, but its white and grey halves have different shapes.';
+    if (m && m !== white.length) return 'Now the region with # is closed with the wrong size.';
+    return '';
   }
 
   function model(p) {
@@ -161,21 +181,10 @@
       for (let k = 0; k < n * n; k++) {
         const m = num[k];
         if (!m || seen[k]) continue;
-        const group = [k];
-        seen[k] = 1;
-        let open = false;
-        for (const cur of group) {
-          for (const [e, o] of at[cur]) {
-            if (s[e] === YES) continue;
-            if (num[o] === m) { if (!seen[o]) { seen[o] = 1; group.push(o); } } else if (!num[o]) open = true;
-          }
-        }
+        const { group, open } = sameNumberGroup(s, k, seen);
         if (open) continue;
         if (group.length % (2 * m)) return -1;
-        if (group.length !== 2 * m) continue;
-        const inside = new Set(group);
-        const walls = [];
-        for (const cur of group) for (const [e, o] of at[cur]) if (inside.has(o) && s[e] === UNKNOWN && !walls.includes(e)) walls.push(e);
+        const walls = group.length === 2 * m ? innerWalls(s, group) : [];
         if (!walls.length) continue;
         for (const e of walls) s[e] = NO;
         if (log) {
@@ -184,6 +193,31 @@
         return walls.length;
       }
       return 0;
+    }
+    // Touching cells with the number of k (not across walls). `open`: an
+    // unnumbered cell could join them.
+    function sameNumberGroup(s, k, seen) {
+      const group = [k];
+      seen[k] = 1;
+      let open = false;
+      for (const cur of group) {
+        for (const [e, o] of at[cur]) {
+          if (s[e] === YES) continue;
+          if (!num[o]) open = true;
+          else if (num[o] === num[k] && !seen[o]) {
+            seen[o] = 1;
+            group.push(o);
+          }
+        }
+      }
+      return { group, open };
+    }
+    // Open borders between cells of the group.
+    function innerWalls(s, group) {
+      const inside = new Set(group);
+      const walls = new Set();
+      for (const cur of group) for (const [e, o] of at[cur]) if (inside.has(o) && s[e] === UNKNOWN) walls.add(e);
+      return [...walls];
     }
     // The broken rule, for the hint text.
     const whyBroken = (s) => (check(s, !s.includes(UNKNOWN)) === false ? why : '');

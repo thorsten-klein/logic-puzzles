@@ -57,19 +57,24 @@
     const n = p.num[x];
     const sure = basin(p, cand, x, true), maybe = basin(p, cand, x, false);
     if (sure.size > n || maybe.size < n) return false;
-    const into = (set) => new Set([x, ...set]);
-    if (sure.size === n) {
-      const full = into(sure);
-      for (let k = 0; k < cand.length; k++) {
-        if (p.circle[k] || full.has(k)) continue;
-        for (let v = 1; v <= 4; v++) if (full.has(target(p, k, v))) cand[k] &= ~(1 << v);
-      }
-    }
-    if (maybe.size === n) {
-      const full = into(maybe);
-      for (const k of maybe) for (let v = 1; v <= 4; v++) if (!full.has(target(p, k, v))) cand[k] &= ~(1 << v);
-    }
+    if (sure.size === n) shutBasin(p, cand, new Set([x, ...sure]));
+    if (maybe.size === n) keepInBasin(p, cand, maybe, new Set([x, ...maybe]));
     return true;
+  }
+
+  // The basin is full: no arrow from outside may point into it.
+  function shutBasin(p, cand, full) {
+    for (let k = 0; k < cand.length; k++) {
+      if (p.circle[k] || full.has(k)) continue;
+      for (let v = 1; v <= 4; v++) if (full.has(target(p, k, v))) cand[k] &= ~(1 << v);
+    }
+  }
+
+  // Every cell of the basin must flow in: its arrow stays inside.
+  function keepInBasin(p, cand, cells, full) {
+    for (const k of cells) {
+      for (let v = 1; v <= 4; v++) if (!full.has(target(p, k, v))) cand[k] &= ~(1 << v);
+    }
   }
 
   // Every number counts the arrows that end there.

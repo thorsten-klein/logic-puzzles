@@ -152,7 +152,7 @@
         name: `column ${PuzzleShell.colName(c)} (sum ${want})`,
         cells,
         ok(get, full) {
-          const vs = cells.map(get);
+          const vs = cells.map((k) => get(k));
           for (let i = 1; i < vs.length; i++) if (vs[i] && vs[i] === vs[i - 1]) return false;
           const known = vs.filter(Boolean);
           const sum = known.reduce((a, v) => a + v - 1, 0);

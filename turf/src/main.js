@@ -87,28 +87,33 @@
     function propagate(s, log) {
       for (let y = 0; y < N; y++) {
         if (!clues[y] || s[y] === UNKNOWN) continue;
-        const v = clues[y];
-        const open = box[y].filter((j) => s[j] === UNKNOWN);
-        const w = box[y].filter((j) => s[j] === NO).length;
-        const { cells, reach } = regionOf(s, y);
-        const canCount = w <= v && w + open.length >= v;
-        if (open.length && (cells.length > v || reach.size < v) && canCount && (w === v || w + open.length === v)) {
-          const to = w === v ? YES : NO;
-          for (const j of open) s[j] = to;
-          const why = cells.length > v ? `its region is already bigger than ${v}` : `its region can not grow to ${v} cells`;
-          if (log) log.push({ cells: open, v: to, at: y, reason: `The ${v} at ${name(y)} is not its region's size: ${why}. So it counts ${PuzzleShell.plural(v, 'white cell')} around it, and the rest of its 3×3 block is ${to === YES ? 'shaded' : 'white'}.` });
-          return open.length;
-        }
-        if (!canCount && cells.length === v) {
-          const edge = [...new Set(cells.flatMap((x) => nb(x)))].filter((j) => s[j] === UNKNOWN);
-          if (!edge.length) continue;
-          const to = s[y] === YES ? NO : YES;
-          for (const j of edge) s[j] = to;
-          if (log) log.push({ cells: edge, v: to, at: y, reason: `The ${v} at ${name(y)} can not count the white cells around it, so it is its region's size. The region has ${PuzzleShell.plural(v, 'cell')}, so it is closed off.` });
-          return edge.length;
-        }
+        const r = roleStep(s, log, y);
+        if (r) return r;
       }
       return 0;
+    }
+    // The role steps for the number at y. Returns cells set, or 0.
+    function roleStep(s, log, y) {
+      const v = clues[y];
+      const open = box[y].filter((j) => s[j] === UNKNOWN);
+      const w = box[y].filter((j) => s[j] === NO).length;
+      const { cells, reach } = regionOf(s, y);
+      const canCount = w <= v && w + open.length >= v;
+      const notSize = cells.length > v || reach.size < v;
+      if (open.length && notSize && canCount && (w === v || w + open.length === v)) {
+        const to = w === v ? YES : NO;
+        for (const j of open) s[j] = to;
+        const why = cells.length > v ? `its region is already bigger than ${v}` : `its region can not grow to ${v} cells`;
+        if (log) log.push({ cells: open, v: to, at: y, reason: `The ${v} at ${name(y)} is not its region's size: ${why}. So it counts ${PuzzleShell.plural(v, 'white cell')} around it, and the rest of its 3×3 block is ${to === YES ? 'shaded' : 'white'}.` });
+        return open.length;
+      }
+      if (canCount || cells.length !== v) return 0;
+      const edge = [...new Set(cells.flatMap((x) => nb(x)))].filter((j) => s[j] === UNKNOWN);
+      if (!edge.length) return 0;
+      const to = s[y] === YES ? NO : YES;
+      for (const j of edge) s[j] = to;
+      if (log) log.push({ cells: edge, v: to, at: y, reason: `The ${v} at ${name(y)} can not count the white cells around it, so it is its region's size. The region has ${PuzzleShell.plural(v, 'cell')}, so it is closed off.` });
+      return edge.length;
     }
     return { N, cons, check, propagate, whyBroken };
   }

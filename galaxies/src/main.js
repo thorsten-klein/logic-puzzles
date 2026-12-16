@@ -346,7 +346,7 @@
   // True if the hints alone draw every wall.
   function byLogic(p) {
     const state = new Uint8Array(p.R * (p.C - 1) + (p.R - 1) * p.C);
-    for (let i = 0; i < state.length; i++) {
+    for (let left = state.length; left > 0; left--) {
       const step = logicStep(p, state);
       if (!step) break;
       state[step.edges[0]] = 1;

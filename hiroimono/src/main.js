@@ -97,7 +97,10 @@
   }
 
   // The first stone is shown on the board (older links: none).
-  const withFirst = (p, s) => { if (p.first >= 0) s[p.first] = 1; return s; };
+  const withFirst = (p, s) => {
+    if (p.first >= 0) s[p.first] = 1;
+    return s;
+  };
 
   // True if the hint steps alone number every stone.
   function byLogic(p) {

@@ -168,44 +168,67 @@
     const name = (k) => PuzzleShell.cellName(k, p.n);
     const open = () => places.map((x, w) => w).filter((w) => places[w]);
     for (let again = true; again;) {
-      again = false;
       for (const w of open()) if (!places[w].length) return `Now ${p.words[w]} has no place left.`;
-      // Who can use each free cell.
-      const users = new Map();
-      for (const w of open()) for (const path of places[w]) for (const k of path) {
-        if (!users.has(k)) users.set(k, new Set());
-        users.get(k).add(w);
-      }
+      const users = usersOf(places, open());
       for (let k = 0; k < p.n * p.n; k++) if (!s[k] && !users.has(k)) return `Now no word can use the letter at ${name(k)}.`;
-      for (const [k, ws] of users) {
-        if (ws.size !== 1) continue;
-        const [w] = ws;
-        const keep = places[w].filter((path) => path.includes(k));
-        if (keep.length === places[w].length) continue;
-        places[w] = keep;
-        log.push({ w, text: `Only ${p.words[w]} can use the ${p.letters[k]} at ${name(k)}.` });
-        again = true;
-        if (stop()) return '';
-      }
-      // A word with one place left: other words can not use its cells.
-      for (const w of open()) {
-        if (places[w].length !== 1) continue;
-        const mine = new Set(places[w][0]);
-        for (const v of open()) {
-          if (v === w) continue;
-          const keep = places[v].filter((path) => !path.some((k) => mine.has(k)));
-          if (keep.length === places[v].length) continue;
-          places[v] = keep;
-          log.push({ w: v, text: `${p.words[v]} can not cross ${p.words[w]}, which has one place left.` });
-          again = true;
-        }
-      }
+      const only = onlyUser(p, places, users, log, stop, name);
+      if (only === 'stop') return '';
+      again = only || crossing(p, places, open(), log);
     }
     return '';
   }
 
+  // Who can use each cell: cell -> set of words.
+  function usersOf(places, words) {
+    const users = new Map();
+    for (const w of words) {
+      for (const path of places[w]) {
+        for (const k of path) {
+          if (!users.has(k)) users.set(k, new Set());
+          users.get(k).add(w);
+        }
+      }
+    }
+    return users;
+  }
+
+  // A cell only one word can use: that word goes through it. Returns
+  // true if a word lost places, 'stop' when stop() says so.
+  function onlyUser(p, places, users, log, stop, name) {
+    let changed = false;
+    for (const [k, ws] of users) {
+      if (ws.size !== 1) continue;
+      const [w] = ws;
+      const keep = places[w].filter((path) => path.includes(k));
+      if (keep.length === places[w].length) continue;
+      places[w] = keep;
+      log.push({ w, text: `Only ${p.words[w]} can use the ${p.letters[k]} at ${name(k)}.` });
+      changed = true;
+      if (stop()) return 'stop';
+    }
+    return changed;
+  }
+
+  // A word with one place left: other words can not use its cells.
+  function crossing(p, places, words, log) {
+    let changed = false;
+    for (const w of words) {
+      if (places[w].length !== 1) continue;
+      const mine = new Set(places[w][0]);
+      for (const v of words) {
+        if (v === w) continue;
+        const keep = places[v].filter((path) => !path.some((k) => mine.has(k)));
+        if (keep.length === places[v].length) continue;
+        places[v] = keep;
+        log.push({ w: v, text: `${p.words[v]} can not cross ${p.words[w]}, which has one place left.` });
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   // A word with one place left that is not marked yet.
-  const placed = (places) => places.findIndex((x) => x && x.length === 1);
+  const placed = (places) => places.findIndex((x) => x?.length === 1);
 
   // Suppose a word goes in one of its places: if the board then breaks,
   // that place goes. False when no try fails.
@@ -213,7 +236,7 @@
     const order = places.map((x, w) => w).filter((w) => places[w]?.length > 1).sort((a, b) => places[a].length - places[b].length);
     for (const w of order) {
       for (const path of places[w]) {
-        const copy = places.map((x) => x && x.slice());
+        const copy = places.map((x) => x?.slice());
         copy[w] = [path];
         const bad = settleWords(p, s, copy, [], () => false);
         if (!bad) continue;
@@ -263,7 +286,7 @@
   // True if the hints alone fill the board (then it has one answer).
   function byLogic(p) {
     const s = new Int8Array(p.n * p.n);
-    for (let i = 0; i < p.words.length; i++) {
+    for (let left = p.words.length; left > 0; left--) {
       const step = logicStep(p, s);
       if (!step) return false;
       for (const k of step.cells) s[k] = step.v;

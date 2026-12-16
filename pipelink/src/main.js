@@ -76,18 +76,25 @@
       return { e, v: t[e], reason: t[e] === LINE ? 'Every cell needs two lines (or four at a crossing), and this side is needed.' : 'This cell already has its two lines.' };
     }
     for (let x = 0; x < s.length; x++) {
-      if (s[x] !== UNKNOWN) continue;
-      for (const v of [LINE, CROSS]) {
-        const u = Uint8Array.from(s);
-        u[x] = v;
-        let why = '';
-        if (!settle(p, g, u)) why = 'some cell can not get two or four lines';
-        else if (!u.includes(UNKNOWN) && !oneLoop(g, u)) why = 'the lines form more than one loop';
-        if (!why) continue;
-        return v === LINE
-          ? { e: x, v: CROSS, reason: `Suppose a line goes here. Then ${why}. So this gets a cross.` }
-          : { e: x, v: LINE, reason: `Suppose this gets a cross. Then ${why}. So a line goes here.` };
-      }
+      const st = s[x] === UNKNOWN && tryEdge(p, g, s, x);
+      if (st) return st;
+    }
+    return null;
+  }
+
+  // Suppose a line (or a cross) at edge x: if the rules break, the other
+  // is true. Returns a step or null.
+  function tryEdge(p, g, s, x) {
+    for (const v of [LINE, CROSS]) {
+      const u = Uint8Array.from(s);
+      u[x] = v;
+      let why = '';
+      if (!settle(p, g, u)) why = 'some cell can not get two or four lines';
+      else if (!u.includes(UNKNOWN) && !oneLoop(g, u)) why = 'the lines form more than one loop';
+      if (!why) continue;
+      return v === LINE
+        ? { e: x, v: CROSS, reason: `Suppose a line goes here. Then ${why}. So this gets a cross.` }
+        : { e: x, v: LINE, reason: `Suppose this gets a cross. Then ${why}. So a line goes here.` };
     }
     return null;
   }
@@ -123,7 +130,7 @@
       const loop = Loop.randomTour(n);
       const p = { R: n, C: n, given: [] };
       const lines = [...loop.keys()].filter((e) => loop[e] === LINE);
-      for (let guard = 0; guard < lines.length; guard++) {
+      for (let left = lines.length; left > 0; left--) {
         const t = logicSolve(p);
         if (t && !t.includes(UNKNOWN)) break;
         const open = lines.filter((e) => !p.given.includes(e) && (!t || t[e] === UNKNOWN));

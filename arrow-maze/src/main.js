@@ -98,6 +98,51 @@
   // of (a cell for) v - 1, and its own arrow must reach (a cell for) v + 1.
   // A number with one cell left goes there; a free cell only one number
   // can take gets that number.
+  // Drops cells a missing number can not take, until nothing changes.
+  function narrowAll(N, cand, pos, out) {
+    const from = (x, v) => (pos[v] >= 0 ? out[pos[v]].has(x) : cand[v].some((y) => out[y].has(x)));
+    const to = (x, v) => (pos[v] >= 0 ? out[x].has(pos[v]) : cand[v].some((y) => out[x].has(y)));
+    const narrow = (v) => {
+      const keep = cand[v].filter((x) => (v === 1 || from(x, v - 1)) && (v === N || to(x, v + 1)));
+      const changed = keep.length < cand[v].length;
+      cand[v] = keep;
+      return changed;
+    };
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let v = 1; v <= N; v++) if (cand[v] && narrow(v)) changed = true;
+    }
+  }
+
+  // A number with one cell left, or a free cell only one number can take.
+  function single(N, cand, free) {
+    for (let v = 1; v <= N; v++) if (cand[v]?.length === 1) return { k: cand[v][0], v, by: 'number' };
+    for (const k of free) {
+      const vs = [];
+      for (let v = 1; v <= N && vs.length < 2; v++) if (cand[v]?.includes(k)) vs.push(v);
+      if (vs.length === 1) return { k, v: vs[0], by: 'cell' };
+    }
+    return null;
+  }
+
+  // First pass: each number only against its placed neighbours.
+  function nearStep(N, cand, pos, out, name) {
+    for (let v = 1; v <= N; v++) {
+      if (!cand[v]) continue;
+      const keep = cand[v].filter((x) => (v === 1 || pos[v - 1] < 0 || out[pos[v - 1]].has(x)) && (v === N || pos[v + 1] < 0 || out[x].has(pos[v + 1])));
+      const reason = keep.length === 1 && nearText(v, name(keep[0]), pos[v - 1] >= 0, pos[v + 1] >= 0);
+      if (reason) return { k: keep[0], v, reason };
+    }
+    return null;
+  }
+
+  function nearText(v, at, a, b) {
+    if (a && b) return `${v} lies on the arrow of ${v - 1} and its arrow points at ${v + 1}. Only ${at} does both.`;
+    if (a) return `${v} follows ${v - 1}, and only one free cell, ${at}, lies along the arrow of ${v - 1}.`;
+    if (b) return `${v} comes just before ${v + 1}, and only the arrow of ${at} (a free cell) points at ${v + 1}.`;
+    return '';
+  }
+
   function logicStep(p, val) {
     const { n, dir } = p;
     const N = n * n;
@@ -108,49 +153,17 @@
     const free = [...val.keys()].filter((k) => !val[k]);
     const cand = [];
     for (let v = 1; v <= N; v++) if (pos[v] < 0) cand[v] = free.slice();
-    const from = (x, v) => (pos[v] >= 0 ? out[pos[v]].has(x) : cand[v].some((y) => out[y].has(x)));
-    const to = (x, v) => (pos[v] >= 0 ? out[x].has(pos[v]) : cand[v].some((y) => out[x].has(y)));
-    const narrow = (v) => {
-      const keep = cand[v].filter((x) => (v === 1 || from(x, v - 1)) && (v === N || to(x, v + 1)));
-      const changed = keep.length < cand[v].length;
-      cand[v] = keep;
-      return changed;
-    };
-    const single = () => {
-      for (let v = 1; v <= N; v++) if (cand[v]?.length === 1) return { k: cand[v][0], v, by: 'number' };
-      for (const k of free) {
-        const vs = [];
-        for (let v = 1; v <= N && vs.length < 2; v++) if (cand[v]?.includes(k)) vs.push(v);
-        if (vs.length === 1) return { k, v: vs[0], by: 'cell' };
-      }
-      return null;
-    };
-    // First pass: each number only against its placed neighbours.
-    for (let v = 1; v <= N; v++) {
-      if (!cand[v]) continue;
-      const keep = cand[v].filter((x) => (v === 1 || pos[v - 1] < 0 || out[pos[v - 1]].has(x)) && (v === N || pos[v + 1] < 0 || out[x].has(pos[v + 1])));
-      if (keep.length !== 1) continue;
-      const k = keep[0];
-      const a = pos[v - 1] >= 0, b = pos[v + 1] >= 0;
-      let reason;
-      if (a && b) reason = `${v} lies on the arrow of ${v - 1} and its arrow points at ${v + 1}. Only ${name(k)} does both.`;
-      else if (a) reason = `${v} follows ${v - 1}, and only one free cell, ${name(k)}, lies along the arrow of ${v - 1}.`;
-      else if (b) reason = `${v} comes just before ${v + 1}, and only the arrow of ${name(k)} (a free cell) points at ${v + 1}.`;
-      else continue;
-      return { k, v, reason };
-    }
-    for (let changed = true; changed;) {
-      changed = false;
-      for (let v = 1; v <= N; v++) if (cand[v] && narrow(v)) changed = true;
-    }
-    const st = single();
+    const near = nearStep(N, cand, pos, out, name);
+    if (near) return near;
+    narrowAll(N, cand, pos, out);
+    const st = single(N, cand, free);
     if (!st) return null;
     const { k, v } = st;
     if (st.by === 'cell') return { k, v, reason: `Only ${v} can sit in ${name(k)}: the arrows link no other number through it. So ${name(k)} is ${v}.` };
     let a = v - 1, b = v + 1;
     while (a > 0 && pos[a] < 0) a--;
     while (b <= N && pos[b] < 0) b++;
-    return { k, v, reason: `The numbers from ${a || 1} to ${b > N ? N : b} must chain along the arrows. ${v} fits only in ${name(k)}.` };
+    return { k, v, reason: `The numbers from ${a || 1} to ${Math.min(b, N)} must chain along the arrows. ${v} fits only in ${name(k)}.` };
   }
 
   // The grid filled by logic steps alone, if that is a valid path.

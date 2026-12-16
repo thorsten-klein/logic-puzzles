@@ -14,7 +14,13 @@
     label[R * C - 1] = 1;
     const step = [-C, C, -1, 1];
     function rule(s, log) {
-      // A cell with the start's or the end's number is not on the line.
+      const r = endNumberRule(s, log);
+      if (r) return r;
+      return piecesOk(s) && walkOk(s) ? 0 : -1;
+    }
+
+    // A cell with the start's or the end's number is not on the line.
+    function endNumberRule(s, log) {
       for (let k = 1; k < R * C - 1; k++) {
         const end = num[k] === num[0] ? 'start' : num[k] === num[R * C - 1] && 'end';
         if (!end) continue;
@@ -25,23 +31,40 @@
         if (log) log.push({ edges: open, v: Loop.CROSS, reason: `This cell has the same number as the ${end} cell, which is on the line. So the line does not pass here.` });
         return open.length;
       }
-      // Every piece of line: its numbers differ. All line cells: at most N.
+      return 0;
+    }
+
+    // Every piece of line: its numbers differ. All line cells: at most N.
+    function piecesOk(s) {
       const seenCell = new Uint8Array(R * C);
       let used = 0;
       for (let k = 0; k < R * C; k++) {
         if (seenCell[k] || !g.cellEdges[k].some((e) => e >= 0 && s[e] === LINE)) continue;
-        const nums = new Set(), st = [k];
-        seenCell[k] = 1;
-        while (st.length) {
-          const x = st.pop();
-          used++;
-          if (nums.has(num[x])) return -1;
-          nums.add(num[x]);
-          g.cellEdges[x].forEach((e, d) => { if (e >= 0 && s[e] === LINE && !seenCell[x + step[d]]) { seenCell[x + step[d]] = 1; st.push(x + step[d]); } });
-        }
+        const piece = linePiece(s, k, seenCell);
+        used += piece.length;
+        if (new Set(piece.map((x) => num[x])).size !== piece.length) return false;
       }
-      if (used > top) return -1;
-      // Walk from the start: numbers met must all differ.
+      return used <= top;
+    }
+
+    // Cells of the line piece through k.
+    function linePiece(s, k, seenCell) {
+      const piece = [k];
+      seenCell[k] = 1;
+      for (const x of piece) {
+        g.cellEdges[x].forEach((e, d) => {
+          const y = x + step[d];
+          if (e >= 0 && s[e] === LINE && !seenCell[y]) {
+            seenCell[y] = 1;
+            piece.push(y);
+          }
+        });
+      }
+      return piece;
+    }
+
+    // Walk from the start: numbers met must all differ.
+    function walkOk(s) {
       const seen = new Set([num[0]]);
       let x = 0, from = -1;
       for (let guard = 0; guard < R * C; guard++) {
@@ -49,12 +72,11 @@
         if (d === undefined) break;
         x += step[d];
         from = d ^ 1;
-        if (seen.has(num[x])) return -1;
+        if (seen.has(num[x])) return false;
         seen.add(num[x]);
       }
-      if (seen.size > top) return -1;
-      if (x === R * C - 1 && seen.size !== top) return -1;
-      return 0;
+      if (seen.size > top) return false;
+      return x !== R * C - 1 || seen.size === top;
     }
     return { g, label, fill: false, rule };
   }

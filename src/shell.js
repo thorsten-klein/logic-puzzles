@@ -1835,7 +1835,7 @@ const PuzzleShell = (() => {
 
   // A hint too hard for a person: a reveal, or a try with a long chain.
   // Generators use it to add a clue where a hint would be too hard.
-  const tooHard = (h) => /^No /.test(h.reason) || /steps before\)/.test(h.reason) || h.reason.split('\n').length > 9;
+  const tooHard = (h) => h.reason.startsWith('No ') || h.reason.includes('steps before)') || h.reason.split('\n').length > 9;
 
   // "a, b or c" with o.say for each value.
   const sayOr = (o, vs) => {
@@ -1941,22 +1941,7 @@ const PuzzleShell = (() => {
   // for the try with the shortest chain, so a person can follow it.
   // False when no try fails or time is up.
   function tryUnitCell(o, cand, log, until) {
-    const order = [2, 3].flatMap((n) => [...cand.keys()].filter((k) => cand[k].length === n));
-    // After the first failing try, at most 10 more (a count, not a time,
-    // so every computer gives the same hint).
-    let best = null, more = 10;
-    for (const k of order) {
-      for (const v of cand[k]) {
-        if (Date.now() > until || (best && --more < 0)) break;
-        const copy = cand.map((c) => c.slice());
-        copy[k] = [v];
-        const lines = [];
-        const bad = settleUnits(o, copy, lines, () => false);
-        if (bad && (!best || lines.length < best.lines.length)) best = { k, v, lines, bad };
-        if (best && !o.shortTries) break;
-      }
-      if (best && (!o.shortTries || best.lines.length <= 3 || more < 0)) break;
-    }
+    const best = findTry(o, cand, until);
     if (!best) return false;
     const { k, v, bad } = best;
     const shown = best.lines.map((e) => e.text);
@@ -1964,6 +1949,32 @@ const PuzzleShell = (() => {
     cand[k] = cand[k].filter((x) => x !== v);
     log.push({ k, text: [`Suppose ${o.name(k)} is ${o.say(v)}. Then:`, ...shown, bad, `So ${o.name(k)} is not ${o.say(v)}.`].join('\n') });
     return true;
+  }
+
+  // The try to show: the first that fails, or with o.shortTries the one
+  // with the shortest chain. After the first failing try, at most 10
+  // more (a count, not a time, so every computer gives the same hint).
+  function findTry(o, cand, until) {
+    const order = [2, 3].flatMap((n) => [...cand.keys()].filter((k) => cand[k].length === n));
+    const st = { best: null, more: 10 };
+    for (const k of order) {
+      tryValues(o, cand, k, until, st);
+      if (st.best && (!o.shortTries || st.best.lines.length <= 3 || st.more < 0)) break;
+    }
+    return st.best;
+  }
+
+  // Tries each value of cell k; keeps the best failing try in st.best.
+  function tryValues(o, cand, k, until, st) {
+    for (const v of cand[k]) {
+      if (Date.now() > until || (st.best && --st.more < 0)) return;
+      const copy = cand.map((c) => c.slice());
+      copy[k] = [v];
+      const lines = [];
+      const bad = settleUnits(o, copy, lines, () => false);
+      if (bad && (!st.best || lines.length < st.best.lines.length)) st.best = { k, v, lines, bad };
+      if (st.best && !o.shortTries) return;
+    }
   }
 
   // The hint text for cell k (value v). Short, like a person would say

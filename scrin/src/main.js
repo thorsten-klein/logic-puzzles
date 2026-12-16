@@ -39,19 +39,29 @@
       for (let h = 1; h <= v; h++) {
         if (v % h) continue;
         const w = v / h;
-        for (let r0 = r - h + 1; r0 <= r; r0++) for (let c0 = c - w + 1; c0 <= c; c0++) {
-          if (r0 < 0 || c0 < 0 || r0 + h > R || c0 + w > C) continue;
-          const inside = (x) => { const a = Math.floor(x / C), b = x % C; return a >= r0 && a < r0 + h && b >= c0 && b < c0 + w; };
-          let ok = joined.every(inside);
-          for (let a = r0; ok && a < r0 + h; a++) for (let b = c0; ok && b < c0 + w; b++) {
-            const x = a * C + b;
-            if (s[x] === NO || (x !== k && ring[x])) ok = false;
-            else if (nb(x).some((j) => !inside(j) && s[j] === YES)) ok = false;
+        for (let r0 = Math.max(0, r - h + 1); r0 <= r && r0 + h <= R; r0++) {
+          for (let c0 = Math.max(0, c - w + 1); c0 <= c && c0 + w <= C; c0++) {
+            if (boxFits(s, k, joined, { r0, c0, h, w })) return true;
           }
-          if (ok) return true;
         }
       }
       return false;
+    }
+    // The box holds the joined cells, no white cell, no other circle, and
+    // no shaded cell touches it from outside.
+    function boxFits(s, k, joined, { r0, c0, h, w }) {
+      const inside = (x) => {
+        const a = Math.floor(x / C), b = x % C;
+        return a >= r0 && a < r0 + h && b >= c0 && b < c0 + w;
+      };
+      if (!joined.every(inside)) return false;
+      for (let a = r0; a < r0 + h; a++) {
+        for (let b = c0; b < c0 + w; b++) {
+          const x = a * C + b;
+          if (s[x] === NO || (x !== k && ring[x]) || nb(x).some((j) => !inside(j) && s[j] === YES)) return false;
+        }
+      }
+      return true;
     }
     // Diagonal corner cells of a box that may still touch another rectangle.
     const cornerCells = (b) => [[b.r0 - 1, b.c0 - 1], [b.r0 - 1, b.c1 + 1], [b.r1 + 1, b.c0 - 1], [b.r1 + 1, b.c1 + 1]]

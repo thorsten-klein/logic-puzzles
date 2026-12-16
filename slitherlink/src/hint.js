@@ -4,7 +4,7 @@
 // Exposes the global `Hint`.
 
 const Hint = (() => {
-  const { LINE, CROSS, H, V, cellEdges, vertexEdges } = Rules;
+  const { LINE, CROSS, cellEdges, vertexEdges } = Rules;
   const { UNKNOWN, YES, NO } = Binary;
 
   const cellName = (C, r, c) => PuzzleShell.cellName(r * C + c, C);
@@ -47,6 +47,14 @@ const Hint = (() => {
       return [r * W + c, (r + 1) * W + c];
     };
 
+    // What a dot with these lines and open sides forces: { v, reason }.
+    function dotRule(lines, open, dot) {
+      if (lines === 2) return { v: NO, reason: `two lines already meet at ${dot}` };
+      if (open !== 1) return {};
+      if (lines === 1) return { v: YES, reason: `the line at ${dot} must go on, and only one way is open` };
+      return { v: NO, reason: `only one side of ${dot} is open, so no line can pass it` };
+    }
+
     // Dots: 0 or 2 lines. Returns changes made, or -1.
     function dotStep(s, log) {
       let n = 0;
@@ -58,11 +66,7 @@ const Hint = (() => {
           if (log) log.push({ fail: true, cells: [], failText: why });
           return -1;
         }
-        if (!open.length) continue;
-        let v = 0, reason = '';
-        if (lines === 2) { v = NO; reason = `two lines already meet at ${dotName(R, C, r, c)}`; }
-        else if (lines === 1 && open.length === 1) { v = YES; reason = `the line at ${dotName(R, C, r, c)} must go on, and only one way is open`; }
-        else if (lines === 0 && open.length === 1) { v = NO; reason = `only one side of ${dotName(R, C, r, c)} is open, so no line can pass it`; }
+        const { v, reason } = open.length ? dotRule(lines, open.length, dotName(R, C, r, c)) : {};
         if (!v) continue;
         for (const e of open) s[e] = v;
         if (log) log.push({ cells: open, v, reason: reason[0].toUpperCase() + reason.slice(1) + '.' });
@@ -76,21 +80,29 @@ const Hint = (() => {
     function parts(s) {
       const id = new Int32Array(dots.length).fill(-1);
       const size = [];
-      for (let e = 0; e < N; e++) {
-        if (s[e] !== YES) continue;
-        const [a, b] = ends(e);
-        if (id[a] < 0 && id[b] < 0) { id[a] = id[b] = size.length; size.push(1); continue; }
-        if (id[a] < 0) { id[a] = id[b]; size[id[b]]++; continue; }
-        if (id[b] < 0) { id[b] = id[a]; size[id[a]]++; continue; }
-        size[id[a]]++;
-        if (id[a] !== id[b]) {
-          const from = id[b], to = id[a];
-          for (let d = 0; d < id.length; d++) if (id[d] === from) id[d] = to;
-          size[to] += size[from];
-          size[from] = 0;
-        }
-      }
+      for (let e = 0; e < N; e++) if (s[e] === YES) joinDots(id, size, ...ends(e));
       return { id, size, total: size.reduce((x, y) => x + y, 0) };
+    }
+
+    // Adds the line between dots a and b to the components.
+    function joinDots(id, size, a, b) {
+      if (id[a] < 0 && id[b] < 0) {
+        id[a] = size.length;
+        id[b] = size.length;
+        size.push(1);
+      } else if (id[a] < 0 || id[b] < 0) {
+        const to = Math.max(id[a], id[b]);
+        id[a] = to;
+        id[b] = to;
+        size[to]++;
+      } else {
+        const from = id[b], to = id[a];
+        size[to]++;
+        if (from === to) return;
+        for (let d = 0; d < id.length; d++) if (id[d] === from) id[d] = to;
+        size[to] += size[from];
+        size[from] = 0;
+      }
     }
 
     // An edge that would close a loop while other lines are left: cross.

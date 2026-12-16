@@ -159,8 +159,9 @@ const NumberPath = (() => {
     if (!near) return `The numbers between ${a || 'the start'} and ${b || 'the end'} must form one path. ${v} fits only in ${name(k)}.`;
     if (a === v - 1 && b === v + 1) return `${v} sits between ${v - 1} and ${v + 1}. Only ${name(k)} touches both.`;
     const parts = [];
-    if (a) parts.push(`${v - a === 1 ? 'next to' : `at most ${v - a} steps from`} ${a} at ${name(pos[a])}`);
-    if (b) parts.push(`${b - v === 1 ? 'next to' : `at most ${b - v} steps from`} ${b} at ${name(pos[b])}`);
+    const within = (d) => (d === 1 ? 'next to' : 'at most ' + d + ' steps from');
+    if (a) parts.push(`${within(v - a)} ${a} at ${name(pos[a])}`);
+    if (b) parts.push(`${within(b - v)} ${b} at ${name(pos[b])}`);
     return `${v} must be ${parts.join(' and ')}. Only ${name(k)} is.`;
   }
 
@@ -171,7 +172,7 @@ const NumberPath = (() => {
     for (let k = 0; k < N; k++) if (val[k]) pos[val[k]] = k;
     const { nb, cand, below, above, free } = candidates(p, val, pos);
     let st = single(cand, free, N);
-    if (st && st.by === 'number') return { ...st, reason: stepText(p, st, true, below, above, pos) };
+    if (st?.by === 'number') return { ...st, reason: stepText(p, st, true, below, above, pos) };
     narrowPath(nb, cand, pos, N);
     st = single(cand, free, N);
     return st && { ...st, reason: stepText(p, st, false, below, above, pos) };
@@ -181,7 +182,7 @@ const NumberPath = (() => {
   function logicSolve(p, given) {
     const val = Int32Array.from(given);
     for (let st = logicStep(p, val); st; st = logicStep(p, val)) val[st.k] = st.v;
-    if (!val.every((v) => v)) return null;
+    if (!val.every(Boolean)) return null;
     // Each number once, and each next to the one before.
     const N = val.length, at = new Int32Array(N + 1).fill(-1);
     val.forEach((v, k) => { at[v] = k; });

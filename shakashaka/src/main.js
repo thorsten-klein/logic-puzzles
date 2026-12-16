@@ -240,7 +240,7 @@
   // True if the hints alone place every triangle.
   function byLogic(p) {
     const s = new Int8Array(p.n * p.n);
-    for (let i = 0; i < s.length; i++) {
+    for (let left = s.length; left > 0; left--) {
       const step = logicStep(p, s);
       if (!step) break;
       s[step.k] = step.v - 1;

@@ -38,45 +38,65 @@
       if (log) log.push({ edges: [e], v, reason, at });
       return 1;
     };
+    // Puts each [e, v, at, reason] in turn. Returns edges set, or -1 on a
+    // clash. With a log it stops after the first change.
+    const putAll = (s, log, list) => {
+      let set = 0;
+      for (const [e, v, at, reason] of list) {
+        const r = put(s, log, e, v, at, reason);
+        if (r < 0) return -1;
+        set += r;
+        if (r && log) break;
+      }
+      return set;
+    };
+    // Straight through the circle.
+    function straight(s, log, k) {
+      const dirs = linesAt(s, k);
+      if (dirs.length === 2 && (dirs[0] >> 1) !== (dirs[1] >> 1)) return -1;
+      return putAll(s, log, dirs.map((d) => [edge(k, d ^ 1), LINE, k, `The loop goes straight through the circle at ${name(k)}.`]));
+    }
+    // A blocked side blocks its axis: the loop goes the other way.
+    function axis(s, log, k) {
+      const blocked = (e) => e < 0 || s[e] === CROSS;
+      let set = 0;
+      for (const d of [0, 2]) {
+        const a = edge(k, d), b = edge(k, d + 1);
+        if (!blocked(a) && !blocked(b)) continue;
+        const list = [a, b].filter((e) => e >= 0).map((e) => [e, CROSS, k, `The loop goes straight through the circle at ${name(k)}, and one side of this line is blocked.`]);
+        const r = putAll(s, log, list);
+        if (r < 0) return -1;
+        set += r;
+        if (r && log) break;
+      }
+      return set;
+    }
+    // Turns on the way to the next circle: none for the same colour, one
+    // for the other. After one turn an open end goes straight on.
+    function turns(s, log, k) {
+      let set = 0;
+      for (const d of linesAt(s, k)) {
+        const w = walk(s, k, d);
+        const need = w.end >= 0 && mark[w.end] === mark[k] ? 0 : 1;
+        if (w.turns > need || (w.end >= 0 && w.turns !== need)) return -1;
+        if (w.end >= 0 || w.turns !== 1 || w.at < 0) continue;
+        const r = put(s, log, edge(w.at, w.from ^ 1), LINE, w.at, `From the circle at ${name(k)} the loop has turned once already. It can not turn again before the next circle, so it goes straight on.`);
+        if (r < 0) return -1;
+        set += r;
+        if (r && log) break;
+      }
+      return set;
+    }
     // Steps a person sees. Returns edges set, or -1 when a rule breaks.
     function rule(s, log) {
       let set = 0;
       for (let k = 0; k < R * C; k++) {
         if (!mark[k]) continue;
-        const dirs = linesAt(s, k);
-        // Straight through the circle.
-        if (dirs.length === 2 && (dirs[0] >> 1) !== (dirs[1] >> 1)) return -1;
-        for (const d of dirs) {
-          const r = put(s, log, edge(k, d ^ 1), LINE, k, `The loop goes straight through the circle at ${name(k)}.`);
+        for (const fn of [straight, axis, turns]) {
+          const r = fn(s, log, k);
           if (r < 0) return -1;
           set += r;
           if (r && log) return set;
-        }
-        // A blocked side blocks its axis: the loop goes the other way.
-        for (const d of [0, 2]) {
-          const a = edge(k, d), b = edge(k, d + 1);
-          const blocked = (e) => e < 0 || s[e] === CROSS;
-          if (!blocked(a) && !blocked(b)) continue;
-          for (const e of [a, b]) {
-            if (e < 0) continue;
-            const r = put(s, log, e, CROSS, k, `The loop goes straight through the circle at ${name(k)}, and one side of this line is blocked.`);
-            if (r < 0) return -1;
-            set += r;
-            if (r && log) return set;
-          }
-        }
-        for (const d of linesAt(s, k)) {
-          const w = walk(s, k, d);
-          const need = w.end >= 0 && mark[w.end] === mark[k] ? 0 : 1;
-          if (w.turns > need) return -1;
-          if (w.end >= 0 && w.turns !== need) return -1;
-          // An open end after one turn: no second turn before a circle.
-          if (w.end < 0 && w.turns === 1 && w.at >= 0) {
-            const r = put(s, log, edge(w.at, w.from ^ 1), LINE, w.at, `From the circle at ${name(k)} the loop has turned once already. It can not turn again before the next circle, so it goes straight on.`);
-            if (r < 0) return -1;
-            set += r;
-            if (r && log) return set;
-          }
         }
       }
       return set;

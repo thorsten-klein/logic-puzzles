@@ -71,10 +71,16 @@ const Generator = (() => {
       const h = Hint.findAll(p, s)[0];
       if (!h) return;
       const e = h.edges[0];
-      if (!PuzzleShell.tooHard(h)) { for (const x of h.edges) s[x] = h.v; continue; }
+      if (!PuzzleShell.tooHard(h)) {
+        for (const x of h.edges) s[x] = h.v;
+        continue;
+      }
       const near = beside(R, C, e).filter((k) => clues[k] < 0);
       const back = near.length ? near : [...clues.keys()].filter((k) => clues[k] < 0);
-      if (!back.length) { for (const x of h.edges) s[x] = h.v; continue; }
+      if (!back.length) {
+        for (const x of h.edges) s[x] = h.v;
+        continue;
+      }
       const k = back[Math.floor(Math.random() * back.length)];
       clues[k] = full[k];
     }

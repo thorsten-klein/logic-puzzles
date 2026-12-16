@@ -118,35 +118,34 @@ const Pieces = (() => {
     return null;
   }
 
-  function settle(p, st) {
+  // Like settle; returns why the board breaks ('' if it does not).
+  function settleWhy(cfg, p, st) {
+    const name = (k) => PuzzleShell.cellName(k, p.C);
+    const why = runSteps(p, st, name);
+    if (why) return why;
+    const cut = p.partial ? -1 : cutOff(p, st);
+    if (cut >= 0) return `the open area at ${name(cut)} can not be split into whole pieces`;
+    return ruleWhy(cfg, p, st);
+  }
+
+  // Single steps until none is left. Returns why the board breaks, or ''.
+  function runSteps(p, st, name) {
     for (;;) {
       const m = step(p, st);
-      if (m?.fail) return false;
-      if (!m) return true;
+      if (!m) return '';
+      if (m.fail) {
+        return m.clue === undefined ? `no piece can cover ${name(m.cell)}` : `the clue at ${name(st.clueCells[m.clue])} has no piece left`;
+      }
       if (m.cells) choose(st, m.i, m.cells);
     }
   }
 
-  // Like settle; returns why the board breaks ('' if it does not).
-  function settleWhy(cfg, p, st) {
-    const name = (k) => PuzzleShell.cellName(k, p.C);
-    for (;;) {
-      const m = step(p, st);
-      if (m?.fail) {
-        if (m.clue !== undefined) return `the clue at ${name(st.clueCells[m.clue])} has no piece left`;
-        return `no piece can cover ${name(m.cell)}`;
-      }
-      if (!m) break;
-      if (m.cells) choose(st, m.i, m.cells);
-    }
-    const cut = p.partial ? -1 : cutOff(p, st);
-    if (cut >= 0) return `the open area at ${name(cut)} can not be split into whole pieces`;
-    // cfg.partialOk: a check for some of the pieces (the rest open).
+  // The game's own rule: cfg.final for all pieces, cfg.partialOk for some
+  // of them (the rest open). Returns why it breaks, or ''.
+  function ruleWhy(cfg, p, st) {
     const chosen = st.chosen.filter(Boolean);
-    const all = chosen.length === st.chosen.length;
-    if (all && cfg.final && !cfg.final(p, chosen)) return cfg.finalWhy || 'the pieces break a rule';
-    if (!all && cfg.partialOk && !cfg.partialOk(p, chosen)) return cfg.finalWhy || 'the pieces break a rule';
-    return '';
+    const check = chosen.length === st.chosen.length ? cfg.final : cfg.partialOk;
+    return check && !check(p, chosen) ? cfg.finalWhy || 'the pieces break a rule' : '';
   }
 
   // An open area (cells no chosen piece covers) must fit the pieces of
@@ -157,24 +156,36 @@ const Pieces = (() => {
     for (const cells of st.chosen) if (cells) for (const k of cells) area[k] = -2;
     const clueAt = new Map(st.clueCells.map((k, i) => [k, i]));
     for (let s = 0; s < N; s++) {
-      if (area[s] !== -1) continue;
-      let size = 0, lo = 0, hi = 0;
-      const todo = [s];
-      area[s] = s;
-      while (todo.length) {
-        const k = todo.pop();
-        size++;
-        const i = clueAt.get(k);
-        if (i !== undefined && !st.chosen[i]) {
-          const lens = st.opts[i].map((c) => c.length);
-          lo += Math.min(...lens); hi += Math.max(...lens);
-        }
-        for (const j of neighbours(p.R, p.C, k)) if (area[j] === -1) { area[j] = s; todo.push(j); }
-      }
-      if (size < lo || size > hi) return s;
+      if (area[s] === -1 && !areaFits(p, st, area, s, clueAt)) return s;
     }
     return -1;
   }
+
+  // Marks the open area at cell s; true if its size fits its clues.
+  function areaFits(p, st, area, s, clueAt) {
+    let size = 0, lo = 0, hi = 0;
+    const todo = [s];
+    area[s] = s;
+    while (todo.length) {
+      const k = todo.pop();
+      size++;
+      const i = clueAt.get(k);
+      if (i !== undefined && !st.chosen[i]) {
+        const lens = st.opts[i].map((c) => c.length);
+        lo += Math.min(...lens);
+        hi += Math.max(...lens);
+      }
+      for (const j of neighbours(p.R, p.C, k)) {
+        if (area[j] === -1) {
+          area[j] = s;
+          todo.push(j);
+        }
+      }
+    }
+    return size >= lo && size <= hi;
+  }
+
+  const copyState = (st) => ({ clueCells: st.clueCells, opts: st.opts.map((o) => o.slice()), chosen: st.chosen.slice() });
 
   // Suppose a clue with few pieces left takes one: if the board then
   // breaks, that piece goes. Returns the try's text, or ''.
@@ -184,18 +195,26 @@ const Pieces = (() => {
     for (let n = 2; n <= (cfg.tryMax || 6); n++) {
       for (let i = 0; i < st.opts.length; i++) {
         if (st.chosen[i] || st.opts[i].length !== n) continue;
-        for (const cells of st.opts[i]) {
-          const copy = { clueCells: st.clueCells, opts: st.opts.map((o) => o.slice()), chosen: st.chosen.slice() };
-          choose(copy, i, cells);
-          const why = settleWhy(cfg, p, copy);
-          if (!why) continue;
-          st.opts[i] = st.opts[i].filter((c) => c !== cells);
-          const list = cells.slice().sort((a, b) => a - b).map(name).join(', ');
-          return `Suppose the piece of the clue at ${name(st.clueCells[i])} is ${list}. Then ${why}. So it is not.`;
-        }
+        const text = tryClue(cfg, p, st, i, name);
+        if (text) return text;
       }
     }
     return tryCell(cfg, p, st);
+  }
+
+  // Tries each piece left for clue i. Returns the text of the first one
+  // that breaks the board (and drops it), or ''.
+  function tryClue(cfg, p, st, i, name) {
+    for (const cells of st.opts[i]) {
+      const copy = copyState(st);
+      choose(copy, i, cells);
+      const why = settleWhy(cfg, p, copy);
+      if (!why) continue;
+      st.opts[i] = st.opts[i].filter((c) => c !== cells);
+      const list = cells.slice().sort((a, b) => a - b).map(name).join(', ');
+      return `Suppose the piece of the clue at ${name(st.clueCells[i])} is ${list}. Then ${why}. So it is not.`;
+    }
+    return '';
   }
 
   // Suppose an open cell that 2 clues can reach belongs to one of them:
@@ -203,19 +222,14 @@ const Pieces = (() => {
   function tryCell(cfg, p, st) {
     if (p.partial) return '';
     const name = (k) => PuzzleShell.cellName(k, p.C);
-    const who = Array.from({ length: p.R * p.C }, () => []);
-    st.opts.forEach((list, i) => {
-      if (st.chosen[i]) return;
-      const seen = new Set();
-      for (const cells of list) for (const k of cells) seen.add(k);
-      for (const k of seen) who[k].push(i);
-    });
+    const who = owners(p, st);
     for (let k = 0; k < who.length; k++) {
       if (who[k].length !== 2) continue;
       for (const i of who[k]) {
-        const copy = { clueCells: st.clueCells, opts: st.opts.map((o) => o.slice()), chosen: st.chosen.slice() };
+        const [j] = who[k].filter((x) => x !== i);
+        const copy = copyState(st);
         copy.opts[i] = copy.opts[i].filter((cells) => cells.includes(k));
-        for (const j of who[k]) if (j !== i) copy.opts[j] = copy.opts[j].filter((cells) => !cells.includes(k));
+        copy.opts[j] = copy.opts[j].filter((cells) => !cells.includes(k));
         const why = settleWhy(cfg, p, copy);
         if (!why) continue;
         st.opts[i] = st.opts[i].filter((cells) => !cells.includes(k));
@@ -223,6 +237,18 @@ const Pieces = (() => {
       }
     }
     return '';
+  }
+
+  // Per cell: the open clues that can still reach it.
+  function owners(p, st) {
+    const who = Array.from({ length: p.R * p.C }, () => []);
+    st.opts.forEach((list, i) => {
+      if (st.chosen[i]) return;
+      const seen = new Set();
+      for (const cells of list) for (const k of cells) seen.add(k);
+      for (const k of seen) who[k].push(i);
+    });
+    return who;
   }
 
   // The next piece a person can find, with its reason (short: the tries,
@@ -447,32 +473,48 @@ const Pieces = (() => {
       return !!answer;
     };
     if (solved()) return p;
+    const unique = fixUnique(cfg, p, pieces, deadline, solved);
+    if (unique === 'solved') return p;
+    if (!unique || solved()) return unique ? p : null;
+    return helpLogic(cfg, p, pieces, solved) ? p : null;
+  }
+
+  function moveClue(cfg, p, from, to) {
+    if (cfg.moveClue) cfg.moveClue(p, from, to);
+    else {
+      p.clues[to] = p.clues[from];
+      p.clues[from] = 0;
+    }
+  }
+
+  // Another answer: move a clue inside its true piece to a cell the
+  // wrong piece does not cover. The wrong piece then loses its clue.
+  // Returns 'solved' (logic solves it), true (one answer) or false.
+  function fixUnique(cfg, p, pieces, deadline, solved) {
     let res = count(cfg, p, 2, 20000);
-    // Another answer: move a clue inside its true piece to a cell the
-    // wrong piece does not cover. The wrong piece then loses its clue.
     for (let tries = 0; res.count > 1 && !res.capped && tries < 40 && Date.now() < deadline; tries++) {
       const moves = clueMoves(p, pieces, res.all);
       if (!moves.length) break;
       const [from, to] = moves[Math.floor(Math.random() * moves.length)];
-      if (cfg.moveClue) cfg.moveClue(p, from, to);
-      else { p.clues[to] = p.clues[from]; p.clues[from] = 0; }
-      if (solved()) return p;
+      moveClue(cfg, p, from, to);
+      if (solved()) return 'solved';
       res = count(cfg, p, 2, 20000);
     }
-    if (res.count !== 1 || res.capped) return null;
-    if (solved()) return p;
-    // Logic is stuck: move clues inside their pieces, or (cfg.sharpen)
-    // make a clue tell more, until logic solves the board.
+    return res.count === 1 && !res.capped;
+  }
+
+  // Logic is stuck: move clues inside their pieces, or (cfg.sharpen)
+  // make a clue tell more, until logic solves the board.
+  function helpLogic(cfg, p, pieces, solved) {
     for (let tries = 0; tries < 40; tries++) {
       const cells = pieces[Math.floor(Math.random() * pieces.length)];
       const from = cells.find((k) => p.clues[k]), to = cells[Math.floor(Math.random() * cells.length)];
       if (from === undefined || p.clues[to]) continue;
-      if (cfg.moveClue) cfg.moveClue(p, from, to);
-      else { p.clues[to] = p.clues[from]; p.clues[from] = 0; }
-      if (solved()) return p;
+      moveClue(cfg, p, from, to);
+      if (solved()) return true;
     }
-    while (cfg.sharpen?.(p, pieces)) if (solved()) return p;
-    return null;
+    while (cfg.sharpen?.(p, pieces)) if (solved()) return true;
+    return false;
   }
 
   // Clue moves [from, to] that rule out a wrong piece of another answer.
