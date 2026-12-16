@@ -12,6 +12,16 @@
     return out;
   }
 
+  // Cells of a line that share a region size: at most one number each.
+  function sizeRule(cells, size, name, cons) {
+    const bySize = new Map();
+    for (const k of cells) {
+      if (!bySize.has(size(k))) bySize.set(size(k), []);
+      bySize.get(size(k)).push(k);
+    }
+    for (const [v, same] of bySize) if (same.length > 1) cons.push({ cells: same, min: 0, max: 1, area: same, why: () => `${name} already has a ${v}.` });
+  }
+
   function model(p) {
     const { R, C, region, cross } = p;
     const list = groups(region);
@@ -20,24 +30,26 @@
     for (let k = 0; k < R * C; k++) if (cross[k]) cons.push({ cells: [k], min: 0, max: 0, why: () => 'A crossed cell holds no number.' });
     list.forEach((cells) => cons.push({ cells, min: 1, max: 1, area: cells,
       why: (v) => (v === YES ? 'This region needs its number, and only this cell is left.' : 'This region already has its number.') }));
+    const why = () => 'Numbers never touch by a side.';
     for (let k = 0; k < R * C; k++) {
-      const r = Math.floor(k / C), c = k % C;
-      const why = () => 'Numbers never touch by a side.';
-      if (c < C - 1) cons.push({ cells: [k, k + 1], min: 0, max: 1, why });
-      if (r < R - 1) cons.push({ cells: [k, k + C], min: 0, max: 1, why });
+      if (k % C < C - 1) cons.push({ cells: [k, k + 1], min: 0, max: 1, why });
+      if (k + C < R * C) cons.push({ cells: [k, k + C], min: 0, max: 1, why });
     }
     // One of each number per row and column.
-    for (let i = 0; i < R; i++) {
-      const bySize = new Map();
-      for (let c = 0; c < C; c++) { const k = i * C + c; (bySize.get(size(k)) || bySize.set(size(k), []).get(size(k))).push(k); }
-      for (const [v, cells] of bySize) if (cells.length > 1) cons.push({ cells, min: 0, max: 1, area: cells, why: () => `Row ${i + 1} already has a ${v}.` });
-    }
-    for (let i = 0; i < C; i++) {
-      const bySize = new Map();
-      for (let r = 0; r < R; r++) { const k = r * C + i; (bySize.get(size(k)) || bySize.set(size(k), []).get(size(k))).push(k); }
-      for (const [v, cells] of bySize) if (cells.length > 1) cons.push({ cells, min: 0, max: 1, area: cells, why: () => `Column ${i + 1} already has a ${v}.` });
-    }
+    for (let i = 0; i < R; i++) sizeRule(Array.from({ length: C }, (_, c) => i * C + c), size, `Row ${i + 1}`, cons);
+    for (let i = 0; i < C; i++) sizeRule(Array.from({ length: R }, (_, r) => r * C + i), size, `Column ${i + 1}`, cons);
     return { N: R * C, cons };
+  }
+
+  // Add crosses until logic alone solves it.
+  function addCrosses(p, sol) {
+    for (let guard = 0; guard < sol.length; guard++) {
+      const s = Binary.logicSolve(model(p));
+      if (s && !s.includes(UNKNOWN)) return;
+      const open = [...sol.keys()].filter((k) => s?.[k] === UNKNOWN && sol[k] === NO);
+      if (!open.length) return;
+      p.cross[open[Math.floor(Math.random() * open.length)]] = 1;
+    }
   }
 
   function generate(n) {
@@ -50,14 +62,7 @@
       const p = { R, C, region, cross: new Uint8Array(R * C) };
       const sol = Binary.randomFill(model(p), 0.3, 5);
       if (!sol) continue;
-      // Add crosses until logic alone solves it.
-      for (let guard = 0; guard < R * C; guard++) {
-        const s = Binary.logicSolve(model(p));
-        if (s && !s.includes(UNKNOWN)) break;
-        const open = [...sol.keys()].filter((k) => s?.[k] === UNKNOWN && sol[k] === NO);
-        if (!open.length) break;
-        p.cross[open[Math.floor(Math.random() * open.length)]] = 1;
-      }
+      addCrosses(p, sol);
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN) || !s.every((v, k) => v === sol[k])) continue;
       Binary.thinClues(p.cross, 0, () => model(p));
