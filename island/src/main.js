@@ -53,6 +53,17 @@
     return { N: R * C, cons, check };
   }
 
+  // Numbers on about half the white cells: the unnumbered white cells
+  // each one reaches.
+  function numbersFor(nb, shade) {
+    const nums = new Int16Array(shade.length).fill(-1);
+    for (let k = 0; k < shade.length; k++) if (!shade[k] && Math.random() < 0.5) nums[k] = 0;
+    for (let k = 0; k < shade.length; k++) {
+      if (nums[k] >= 0) nums[k] = flood(nb, nb[k], (j) => !shade[j] && nums[j] === -1).size;
+    }
+    return nums;
+  }
+
   function generate(n) {
     for (let t = 0; t < 100; t++) {
       const R = n, C = n, N = R * C;
@@ -61,12 +72,7 @@
       const fill = Binary.randomFill(model(blank), 0.35, 5);
       if (!fill) continue;
       const shade = Uint8Array.from(fill, (v) => (v === YES ? 1 : 0));
-      const nums = new Int16Array(N).fill(-1);
-      for (let k = 0; k < N; k++) if (!shade[k] && Math.random() < 0.5) nums[k] = 0;
-      for (let k = 0; k < N; k++) {
-        if (nums[k] < 0) continue;
-        nums[k] = flood(nb, nb[k], (j) => !shade[j] && nums[j] === -1).size;
-      }
+      const nums = numbersFor(nb, shade);
       const p = { R, C, nums };
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN)) continue;

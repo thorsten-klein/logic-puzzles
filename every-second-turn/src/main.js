@@ -97,6 +97,17 @@
     return circle;
   }
 
+  // Give line pieces of the answer until logic solves the board.
+  function addPieces(p, loop, solved) {
+    const lines = [...loop.keys()].filter((e) => loop[e] === LINE);
+    for (let guard = 0; guard < lines.length && !solved(); guard++) {
+      const st = Loop.logicSolve(model(p));
+      const open = lines.filter((e) => !st || st[e] === UNKNOWN);
+      if (!open.length) return;
+      p.given.push(open[Math.floor(Math.random() * open.length)]);
+    }
+  }
+
   function generate(half) {
     const n = 2 * half;
     const deadline = Date.now() + 8000;
@@ -107,13 +118,7 @@
       const p = { R: n, C: n, circle, given: [] };
       const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
       // Add given line pieces until logic solves it, then drop extras.
-      const lines = [...loop.keys()].filter((e) => loop[e] === LINE);
-      for (let guard = 0; guard < lines.length && !solved(); guard++) {
-        const st = Loop.logicSolve(model(p));
-        const open = lines.filter((e) => !st || st[e] === UNKNOWN);
-        if (!open.length) break;
-        p.given.push(open[Math.floor(Math.random() * open.length)]);
-      }
+      addPieces(p, loop, solved);
       if (!solved()) continue;
       for (const e of PuzzleShell.shuffle(p.given.slice())) {
         p.given = p.given.filter((x) => x !== e);
