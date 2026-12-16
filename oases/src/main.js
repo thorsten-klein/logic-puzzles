@@ -90,6 +90,14 @@
     return found.size;
   }
 
+  // Circles on a quarter of the white cells, each with the number of
+  // circles it reaches through white, uncircled cells.
+  function placeCircles(R, C, sol) {
+    const nums = Int8Array.from(sol, (v) => (v === NO && Math.random() < 0.25 ? 0 : -1));
+    nums.forEach((v, k) => { if (v >= 0) nums[k] = circlesSeen(R, C, sol, nums, k); });
+    return nums;
+  }
+
   function isUnique(p) {
     const s = Binary.logicSolve(model(p));
     if (s && !s.includes(UNKNOWN)) return true;
@@ -104,11 +112,7 @@
       const blank = { R, C, nums: new Int8Array(N).fill(-1) };
       const sol = Binary.randomFill(model(blank), 0.4, 3);
       if (!sol) continue;
-      const nums = new Int8Array(N).fill(-1);
-      for (let k = 0; k < N; k++) if (sol[k] === NO && Math.random() < 0.25) nums[k] = 0;
-      const p = { R, C, nums };
-      // Count circles reachable through white, uncircled cells.
-      for (let k = 0; k < N; k++) if (nums[k] >= 0) nums[k] = circlesSeen(R, C, sol, nums, k);
+      const p = { R, C, nums: placeCircles(R, C, sol) };
       if (!isUnique(p)) continue;
       p.solution = sol;
       return p;

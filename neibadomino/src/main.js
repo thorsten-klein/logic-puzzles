@@ -18,6 +18,36 @@
     return { doms, touch };
   }
 
+  // True if a 2×2 square with cell k is fully covered by dominoes.
+  function fullSquare(R, C, id, k) {
+    const r = Math.floor(k / C), c = k % C;
+    for (let a = Math.max(0, r - 1); a <= Math.min(r, R - 2); a++) {
+      for (let b = Math.max(0, c - 1); b <= Math.min(c, C - 2); b++) {
+        if ([a * C + b, a * C + b + 1, (a + 1) * C + b, (a + 1) * C + b + 1].every((x) => id[x] >= 0)) return true;
+      }
+    }
+    return false;
+  }
+
+  // Dominoes surely next to domino g, and the open cells around it.
+  function around(p, id, g, cells) {
+    const sure = new Set();
+    let open = 0;
+    for (const x of cells) for (const j of Parts.nbs(p.R, p.C, x)) {
+      if (id[j] >= 0 && id[j] !== g) sure.add(id[j]);
+      else if (id[j] === -1) open++;
+    }
+    return { sure, open };
+  }
+
+  // One of two touching dominoes with the same count (the last pair
+  // found, a random one of the two), or -1.
+  function sameCount(touch) {
+    let bad = -1;
+    for (const [g, set] of touch) for (const h of set) if (touch.get(h).size === set.size) bad = Math.random() < 0.5 ? g : h;
+    return bad;
+  }
+
   Parts.startGame({
     id: 'neibadomino',
     name: 'Neibadomino',
@@ -34,14 +64,7 @@
     // Prune: no full 2×2 square; each numbered domino's count must stay
     // between the touching dominoes so far and those still possible.
     region(p, cells, id) {
-      const { R, C } = p;
-      for (const x of cells) {
-        const r = Math.floor(x / C), c = x % C;
-        for (const [a, b] of [[r - 1, c - 1], [r - 1, c], [r, c - 1], [r, c]]) {
-          if (a < 0 || b < 0 || a + 1 >= R || b + 1 >= C) continue;
-          if ([a * C + b, a * C + b + 1, (a + 1) * C + b, (a + 1) * C + b + 1].every((y) => id[y] >= 0)) return false;
-        }
-      }
+      if (cells.some((x) => fullSquare(p.R, p.C, id, x))) return false;
       const doms = new Map();
       id.forEach((g, k) => { if (g >= 0) { if (!doms.has(g)) { doms.set(g, []); } doms.get(g).push(k); } });
       // Count of a placed domino when it is known: its number, or the
@@ -49,12 +72,7 @@
       const known = new Map(), near = new Map();
       for (const [g, dc] of doms) {
         const num = dc.map((x) => p.clues[x]).find(Boolean);
-        const sure = new Set();
-        let open = 0;
-        for (const x of dc) for (const j of Parts.nbs(R, C, x)) {
-          if (id[j] >= 0 && id[j] !== g) sure.add(id[j]);
-          else if (id[j] === -1) open++;
-        }
+        const { sure, open } = around(p, id, g, dc);
         if (num && (sure.size > num - 1 || sure.size + open < num - 1)) return false;
         near.set(g, sure);
         if (num) known.set(g, num - 1);
@@ -62,8 +80,7 @@
       }
       // Dominoes with the same count never touch.
       for (const [g, sure] of near) {
-        if (!known.has(g)) continue;
-        for (const h of sure) if (known.get(h) === known.get(g)) return false;
+        if (known.has(g) && [...sure].some((h) => known.get(h) === known.get(g))) return false;
       }
       return true;
     },
@@ -87,14 +104,7 @@
       const N = R * C;
       const id = new Int32Array(N).fill(-2);
       let doms = [];
-      const full = (k) => {
-        const r = Math.floor(k / C), c = k % C;
-        for (const [a, b] of [[r - 1, c - 1], [r - 1, c], [r, c - 1], [r, c]]) {
-          if (a < 0 || b < 0 || a + 1 >= R || b + 1 >= C) continue;
-          if ([a * C + b, a * C + b + 1, (a + 1) * C + b, (a + 1) * C + b + 1].every((x) => id[x] >= 0)) return true;
-        }
-        return false;
-      };
+      const full = (k) => fullSquare(R, C, id, k);
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
         if (id[k] >= 0) continue;
         const opts = PuzzleShell.shuffle(Parts.nbs(R, C, k).filter((j) => id[j] < 0));
@@ -106,10 +116,7 @@
         }
       }
       for (let guard = 0; guard < 200; guard++) {
-        const p = { R, C, clues: new Int16Array(N) };
-        const { touch } = info(p, id);
-        let bad = -1;
-        for (const [g, set] of touch) for (const h of set) if (touch.get(h).size === set.size) bad = Math.random() < 0.5 ? g : h;
+        const bad = sameCount(info({ R, C, clues: new Int16Array(N) }, id).touch);
         if (bad < 0) break;
         doms[bad].forEach((x) => { id[x] = -2; });
         doms[bad] = null;

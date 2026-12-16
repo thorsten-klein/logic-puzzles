@@ -41,21 +41,25 @@
       if (clues[g] >= 0) cons.push({ cells, min: clues[g], max: clues[g], at: cells[0], why: (v) => (v === YES ? `This room needs ${clues[g]} shaded cells.` : `This room already has its ${clues[g]} shaded cells.`) });
       else cons.push({ cells, min: 1, max: cells.length, why: () => 'Every room needs at least one shaded cell.' });
     });
+    // A shaded cell has exactly two shaded neighbours. Returns -1
+    // (broken), the cells set, or 0.
+    function twoNeighbours(s, log, k) {
+      const n = nb(k);
+      const yes = n.filter((j) => s[j] === YES), open = n.filter((j) => s[j] === UNKNOWN);
+      if (yes.length > 2 || yes.length + open.length < 2) return -1;
+      if (!open.length) return 0;
+      let v = 0;
+      if (yes.length === 2) v = NO;
+      else if (yes.length + open.length === 2) v = YES;
+      if (!v) return 0;
+      open.forEach((j) => { s[j] = v; });
+      if (log) log.push({ cells: open, v, reason: v === NO ? 'This shaded cell already has its two ring neighbours.' : 'The ring goes on through these cells: no other way is open.' });
+      return open.length;
+    }
     function propagate(s, log) {
-      // A shaded cell has exactly two shaded neighbours.
       for (let k = 0; k < N; k++) {
-        if (s[k] !== YES) continue;
-        const n = nb(k);
-        const yes = n.filter((j) => s[j] === YES), open = n.filter((j) => s[j] === UNKNOWN);
-        if (yes.length > 2 || yes.length + open.length < 2) return -1;
-        if (!open.length) continue;
-        let v = 0;
-        if (yes.length === 2) v = NO;
-        else if (yes.length + open.length === 2) v = YES;
-        if (!v) continue;
-        open.forEach((j) => { s[j] = v; });
-        if (log) log.push({ cells: open, v, reason: v === NO ? 'This shaded cell already has its two ring neighbours.' : 'The ring goes on through these cells: no other way is open.' });
-        return open.length;
+        const r = s[k] === YES ? twoNeighbours(s, log, k) : 0;
+        if (r) return r;
       }
       return 0;
     }
@@ -86,6 +90,43 @@
     return room;
   }
 
+  // The ring cells in walking order.
+  function walkRing(on, nb) {
+    const start = on.indexOf(1);
+    const order = [start];
+    let prev = -1, x = start;
+    for (;;) {
+      const nx = nb(x).find((j) => on[j] && j !== prev);
+      if (nx === start || nx === undefined) return order;
+      order.push(nx);
+      prev = x; x = nx;
+    }
+  }
+
+  // Cut the ring into straight pieces of 1–3 cells.
+  function cutRing(order) {
+    const pieces = [];
+    let cur = [order[0]];
+    for (let i = 1; i < order.length; i++) {
+      const k = order[i];
+      const straight = cur.length < 2 || (k - cur.at(-1)) === (cur.at(-1) - cur.at(-2));
+      if (straight && cur.length < 2 + Math.floor(Math.random() * 2)) cur.push(k);
+      else { pieces.push(cur); cur = [k]; }
+    }
+    pieces.push(cur);
+    return pieces;
+  }
+
+  // Drop room numbers the answer does not need.
+  function dropClues(p, deadline) {
+    for (const r of PuzzleShell.shuffle([...p.clues.keys()])) {
+      const keep = p.clues[r];
+      p.clues[r] = -1;
+      if (!Binary.isUnique(model(p))) p.clues[r] = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -93,30 +134,11 @@
       const loop = Loop.randomLoop(n, n, 0.4);
       if (!loop) continue;
       const g = Loop.grid(n, n);
-      const on = new Uint8Array(N);
-      for (let k = 0; k < N; k++) if (g.cellEdges[k].some((e) => e >= 0 && loop[e] === Loop.LINE)) on[k] = 1;
+      const on = Uint8Array.from({ length: N }, (_, k) => (g.cellEdges[k].some((e) => e >= 0 && loop[e] === Loop.LINE) ? 1 : 0));
       // The ring must not touch itself: exactly two ring neighbours each.
-      const nb = (k) => { const r = Math.floor(k / n), c = k % n; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b); };
+      const nb = (k) => PuzzleShell.sides(n, n, k);
       if ([...on.keys()].some((k) => on[k] && nb(k).filter((j) => on[j]).length !== 2)) continue;
-      // Walk the ring, cut it into straight pieces of 1–3 cells.
-      const start = on.indexOf(1);
-      const order = [start];
-      let prev = -1, x = start;
-      for (;;) {
-        const nx = nb(x).find((j) => on[j] && j !== prev);
-        if (nx === start || nx === undefined) break;
-        order.push(nx);
-        prev = x; x = nx;
-      }
-      const pieces = [];
-      let cur = [order[0]];
-      for (let i = 1; i < order.length; i++) {
-        const k = order[i];
-        const straight = cur.length < 2 || (k - cur.at(-1)) === (cur.at(-1) - cur.at(-2));
-        if (straight && cur.length < 2 + Math.floor(Math.random() * 2)) cur.push(k);
-        else { pieces.push(cur); cur = [k]; }
-      }
-      pieces.push(cur);
+      const pieces = cutRing(walkRing(on, nb));
       // Pieces must be straight lines (also the first one after the wrap).
       const okPiece = (cells) => new Set(cells.map((k) => Math.floor(k / n))).size === 1 || new Set(cells.map((k) => k % n)).size === 1;
       if (!pieces.every(okPiece)) continue;
@@ -124,14 +146,8 @@
       if (room.some((v) => v < 0)) continue;
       const sol = Uint8Array.from(on, (v) => (v ? YES : NO));
       const p = { R: n, C: n, room, clues: Int8Array.from(pieces, (cells) => cells.length) };
-      const unique = () => Binary.isUnique(model(p));
-      if (!unique()) continue;
-      for (const r of PuzzleShell.shuffle([...p.clues.keys()])) {
-        const keep = p.clues[r];
-        p.clues[r] = -1;
-        if (!unique()) p.clues[r] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      if (!Binary.isUnique(model(p))) continue;
+      dropClues(p, deadline);
       p.solution = sol;
       return p;
     }
