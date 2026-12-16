@@ -41,6 +41,25 @@
     });
     show();
   }
+  // "My recent games" in the top bar of the main page, before the dark
+  // mode button: opens the list.
+  function recentButton() {
+    const actions = document.getElementById('topbar-actions');
+    const list = document.getElementById('history-btn');
+    if (!actions || !list || document.getElementById('btn-topbar-recent')) return;
+    const btn = document.createElement('button');
+    btn.id = 'btn-topbar-recent';
+    btn.className = 'topbar-btn';
+    btn.type = 'button';
+    btn.title = 'My recent games';
+    btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>';
+    btn.addEventListener('click', () => list.click());
+    const theme = document.getElementById('theme-btn');
+    if (theme?.parentNode === actions) actions.insertBefore(btn, theme);
+    else actions.appendChild(btn);
+  }
+
   // Other tabs and a changed system setting follow along.
   const follow = () => { applyTheme(); showTheme(); };
   window.addEventListener('storage', (e) => { if (e.key === THEME || e.key === null) follow(); });
@@ -356,7 +375,7 @@
 
   const init = () => {
     if (doc.documentElement.classList.contains('preview')) return;  // board preview only
-    themeButton(); add(); addFooter(); addZoom(); addFavs(); addModalHeads();
+    recentButton(); themeButton(); add(); addFooter(); addZoom(); addFavs(); addModalHeads();
   };
   // Loaded at the end of <body>, before the page is done.
   doc.addEventListener('DOMContentLoaded', init);

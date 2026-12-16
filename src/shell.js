@@ -112,8 +112,7 @@ const PuzzleShell = (() => {
 <div id="modal-submit" class="modal" hidden><div class="modal-content">
   <button id="modal-x" class="modal-x" type="button" title="Close" aria-label="Close">×</button>
   <h2 id="modal-title"></h2><p id="modal-subtitle"></p><div id="modal-board"></div>
-  ${copyField('result-share-url', 'Shareable URL')}
-  <p id="result-share-status" class="status"></p>
+  <div class="actions"><button id="result-share" class="icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg>Share this puzzle</button></div>
   <details id="submit-boards" class="modal-solution reveal" hidden><summary>Show the solution</summary>
     <p class="diff-text">Green marks your correct cells, red your mistakes, yellow what is still missing.</p>
     <div id="submit-diff"></div><p>Your solution:</p><div id="modal-mine-board"></div><p>Final solution:</p><div id="modal-solution-board"></div></details>
@@ -183,7 +182,7 @@ const PuzzleShell = (() => {
     <span id="hint-counter">Hint 1/1</span>
     <button id="btn-hint-next" type="button" title="Next deduction">+</button></div>
   <p id="hint-reason"></p><div id="hint-board"></div>
-  <div class="actions"><button id="btn-hint-apply" type="button">Apply</button>
+  <div class="actions sticky-actions"><button id="btn-hint-apply" type="button">Apply</button>
     <button id="btn-hint-close" class="primary" type="button">Close</button></div>
 </div></div>
 <div id="modal-info" class="modal" hidden><div class="modal-content">
@@ -196,7 +195,7 @@ const PuzzleShell = (() => {
   </div>
 </div></div>
 <div id="modal-back-confirm" class="modal" hidden><div class="modal-content">
-  <h2>Leave the current game?</h2><p>Your progress on this puzzle will be lost.</p>
+  <h2>Do you really want to <span class="keep-line">leave the game?</span></h2><p>If you want to continue later, you can find it under “My recent games”.</p>
   <div class="actions"><button id="btn-back-confirm" class="primary" type="button">Leave</button>
     <button id="btn-back-cancel" type="button">Cancel</button></div>
 </div></div>
@@ -651,6 +650,7 @@ const PuzzleShell = (() => {
       const url = new URL(location.href);
       if (!url.searchParams.has('game-id')) return;
       url.searchParams.delete('game-id');
+      url.searchParams.delete('from');
       window.history.replaceState({}, '', url.pathname + url.search);
     }
 
@@ -676,6 +676,7 @@ const PuzzleShell = (() => {
       st.puzzle = puzzle;
       st.state = savedState != null ? cfg.loadState(puzzle, savedState) : cfg.newState(puzzle);
       st.submittedOk = null;
+      st.openedAs = null;
       resetHistory();
       renderBoard();
       saveGame();
@@ -728,12 +729,13 @@ const PuzzleShell = (() => {
     });
 
     // --- game buttons ---
-    // Submit: correct or not, with a share link.
+    // Submit: correct or not, with a button to share.
     function showSubmit(correct) {
       // Title: a big emoji on the left, the text on the right.
       const face = document.createElement('span');
       face.className = 'title-emoji';
       face.textContent = correct ? '🎉' : '😞';
+      face.classList.add(correct ? 'happy' : 'sad');
       $('modal-title').replaceChildren(face, correct ? 'Correct!' : 'Not solved yet');
       $('modal-close').textContent = correct ? 'Exit' : 'Quit';
       $('modal-subtitle').textContent = correct
@@ -748,16 +750,14 @@ const PuzzleShell = (() => {
       $('submit-diff').replaceChildren(correct ? '' : result);
       $('modal-mine-board').replaceChildren(correct ? '' : cfg.render(st.puzzle, st.state, { readonly: true }));
       $('modal-solution-board').replaceChildren(correct ? '' : cfg.render(st.puzzle, cfg.newState(st.puzzle), { readonly: true, result: true }));
-      $('result-share-url').value = shareUrl(encodeId(st.puzzle));
-      $('result-share-status').textContent = '';
       showModal('modal-submit');
       keepWide();
     }
     // Keep the Submit popup as wide as with the solution open, so it does
     // not jump when the player opens it.
-    function keepWide(modal = 'modal-submit', foldId = 'submit-boards') {
-      const box = document.querySelector(`#${modal} .modal-content`);
-      const fold = document.getElementById(foldId);
+    function keepWide() {
+      const box = document.querySelector('#modal-submit .modal-content');
+      const fold = $('submit-boards');
       box.style.minWidth = '';
       if (fold.hidden) return;
       fold.open = true;
@@ -834,12 +834,14 @@ const PuzzleShell = (() => {
       $('solution-plain').replaceChildren(cfg.render(st.puzzle, st.state, { readonly: true }));
       $('solution-board').replaceChildren(cfg.render(st.puzzle, cfg.newState(st.puzzle), { readonly: true, result: true }));
       showModal('modal-solution');
-      keepWide('modal-solution', 'solution-fold');
     }
     // A submitted puzzle (right or not) makes the game "played": no more
     // "New" badge on the main page.
     // The board of the last correct Submit (null after a wrong one).
-    const snapshot = () => JSON.stringify(cfg.saveState(st.state));
+    function snapshot() { return JSON.stringify(cfg.saveState(st.state)); }
+    // Leaving asks first, unless this is a game opened from "My recent
+    // games" and the board is still as it was opened.
+    const changed = () => snapshot() !== st.openedAs;
     $('submit-btn').addEventListener('click', () => {
       markPlayed(cfg.id);
       const correct = cfg.check(st.puzzle, st.state);
@@ -936,13 +938,14 @@ const PuzzleShell = (() => {
 
     $('btn-topbar-back').addEventListener('click', () => {
       leaveTo = null;
-      if (st.puzzle) showModal('modal-back-confirm');
-      else location.href = '../index.html';
+      if (!st.puzzle) location.href = '../index.html';
+      else if (changed()) showModal('modal-back-confirm');
+      else goMenu();
     });
     // The logo goes to all puzzles; during a game it asks first.
     let leaveTo = null;
     document.querySelector('#topbar .brand').addEventListener('click', (ev) => {
-      if (!st.puzzle) return;
+      if (!st.puzzle || !changed()) return;
       ev.preventDefault();
       leaveTo = ev.currentTarget.href;
       showModal('modal-back-confirm');
@@ -980,6 +983,8 @@ const PuzzleShell = (() => {
     $('modal-regen-similar').addEventListener('click', regenerate);
 
     // --- share + copy ---
+    // The result modal opens the share modal (on top of it) too.
+    $('result-share').addEventListener('click', () => $('btn-topbar-share').click());
     $('btn-topbar-share').addEventListener('click', () => {
       const id = encodeId(st.puzzle);
       $('share-url').value = shareUrl(id);
@@ -1216,6 +1221,7 @@ const PuzzleShell = (() => {
       try {
         const { puzzle, s } = readId(urlId);
         startGame(puzzle, s);
+        if (new URLSearchParams(location.search).get('from') === 'recent') st.openedAs = snapshot();
         clearUrl();
         return true;
       } catch (e) {

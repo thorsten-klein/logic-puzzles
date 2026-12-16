@@ -264,8 +264,12 @@ const Parts = (() => {
     const { R, C, walls } = p;
     const { readonly, result, hint, onChange } = opts;
     const s = Math.max(26, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
-    const svg = el('svg', { width: C * s + 4, height: R * s + 4, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
-    const g = el('g', { transform: 'translate(2 2)' }, svg);
+    // Room for the labels (A, B, … on top; 1, 2, … on the left): the
+    // hints name cells like "B2".
+    const L = PuzzleShell.SVG_LABEL;
+    const svg = el('svg', { width: C * s + 4 + L, height: R * s + 4 + L, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
+    PuzzleShell.svgLabels(svg, R, C, s);
+    const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-bg' }, g);
     // Cells outside all regions (in the solution view) are shaded.
     if (result) drawOutside(p, g, s);

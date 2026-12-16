@@ -173,7 +173,7 @@
       for (let k = 0; k < p.n * p.n; k++) if (!s[k] && !users.has(k)) return `Now no word can use the letter at ${name(k)}.`;
       const only = onlyUser(p, places, users, log, stop, name);
       if (only === 'stop') return '';
-      again = only || crossing(p, places, open(), log);
+      again = only === 'changed' || crossing(p, places, open(), log);
     }
     return '';
   }
@@ -193,9 +193,9 @@
   }
 
   // A cell only one word can use: that word goes through it. Returns
-  // true if a word lost places, 'stop' when stop() says so.
+  // 'changed' if a word lost places, 'stop' when stop() says so, else ''.
   function onlyUser(p, places, users, log, stop, name) {
-    let changed = false;
+    let changed = '';
     for (const [k, ws] of users) {
       if (ws.size !== 1) continue;
       const [w] = ws;
@@ -203,7 +203,7 @@
       if (keep.length === places[w].length) continue;
       places[w] = keep;
       log.push({ w, text: `Only ${p.words[w]} can use the ${p.letters[k]} at ${name(k)}.` });
-      changed = true;
+      changed = 'changed';
       if (stop()) return 'stop';
     }
     return changed;
