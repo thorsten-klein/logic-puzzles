@@ -49,6 +49,32 @@
     return e;
   }
 
+  // Class of a dot: its colour, then hint and result marks.
+  function dotClass(v, mine, want, result, hinted) {
+    let cls = 'sq-dot' + ({ [YES]: ' black', [NO]: ' white' }[v] ?? '');
+    if (hinted) cls += ' hint';
+    if (result && mine) cls += mine === want ? ' ok' : ' bad';
+    else if (result && want === YES) cls += ' miss'; // not entered yet
+    return cls;
+  }
+
+  // A wide hit circle: click cycles forward, right click backward.
+  function addDotInput(g, cx, cy, s, cycle) {
+    const hit = el('circle', { cx, cy, r: s * 0.32, class: 'sq-hit' }, g);
+    hit.addEventListener('click', () => cycle(false));
+    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
+  }
+
+  function drawClues(g, R, C, clues, s, hint) {
+    for (let k = 0; k < R * C; k++) {
+      if (clues[k] < 0) continue;
+      const x = (k % C) * s + s / 2, y = Math.floor(k / C) * s + s / 2;
+      if (hint?.at === k) el('rect', { x: x - s / 2 + 2, y: y - s / 2 + 2, width: s - 4, height: s - 4, class: 'sq-hint-cell' }, g);
+      const t = el('text', { x, y, 'font-size': s * 0.42, class: 'sq-num' }, g);
+      t.textContent = clues[k];
+    }
+  }
+
   function render(p, state, opts = {}) {
     const { R, C, clues, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -59,32 +85,17 @@
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'sq-bg' }, g);
     for (let r = 1; r < R; r++) el('line', { x1: 0, y1: r * s, x2: C * s, y2: r * s, class: 'sq-grid' }, g);
     for (let c = 1; c < C; c++) el('line', { x1: c * s, y1: 0, x2: c * s, y2: R * s, class: 'sq-grid' }, g);
-    for (let k = 0; k < R * C; k++) {
-      if (clues[k] < 0) continue;
-      const x = (k % C) * s + s / 2, y = Math.floor(k / C) * s + s / 2;
-      if (hint?.at === k) el('rect', { x: x - s / 2 + 2, y: y - s / 2 + 2, width: s - 4, height: s - 4, class: 'sq-hint-cell' }, g);
-      const t = el('text', { x, y, 'font-size': s * 0.42, class: 'sq-num' }, g);
-      t.textContent = clues[k];
-    }
+    drawClues(g, R, C, clues, s, hint);
     const hintSet = new Set(hint ? hint.cells : []);
     for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {
       const d = r * (C + 1) + c;
-      const v = result ? solution[d] : state[d];
-      let cls = 'sq-dot' + ({ [YES]: ' black', [NO]: ' white' }[v] ?? '');
-      if (hintSet.has(d)) cls += ' hint';
-      if (result && state[d]) cls += state[d] === solution[d] ? ' ok' : ' bad';
-      else if (result && solution[d] === YES) cls += ' miss'; // not entered yet
+      const cls = dotClass(result ? solution[d] : state[d], state[d], solution[d], result, hintSet.has(d));
       el('circle', { cx: c * s, cy: r * s, r: s * 0.17, class: cls }, g);
-      if (!readonly) {
-        const hit = el('circle', { cx: c * s, cy: r * s, r: s * 0.32, class: 'sq-hit' }, g);
-        const cycle = (back) => {
-          const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO];
-          state[d] = order[(order.indexOf(state[d]) + 1) % 3];
-          onChange();
-        };
-        hit.addEventListener('click', () => cycle(false));
-        hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
-      }
+      if (!readonly) addDotInput(g, c * s, r * s, s, (back) => {
+        const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO];
+        state[d] = order[(order.indexOf(state[d]) + 1) % 3];
+        onChange();
+      });
     }
     return svg;
   }

@@ -84,8 +84,68 @@
     return e;
   };
 
+  // Grid and room walls.
+  function drawWalls(g, n, room, o, s) {
+    const cls = (a, b) => (room[a] === room[b] ? 'gx-grid' : 'gx-wall');
+    const line = (x1, y1, x2, y2, a, b) => el('line', { x1: o + x1 * s, y1: o + y1 * s, x2: o + x2 * s, y2: o + y2 * s, class: cls(a, b) }, g);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c;
+      if (c < n - 1) line(c + 1, r, c + 1, r + 1, k, k + 1);
+      if (r < n - 1) line(c, r + 1, c + 1, r + 1, k, k + n);
+    }
+  }
+
+  // Result marks of a stitch: ok, bad (wrong, or marked "no"), or miss
+  // (not entered yet).
+  function stitchClass(mine, want, result) {
+    if (!result) return '';
+    if (mine === YES) return want === YES ? ' ok' : ' bad';
+    if (want !== YES) return '';
+    return mine ? ' bad' : ' miss';
+  }
+
+  // The stitch from (x1, y1) to (x2, y2), or a cross when marked "no".
+  function drawStitch(g, pos, v, cls, show, result, s) {
+    const { x1, y1, x2, y2 } = pos;
+    if (show) {
+      el('line', { x1, y1, x2, y2, class: 'sti-line' + cls }, g);
+      el('circle', { cx: x1, cy: y1, r: s * 0.12, class: 'sti-end' + cls }, g);
+      el('circle', { cx: x2, cy: y2, r: s * 0.12, class: 'sti-end' + cls }, g);
+    } else if (v === NO && !result) {
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, d = s * 0.09;
+      el('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, class: 'lp-cross' }, g);
+    }
+  }
+
+  // A wide hit line: click cycles forward, right click backward.
+  function addStitchInput(g, pos, s, cycle) {
+    const hit = el('line', { ...pos, class: 'gx-hit', 'stroke-width': s * 0.4 }, g);
+    hit.addEventListener('click', () => cycle(false));
+    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
+  }
+
+  // Row and column numbers. On the playing board a number turns green
+  // when its line has exactly that many stitch ends so far.
+  function drawCounts(g, p, state, result, s) {
+    const { n, rowCnt, colCnt } = p;
+    const rowsNow = new Array(n).fill(0), colsNow = new Array(n).fill(0);
+    if (!result) state.forEach((v, i) => { if (v === YES) for (const k of p.cands[i]) { rowsNow[Math.floor(k / n)]++; colsNow[k % n]++; } });
+    const count = (now, want, bar, x, y) => {
+      if (want < 0) return;
+      const done = !result && now === want;
+      if (done) el('rect', { ...bar, class: 'clue-bar' }, g);
+      el('text', { x, y, 'font-size': s * 0.42, class: 'pt-clue' + (done ? ' done' : '') }, g).textContent = want;
+    };
+    for (let i = 0; i < n; i++) {
+      const col = { x: s + i * s + 4, y: s - 5, width: s - 8, height: 4 };
+      const row = { x: s - 5, y: s + i * s + 4, width: 4, height: s - 8 };
+      count(colsNow[i], colCnt[i], col, s + i * s + s / 2, s / 2);
+      count(rowsNow[i], rowCnt[i], row, s / 2, s + i * s + s / 2);
+    }
+  }
+
   function render(p, state, opts = {}) {
-    const { n, room, cands, solution, rowCnt, colCnt } = p;
+    const { n, room, cands, solution } = p;
     const { readonly, result, hint, onChange } = opts;
     const s = Math.max(26, Math.min(44, Math.floor((Math.min(window.innerWidth, 900) - 40) / (n + 1))));
     const W = (n + 1) * s;
@@ -93,51 +153,26 @@
     const g = el('g', { transform: 'translate(2 2)' }, svg);
     const ox = s, oy = s;
     el('rect', { x: ox, y: oy, width: n * s, height: n * s, class: 'gx-bg' }, g);
-    // Grid and room walls.
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const k = r * n + c;
-      if (c < n - 1) el('line', { x1: ox + (c + 1) * s, y1: oy + r * s, x2: ox + (c + 1) * s, y2: oy + (r + 1) * s, class: room[k] !== room[k + 1] ? 'gx-wall' : 'gx-grid' }, g);
-      if (r < n - 1) el('line', { x1: ox + c * s, y1: oy + (r + 1) * s, x2: ox + (c + 1) * s, y2: oy + (r + 1) * s, class: room[k] !== room[k + n] ? 'gx-wall' : 'gx-grid' }, g);
-    }
+    drawWalls(g, n, room, ox, s);
     el('rect', { x: ox, y: oy, width: n * s, height: n * s, class: 'gx-frame' }, g);
     const xy = (k) => [ox + (k % n) * s + s / 2, oy + Math.floor(k / n) * s + s / 2];
     const hintSet = new Set(hint ? hint.cells : []);
     cands.forEach(([a, b], i) => {
       const [x1, y1] = xy(a), [x2, y2] = xy(b);
+      const pos = { x1, y1, x2, y2 };
       const v = result ? solution[i] : state[i];
-      let cls = '';
-      if (result && state[i] === YES) cls = solution[i] === YES ? ' ok' : ' bad';
-      else if (result && solution[i] === YES) cls = state[i] ? ' bad' : ' miss'; // marked "no", or not entered yet
+      let cls = stitchClass(state[i], solution[i], result);
       if (hintSet.has(i)) cls += ' hint';
       // The answer's stitches; on the result view also wrong ones (red).
       // A hinted stitch shows in the hint colour, also before it is drawn.
-      if (v === YES || cls.includes('bad') || hintSet.has(i)) {
-        el('line', { x1, y1, x2, y2, class: 'sti-line' + cls }, g);
-        el('circle', { cx: x1, cy: y1, r: s * 0.12, class: 'sti-end' + cls }, g);
-        el('circle', { cx: x2, cy: y2, r: s * 0.12, class: 'sti-end' + cls }, g);
-      } else if (v === NO && !result) {
-        const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, d = s * 0.09;
-        el('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, class: 'lp-cross' }, g);
-      }
-      if (!readonly) {
-        const hit = el('line', { x1, y1, x2, y2, class: 'gx-hit', 'stroke-width': s * 0.4 }, g);
-        const cycle = (back) => { const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO]; state[i] = order[(order.indexOf(state[i]) + 1) % 3]; onChange(); };
-        hit.addEventListener('click', () => cycle(false));
-        hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(true); });
-      }
+      drawStitch(g, pos, v, cls, v === YES || cls.includes('bad') || hintSet.has(i), result, s);
+      if (!readonly) addStitchInput(g, pos, s, (back) => {
+        const order = back ? [UNKNOWN, NO, YES] : [UNKNOWN, YES, NO];
+        state[i] = order[(order.indexOf(state[i]) + 1) % 3];
+        onChange();
+      });
     });
-    // Stitch ends per row and column so far: a number turns green when
-    // its line has exactly that many (on the playing board).
-    const rowsNow = new Array(n).fill(0), colsNow = new Array(n).fill(0);
-    if (!result) state.forEach((v, i) => { if (v === YES) for (const k of p.cands[i]) { rowsNow[Math.floor(k / n)]++; colsNow[k % n]++; } });
-    const clueCls = (now, want) => 'pt-clue' + (!result && now === want ? ' done' : '');
-    const bar = (x, y, w, h) => el('rect', { x, y, width: w, height: h, class: 'clue-bar' }, g);
-    for (let i = 0; i < n; i++) {
-      if (colCnt[i] >= 0 && clueCls(colsNow[i], colCnt[i]).includes('done')) bar(ox + i * s + 4, s - 5, s - 8, 4);
-      if (rowCnt[i] >= 0 && clueCls(rowsNow[i], rowCnt[i]).includes('done')) bar(s - 5, oy + i * s + 4, 4, s - 8);
-      if (colCnt[i] >= 0) el('text', { x: ox + i * s + s / 2, y: s / 2, 'font-size': s * 0.42, class: clueCls(colsNow[i], colCnt[i]) }, g).textContent = colCnt[i];
-      if (rowCnt[i] >= 0) el('text', { x: s / 2, y: oy + i * s + s / 2, 'font-size': s * 0.42, class: clueCls(rowsNow[i], rowCnt[i]) }, g).textContent = rowCnt[i];
-    }
+    drawCounts(g, p, state, result, s);
     return svg;
   }
 
