@@ -147,11 +147,11 @@
   // Room walls and grid lines between cells.
   function drawWalls(g, n, room, o, s) {
     const cls = (a, b) => (room[a] === room[b] ? 'gx-grid' : 'gx-wall');
-    for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n - 1; c++) el('line', { x1: o + (c + 1) * s, y1: o + r * s, x2: o + (c + 1) * s, y2: o + (r + 1) * s, class: cls(r * n + c, r * n + c + 1) }, g);
-    }
-    for (let r = 0; r < n - 1; r++) {
-      for (let c = 0; c < n; c++) el('line', { x1: o + c * s, y1: o + (r + 1) * s, x2: o + (c + 1) * s, y2: o + (r + 1) * s, class: cls(r * n + c, r * n + c + n) }, g);
+    const line = (x1, y1, x2, y2, a, b) => el('line', { x1: o + x1 * s, y1: o + y1 * s, x2: o + x2 * s, y2: o + y2 * s, class: cls(a, b) }, g);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c;
+      if (c < n - 1) line(c + 1, r, c + 1, r + 1, k, k + 1);
+      if (r < n - 1) line(c, r + 1, c + 1, r + 1, k, k + n);
     }
   }
 
