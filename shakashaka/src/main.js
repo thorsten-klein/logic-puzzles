@@ -86,29 +86,41 @@
     return { solutions: out, capped: nodes > maxNodes };
   }
 
+  // Drop numbers while the answer stays unique.
+  function dropNumbers(p, deadline) {
+    const { black } = p;
+    const unique = () => { const r = solve(p, 2, 30000); return r.solutions.length === 1 && !r.capped; };
+    if (!unique()) return false;
+    for (const k of PuzzleShell.shuffle([...black.keys()])) {
+      if (black[k] < 2) continue;
+      const keep = black[k];
+      black[k] = 1;
+      if (!unique()) black[k] = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
+    return true;
+  }
+
+  // About 15% black cells at random.
+  function randomBlack(N) {
+    const black = new Uint8Array(N);
+    for (const k of PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N * 0.15))) black[k] = 1;
+    return black;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const N = n * n;
-      const black = new Uint8Array(N);
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N * 0.15))) black[k] = 1;
+      const black = randomBlack(N);
       const p = { n, black };
       const fill = solve(p, 1, 20000, true);
       if (!fill.solutions.length) continue;
       const sol = fill.solutions[0];
       if (sol.filter((x) => x > 0).length < N * 0.12) continue;
       // Numbers on all black cells, then drop the ones not needed.
-      const nbs = (k) => { const r = Math.floor(k / n), c = k % n; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b); };
-      for (let k = 0; k < N; k++) if (black[k]) black[k] = 2 + nbs(k).filter((j) => !black[j] && sol[j] > 0).length;
-      const unique = () => { const r = solve(p, 2, 30000); return r.solutions.length === 1 && !r.capped; };
-      if (!unique()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (black[k] < 2) continue;
-        const keep = black[k];
-        black[k] = 1;
-        if (!unique()) black[k] = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      for (let k = 0; k < N; k++) if (black[k]) black[k] = 2 + PuzzleShell.sides(n, n, k).filter((j) => !black[j] && sol[j] > 0).length;
+      if (!dropNumbers(p, deadline)) continue;
       p.solution = sol;
       if (!byLogic(p)) continue;
       return p;
@@ -123,6 +135,53 @@
     if (parent) parent.appendChild(e);
     return e;
   };
+
+  // Corner 0..3 (top left, top right, bottom right, bottom left) nearest
+  // to the click.
+  function cornerAt(hit, ev) {
+    const b = hit.getBoundingClientRect();
+    const fx = (ev.clientX - b.left) / b.width, fy = (ev.clientY - b.top) / b.height;
+    if (fy < 0.5) return fx < 0.5 ? 0 : 1;
+    return fx < 0.5 ? 3 : 2;
+  }
+
+  // Result mark: ok, bad or miss on a triangle; " bad" on a wrong
+  // triangle where the answer has none.
+  function resultMark(mine, want) {
+    if (want) return ' ' + PuzzleShell.resultClass(mine, want);
+    return mine ? ' bad' : '';
+  }
+
+  // A black cell with its number, if any.
+  function drawBlack(g, x, y, s, v) {
+    el('rect', { x, y, width: s, height: s, class: 'sk-black' }, g);
+    if (v >= 2) el('text', { x: x + s / 2, y: y + s / 2, 'font-size': s * 0.45, class: 'pt-clue sk-num' }, g).textContent = v - 2;
+  }
+
+  // The triangle in a white cell; on the result view a wrong one too.
+  function drawTriangle(g, x, y, s, v, mark) {
+    if (v) {
+      const C = [[x, y], [x + s, y], [x + s, y + s], [x, y + s]];
+      const q = v - 1;
+      const pts = [C[q], C[(q + 1) % 4], C[(q + 3) % 4]];
+      el('polygon', { points: pts.map((c) => c.join(',')).join(' '), class: 'sk-tri' + mark }, g);
+    } else if (mark) {
+      el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.12, class: 'sk-tri bad' }, g);
+    }
+  }
+
+  // Click near a corner to put the right angle there; click again to
+  // clear. Right click cycles.
+  function addCellInput(g, x, y, s, state, k, onChange) {
+    const hit = el('rect', { x, y, width: s, height: s, fill: 'transparent' }, g);
+    hit.style.cursor = 'pointer';
+    hit.addEventListener('click', (ev) => {
+      const q = cornerAt(hit, ev);
+      state[k] = state[k] === q + 1 ? 0 : q + 1;
+      onChange();
+    });
+    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); state[k] = (state[k] + 1) % 5; onChange(); });
+  }
 
   function render(p, state, opts = {}) {
     const { n, black, solution } = p;
@@ -146,37 +205,11 @@
     for (let k = 0; k < n * n; k++) {
       const x = (k % n) * s, y = Math.floor(k / n) * s;
       if (black[k]) {
-        el('rect', { x, y, width: s, height: s, class: 'sk-black' }, g);
-        if (black[k] >= 2) el('text', { x: x + s / 2, y: y + s / 2, 'font-size': s * 0.45, class: 'pt-clue sk-num' }, g).textContent = black[k] - 2;
+        drawBlack(g, x, y, s, black[k]);
         continue;
       }
-      const v = result ? solution[k] : state[k];
-      if (v) {
-        const C = [[x, y], [x + s, y], [x + s, y + s], [x, y + s]];
-        const q = v - 1;
-        const pts = [C[q], C[(q + 1) % 4], C[(q + 3) % 4]];
-        let cls = '';
-        if (result) cls = ' ' + PuzzleShell.resultClass(state[k], solution[k]);
-        el('polygon', { points: pts.map((c) => c.join(',')).join(' '), class: 'sk-tri' + cls }, g);
-      } else if (result && state[k]) {
-        el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.12, class: 'sk-tri bad' }, g);
-      }
-      if (!readonly) {
-        const hit = el('rect', { x, y, width: s, height: s, fill: 'transparent' }, g);
-        hit.style.cursor = 'pointer';
-        // Click near a corner to put the right angle there; click again to clear.
-        hit.addEventListener('click', (ev) => {
-          const b = hit.getBoundingClientRect();
-          const fx = (ev.clientX - b.left) / b.width, fy = (ev.clientY - b.top) / b.height;
-          let q;
-          if (fy < 0.5) q = fx < 0.5 ? 0 : 1;
-          else if (fx < 0.5) q = 3;
-          else q = 2;
-          state[k] = state[k] === q + 1 ? 0 : q + 1;
-          onChange();
-        });
-        hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); state[k] = (state[k] + 1) % 5; onChange(); });
-      }
+      drawTriangle(g, x, y, s, result ? solution[k] : state[k], result ? resultMark(state[k], solution[k]) : '');
+      if (!readonly) addCellInput(g, x, y, s, state, k, onChange);
     }
     el('rect', { x: 0, y: 0, width: W, height: W, class: 'gx-frame', fill: 'none' }, g);
     return svg;

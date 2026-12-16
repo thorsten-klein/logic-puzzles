@@ -23,6 +23,15 @@
   }
 
   // Regions grown so their numbers stay a consecutive run.
+  // Free cells beside the region that extend its run of numbers.
+  function growOptions(n, sol, region, cells, lo, hi) {
+    const opts = [];
+    for (const k of cells) {
+      for (const j of PuzzleShell.sides(n, n, k)) if (region[j] < 0 && (sol[j] === lo - 1 || sol[j] === hi + 1)) opts.push(j);
+    }
+    return opts;
+  }
+
   function makeRegions(n, sol) {
     const region = new Int32Array(n * n).fill(-1);
     let id = 0;
@@ -33,15 +42,7 @@
       let lo = sol[start], hi = sol[start];
       const size = 1 + Math.floor(Math.random() * Math.min(5, n));
       for (let tries = 0; cells.length < size && tries < 20; tries++) {
-        const opts = [];
-        for (const k of cells) {
-          const r = Math.floor(k / n), c = k % n;
-          for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
-            if (nr < 0 || nc < 0 || nr >= n || nc >= n) continue;
-            const j = nr * n + nc;
-            if (region[j] < 0 && (sol[j] === lo - 1 || sol[j] === hi + 1)) opts.push(j);
-          }
-        }
+        const opts = growOptions(n, sol, region, cells, lo, hi);
         if (!opts.length) break;
         const j = opts[Math.floor(Math.random() * opts.length)];
         region[j] = id;
