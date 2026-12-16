@@ -46,50 +46,74 @@
       return 0;
     };
 
+    // Each step returns -1 (broken), the number of edges set, or 0.
+    // Cells that must be on the loop, with the same reason.
+    function needAll(s, log, cells, why) {
+      for (const j of cells) {
+        const r = needLoop(s, j, log, why);
+        if (r) return r;
+      }
+      return 0;
+    }
+    function rayClue(s, log, n, cells) {
+      const known = cells.filter((j) => black(s, j)).length;
+      const maybe = cells.filter((j) => !black(s, j) && !onLoop(s, j)).length;
+      if (known > n || known + maybe < n) return -1;
+      if (known !== n) return 0;
+      const rest = cells.filter((j) => !black(s, j) && !onLoop(s, j));
+      return needAll(s, log, rest, `This arrow already sees its ${PuzzleShell.plural(n, 'black cell')}. The other cells that way are on the loop.`);
+    }
+    // The loop never passes through an arrow cell.
+    function arrowCell(s, log, k) {
+      const open = edges(k).filter((e) => s[e] !== CROSS);
+      if (open.some((e) => s[e] === LINE)) return -1;
+      if (!open.length) return 0;
+      for (const e of open) s[e] = CROSS;
+      if (log) log.push({ edges: open, v: CROSS, reason: 'The loop never passes through an arrow cell.', at: k });
+      return open.length;
+    }
+    // Black: neighbours are not black, so they are on the loop.
+    function blackCell(s, log, k) {
+      for (const j of nbs(k)) {
+        if (isArrow(j)) continue;
+        const r = black(s, j) ? -1 : needLoop(s, j, log, 'Black cells never touch. This cell must be on the loop, and only two sides are open.');
+        if (r) return r;
+      }
+      return 0;
+    }
     function rule(s, log) {
-      const checkRayClue = (n, cells) => {
-        const known = cells.filter((j) => black(s, j)).length;
-        const maybe = cells.filter((j) => !black(s, j) && !onLoop(s, j)).length;
-        if (known > n || known + maybe < n) return -1;
-        if (known === n) {
-          for (const j of cells) {
-            if (black(s, j) || onLoop(s, j)) continue;
-            const r = needLoop(s, j, log, `This arrow already sees its ${PuzzleShell.plural(n, 'black cell')}. The other cells that way are on the loop.`);
-            if (r < 0) return -1;
-            if (r) return r;
-          }
-        }
-        return 0;
-      };
-
       for (let k = 0; k < R * C; k++) {
-        if (isArrow(k)) {
-          const open = edges(k).filter((e) => s[e] !== CROSS);
-          if (open.some((e) => s[e] === LINE)) return -1;
-          if (open.length) {
-            for (const e of open) s[e] = CROSS;
-            if (log) log.push({ edges: open, v: CROSS, reason: 'The loop never passes through an arrow cell.', at: k });
-            return open.length;
-          }
-          continue;
-        }
-        if (!black(s, k)) continue;
-        // Black: neighbours are not black, so they are on the loop.
-        for (const j of nbs(k)) {
-          if (isArrow(j)) continue;
-          if (black(s, j)) return -1;
-          const r = needLoop(s, j, log, 'Black cells never touch. This cell must be on the loop, and only two sides are open.');
-          if (r < 0) return -1;
-          if (r) return r;
-        }
+        let r = 0;
+        if (isArrow(k)) r = arrowCell(s, log, k);
+        else if (black(s, k)) r = blackCell(s, log, k);
+        if (r) return r;
       }
       for (const [, n, cells] of rays) {
-        const res = checkRayClue(n, cells);
+        const res = rayClue(s, log, n, cells);
         if (res !== 0) return res;
       }
       return 0;
     }
     return { g, must: null, rule };
+  }
+
+  // The direction where arrow k sees the most black cells (ties random).
+  function bestArrow(n, k, blackCell) {
+    let best = null;
+    for (const d of PuzzleShell.shuffle(['u', 'd', 'l', 'r'])) {
+      const [dr, dc] = DIRS[d];
+      let r = Math.floor(k / n) + dr, c = (k % n) + dc, cnt = 0, cells = 0;
+      while (r >= 0 && c >= 0 && r < n && c < n) { if (blackCell(r * n + c)) { cnt++; } cells++; r += dr; c += dc; }
+      if (cells && (!best || cnt > best.n)) best = { d, n: cnt };
+    }
+    return best || { d: 'u', n: 0 };
+  }
+
+  // Unique: by logic alone, else proven by the full solver.
+  function isUnique(p) {
+    if (Loop.solvedBy(Loop.logicSolve(model(p)))) return true;
+    const res = Loop.solve(model(p), 2, 20000);
+    return res.solutions.length === 1 && !res.capped;
   }
 
   function generate(n) {
@@ -103,30 +127,13 @@
       // Arrows break up touching off-loop cells; a few extra for clues.
       const arrow = new Uint8Array(n * n);
       for (const k of PuzzleShell.shuffle(off.slice())) {
-        const r = Math.floor(k / n), c = k % n;
-        const touching = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
-          .some(([a, b]) => a >= 0 && b >= 0 && a < n && b < n && !on(a * n + b) && !arrow[a * n + b]);
+        const touching = PuzzleShell.sides(n, n, k).some((j) => !on(j) && !arrow[j]);
         if (touching || Math.random() < 0.15) arrow[k] = 1;
       }
       const blackCell = (k) => !on(k) && !arrow[k];
-      const clues = new Array(n * n).fill(null);
-      for (let k = 0; k < n * n; k++) {
-        if (!arrow[k]) continue;
-        // Point where the arrow sees the most black cells (ties random).
-        let best = null;
-        for (const d of PuzzleShell.shuffle(['u', 'd', 'l', 'r'])) {
-          const [dr, dc] = DIRS[d];
-          let r = Math.floor(k / n) + dr, c = (k % n) + dc, cnt = 0, cells = 0;
-          while (r >= 0 && c >= 0 && r < n && c < n) { if (blackCell(r * n + c)) { cnt++; } cells++; r += dr; c += dc; }
-          if (cells && (!best || cnt > best.n)) best = { d, n: cnt };
-        }
-        clues[k] = best || { d: 'u', n: 0 };
-      }
+      const clues = Array.from({ length: n * n }, (_, k) => (arrow[k] ? bestArrow(n, k, blackCell) : null));
       const p = { R: n, C: n, clues };
-      if (!Loop.solvedBy(Loop.logicSolve(model(p)))) {
-        const res = Loop.solve(model(p), 2, 20000);
-        if (res.solutions.length !== 1 || res.capped) continue;
-      }
+      if (!isUnique(p)) continue;
       p.solution = loop;
       return p;
     }

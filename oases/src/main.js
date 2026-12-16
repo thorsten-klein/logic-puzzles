@@ -76,6 +76,27 @@
     return { N, cons, check };
   }
 
+  // Circles reachable from k through white, uncircled cells.
+  function circlesSeen(R, C, sol, nums, k) {
+    const seen = new Set([k]), stack = [k], found = new Set();
+    while (stack.length) {
+      for (const j of neighbours(R, C, stack.pop())) {
+        if (seen.has(j) || sol[j] === YES) continue;
+        seen.add(j);
+        if (nums[j] >= 0) found.add(j);
+        else stack.push(j);
+      }
+    }
+    return found.size;
+  }
+
+  function isUnique(p) {
+    const s = Binary.logicSolve(model(p));
+    if (s && !s.includes(UNKNOWN)) return true;
+    const res = Binary.solve(model(p), 2, 20000);
+    return res.solutions.length === 1 && !res.capped;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -87,26 +108,8 @@
       for (let k = 0; k < N; k++) if (sol[k] === NO && Math.random() < 0.25) nums[k] = 0;
       const p = { R, C, nums };
       // Count circles reachable through white, uncircled cells.
-      const nb = (k) => neighbours(R, C, k);
-      for (let k = 0; k < N; k++) {
-        if (nums[k] < 0) continue;
-        const seen = new Set([k]), stack = [k], found = new Set();
-        while (stack.length) {
-          const x = stack.pop();
-          for (const j of nb(x)) {
-            if (seen.has(j) || sol[j] === YES) continue;
-            seen.add(j);
-            if (nums[j] >= 0) { found.add(j); continue; }
-            stack.push(j);
-          }
-        }
-        nums[k] = found.size;
-      }
-      const s = Binary.logicSolve(model(p));
-      if (!s || s.includes(UNKNOWN)) {
-        const res = Binary.solve(model(p), 2, 20000);
-        if (res.solutions.length !== 1 || res.capped) continue;
-      }
+      for (let k = 0; k < N; k++) if (nums[k] >= 0) nums[k] = circlesSeen(R, C, sol, nums, k);
+      if (!isUnique(p)) continue;
       p.solution = sol;
       return p;
     }
