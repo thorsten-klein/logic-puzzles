@@ -14,6 +14,9 @@
     solvedText: 'Every number told a lie — nicely done.',
     fits: (p, k, rect) => thin(rect) && len(rect) !== p.clues[k],
     final: (p, rects) => Rects.noFourCorners(p, rects),
+    // Also for some of the rectangles: an open cell gets yet another one.
+    finalPartial: true,
+    finalWhy: 'four rectangles would meet at one point',
     split: (R, C) => Rects.randomSplit(R, C, 5, (h, w) => (Math.random() < 0.5 ? [1, w] : [h, 1])),
     clueFor(p, rect, cells) {
       const opts = [1, 2, 3, 4, 5].filter((v) => v !== len(rect));

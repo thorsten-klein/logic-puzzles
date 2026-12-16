@@ -20,6 +20,9 @@
     solvedText: 'The tatami fit — nicely done.',
     fits: (p, k, rect) => shapeCode(rect) === p.clues[k],
     final: (p, rects) => Rects.noFourCorners(p, rects),
+    // Also for some of the rectangles: an open cell gets yet another one.
+    finalPartial: true,
+    finalWhy: 'four rectangles would meet at one point',
     split: (R, C) => Rects.randomSplit(R, C, 4),
     clueFor: (p, rect, cells) => [cells[Math.floor(Math.random() * cells.length)], shapeCode(rect)],
     clueText: (v) => ['', '+', '−', '|'][v],

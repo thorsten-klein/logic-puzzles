@@ -57,13 +57,11 @@ const Rects = (() => {
   }
 
   // One logic step: a clue with one rectangle left, or a cell that only
-  // one clue can cover. Returns a move, null, or false (broken).
-  // step() result for a contradiction (no option left).
-  const FAIL = { fail: true };
-
+  // one clue can cover. Returns a move, null, or { fail, clue | cell }
+  // when the board breaks (no option left).
   function step(p, st) {
     for (let i = 0; i < st.opts.length; i++) {
-      if (!st.opts[i].length) return FAIL;
+      if (!st.opts[i].length) return { fail: true, clue: i };
       if (!st.chosen[i] && st.opts[i].length === 1) return { i, rect: st.opts[i][0], why: 'one' };
     }
     return onlyCover(p, st);
@@ -75,7 +73,7 @@ const Rects = (() => {
     const who = Array.from({ length: N }, () => new Set());
     st.opts.forEach((list, i) => list.forEach((rect) => { for (const j of cellsOf(rect, p.C)) who[j].add(i); }));
     for (let j = 0; j < N; j++) {
-      if (!who[j].size) return FAIL;
+      if (!who[j].size) return { fail: true, cell: j };
       if (who[j].size !== 1) continue;
       const i = [...who[j]][0];
       if (st.chosen[i]) continue;
@@ -90,12 +88,82 @@ const Rects = (() => {
   }
 
   function settle(p, st) {
+    return !settleWhy(p, st);
+  }
+
+  // Like settle; returns why the board breaks ('' if it does not).
+  function settleWhy(p, st, cfg = null) {
+    const name = (k) => PuzzleShell.cellName(k, p.C);
     for (;;) {
       const m = step(p, st);
-      if (m === FAIL) return false;
-      if (!m) return true;
+      if (m?.fail) {
+        if (m.clue !== undefined) return `the clue at ${name(st.clueCells[m.clue])} has no rectangle left`;
+        return `no rectangle can cover ${name(m.cell)}`;
+      }
+      if (!m) break;
       if (m.rect) choose(st, m.i, m.rect);
     }
+    // cfg.finalPartial: the final check also holds for some rectangles.
+    const chosen = st.chosen.filter(Boolean);
+    const all = chosen.length === st.chosen.length;
+    if (cfg?.final && (all || cfg.finalPartial) && !cfg.final(p, chosen)) return cfg.finalWhy || 'the rectangles break a rule';
+    return '';
+  }
+
+  const rectName = (rect, C) => {
+    const [r1, c1, r2, c2] = rect;
+    const a = PuzzleShell.cellName(r1 * C + c1, C), b = PuzzleShell.cellName(r2 * C + c2, C);
+    return a === b ? a : `${a}–${b}`;
+  };
+
+  // Suppose a clue with 2 or 3 rectangles left uses one: if the board
+  // then breaks, that rectangle goes. Returns the try's text, or ''.
+  function tryRect(cfg, p, st) {
+    for (const n of [2, 3]) {
+      for (let i = 0; i < st.opts.length; i++) {
+        if (st.chosen[i] || st.opts[i].length !== n) continue;
+        for (const rect of st.opts[i]) {
+          const copy = { clueCells: st.clueCells, opts: st.opts.map((o) => o.slice()), chosen: st.chosen.slice() };
+          choose(copy, i, rect);
+          const why = settleWhy(p, copy, cfg);
+          if (!why) continue;
+          st.opts[i] = st.opts[i].filter((r) => r !== rect);
+          return `Suppose the clue at ${PuzzleShell.cellName(st.clueCells[i], p.C)} uses ${rectName(rect, p.C)}. Then ${why}. So it does not.`;
+        }
+      }
+    }
+    return '';
+  }
+
+  // The next rectangle a person can find, with its reason (short: the
+  // tries, at most 3 shown, then the deciding line), or null.
+  function logicMove(cfg, p, st) {
+    const tries = [];
+    for (let guard = 0; guard < 500; guard++) {
+      const m = step(p, st);
+      if (m?.fail) return null;
+      if (m?.rect) {
+        const line = m.why === 'one' ? 'This clue fits in only one rectangle.' : 'Only one clue can cover the marked cell, and only with this rectangle.';
+        return { ...m, reason: [...tries.slice(-3), line].join('\n') };
+      }
+      if (m) continue;
+      const t = tryRect(cfg, p, st);
+      if (!t) return null;
+      tries.push(t);
+    }
+    return null;
+  }
+
+  // True if logic moves alone find every rectangle.
+  function byLogic(cfg, p) {
+    const st = init(cfg, p);
+    for (let guard = 0; guard < 500; guard++) {
+      if (st.chosen.every(Boolean)) return true;
+      const m = logicMove(cfg, p, st);
+      if (!m) return false;
+      choose(st, m.i, m.rect);
+    }
+    return false;
   }
 
   // Counts full solutions (up to stopAt) that pass cfg.final.
@@ -173,13 +241,8 @@ const Rects = (() => {
     const st = init(cfg, p);
     const placed = new Set(rects.map(key));
     p.solution.forEach((rect, i) => { if (placed.has(key(rect))) choose(st, i, rect); });
-    for (let guard = 0; guard < 500; guard++) {
-      const m = step(p, st);
-      if (!m) break;
-      if (!m.rect) continue;
-      return [{ add: m.rect, cells: cellsOf(m.rect, p.C), mark: m.cell,
-        reason: m.why === 'one' ? 'This clue fits in only one rectangle.' : 'Only one clue can cover the marked cell, and only with this rectangle.' }];
-    }
+    const m = logicMove(cfg, p, st);
+    if (m) return [{ add: m.rect, cells: cellsOf(m.rect, p.C), mark: m.cell, reason: m.reason }];
     const missing = p.solution.find((r) => !placed.has(key(r)));
     if (missing) out.push({ add: missing, cells: cellsOf(missing, p.C), reason: 'No simple step is left. Here is one rectangle.' });
     return out;
@@ -300,6 +363,7 @@ const Rects = (() => {
     }
     if (res.count !== 1 || res.capped) return null;
     p.solution = res.first;
+    if (!byLogic(cfg, p)) return null;
     return p;
   }
 

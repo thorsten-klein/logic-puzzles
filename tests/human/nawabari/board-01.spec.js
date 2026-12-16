@@ -9,29 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('nawabari', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibmF3YWJhcmkiLCJkIjp7InIiOjQsImMiOjQsImciOiIwMDAwMDQ0MzQ0MDAwMDQ1In19',
+  id: 'eyJ2IjoxLCJnIjoibmF3YWJhcmkiLCJkIjp7InIiOjQsImMiOjQsImciOiI0MDMwMDAwMDAwMDM1MDAwIn19',
   steps: [
     // 1
     { hint: "This clue fits in only one rectangle.",
-      add: [[0,3,2,3]], remove: [] },
+      add: [[3,0,3,0]], remove: [] },
     // 2
-    { hint: "This clue fits in only one rectangle.",
-      add: [[3,3,3,3]], remove: [] },
+    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
+      add: [[0,3,3,3]], remove: [] },
     // 3
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
       add: [[0,0,2,0]], remove: [] },
     // 4
-    { hint: "This clue fits in only one rectangle.",
-      add: [[0,1,1,1]], remove: [] },
-    // 5
     { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[0,2,1,2]], remove: [] },
-    // 6
-    { hint: "Only one clue can cover the marked cell, and only with this rectangle.",
-      add: [[3,0,3,2]], remove: [] },
-    // 7
-    { hint: "This clue fits in only one rectangle.",
-      add: [[2,1,2,2]], remove: [] },
+      add: [[0,1,3,2]], remove: [] },
   ],
 });
 
