@@ -46,39 +46,46 @@
     return { N: R * C, cons };
   }
 
+  // Try one arrow at k with its star; each new arrow's line holds only
+  // its star.
+  function tryPair(R, C, arrows, star, k) {
+    if (arrows[k] >= 0 || star[k]) return;
+    const d = Math.floor(Math.random() * 8);
+    const [dr, dc] = DIRS[d], line = [];
+    let r = Math.floor(k / C) + dr, c = (k % C) + dc;
+    while (r >= 0 && c >= 0 && r < R && c < C) { line.push(r * C + c); r += dr; c += dc; }
+    const free = line.filter((j) => arrows[j] < 0 && !star[j]);
+    if (!free.length || line.some((j) => star[j])) return;
+    const s = free[Math.floor(Math.random() * free.length)];
+    // The star may not already be on another arrow's line.
+    if (rays({ R, C, arrows }).some(([, cells]) => cells.includes(s) || cells.includes(k))) return;
+    arrows[k] = d;
+    star[s] = 1;
+  }
+
+  // Stars per row and per column.
+  function lineCounts(n, star) {
+    const rows = [], cols = [];
+    for (let i = 0; i < n; i++) {
+      let a = 0, b = 0;
+      for (let j = 0; j < n; j++) { a += star[i * n + j]; b += star[j * n + i]; }
+      rows.push(a); cols.push(b);
+    }
+    return { rows, cols };
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const arrows = new Int8Array(N).fill(-1);
       const star = new Uint8Array(N);
-      // Place arrow-star pairs; each new arrow's line holds only its star.
-      for (let t = 0; t < N * 3; t++) {
-        const k = Math.floor(Math.random() * N);
-        if (arrows[k] >= 0 || star[k]) continue;
-        const d = Math.floor(Math.random() * 8);
-        const [dr, dc] = DIRS[d], line = [];
-        let r = Math.floor(k / C) + dr, c = (k % C) + dc;
-        while (r >= 0 && c >= 0 && r < R && c < C) { line.push(r * C + c); r += dr; c += dc; }
-        const free = line.filter((j) => arrows[j] < 0 && !star[j]);
-        if (!free.length || line.some((j) => star[j])) continue;
-        const s = free[Math.floor(Math.random() * free.length)];
-        // The star may not already be on another arrow's line.
-        const p0 = { R, C, arrows };
-        if (rays(p0).some(([, cells]) => cells.includes(s) || cells.includes(k))) continue;
-        arrows[k] = d;
-        star[s] = 1;
-      }
-      const rows = [], cols = [];
-      for (let i = 0; i < n; i++) {
-        let a = 0, b = 0;
-        for (let j = 0; j < n; j++) { a += star[i * n + j]; b += star[j * n + i]; }
-        rows.push(a); cols.push(b);
-      }
-      const p = { R, C, arrows, rows, cols };
+      for (let t = 0; t < N * 3; t++) tryPair(R, C, arrows, star, Math.floor(Math.random() * N));
+      const p = { R, C, arrows, ...lineCounts(n, star) };
       const sol = Uint8Array.from(star, (x) => (x ? YES : NO));
       // The construction must satisfy the rules (each star on one line).
-      if (!model(p).cons.every((con) => { const y = con.cells.filter((j) => sol[j] === YES).length; return y >= con.min && y <= con.max; })) continue;
+      const fits = (con) => { const y = con.cells.filter((j) => sol[j] === YES).length; return y >= con.min && y <= con.max; };
+      if (!model(p).cons.every(fits)) continue;
       const s = Binary.logicSolve(model(p));
       if (!s || s.includes(UNKNOWN)) continue;
       p.solution = sol;
