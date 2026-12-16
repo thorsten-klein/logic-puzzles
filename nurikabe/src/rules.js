@@ -92,67 +92,81 @@ const Rules = (() => {
       return reach;
     }
 
-    function propagate(s, log) {
-      const isl = islands(s);
+    const openAround = (s, cells) => [...new Set(cells.flatMap((k) => nb[k]))].filter((j) => s[j] === UNKNOWN);
+    // Each step returns -1 (broken), the number of cells set, or 0.
+    // A complete island: the cells around it are sea.
+    function completeIslands(s, log, isl) {
       for (let i = 0; i < isl.list.length; i++) {
         const v = isl.num[i], cells = isl.list[i];
-        if (v < 0) return -1;
-        if (v > 0 && cells.length > v) return -1;
-        if (v > 0 && cells.length === v) {
-          const around = [...new Set(cells.flatMap((k) => nb[k]))].filter((j) => s[j] === UNKNOWN);
-          if (around.length) {
-            for (const j of around) s[j] = YES;
-            if (log) log.push({ cells: around, v: YES, reason: `This island of ${v} is complete. The cells around it are sea.` });
-            return around.length;
-          }
-        }
+        if (v < 0 || (v > 0 && cells.length > v)) return -1;
+        if (v <= 0 || cells.length !== v) continue;
+        const around = openAround(s, cells);
+        if (!around.length) continue;
+        for (const j of around) s[j] = YES;
+        if (log) log.push({ cells: around, v: YES, reason: `This island of ${v} is complete. The cells around it are sea.` });
+        return around.length;
       }
-      // An island that still needs cells and has one way out grows there.
+      return 0;
+    }
+    // An island that still needs cells and has one way out grows there.
+    function islandExits(s, log, isl) {
       for (let i = 0; i < isl.list.length; i++) {
         const v = isl.num[i], cells = isl.list[i];
         if (v > 0 && cells.length >= v) continue;
-        const exits = [...new Set(cells.flatMap((k) => nb[k]))].filter((j) => s[j] === UNKNOWN);
+        const exits = openAround(s, cells);
         if (exits.length === 0) return -1;
-        if (exits.length === 1) {
-          s[exits[0]] = NO;
-          if (log) log.push({ cells: exits, v: NO, reason: v
-            ? `This island of ${v} needs more cells, and this is its only way out.`
-            : 'This white part has no number yet. It must grow through its only way out.' });
-          return 1;
-        }
+        if (exits.length > 1) continue;
+        s[exits[0]] = NO;
+        if (log) log.push({ cells: exits, v: NO, reason: v
+          ? `This island of ${v} needs more cells, and this is its only way out.`
+          : 'This white part has no number yet. It must grow through its only way out.' });
+        return 1;
       }
-      // A sea part that is not the whole sea has one way out: it flows there.
+      return 0;
+    }
+    // A sea part that is not the whole sea has one way out: it flows there.
+    function seaExits(s, log) {
       const sea = components(N, nb, (k) => s[k] === YES);
-      if (sea.list.length > 1) {
-        for (const cells of sea.list) {
-          const exits = [...new Set(cells.flatMap((k) => nb[k]))].filter((j) => s[j] === UNKNOWN);
-          if (exits.length === 0) return -1;
-          if (exits.length === 1) {
-            s[exits[0]] = YES;
-            if (log) log.push({ cells: exits, v: YES, reason: 'This part of the sea must connect to the rest, and this is its only way out.' });
-            return 1;
-          }
-        }
+      if (sea.list.length < 2) return 0;
+      for (const cells of sea.list) {
+        const exits = openAround(s, cells);
+        if (exits.length === 0) return -1;
+        if (exits.length > 1) continue;
+        s[exits[0]] = YES;
+        if (log) log.push({ cells: exits, v: YES, reason: 'This part of the sea must connect to the rest, and this is its only way out.' });
+        return 1;
       }
-      // Open cell between two numbered islands.
+      return 0;
+    }
+    // Open cell between two numbered islands.
+    function between(s, log, isl) {
       for (let k = 0; k < N; k++) {
         if (s[k] !== UNKNOWN) continue;
         const ids = new Set(nb[k].filter((j) => s[j] === NO && isl.num[isl.id[j]] > 0).map((j) => isl.id[j]));
-        if (ids.size > 1) {
-          s[k] = YES;
-          if (log) log.push({ cells: [k], v: YES, reason: 'This cell touches two numbered islands. It must be sea to keep them apart.' });
-          return 1;
-        }
+        if (ids.size < 2) continue;
+        s[k] = YES;
+        if (log) log.push({ cells: [k], v: YES, reason: 'This cell touches two numbered islands. It must be sea to keep them apart.' });
+        return 1;
       }
+      return 0;
+    }
+    // Cells no numbered island can reach.
+    function unreachable(s, log, isl) {
       const reach = reachable(s, isl);
       const far = [];
       for (let k = 0; k < N; k++) if (s[k] === UNKNOWN && !reach[k]) far.push(k);
       // A white cell no numbered island can reach is broken.
       for (let k = 0; k < N; k++) if (s[k] === NO && !reach[k]) return -1;
-      if (far.length) {
-        for (const j of far) s[j] = YES;
-        if (log) log.push({ cells: far, v: YES, reason: 'No island can reach these cells. They must be sea.' });
-        return far.length;
+      if (!far.length) return 0;
+      for (const j of far) s[j] = YES;
+      if (log) log.push({ cells: far, v: YES, reason: 'No island can reach these cells. They must be sea.' });
+      return far.length;
+    }
+    function propagate(s, log) {
+      const isl = islands(s);
+      for (const step of [completeIslands, islandExits, seaExits, between, unreachable]) {
+        const r = step(s, log, isl);
+        if (r) return r;
       }
       return 0;
     }

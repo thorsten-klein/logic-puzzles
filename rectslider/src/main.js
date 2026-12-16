@@ -6,6 +6,26 @@
 // Built on the shared Moves engine.
 
 (() => {
+  // Cells of the group around cell k, marked in seen.
+  function groupAt(R, C, on, seen, k) {
+    const cells = [k];
+    seen[k] = 1;
+    for (const cur of cells) {
+      const r = Math.floor(cur / C), c = cur % C;
+      for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+        const j = a * C + b;
+        if (a >= 0 && b >= 0 && a < R && b < C && on[j] && !seen[j]) { seen[j] = 1; cells.push(j); }
+      }
+    }
+    return cells;
+  }
+
+  // True if the cells fill their bounding box.
+  function isRect(cells, C) {
+    const rs = cells.map((x) => Math.floor(x / C)), cs = cells.map((x) => x % C);
+    return (Math.max(...rs) - Math.min(...rs) + 1) * (Math.max(...cs) - Math.min(...cs) + 1) === cells.length;
+  }
+
   function partial(p, ends, done) {
     if (!done) return true;
     const { R, C } = p;
@@ -14,18 +34,8 @@
     const seen = new Uint8Array(R * C);
     for (let k = 0; k < R * C; k++) {
       if (!on[k] || seen[k]) continue;
-      const cells = [k];
-      seen[k] = 1;
-      for (const cur of cells) {
-        const x = cur, r = Math.floor(x / C), c = x % C;
-        for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
-          const j = a * C + b;
-          if (a >= 0 && b >= 0 && a < R && b < C && on[j] && !seen[j]) { seen[j] = 1; cells.push(j); }
-        }
-      }
-      if (cells.length < 2) return false;
-      const rs = cells.map((x) => Math.floor(x / C)), cs = cells.map((x) => x % C);
-      if ((Math.max(...rs) - Math.min(...rs) + 1) * (Math.max(...cs) - Math.min(...cs) + 1) !== cells.length) return false;
+      const cells = groupAt(R, C, on, seen, k);
+      if (cells.length < 2 || !isRect(cells, C)) return false;
     }
     return true;
   }
@@ -116,60 +126,96 @@
     return api.strike(i, ell, 'it would make an L shape with two black cells that can not become a block.', around(ell, (e) => ctx.squares(e).flat()));
   }
 
+  // True if an h x w rectangle at (r0, c0) touches no other on a side.
+  function rectFree(on, n, r0, c0, h, w) {
+    for (let r = Math.max(0, r0 - 1); r <= Math.min(n - 1, r0 + h); r++) {
+      for (let c = Math.max(0, c0 - 1); c <= Math.min(n - 1, c0 + w); c++) {
+        const corner = (r === r0 - 1 || r === r0 + h) && (c === c0 - 1 || c === c0 + w);
+        if (!corner && on[r * n + c]) return false;
+      }
+    }
+    return true;
+  }
+
+  // Rectangles that never share a side.
+  function placeRects(n) {
+    const N = n * n;
+    const on = new Uint8Array(N);
+    for (let t = 0; t < 30; t++) {
+      const h = 1 + Math.floor(Math.random() * 2), w = 1 + Math.floor(Math.random() * 3);
+      if (h * w < 2) continue;
+      const r0 = Math.floor(Math.random() * (n - h + 1)), c0 = Math.floor(Math.random() * (n - w + 1));
+      if (!rectFree(on, n, r0, c0, h, w)) continue;
+      for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) on[r * n + c] = 1;
+      if (on.reduce((a, b) => a + b, 0) > N / 5) break;
+    }
+    return on;
+  }
+
+  // A straight free track of d cells from end; null if blocked.
+  function freeTrack(n, used, end, d, dr, dc) {
+    const r0 = Math.floor(end / n), c0 = end % n;
+    const track = [];
+    for (let i = 1; i <= d; i++) {
+      const r = r0 + dr * i, c = c0 + dc * i;
+      if (r < 0 || c < 0 || r >= n || c >= n || used[r * n + c]) return null;
+      track.push(r * n + c);
+    }
+    return track;
+  }
+
+  // A piece that moves from end along a random free track; null if none.
+  function placePiece(n, used, end) {
+    for (let t = 0; t < 20; t++) {
+      const d = Math.random() < 0.3 ? 0 : 1 + Math.floor(Math.random() * 3);
+      const [dr, dc] = [[-1, 0], [1, 0], [0, -1], [0, 1]][Math.floor(Math.random() * 4)];
+      const track = freeTrack(n, used, end, d, dr, dc);
+      if (!track) continue;
+      track.forEach((x) => { used[x] = 1; });
+      return { k: d ? track[d - 1] : end, num: d };
+    }
+    return null;
+  }
+
+  function placePieces(n, on, ends) {
+    const used = Uint8Array.from(on);
+    const pieces = [];
+    for (const end of PuzzleShell.shuffle(ends)) {
+      const piece = placePiece(n, used, end);
+      if (!piece) return null;
+      pieces.push(piece);
+    }
+    return pieces;
+  }
+
+  function isUnique(p) {
+    const r = Moves.solve(p, partial, 2, 30000);
+    return r.solutions.length === 1 && !r.capped;
+  }
+
+  // Hide the numbers that the answer does not need.
+  function hideNumbers(p, deadline) {
+    const { pieces } = p;
+    for (const i of PuzzleShell.shuffle([...pieces.keys()])) {
+      const keep = pieces[i].num;
+      pieces[i].num = -1;
+      if (!isUnique(p)) pieces[i].num = keep;
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const N = n * n;
-      const on = new Uint8Array(N);
-      // Rectangles that never share a side.
-      for (let t = 0; t < 30; t++) {
-        const h = 1 + Math.floor(Math.random() * 2), w = 1 + Math.floor(Math.random() * 3);
-        if (h * w < 2) continue;
-        const r0 = Math.floor(Math.random() * (n - h + 1)), c0 = Math.floor(Math.random() * (n - w + 1));
-        let ok = true;
-        for (let r = r0 - 1; r <= r0 + h && ok; r++) for (let c = c0 - 1; c <= c0 + w && ok; c++) {
-          if (r < 0 || c < 0 || r >= n || c >= n) continue;
-          const corner = (r === r0 - 1 || r === r0 + h) && (c === c0 - 1 || c === c0 + w);
-          if (!corner && on[r * n + c]) ok = false;
-        }
-        if (!ok) continue;
-        for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) on[r * n + c] = 1;
-        if (on.reduce((a, b) => a + b, 0) > N / 5) break;
-      }
+      const on = placeRects(n);
       const ends = [...new Array(N).keys()].filter((k) => on[k]);
       if (ends.length < 4) continue;
-      const used = Uint8Array.from(on);
-      const pieces = [];
-      let ok = true;
-      for (const end of PuzzleShell.shuffle(ends)) {
-        let placed = false;
-        for (let t = 0; t < 20 && !placed; t++) {
-          const d = Math.random() < 0.3 ? 0 : 1 + Math.floor(Math.random() * 3);
-          const [dr, dc] = [[-1, 0], [1, 0], [0, -1], [0, 1]][Math.floor(Math.random() * 4)];
-          const r0 = Math.floor(end / n), c0 = end % n;
-          const track = [];
-          for (let i = 1; i <= d; i++) {
-            const r = r0 + dr * i, c = c0 + dc * i;
-            if (r < 0 || c < 0 || r >= n || c >= n || used[r * n + c]) { track.length = 0; break; }
-            track.push(r * n + c);
-          }
-          if (track.length !== d) continue;
-          track.forEach((x) => { used[x] = 1; });
-          pieces.push({ k: d ? track[d - 1] : end, num: d });
-          placed = true;
-        }
-        if (!placed) { ok = false; break; }
-      }
-      if (!ok) continue;
+      const pieces = placePieces(n, on, ends);
+      if (!pieces) continue;
       const p = { R: n, C: n, pieces };
-      const unique = () => { const r = Moves.solve(p, partial, 2, 30000); return r.solutions.length === 1 && !r.capped; };
-      if (!unique()) continue;
-      for (const i of PuzzleShell.shuffle([...pieces.keys()])) {
-        const keep = pieces[i].num;
-        pieces[i].num = -1;
-        if (!unique()) pieces[i].num = keep;
-        if (Date.now() > deadline + 3000) break;
-      }
+      if (!isUnique(p)) continue;
+      hideNumbers(p, deadline);
       p.solution = Moves.solve(p, partial, 1).solutions[0];
       // At least one piece must move.
       if (p.solution.every((e, i) => e === pieces[i].k)) continue;

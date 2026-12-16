@@ -6,29 +6,51 @@ const Solver = (() => {
 
   // Applies forced moves until nothing changes.
   // Returns false on a contradiction.
+  // An open twin: a cell in k's lines with the same number, not shaded.
+  const hasOpenTwin = (nums, state, pr, k) => pr[k].some((j) => state[j] !== BLACK && nums[j] === nums[k]);
+
+  // One step at cell k. Returns null on a contradiction, else whether
+  // something changed.
+  // A shaded cell: its neighbours are white. Null on a contradiction.
+  function fromBlack(nums, state, nb, pr, k) {
+    let changed = false;
+    for (const j of nb[k]) {
+      if (state[j] === BLACK) return null;
+      if (state[j] === UNKNOWN) { state[j] = WHITE; changed = true; }
+    }
+    // A shaded number must repeat a possible white cell.
+    return hasOpenTwin(nums, state, pr, k) ? changed : null;
+  }
+
+  // A white cell: its twins are shaded. Null on a contradiction.
+  function fromWhite(nums, state, pr, k) {
+    let changed = false;
+    for (const j of pr[k]) {
+      if (nums[j] !== nums[k]) continue;
+      if (state[j] === WHITE) return null;
+      if (state[j] === UNKNOWN) { state[j] = BLACK; changed = true; }
+    }
+    return changed;
+  }
+
+  function stepAt(nums, state, nb, pr, k) {
+    if (state[k] === BLACK) return fromBlack(nums, state, nb, pr, k);
+    if (state[k] === WHITE) return fromWhite(nums, state, pr, k);
+    // Unknown: white if its number has no open twin in its lines.
+    if (hasOpenTwin(nums, state, pr, k)) return false;
+    state[k] = WHITE;
+    return true;
+  }
+
   function propagate(nums, n, state, nb, pr) {
     const total = n * n;
     let changed = true;
     while (changed) {
       changed = false;
       for (let k = 0; k < total; k++) {
-        if (state[k] === BLACK) {
-          for (const j of nb[k]) {
-            if (state[j] === BLACK) return false;
-            if (state[j] === UNKNOWN) { state[j] = WHITE; changed = true; }
-          }
-          // A shaded number must repeat a possible white cell.
-          if (!pr[k].some((j) => state[j] !== BLACK && nums[j] === nums[k])) return false;
-        } else if (state[k] === WHITE) {
-          for (const j of pr[k]) {
-            if (nums[j] !== nums[k]) continue;
-            if (state[j] === WHITE) return false;
-            if (state[j] === UNKNOWN) { state[j] = BLACK; changed = true; }
-          }
-        } else if (!pr[k].some((j) => state[j] !== BLACK && nums[j] === nums[k])) {
-          // Unknown: white if its number has no open twin in its lines.
-          state[k] = WHITE; changed = true;
-        }
+        const r = stepAt(nums, state, nb, pr, k);
+        if (r === null) return false;
+        if (r) changed = true;
       }
       if (!openConnected(state, n)) return false;
     }

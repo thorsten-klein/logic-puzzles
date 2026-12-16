@@ -70,50 +70,84 @@
     let why = '';
     const fail = (text) => { why = text; return false; };
     const name = (k) => PuzzleShell.cellName(k, C);
-    function check(s, done) {
-      const seen = new Uint8Array(N);
-      const rects = [];
-      for (let k = 0; k < N; k++) {
-        if (seen[k] || s[k] !== YES) continue;
-        const cells = [k];
-        seen[k] = 1;
-        for (const cur of cells) for (const j of nb(cur)) if (!seen[j] && s[j] === YES) { seen[j] = 1; cells.push(j); }
-        const rs = cells.map((x) => Math.floor(x / C)), cs = cells.map((x) => x % C);
-        const box = { r0: Math.min(...rs), r1: Math.max(...rs), c0: Math.min(...cs), c1: Math.max(...cs) };
-        const area = (box.r1 - box.r0 + 1) * (box.c1 - box.c0 + 1);
-        // Holes inside the box can never be filled by this area if they are white.
-        for (let r = box.r0; r <= box.r1; r++) for (let c = box.c0; c <= box.c1; c++) if (s[r * C + c] === NO) return fail(`the shaded cells at ${name(k)} can no longer form a rectangle`);
-        const circ = cells.filter((x) => ring[x]);
-        if (circ.length > 1) return fail(`the rectangle at ${name(k)} holds two circles`);
-        const num = circ.length && ring[circ[0]] > 1 ? ring[circ[0]] - 1 : 0;
-        if (num && area > num) return fail(`the rectangle with the ${num} at ${name(circ[0])} is bigger than ${num}`);
-        if (num && !fits(s, circ[0], num, cells)) return fail(`no rectangle of ${num} cells fits the ${num} at ${name(circ[0])}`);
-        const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
-        if (closed) {
-          if (area !== cells.length) return fail(`the shaded cells at ${name(k)} are closed but not a rectangle`);
-          if (num && cells.length !== num) return fail(`the rectangle with the ${num} at ${name(circ[0])} is closed with the wrong size`);
-          // It touches exactly two others at its corners.
-          const corners = cornerCells(box);
-          if (corners.filter((x) => s[x] !== NO).length < 2) return fail(`the rectangle at ${name(k)} can no longer touch two others at its corners`);
-          if (corners.filter((x) => s[x] === YES).length > 2) return fail(`the rectangle at ${name(k)} touches more than two others`);
-          rects.push(box);
-        }
+    const boxOf = (cells) => {
+      const rs = cells.map((x) => Math.floor(x / C)), cs = cells.map((x) => x % C);
+      return { r0: Math.min(...rs), r1: Math.max(...rs), c0: Math.min(...cs), c1: Math.max(...cs) };
+    };
+    // White holes inside the box can never be filled by this area.
+    const hasHole = (s, box) => {
+      for (let r = box.r0; r <= box.r1; r++) for (let c = box.c0; c <= box.c1; c++) if (s[r * C + c] === NO) return true;
+      return false;
+    };
+    // Checks a closed area. Returns false (and sets why) if it breaks a rule.
+    function closedOk(s, k, cells, box, num, circ) {
+      const area = (box.r1 - box.r0 + 1) * (box.c1 - box.c0 + 1);
+      if (area !== cells.length) return fail(`the shaded cells at ${name(k)} are closed but not a rectangle`);
+      if (num && cells.length !== num) return fail(`the rectangle with the ${num} at ${name(circ[0])} is closed with the wrong size`);
+      // It touches exactly two others at its corners.
+      const corners = cornerCells(box);
+      if (corners.filter((x) => s[x] !== NO).length < 2) return fail(`the rectangle at ${name(k)} can no longer touch two others at its corners`);
+      if (corners.filter((x) => s[x] === YES).length > 2) return fail(`the rectangle at ${name(k)} touches more than two others`);
+      return true;
+    }
+    // The area with number num at circle x can still have that size.
+    function numberOk(s, cells, area, num, x) {
+      if (area > num) return fail(`the rectangle with the ${num} at ${name(x)} is bigger than ${num}`);
+      if (!fits(s, x, num, cells)) return fail(`no rectangle of ${num} cells fits the ${num} at ${name(x)}`);
+      return true;
+    }
+    // Checks the shaded area at k. Returns false, its box if closed, or null.
+    function areaOk(s, done, cells, k) {
+      const box = boxOf(cells);
+      const area = (box.r1 - box.r0 + 1) * (box.c1 - box.c0 + 1);
+      if (hasHole(s, box)) return fail(`the shaded cells at ${name(k)} can no longer form a rectangle`);
+      const circ = cells.filter((x) => ring[x]);
+      if (circ.length > 1) return fail(`the rectangle at ${name(k)} holds two circles`);
+      const num = circ.length && ring[circ[0]] > 1 ? ring[circ[0]] - 1 : 0;
+      if (num && !numberOk(s, cells, area, num, circ[0])) return false;
+      const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
+      if (!closed) return null;
+      return closedOk(s, k, cells, box, num, circ) && box;
+    }
+    // One ring: walk the contacts.
+    function oneRing(rects) {
+      const seenR = new Set([0]);
+      const st = [0];
+      while (st.length) {
+        const i = st.pop();
+        for (let j = 0; j < rects.length; j++) if (!seenR.has(j) && relation(rects[i], rects[j]) === 1) { seenR.add(j); st.push(j); }
       }
-      // Corner contacts among finished rectangles.
+      return seenR.size === rects.length;
+    }
+    // Finished rectangles form one ring.
+    function ringOk(rects, done) {
       const deg = rects.map(() => 0);
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
         if (relation(rects[i], rects[j]) === 1) { deg[i]++; deg[j]++; }
       }
       if (deg.some((d) => d > 2)) return fail('a rectangle touches more than two others');
-      if (done) {
-        if (rects.length < 3 || deg.some((d) => d !== 2)) return fail('the rectangles do not form a ring');
-        // One ring: walk the contacts.
-        const seenR = new Set([0]);
-        const st = [0];
-        while (st.length) { const i = st.pop(); for (let j = 0; j < rects.length; j++) if (!seenR.has(j) && relation(rects[i], rects[j]) === 1) { seenR.add(j); st.push(j); } }
-        if (seenR.size !== rects.length) return fail('the rectangles form more than one ring');
-      }
+      if (!done) return true;
+      if (rects.length < 3 || deg.some((d) => d !== 2)) return fail('the rectangles do not form a ring');
+      if (!oneRing(rects)) return fail('the rectangles form more than one ring');
       return true;
+    }
+    // The shaded area at k, marked in seen.
+    function areaAt(s, seen, k) {
+      const cells = [k];
+      seen[k] = 1;
+      for (const cur of cells) for (const j of nb(cur)) if (!seen[j] && s[j] === YES) { seen[j] = 1; cells.push(j); }
+      return cells;
+    }
+    function check(s, done) {
+      const seen = new Uint8Array(N);
+      const rects = [];
+      for (let k = 0; k < N; k++) {
+        if (seen[k] || s[k] !== YES) continue;
+        const box = areaOk(s, done, areaAt(s, seen, k), k);
+        if (box === false) return false;
+        if (box) rects.push(box);
+      }
+      return ringOk(rects, done);
     }
     const whyBroken = (s) => (check(s, !s.includes(UNKNOWN)) === false ? `Now ${why}.` : '');
     return { N, cons, check, whyBroken };
@@ -150,6 +184,19 @@
     return null;
   }
 
+  // Drop numbers (keep circles), then whole circles where possible.
+  function thinCircles(ring, unique, deadline) {
+    for (const k of PuzzleShell.shuffle([...ring.keys()])) {
+      if (!ring[k]) continue;
+      const keep = ring[k];
+      ring[k] = 1;
+      if (!unique()) { ring[k] = keep; continue; }
+      ring[k] = 0;
+      if (!unique()) ring[k] = 1;
+      if (Date.now() > deadline + 3000) break;
+    }
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -166,16 +213,7 @@
       const p = { R: n, C: n, ring };
       const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
-      // Drop numbers (keep circles), then whole circles where possible.
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (!ring[k]) continue;
-        const keep = ring[k];
-        ring[k] = 1;
-        if (!unique()) { ring[k] = keep; continue; }
-        ring[k] = 0;
-        if (!unique()) ring[k] = 1;
-        if (Date.now() > deadline + 3000) break;
-      }
+      thinCircles(ring, unique, deadline);
       p.solution = sol;
       return p;
     }
