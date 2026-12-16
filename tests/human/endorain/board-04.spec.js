@@ -12,7 +12,7 @@ const board = boardSpec('endorain', 4, {
   id: 'eyJ2IjoxLCJnIjoiZW5kb3JhaW4iLCJkIjp7Im4iOjYsImciOiIwNjA2MDkwMjAwMDAwNjA2MGEwYTAwMDAwNDAwMDAwMDAwMDAwNDBiMDEwNTA1MDMwNDBiMDEwMTA1MDUwNzA4MDgwMTA1MDUiLCJjIjoiLTEsNCwxLDEsMSwtMSwyLC0xLC0xLDAsMSwwIn19',
   steps: [
     // 1
-    { hint: "Suppose C1–C2 is a line.\nThen B1–C1, C1–D1, B2–C2 and C2–D2 are crosss, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1–C2 must be a cross.",
+    { hint: "Suppose C1–C2 is a line.\nThen B1–C1, C1–D1, B2–C2 and C2–D2 are crosses, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1–C2 must be a cross.",
       set: [[5,2]] },
     // 2
     { hint: "Suppose B1–C1 is a cross.\nThen C1–D1 is a line, since every cell is on a line.\nThen D1–D2 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1–C1 must be a line.",
@@ -30,7 +30,7 @@ const board = boardSpec('endorain', 4, {
     { hint: "Suppose D1–E1 is a line.\nThen E1–E2 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1–E1 must be a cross.",
       set: [[6,2]] },
     // 7
-    { hint: "Suppose E1–F1 is a line.\nThen E1–E2 and F1–F2 are crosss, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1–F1 must be a cross.",
+    { hint: "Suppose E1–F1 is a line.\nThen E1–E2 and F1–F2 are crosses, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1–F1 must be a cross.",
       set: [[8,2]] },
     // 8
     { hint: "Every cell is on a line.",
@@ -96,7 +96,7 @@ const board = boardSpec('endorain', 4, {
     { hint: "Lines are straight; they never turn.",
       set: [[51,2]] },
     // 29
-    { hint: "Suppose C5–D5 is a line.\nThen C4–C5 and C5–C6 are crosss, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5–D5 must be a cross.",
+    { hint: "Suppose C5–D5 is a line.\nThen C4–C5 and C5–C6 are crosses, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5–D5 must be a cross.",
       set: [[48,2]] },
     // 30
     { hint: "Suppose D6–E6 is a cross.\nThen C6–D6 is a line, since every cell is on a line.\nThen C5–C6 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D6–E6 must be a line.",
@@ -105,7 +105,7 @@ const board = boardSpec('endorain', 4, {
     { hint: "Suppose C6–D6 is a line.\nThen C5–C6 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C6–D6 must be a cross.",
       set: [[57,2]] },
     // 32
-    { hint: "Suppose C2–C3 is a line.\nThen B2–C2 and C2–D2 are crosss, since lines are straight; they never turn.\nThen D2–D3 is a line, since every cell is on a line.\nThen B3–C3 and C3–D3 are crosss, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2–C3 must be a cross.",
+    { hint: "Suppose C2–C3 is a line.\nThen B2–C2 and C2–D2 are crosses, since lines are straight; they never turn.\nThen D2–D3 is a line, since every cell is on a line.\nThen B3–C3 and C3–D3 are crosses, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2–C3 must be a cross.",
       set: [[16,2]] },
     // 33
     { hint: "Suppose B2–C2 is a cross.\nThen C2–D2 is a line, since every cell is on a line.\nThen D2–D3 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2–C2 must be a line.",
@@ -132,7 +132,7 @@ const board = boardSpec('endorain', 4, {
     { hint: "Lines are straight; they never turn.",
       set: [[18,2]] },
     // 41
-    { hint: "Suppose A4–B4 is a line.\nThen A3–A4, A4–A5, B3–B4 and B4–B5 are crosss, since lines are straight; they never turn.\nThen A3–B3 is a line, since every cell is on a line.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4–B4 must be a cross.",
+    { hint: "Suppose A4–B4 is a line.\nThen A3–A4, A4–A5, B3–B4 and B4–B5 are crosses, since lines are straight; they never turn.\nThen A3–B3 is a line, since every cell is on a line.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4–B4 must be a cross.",
       set: [[33,2]] },
     // 42
     { hint: "Suppose A4–A5 is a cross.\nThen A3–A4 is a line, since every cell is on a line.\nThen A3–B3 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4–A5 must be a line.",
@@ -141,7 +141,7 @@ const board = boardSpec('endorain', 4, {
     { hint: "Lines are straight; they never turn.",
       set: [[44,2]] },
     // 44
-    { hint: "Suppose A3–B3 is a line.\nThen A3–A4 and B3–B4 are crosss, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3–B3 must be a cross.",
+    { hint: "Suppose A3–B3 is a line.\nThen A3–A4 and B3–B4 are crosses, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3–B3 must be a cross.",
       set: [[22,2]] },
     // 45
     { hint: "Every cell is on a line.",
@@ -171,13 +171,13 @@ const board = boardSpec('endorain', 4, {
     { hint: "Lines are straight; they never turn.",
       set: [[35,2]] },
     // 54
-    { hint: "Suppose B3–C3 is a line.\nThen B3–B4 and C3–C4 are crosss, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3–C3 must be a cross.",
+    { hint: "Suppose B3–C3 is a line.\nThen B3–B4 and C3–C4 are crosses, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3–C3 must be a cross.",
       set: [[24,2]] },
     // 55
     { hint: "Every cell is on a line.",
       set: [[25,1]] },
     // 56
-    { hint: "Suppose C3–D3 is a line.\nThen C3–C4 and D3–D4 are crosss, since lines are straight; they never turn.\nThen C4–D4 is a line, since every cell is on a line.\nThen C4–C5 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3–D3 must be a cross.",
+    { hint: "Suppose C3–D3 is a line.\nThen C3–C4 and D3–D4 are crosses, since lines are straight; they never turn.\nThen C4–D4 is a line, since every cell is on a line.\nThen C4–C5 is a cross, since lines are straight; they never turn.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3–D3 must be a cross.",
       set: [[26,2]] },
     // 57
     { hint: "Every cell is on a line.",

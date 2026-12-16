@@ -222,7 +222,7 @@
       });
     }
     return PuzzleShell.unitHint({
-      cand, units,
+      cand, units, shortTries: true,
       name: (k) => PuzzleShell.cellName(k, n),
       say: (v) => SAY[v],
       want: (k, c) => c.length === 1 && c[0] > 1 && !black[k] && !state[k],

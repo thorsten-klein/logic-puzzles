@@ -1937,25 +1937,25 @@ const PuzzleShell = (() => {
   }
 
   // Suppose a value in a cell with 2 or 3 left: if the units then break,
-  // the value goes (logged). Takes the try with the shortest chain, so a
-  // person can follow it. False when no try fails or time is up.
+  // the value goes (logged). With o.shortTries it looks a little longer
+  // for the try with the shortest chain, so a person can follow it.
+  // False when no try fails or time is up.
   function tryUnitCell(o, cand, log, until) {
     const order = [2, 3].flatMap((n) => [...cand.keys()].filter((k) => cand[k].length === n));
-    let best = null, stopAt = until;
+    // After the first failing try, at most 10 more (a count, not a time,
+    // so every computer gives the same hint).
+    let best = null, more = 10;
     for (const k of order) {
       for (const v of cand[k]) {
-        if (Date.now() > stopAt) break;
+        if (Date.now() > until || (best && --more < 0)) break;
         const copy = cand.map((c) => c.slice());
         copy[k] = [v];
         const lines = [];
         const bad = settleUnits(o, copy, lines, () => false);
-        if (bad && (!best || lines.length < best.lines.length)) {
-          // A shorter try is looked for a little longer only.
-          if (!best) stopAt = Math.min(until, Date.now() + 300);
-          best = { k, v, lines, bad };
-        }
+        if (bad && (!best || lines.length < best.lines.length)) best = { k, v, lines, bad };
+        if (best && !o.shortTries) break;
       }
-      if (best && (best.lines.length <= 1 || Date.now() > stopAt)) break;
+      if (best && (!o.shortTries || best.lines.length <= 3 || more < 0)) break;
     }
     if (!best) return false;
     const { k, v, bad } = best;

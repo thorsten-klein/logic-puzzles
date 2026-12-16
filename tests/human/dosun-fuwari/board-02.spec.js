@@ -45,23 +45,23 @@ const board = boardSpec('dosun-fuwari', 2, {
     { hint: "C4 over C5 can not follow the rules with empty or a balloon at C5. So C5 is an iron ball.",
       set: [[22,3]] },
     // 12
-    { hint: "Suppose E1 is an iron ball. Then:\nThe room with D1 can not follow the rules with an iron ball at E2. E2 is empty or a balloon.\nNow E1 over E2 can not be filled by the rules.\nSo E1 is not an iron ball.\nThe room with D1 can not follow the rules with empty or a balloon at E2. So E2 is an iron ball.",
-      set: [[9,3]] },
+    { hint: "Suppose D1 is empty. Then:\nThe room with D1 can not follow the rules with empty at E1. E1 is a balloon or an iron ball.\nThe room with D1 can not follow the rules with empty at E2. E2 is a balloon or an iron ball.\nD1 over D2 can not follow the rules with a balloon at D2. So D2 is empty.\nD2 over D3 can not follow the rules with a balloon at D3. So D3 is empty.\nD3 over D4 can not follow the rules with a balloon at D4. So D4 is empty.\nD4 over D5 can not follow the rules with a balloon at D5. So D5 is empty.\nNow the room with D2 can not be filled by the rules.\nSo D1 is not empty.\nSo D1 is a balloon.",
+      set: [[3,2]] },
     // 13
-    { hint: "Suppose D3 is a balloon. Then:\nThe room with D2 can not follow the rules with a balloon at D2. So D2 is empty.\nThe room with D2 can not follow the rules with a balloon at D4. So D4 is empty.\nNow D2 over D3 can not be filled by the rules.\nSo D3 is not a balloon.\nSo D3 is empty.",
-      set: [[13,1]] },
+    { hint: "Suppose E1 is an iron ball. Then:\nThe room with D1 can not follow the rules with an iron ball at E2. So E2 is empty.\nNow E1 over E2 can not be filled by the rules.\nSo E1 is not an iron ball.\nSo E1 is empty.",
+      set: [[4,1]] },
     // 14
-    { hint: "D3 over D4 can not follow the rules with a balloon at D4. So D4 is empty.",
-      set: [[18,1]] },
+    { hint: "The room with D1 can not follow the rules with empty or a balloon at E2. So E2 is an iron ball.",
+      set: [[9,3]] },
     // 15
-    { hint: "The room with D2 can not follow the rules with empty or an iron ball at D2. So D2 is a balloon.",
+    { hint: "Suppose D2 is empty. Then:\nD2 over D3 can not follow the rules with a balloon at D3. So D3 is empty.\nD3 over D4 can not follow the rules with a balloon at D4. So D4 is empty.\nD4 over D5 can not follow the rules with a balloon at D5. So D5 is empty.\nNow the room with D2 can not be filled by the rules.\nSo D2 is not empty.\nSo D2 is a balloon.",
       set: [[8,2]] },
     // 16
-    { hint: "D1 over D2 can not follow the rules with empty at D1. So D1 is a balloon.",
-      set: [[3,2]] },
+    { hint: "The room with D2 can not follow the rules with a balloon or an iron ball at D3. So D3 is empty.",
+      set: [[13,1]] },
     // 17
-    { hint: "The room with D1 can not follow the rules with a balloon or an iron ball at E1. So E1 is empty.",
-      set: [[4,1]] },
+    { hint: "The room with D2 can not follow the rules with a balloon or an iron ball at D4. So D4 is empty.",
+      set: [[18,1]] },
     // 18
     { hint: "D4 over D5 can not follow the rules with a balloon at D5. So D5 is empty.",
       set: [[23,1]] },

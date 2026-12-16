@@ -66,22 +66,22 @@ const board = boardSpec('stitches', 4, {
     { hint: "These two rooms already have their stitch.",
       set: [[5,2]] },
     // 19
-    { hint: "Suppose G3–G4 is a stitch.\nThen E2–E3, E3–F3 and F3–F4 are crosss, since these two rooms already have their stitch.\nNow a rule is broken at E1–F1, E1–E2, E2–E3, D3–E3, E3–F3, D4–E4, E4–E5, E5–F5, E5–E6, D6–E6 and D7–E7: Column 5 needs 6 stitch ends.\nThat is not possible, so G3–G4 must be a cross.",
+    { hint: "Suppose G3–G4 is a stitch.\nThen E2–E3, E3–F3 and F3–F4 are crosses, since these two rooms already have their stitch.\nNow a rule is broken at E1–F1, E1–E2, E2–E3, D3–E3, E3–F3, D4–E4, E4–E5, E5–F5, E5–E6, D6–E6 and D7–E7: Column 5 needs 6 stitch ends.\nThat is not possible, so G3–G4 must be a cross.",
       set: [[17,2]] },
     // 20
-    { hint: "Suppose F3–F4 is a stitch.\nThen E2–E3 and E3–F3 are crosss, since these two rooms already have their stitch.\nThen F4–F5 is a cross, since a cell holds at most one stitch end.\nNow a rule is broken at E1–F1, E1–E2, E2–E3, D3–E3, E3–F3, D4–E4, E4–E5, E5–F5, E5–E6, D6–E6 and D7–E7: Column 5 needs 6 stitch ends.\nThat is not possible, so F3–F4 must be a cross.",
+    { hint: "Suppose F3–F4 is a stitch.\nThen E2–E3 and E3–F3 are crosses, since these two rooms already have their stitch.\nThen F4–F5 is a cross, since a cell holds at most one stitch end.\nNow a rule is broken at E1–F1, E1–E2, E2–E3, D3–E3, E3–F3, D4–E4, E4–E5, E5–F5, E5–E6, D6–E6 and D7–E7: Column 5 needs 6 stitch ends.\nThat is not possible, so F3–F4 must be a cross.",
       set: [[16,2]] },
     // 21
-    { hint: "Suppose E2–E3 is a cross.\nThen E3–F3 is a stitch, since these two rooms need one stitch, and only this place is left.\nThen D6–E6 and D7–E7 are stitchs, since column 5 needs 6 stitch ends.\nThen A6–B6 is a cross, since row 6 needs 3 stitch ends.\nThen A5–A6 is a stitch, since these two rooms need one stitch, and only this place is left.\nNow a rule is broken at E5–F5, E5–E6, D6–E6 and D7–E7: These two rooms already have their stitch.\nThat is not possible, so E2–E3 must be a stitch.",
+    { hint: "Suppose E2–E3 is a cross.\nThen E3–F3 is a stitch, since these two rooms need one stitch, and only this place is left.\nThen D6–E6 and D7–E7 are stitches, since column 5 needs 6 stitch ends.\nThen A6–B6 is a cross, since row 6 needs 3 stitch ends.\nThen A5–A6 is a stitch, since these two rooms need one stitch, and only this place is left.\nNow a rule is broken at E5–F5, E5–E6, D6–E6 and D7–E7: These two rooms already have their stitch.\nThat is not possible, so E2–E3 must be a stitch.",
       set: [[9,1]] },
     // 22
     { hint: "These two rooms already have their stitch.",
       set: [[15,2]] },
     // 23
-    { hint: "Suppose F4–F5 is a stitch.\nThen F5–G5 and G5–G6 are crosss, since these two rooms already have their stitch.\nThen A4–A5 and A5–A6 are stitchs, since row 5 needs 4 stitch ends.\nThen G6–G7 and F7–G7 are stitchs, since column 7 needs 3 stitch ends.\nThen A4–B4 and A6–B6 are crosss, since these two rooms already have their stitch.\nNow a rule is broken at G6–G7 and F7–G7: These two rooms already have their stitch.\nThat is not possible, so F4–F5 must be a cross.",
+    { hint: "Suppose F4–F5 is a stitch.\nThen F5–G5 and G5–G6 are crosses, since these two rooms already have their stitch.\nThen A4–A5 and A5–A6 are stitches, since row 5 needs 4 stitch ends.\nThen G6–G7 and F7–G7 are stitches, since column 7 needs 3 stitch ends.\nThen A4–B4 and A6–B6 are crosses, since these two rooms already have their stitch.\nNow a rule is broken at G6–G7 and F7–G7: These two rooms already have their stitch.\nThat is not possible, so F4–F5 must be a cross.",
       set: [[22,2]] },
     // 24
-    { hint: "Suppose F5–G5 is a cross.\nThen G5–G6 is a stitch, since these two rooms need one stitch, and only this place is left.\nThen G6–G7 is a cross, since a cell holds at most one stitch end.\nThen A4–A5 and A5–A6 are stitchs, since row 5 needs 4 stitch ends.\nThen A6–B6 and D6–E6 are crosss, since row 6 needs 3 stitch ends.\nThen F7–G7 is a stitch, since column 7 needs 3 stitch ends.\nThen A4–B4 is a cross, since these two rooms already have their stitch.\nThen D7–E7 is a stitch, since these two rooms need one stitch, and only this place is left.\nNow a rule is broken at A4–A5 and A5–A6: A cell holds at most one stitch end.\nThat is not possible, so F5–G5 must be a stitch.",
+    { hint: "Suppose F5–G5 is a cross.\n(2 steps before)\nThen A4–A5 and A5–A6 are stitches, since row 5 needs 4 stitch ends.\nThen A6–B6 and D6–E6 are crosses, since row 6 needs 3 stitch ends.\nThen F7–G7 is a stitch, since column 7 needs 3 stitch ends.\nThen A4–B4 is a cross, since these two rooms already have their stitch.\nThen D7–E7 is a stitch, since these two rooms need one stitch, and only this place is left.\nNow a rule is broken at A4–A5 and A5–A6: A cell holds at most one stitch end.\nThat is not possible, so F5–G5 must be a stitch.",
       set: [[26,1]] },
     // 25
     { hint: "These two rooms already have their stitch.",
@@ -93,7 +93,7 @@ const board = boardSpec('stitches', 4, {
     { hint: "These two rooms already have their stitch.",
       set: [[36,2]] },
     // 28
-    { hint: "Suppose D6–E6 is a stitch.\nThen D7–E7 is a cross, since these two rooms already have their stitch.\nThen A5–A6, A6–B6 and C6–C7 are crosss, since row 6 needs 3 stitch ends.\nNow a rule is broken at A5–A6 and A6–B6: These two rooms already have their stitch.\nThat is not possible, so D6–E6 must be a cross.",
+    { hint: "Suppose D6–E6 is a stitch.\nThen D7–E7 is a cross, since these two rooms already have their stitch.\nThen A5–A6, A6–B6 and C6–C7 are crosses, since row 6 needs 3 stitch ends.\nNow a rule is broken at A5–A6 and A6–B6: These two rooms already have their stitch.\nThat is not possible, so D6–E6 must be a cross.",
       set: [[31,2]] },
     // 29
     { hint: "These two rooms need one stitch, and only this place is left.",

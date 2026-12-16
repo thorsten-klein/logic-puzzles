@@ -33,14 +33,14 @@ const board = boardSpec('dosun-fuwari', 1, {
     { hint: "The room with A1 can not follow the rules with empty or a balloon at A1. So A1 is an iron ball.",
       set: [[0,3]] },
     // 8
-    { hint: "Suppose B2 is a balloon. Then:\nThe room with A1 can not follow the rules with a balloon at B1. So B1 is empty.\nThe room with A1 can not follow the rules with a balloon at B3. So B3 is empty.\nNow B1 over B2 can not be filled by the rules.\nSo B2 is not a balloon.\nSo B2 is empty.",
-      set: [[5,1]] },
-    // 9
-    { hint: "B2 over B3 can not follow the rules with a balloon at B3. So B3 is empty.",
-      set: [[9,1]] },
-    // 10
-    { hint: "The room with A1 can not follow the rules with empty or an iron ball at B1. So B1 is a balloon.",
+    { hint: "Suppose B1 is empty. Then:\nB1 over B2 can not follow the rules with a balloon at B2. So B2 is empty.\nB2 over B3 can not follow the rules with a balloon at B3. So B3 is empty.\nB3 over B4 can not follow the rules with a balloon at B4. So B4 is empty.\nNow the room with A1 can not be filled by the rules.\nSo B1 is not empty.\nSo B1 is a balloon.",
       set: [[1,2]] },
+    // 9
+    { hint: "The room with A1 can not follow the rules with a balloon or an iron ball at B2. So B2 is empty.",
+      set: [[5,1]] },
+    // 10
+    { hint: "The room with A1 can not follow the rules with a balloon or an iron ball at B3. So B3 is empty.",
+      set: [[9,1]] },
     // 11
     { hint: "B3 over B4 can not follow the rules with a balloon at B4. So B4 is empty.",
       set: [[13,1]] },

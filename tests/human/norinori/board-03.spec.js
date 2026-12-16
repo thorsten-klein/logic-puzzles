@@ -30,7 +30,7 @@ const board = boardSpec('norinori', 3, {
     { hint: "Suppose E2 is a shaded cell.\nThen E1, E4 and D3 are white cells, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken at D3: This room already has its two shaded cells.\nThat is not possible, so E2 must be a white cell.",
       set: [[9,2]] },
     // 7
-    { hint: "Suppose D3 is a white cell.\nThen E4 is a shaded cell, since the room at D3 needs two shaded cells.\nThen E5 and D4 are white cells, since this domino is complete. Dominoes never touch by a side.\nThen C4 and D5 are shaded cells, since the room at C4 needs two shaded cells.\nThen C5 is a shaded cell, since a shaded cell needs a partner, and only this neighbour is left.\nThen B4 is a white cell, since this domino is complete. Dominoes never touch by a side.\nThen B5 is a shaded cell, since the room at B3 needs two shaded cells.\nThen A5 is a white cell, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken.\nThat is not possible, so D3 must be a shaded cell.",
+    { hint: "Suppose D3 is a white cell.\n(2 steps before)\nThen C4 and D5 are shaded cells, since the room at C4 needs two shaded cells.\nThen C5 is a shaded cell, since a shaded cell needs a partner, and only this neighbour is left.\nThen B4 is a white cell, since this domino is complete. Dominoes never touch by a side.\nThen B5 is a shaded cell, since the room at B3 needs two shaded cells.\nThen A5 is a white cell, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken.\nThat is not possible, so D3 must be a shaded cell.",
       set: [[13,1]] },
     // 8
     { hint: "This room already has its two shaded cells.",

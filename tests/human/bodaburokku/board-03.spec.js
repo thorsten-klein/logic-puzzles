@@ -81,7 +81,7 @@ const board = boardSpec('bodaburokku', 3, {
     { hint: "Suppose D2–D3 is a cross.\nThen C2–D2 and C2–C3 are walls, since three or four lines meet at a dot.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2–D3 must be a wall.",
       set: [[16,1]] },
     // 24
-    { hint: "Suppose B3–B4 is a wall.\nThen A4–B4, B3–C3 and B4–C4 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3–B4 must be a cross.",
+    { hint: "Suppose B3–B4 is a wall.\nThen A4–B4, B3–C3 and B4–C4 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3–B4 must be a cross.",
       set: [[21,2]] },
     // 25
     { hint: "Suppose A4–B4 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4–B4 must be a wall.",
@@ -96,7 +96,7 @@ const board = boardSpec('bodaburokku', 3, {
     { hint: "Without a dot, at most two lines meet here.",
       set: [[29,2]] },
     // 29
-    { hint: "Suppose C2–D2 is a cross.\nThen C2–C3 is a wall, since three or four lines meet at a dot.\nThen B2–C2 and B2–B3 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2–D2 must be a wall.",
+    { hint: "Suppose C2–D2 is a cross.\nThen C2–C3 is a wall, since three or four lines meet at a dot.\nThen B2–C2 and B2–B3 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2–D2 must be a wall.",
       set: [[13,1]] },
     // 30
     { hint: "Suppose C1–C2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1–C2 must be a wall.",

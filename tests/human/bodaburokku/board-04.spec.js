@@ -93,16 +93,16 @@ const board = boardSpec('bodaburokku', 4, {
     { hint: "Without a dot, at most two lines meet here.",
       set: [[44,2],[36,2]] },
     // 28
-    { hint: "Suppose B5–B6 is a wall.\nThen B5–C5 and C5–C6 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5–B6 must be a cross.",
+    { hint: "Suppose B5–B6 is a wall.\nThen B5–C5 and C5–C6 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5–B6 must be a cross.",
       set: [[47,2]] },
     // 29
-    { hint: "Suppose B2–C2 is a cross.\nThen B3–C3, B2–B3 and C2–C3 are walls, since three or four lines meet at a dot.\nThen B3–B4, C3–C4 and A3–B3 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2–C2 must be a wall.",
+    { hint: "Suppose B2–C2 is a cross.\nThen B3–C3, B2–B3 and C2–C3 are walls, since three or four lines meet at a dot.\nThen B3–B4, C3–C4 and A3–B3 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2–C2 must be a wall.",
       set: [[13,1]] },
     // 30
     { hint: "Without a dot, at most two lines meet here.",
       set: [[5,2]] },
     // 31
-    { hint: "Suppose B2–B3 is a cross.\nThen B3–C3 and C2–C3 are walls, since three or four lines meet at a dot.\nThen B3–B4 and C3–C4 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2–B3 must be a wall.",
+    { hint: "Suppose B2–B3 is a cross.\nThen B3–C3 and C2–C3 are walls, since three or four lines meet at a dot.\nThen B3–B4 and C3–C4 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2–B3 must be a wall.",
       set: [[14,1]] },
     // 32
     { hint: "Without a dot, at most two lines meet here.",
@@ -138,19 +138,19 @@ const board = boardSpec('bodaburokku', 4, {
     { hint: "Without a dot, at most two lines meet here.",
       set: [[19,2]] },
     // 43
-    { hint: "Suppose C4–D4 is a cross.\nThen C5–D5, C4–C5 and D4–D5 are walls, since three or four lines meet at a dot.\nThen D4–E4, D5–E5 and B5–C5 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4–D4 must be a wall.",
+    { hint: "Suppose C4–D4 is a cross.\nThen C5–D5, C4–C5 and D4–D5 are walls, since three or four lines meet at a dot.\nThen D4–E4, D5–E5 and B5–C5 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4–D4 must be a wall.",
       set: [[37,1]] },
     // 44
     { hint: "Without a dot, at most two lines meet here.",
       set: [[29,2]] },
     // 45
-    { hint: "Suppose D4–E4 is a wall.\nThen D5–E5 and D4–D5 are crosss, since without a dot, at most two lines meet here.\nThen C5–D5 and C4–C5 are walls, since three or four lines meet at a dot.\nThen B5–C5 is a cross, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4–E4 must be a cross.",
+    { hint: "Suppose D4–E4 is a wall.\nThen D5–E5 and D4–D5 are crosses, since without a dot, at most two lines meet here.\nThen C5–D5 and C4–C5 are walls, since three or four lines meet at a dot.\nThen B5–C5 is a cross, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4–E4 must be a cross.",
       set: [[39,2]] },
     // 46
-    { hint: "Suppose C5–D5 is a cross.\nThen C4–C5 and D4–D5 are walls, since three or four lines meet at a dot.\nThen D5–E5 and B5–C5 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5–D5 must be a wall.",
+    { hint: "Suppose C5–D5 is a cross.\nThen C4–C5 and D4–D5 are walls, since three or four lines meet at a dot.\nThen D5–E5 and B5–C5 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5–D5 must be a wall.",
       set: [[48,1]] },
     // 47
-    { hint: "Suppose B5–C5 is a wall.\nThen C4–C5 is a cross, since without a dot, at most two lines meet here.\nThen D4–D5 is a wall, since three or four lines meet at a dot.\nThen D5–E5 and C5–C6 are crosss, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5–C5 must be a cross.",
+    { hint: "Suppose B5–C5 is a wall.\nThen C4–C5 is a cross, since without a dot, at most two lines meet here.\nThen D4–D5 is a wall, since three or four lines meet at a dot.\nThen D5–E5 and C5–C6 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5–C5 must be a cross.",
       set: [[46,2]] },
     // 48
     { hint: "Suppose C5–C6 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5–C6 must be a wall.",

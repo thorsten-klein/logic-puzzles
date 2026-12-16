@@ -193,7 +193,8 @@ const Binary = (() => {
     // "F2 is a white cell" / "E1 and G1 are white cells".
     const becomes = (ks, v) => {
       const x = v === YES ? noun : noNoun || 'empty cell';
-      return ks.length > 1 ? `${names(ks)} are ${x}s` : `${name(ks[0])} is ${a(x)}`;
+      const xs = /(s|sh|ch|x)$/.test(x) ? `${x}es` : `${x}s`;
+      return ks.length > 1 ? `${names(ks)} are ${xs}` : `${name(ks[0])} is ${a(x)}`;
     };
     const why = (st) => st.reason || (st.con.why ? st.con.why(st.v) : '');
     // Reason as the end of a sentence: ", since the white clue at G1 …".
@@ -252,7 +253,14 @@ const Binary = (() => {
     const end = la.tried === YES
       ? `That is not possible, so ${name(la.k)} must ${beNo}.`
       : `That is not possible, so ${name(la.k)} must be ${a(noun)}.`;
-    return { cells: [la.k], v: la.v, area: la.area, reason: [...chainLines(model, state, w, la.k, la.tried), end].join('\n') };
+    return { cells: [la.k], v: la.v, area: la.area, reason: [...shortChain(chainLines(model, state, w, la.k, la.tried)), end].join('\n') };
+  }
+
+  // A long chain shows only its last steps, like PuzzleShell.unitHint:
+  // "Suppose …", "(12 steps before)", the last 6 lines.
+  function shortChain(lines) {
+    if (lines.length <= 8) return lines;
+    return [lines[0], `(${lines.length - 7} steps before)`, ...lines.slice(-6)];
   }
 
   // Replays a try step by step: what it forces, then the broken rule.
@@ -292,6 +300,13 @@ const Binary = (() => {
   // Adds the text line for one step of a try; merges steps that share
   // their reason into one line.
   function chainStepLines(st, lines, merge, w) {
+    const own = st.fail && (st.failText || st.con?.failWhy?.());
+    if (own) {
+      // The rule says itself how it broke.
+      lines.push(`Now ${own}.`);
+      merge.last = null;
+      return;
+    }
     const at = clueAt(st);
     const text = w.why(st);
     if (st.fail) {

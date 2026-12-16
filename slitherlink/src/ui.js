@@ -69,6 +69,14 @@ const UI = (() => {
     for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {
       el('circle', { cx: m + c * s, cy: m + r * s, r: 2.6, class: 'sl-dot' }, svg);
     }
+    // Row and column labels outside the board: hints name cells like "B2".
+    const L = PuzzleShell.SVG_LABEL;
+    const g = el('g', { transform: `translate(${L} ${L})` });
+    g.append(...svg.childNodes);
+    svg.append(g);
+    svg.setAttribute('width', C * s + 2 * m + L);
+    svg.setAttribute('height', R * s + 2 * m + L);
+    PuzzleShell.svgLabels(svg, R, C, s, m - 2);
     return svg;
   }
 

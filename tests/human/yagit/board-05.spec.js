@@ -21,7 +21,7 @@ const board = boardSpec('yagit', 5, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[25,1]] },
     // 4
-    { hint: "Suppose B1–C1 is a cross.\nThen B2–C2 and B3–C3 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1–C1 must be a line.",
+    { hint: "Suppose B1–C1 is a cross.\nThen B2–C2 and B3–C3 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1–C1 must be a line.",
       set: [[2,1]] },
     // 5
     { hint: "Lines turn only at dots, so this line goes straight on.",
@@ -54,7 +54,7 @@ const board = boardSpec('yagit', 5, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[21,1]] },
     // 15
-    { hint: "Suppose B5–B6 is a cross.\nThen C5–C6, D5–D6, E5–E6 and F5–F6 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5–B6 must be a line.",
+    { hint: "Suppose B5–B6 is a cross.\nThen C5–C6, D5–D6, E5–E6 and F5–F6 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5–B6 must be a line.",
       set: [[47,1]] },
     // 16
     { hint: "Lines never cross at a dot.",
@@ -102,7 +102,7 @@ const board = boardSpec('yagit', 5, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[10,2]] },
     // 31
-    { hint: "Suppose C1–D1 is a cross.\nThen C2–D2, C3–D3, C4–D4, C5–D5 and C6–D6 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1–D1 must be a line.",
+    { hint: "Suppose C1–D1 is a cross.\nThen C2–D2, C3–D3, C4–D4, C5–D5 and C6–D6 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1–D1 must be a line.",
       set: [[4,1]] },
     // 32
     { hint: "Lines turn only at dots, so this line goes straight on.",
@@ -120,7 +120,7 @@ const board = boardSpec('yagit', 5, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[57,1]] },
     // 37
-    { hint: "Suppose A4–A5 is a cross.\nThen B4–B5, C4–C5, D4–D5, E4–E5 and F4–F5 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4–A5 must be a line.",
+    { hint: "Suppose A4–A5 is a cross.\nThen B4–B5, C4–C5, D4–D5, E4–E5 and F4–F5 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4–A5 must be a line.",
       set: [[34,1]] },
     // 38
     { hint: "Lines turn only at dots, so this line goes straight on.",
@@ -138,7 +138,7 @@ const board = boardSpec('yagit', 5, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[43,1]] },
     // 43
-    { hint: "Suppose D3–E3 is a line.\nThen D2–E2 and D2–D3 are crosss, since lines never cross at a dot.\nThen D4–E4, D5–E5 and D6–E6 are lines, since lines turn only at dots, so this line goes straight on.\nThen D1–E1, C2–C3, B2–B3 and A2–A3 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3–E3 must be a cross.",
+    { hint: "Suppose D3–E3 is a line.\nThen D2–E2 and D2–D3 are crosses, since lines never cross at a dot.\nThen D4–E4, D5–E5 and D6–E6 are lines, since lines turn only at dots, so this line goes straight on.\nThen D1–E1, C2–C3, B2–B3 and A2–A3 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3–E3 must be a cross.",
       set: [[28,2]] },
     // 44
     { hint: "Lines turn only at dots, so this line goes straight on.",

@@ -84,7 +84,7 @@ const board = boardSpec('bodaburokku', 2, {
     { hint: "Without a dot, at most two lines meet here.",
       set: [[9,2]] },
     // 25
-    { hint: "Suppose C2–D2 is a wall.\nThen C3–D3 and D2–D3 are crosss, since without a dot, at most two lines meet here.\nThen C4–D4 and D3–D4 are walls, since three or four lines meet at a dot.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2–D2 must be a cross.",
+    { hint: "Suppose C2–D2 is a wall.\nThen C3–D3 and D2–D3 are crosses, since without a dot, at most two lines meet here.\nThen C4–D4 and D3–D4 are walls, since three or four lines meet at a dot.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2–D2 must be a cross.",
       set: [[13,2]] },
     // 26
     { hint: "Suppose D1–D2 is a wall.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1–D2 must be a cross.",

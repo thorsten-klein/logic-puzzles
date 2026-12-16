@@ -36,7 +36,7 @@ const board = boardSpec('stitches', 2, {
     { hint: "Row 4 needs 1 stitch ends.",
       set: [[13,2],[14,2]] },
     // 9
-    { hint: "Suppose A2–B2 is a stitch.\nThen B1–B2 and A2–A3 are crosss, since these two rooms already have their stitch.\nNow a rule is broken at B1–B2, A2–B2, B3–C3 and B3–B4: Column 2 needs 2 stitch ends.\nThat is not possible, so A2–B2 must be a cross.",
+    { hint: "Suppose A2–B2 is a stitch.\nThen B1–B2 and A2–A3 are crosses, since these two rooms already have their stitch.\nNow a rule is broken at B1–B2, A2–B2, B3–C3 and B3–B4: Column 2 needs 2 stitch ends.\nThat is not possible, so A2–B2 must be a cross.",
       set: [[3,2]] },
     // 10
     { hint: "Suppose B1–B2 is a cross.\nThen A2–A3 is a stitch, since these two rooms need one stitch, and only this place is left.\nThen A3–A4 is a cross, since a cell holds at most one stitch end.\nThen B3–B4 is a stitch, since column 2 needs 2 stitch ends.\nNow a rule is broken at A2–A3, C2–C3, D2–D3, E2–E3, A3–A4, B3–C3, B3–B4 and D3–D4: Row 3 needs 2 stitch ends.\nThat is not possible, so B1–B2 must be a stitch.",

@@ -18,7 +18,7 @@ const board = boardSpec('yagit', 1, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[11,1]] },
     // 3
-    { hint: "Suppose A1–A2 is a cross.\nThen B1–B2, C1–C2 and D1–D2 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1–A2 must be a line.",
+    { hint: "Suppose A1–A2 is a cross.\nThen B1–B2, C1–C2 and D1–D2 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1–A2 must be a line.",
       set: [[1,1]] },
     // 4
     { hint: "Lines turn only at dots, so this line goes straight on.",
@@ -30,7 +30,7 @@ const board = boardSpec('yagit', 1, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[6,1]] },
     // 7
-    { hint: "Suppose B1–C1 is a cross.\nThen B2–C2, B3–C3 and B4–C4 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1–C1 must be a line.",
+    { hint: "Suppose B1–C1 is a cross.\nThen B2–C2, B3–C3 and B4–C4 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1–C1 must be a line.",
       set: [[2,1]] },
     // 8
     { hint: "Lines turn only at dots, so this line goes straight on.",
@@ -42,7 +42,7 @@ const board = boardSpec('yagit', 1, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[22,1]] },
     // 11
-    { hint: "Suppose A3–A4 is a cross.\nThen B3–B4, C3–C4 and D3–D4 are crosss, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3–A4 must be a line.",
+    { hint: "Suppose A3–A4 is a cross.\nThen B3–B4, C3–C4 and D3–D4 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3–A4 must be a line.",
       set: [[15,1]] },
     // 12
     { hint: "Lines turn only at dots, so this line goes straight on.",
@@ -66,7 +66,7 @@ const board = boardSpec('yagit', 1, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[21,2]] },
     // 19
-    { hint: "Suppose A2–A3 is a line.\nThen B2–B3 and C2–C3 are lines, since lines turn only at dots, so this line goes straight on.\nThen C3–D3 and D2–D3 are crosss, since lines never cross at a dot.\nThen C4–D4 is a cross, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2–A3 must be a cross.",
+    { hint: "Suppose A2–A3 is a line.\nThen B2–B3 and C2–C3 are lines, since lines turn only at dots, so this line goes straight on.\nThen C3–D3 and D2–D3 are crosses, since lines never cross at a dot.\nThen C4–D4 is a cross, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2–A3 must be a cross.",
       set: [[8,2]] },
     // 20
     { hint: "Lines turn only at dots, so this line goes straight on.",
