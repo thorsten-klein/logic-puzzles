@@ -24,30 +24,34 @@
     return out;
   }
 
+  // A full line holds three of each value.
+  const lineOk = (vals) => {
+    const n = [0, 0, 0, 0];
+    for (const v of vals) n[v]++;
+    return n[1] === 3 && n[2] === 3 && n[3] === 3;
+  };
+  lineOk.partial = (vals, j) => {
+    const n = [0, 0, 0, 0];
+    for (let x = 0; x <= j; x++) if (++n[vals[x]] > 3) return false;
+    return true;
+  };
+
+  // Marked cells: a fixed neighbour value is ruled out (and back).
+  function markedRule(p, cand) {
+    for (let k = 0; k < N * N; k++) {
+      if (!p.marked[k]) continue;
+      for (const j of nbs(k)) {
+        if (Latin.bitCount(cand[k]) === 1) cand[j] &= ~cand[k];
+        if (Latin.bitCount(cand[j]) === 1) cand[k] &= ~cand[j];
+      }
+    }
+  }
+
   function propagate(p, cand) {
     for (let guard = 0; guard < 100; guard++) {
       const before = cand.join(',');
-      // Marked cells: a fixed neighbour value is ruled out (and back).
-      for (let k = 0; k < N * N; k++) {
-        if (!p.marked[k]) continue;
-        for (const j of nbs(k)) {
-          if (Latin.bitCount(cand[k]) === 1) cand[j] &= ~cand[k];
-          if (Latin.bitCount(cand[j]) === 1) cand[k] &= ~cand[j];
-        }
-      }
-      for (const cells of LINES) {
-        const ok = (vals) => {
-          const n = [0, 0, 0, 0];
-          for (const v of vals) n[v]++;
-          return n[1] === 3 && n[2] === 3 && n[3] === 3;
-        };
-        ok.partial = (vals, j) => {
-          const n = [0, 0, 0, 0];
-          for (let x = 0; x <= j; x++) if (++n[vals[x]] > 3) return false;
-          return true;
-        };
-        if (!Latin.filterGroup(cells, cand, ok, false)) return false;
-      }
+      markedRule(p, cand);
+      if (!LINES.every((cells) => Latin.filterGroup(cells, cand, lineOk, false))) return false;
       if (cand.some((x) => !x)) return false;
       if (cand.join(',') === before) return true;
     }
