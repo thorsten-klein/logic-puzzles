@@ -6,53 +6,64 @@
 const Generator = (() => {
   const { YES, NO } = Binary;
 
-  function tryOnce(n) {
-    const N = n * n;
-    const nb = Rules.neighbours(n);
-    const island = new Int32Array(N).fill(-1);
-    const seaOk = () => {
-      const sea = Rules.components(N, nb, (k) => island[k] < 0);
-      return sea.list.length <= 1;
-    };
-    const free = (k, id) => island[k] < 0 && nb[k].every((j) => island[j] < 0 || island[j] === id);
-    let count = 0;
-    for (let guard = 0; guard < 200; guard++) {
-      const blocks = [];
-      for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
-        const k = r * n + c;
-        if ([k, k + 1, k + n, k + n + 1].every((j) => island[j] < 0)) blocks.push([k, k + 1, k + n, k + n + 1]);
-      }
-      if (!blocks.length) break;
-      const block = blocks[Math.floor(Math.random() * blocks.length)];
-      const startOpts = block.filter((k) => free(k, count));
-      if (!startOpts.length) continue;
-      const id = count;
-      const start = startOpts[Math.floor(Math.random() * startOpts.length)];
-      island[start] = id;
-      if (!seaOk()) { island[start] = -1; continue; }
-      const size = 1 + Math.floor(Math.random() * Math.min(7, n));
-      const cells = [start];
-      for (let tries = 0; cells.length < size && tries < 30; tries++) {
-        const opts = [...new Set(cells.flatMap((k) => nb[k]))].filter((j) => free(j, id));
-        if (!opts.length) break;
-        const j = opts[Math.floor(Math.random() * opts.length)];
-        island[j] = id;
-        if (seaOk()) cells.push(j); else island[j] = -1;
-      }
-      count++;
-    }
+  // 2×2 blocks of sea (cells not in an island).
+  function seaBlocks(n, island) {
+    const blocks = [];
     for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
       const k = r * n + c;
-      if ([k, k + 1, k + n, k + n + 1].every((j) => island[j] < 0)) return null;
+      const b = [k, k + 1, k + n, k + n + 1];
+      if (b.every((j) => island[j] < 0)) blocks.push(b);
     }
+    return blocks;
+  }
+
+  // Grow island `id` from a cell of a random sea block. Keeps the sea in
+  // one piece. False if there is no free cell to start from.
+  function growIsland(n, nb, island, id, block) {
+    const N = n * n;
+    const seaOk = () => Rules.components(N, nb, (k) => island[k] < 0).list.length <= 1;
+    const free = (k) => island[k] < 0 && nb[k].every((j) => island[j] < 0 || island[j] === id);
+    const startOpts = block.filter(free);
+    if (!startOpts.length) return false;
+    const start = startOpts[Math.floor(Math.random() * startOpts.length)];
+    island[start] = id;
+    if (!seaOk()) { island[start] = -1; return false; }
+    const size = 1 + Math.floor(Math.random() * Math.min(7, n));
+    const cells = [start];
+    for (let tries = 0; cells.length < size && tries < 30; tries++) {
+      const opts = [...new Set(cells.flatMap((k) => nb[k]))].filter(free);
+      if (!opts.length) break;
+      const j = opts[Math.floor(Math.random() * opts.length)];
+      island[j] = id;
+      if (seaOk()) cells.push(j); else island[j] = -1;
+    }
+    return true;
+  }
+
+  // One number per island: its size, in a random cell.
+  function islandClues(N, island, count) {
     const clues = new Int8Array(N);
     for (let id = 0; id < count; id++) {
       const cells = [];
       for (let k = 0; k < N; k++) if (island[k] === id) cells.push(k);
-      if (!cells.length) continue;
-      clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
+      if (cells.length) clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
     }
-    const p = { n, clues };
+    return clues;
+  }
+
+  function tryOnce(n) {
+    const N = n * n;
+    const nb = Rules.neighbours(n);
+    const island = new Int32Array(N).fill(-1);
+    let count = 0;
+    for (let guard = 0; guard < 200; guard++) {
+      const blocks = seaBlocks(n, island);
+      if (!blocks.length) break;
+      const block = blocks[Math.floor(Math.random() * blocks.length)];
+      if (growIsland(n, nb, island, count, block)) count++;
+    }
+    if (seaBlocks(n, island).length) return null;
+    const p = { n, clues: islandClues(N, island, count) };
     const s = Binary.logicSolve(Rules.model(p));
     if (!s || s.includes(0)) return null;
     p.solution = Uint8Array.from(island, (v) => (v < 0 ? YES : NO));

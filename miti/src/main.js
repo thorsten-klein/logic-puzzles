@@ -11,18 +11,24 @@
   // Grid points (i, j), 0..n each, without the four frame corners. For
   // each: the loop edges crossing its inner borders, and how many border
   // pieces meet there (frame pieces count as walls).
+  // Inner borders that meet at point (i, j): H(row, col) and V(row, col).
+  function bordersAt(n, i, j, H, V) {
+    const es = [];
+    const innerI = i > 0 && i < n, innerJ = j > 0 && j < n;
+    if (i > 0 && innerJ) es.push(H(i - 1, j - 1));
+    if (i < n && innerJ) es.push(H(i, j - 1));
+    if (j > 0 && innerI) es.push(V(i - 1, j - 1));
+    if (j < n && innerI) es.push(V(i - 1, j));
+    return es;
+  }
+
   function points(n) {
     const H = (a, b) => a * (n - 1) + b, V = (a, b) => n * (n - 1) + a * n + b;
     const out = [];
     for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
       const edgeI = i === 0 || i === n, edgeJ = j === 0 || j === n;
       if (edgeI && edgeJ) continue;
-      const es = [];
-      if (i > 0 && j > 0 && j < n) es.push(H(i - 1, j - 1));
-      if (i < n && j > 0 && j < n) es.push(H(i, j - 1));
-      if (j > 0 && i > 0 && i < n) es.push(V(i - 1, j - 1));
-      if (j < n && i > 0 && i < n) es.push(V(i - 1, j));
-      out.push({ k: i * (n + 1) + j, es, pieces: edgeI || edgeJ ? 3 : 4 });
+      out.push({ k: i * (n + 1) + j, es: bordersAt(n, i, j, H, V), pieces: edgeI || edgeJ ? 3 : 4 });
     }
     return out;
   }
@@ -32,32 +38,40 @@
     const g = Loop.grid(n, n);
     const must = new Uint8Array(n * n).fill(1);
     const pts = points(n);
+    // Each point returns -1 (broken), 'log' (logged one step), or the
+    // number of steps made.
+    // Three walls meet at a dot: the road crosses pieces - 3 borders here.
+    function atDot(s, log, lines, open, pieces) {
+      const need = pieces - 3;
+      if (lines > need || lines + open.length < need) return -1;
+      if (!open.length) return 0;
+      let v = 0;
+      if (lines === need) v = CROSS;
+      else if (lines + open.length === need) v = LINE;
+      if (!v) return 0;
+      for (const e of open) s[e] = v;
+      if (!log) return 1;
+      log.push({ edges: open, v, reason: v === CROSS ? 'Three walls meet at this dot, so the road crosses no more borders here.' : 'Three walls meet at this dot, so the road must cross the open borders here.' });
+      return 'log';
+    }
+    // At most two walls meet at a point without a dot.
+    function atPlain(s, log, lines, open, pieces) {
+      const need = pieces - 2;
+      if (lines + open.length < need) return -1;
+      if (!open.length || lines + open.length !== need) return 0;
+      for (const e of open) s[e] = LINE;
+      if (!log) return 1;
+      log.push({ edges: open, v: LINE, reason: 'At most two walls meet at a point without a dot, so the road must cross the open borders here.' });
+      return 'log';
+    }
     function rule(s, log) {
       let changed = 0;
       for (const { k, es, pieces } of pts) {
         const lines = es.filter((e) => s[e] === LINE).length, open = es.filter((e) => s[e] === UNKNOWN);
-        if (dot[k]) {
-          // Three walls: the road crosses pieces - 3 borders here.
-          const need = pieces - 3;
-          if (lines > need || lines + open.length < need) return -1;
-          if (!open.length) continue;
-          let v;
-          if (lines === need) v = CROSS;
-          else if (lines + open.length === need) v = LINE;
-          else v = 0;
-          if (!v) continue;
-          for (const e of open) s[e] = v;
-          if (log) { log.push({ edges: open, v, reason: v === CROSS ? 'Three walls meet at this dot, so the road crosses no more borders here.' : 'Three walls meet at this dot, so the road must cross the open borders here.' }); return 1; }
-          changed++;
-        } else {
-          const need = pieces - 2;
-          if (lines + open.length < need) return -1;
-          if (open.length && lines + open.length === need) {
-            for (const e of open) s[e] = LINE;
-            if (log) { log.push({ edges: open, v: LINE, reason: 'At most two walls meet at a point without a dot, so the road must cross the open borders here.' }); return 1; }
-            changed++;
-          }
-        }
+        const r = (dot[k] ? atDot : atPlain)(s, log, lines, open, pieces);
+        if (r === -1) return -1;
+        if (r === 'log') return 1;
+        changed += r;
       }
       return changed;
     }
@@ -65,29 +79,33 @@
   }
 
   // Random 2×2 flips that keep one loop through all cells.
+  // True if the lines in s form one loop through all n×n cells.
+  function oneLoop(g, s, n) {
+    let x = 0, prev = -1, len = 0;
+    do {
+      const e = g.cellEdges[x].find((f) => f >= 0 && s[f] === LINE && !g.ends[f].includes(prev));
+      const [a, b] = g.ends[e];
+      prev = x;
+      x = a === x ? b : a;
+      len++;
+    } while (x !== 0 && len <= n * n);
+    return len === n * n;
+  }
+
+  // Two parallel lines on the four sides of a 2×2 block.
+  const parallel = (s, [a, b, c, d]) => s[a] === LINE && s[b] === LINE && s[c] === CROSS && s[d] === CROSS;
+
   function mixTour(n) {
     const s = Loop.randomTour(n);
     const g = Loop.grid(n, n);
     const H = (a, b) => a * (n - 1) + b, V = (a, b) => n * (n - 1) + a * n + b;
-    const oneLoop = () => {
-      let x = 0, prev = -1, len = 0;
-      do {
-        const e = g.cellEdges[x].find((f) => f >= 0 && s[f] === LINE && !g.ends[f].includes(prev));
-        const [a, b] = g.ends[e];
-        prev = x;
-        x = a === x ? b : a;
-        len++;
-      } while (x !== 0 && len <= n * n);
-      return len === n * n;
-    };
+    const flip = (es) => { for (const e of es) s[e] = s[e] === LINE ? CROSS : LINE; };
     for (let t = 0; t < n * n * 30; t++) {
       const r = Math.floor(Math.random() * (n - 1)), c = Math.floor(Math.random() * (n - 1));
       const es = [H(r, c), H(r + 1, c), V(r, c), V(r, c + 1)];
-      const hz = s[es[0]] === LINE && s[es[1]] === LINE && s[es[2]] === CROSS && s[es[3]] === CROSS;
-      const vt = s[es[2]] === LINE && s[es[3]] === LINE && s[es[0]] === CROSS && s[es[1]] === CROSS;
-      if (!hz && !vt) continue;
-      for (const e of es) s[e] = s[e] === LINE ? CROSS : LINE;
-      if (!oneLoop()) for (const e of es) s[e] = s[e] === LINE ? CROSS : LINE;
+      if (!parallel(s, es) && !parallel(s, [es[2], es[3], es[0], es[1]])) continue;
+      flip(es);
+      if (!oneLoop(g, s, n)) flip(es);
     }
     return s;
   }
