@@ -25,15 +25,9 @@ RegionNum.startGame({
     const hi = (m) => 31 - Math.clz32(m);
     const lo = (m) => RegionNum.lowBit(m);
     for (let k = 0; k < R * C; k++) {
-      const r = Math.floor(k / C), c = k % C;
-      if (RegionNum.bitCount(cand[k]) === 1) {
-        if (r > 0) cand[k - C] &= ~cand[k];
-        if (r < R - 1) cand[k + C] &= ~cand[k];
-        if (c > 0) cand[k - 1] &= ~cand[k];
-        if (c < C - 1) cand[k + 1] &= ~cand[k];
-      }
+      if (RegionNum.bitCount(cand[k]) === 1) for (const j of PuzzleShell.sides(R, C, k)) cand[j] &= ~cand[k];
       // Upper > lower inside one region.
-      if (r < R - 1 && region[k + C] === region[k]) {
+      if (k + C < R * C && region[k + C] === region[k]) {
         const below = k + C;
         cand[k] &= ~((1 << (lo(cand[below]) + 1)) - 1);
         cand[below] &= (1 << hi(cand[k])) - 1;
