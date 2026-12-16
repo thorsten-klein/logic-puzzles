@@ -67,35 +67,50 @@
     return { solutions: out, capped: nodes > maxNodes };
   }
 
+  // Landing cells that never touch by a side, about one in six.
+  function landingCells(n) {
+    const N = n * n;
+    const land = [];
+    for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
+      if (land.length >= Math.round(N / 6)) break;
+      const r = Math.floor(k / n), c = k % n;
+      if (!land.some((j) => Math.abs(Math.floor(j / n) - r) + Math.abs((j % n) - c) <= 1)) land.push(k);
+    }
+    return land;
+  }
+
+  // Free start cells m steps back from k in each direction.
+  function startsFor(n, k, used) {
+    const opts = [];
+    for (let d = 0; d < 4; d++) for (let m = 1; m < n; m++) {
+      const r = Math.floor(k / n) - STEP[d][0] * m, c = (k % n) - STEP[d][1] * m;
+      if (r >= 0 && c >= 0 && r < n && c < n && !used.has(r * n + c)) opts.push({ k: r * n + c, n: m });
+    }
+    return opts;
+  }
+
+  // Where each block came from; null if a landing cell has no start.
+  function blocksFor(n, land) {
+    const blocks = [];
+    const used = new Set();
+    for (const k of land) {
+      const opts = startsFor(n, k, used);
+      if (!opts.length) return null;
+      const b = opts[Math.floor(Math.random() * opts.length)];
+      used.add(b.k);
+      blocks.push(b);
+    }
+    return blocks;
+  }
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      const N = n * n;
       // Landing cells first (not touching), then where each block came from.
-      const land = [];
-      for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
-        if (land.length >= Math.round(N / 6)) break;
-        const r = Math.floor(k / n), c = k % n;
-        if (land.some((j) => Math.abs(Math.floor(j / n) - r) + Math.abs((j % n) - c) <= 1)) continue;
-        land.push(k);
-      }
-      const p0 = { R: n, C: n, blocks: [] };
-      if (!fine(p0, land, true)) continue;
-      const blocks = [];
-      let ok = true;
-      const used = new Set();
-      for (const k of land) {
-        const opts = [];
-        for (let d = 0; d < 4; d++) for (let m = 1; m < n; m++) {
-          const r = Math.floor(k / n) - STEP[d][0] * m, c = (k % n) - STEP[d][1] * m;
-          if (r >= 0 && c >= 0 && r < n && c < n && !used.has(r * n + c)) opts.push({ k: r * n + c, n: m });
-        }
-        if (!opts.length) { ok = false; break; }
-        const b = opts[Math.floor(Math.random() * opts.length)];
-        used.add(b.k);
-        blocks.push(b);
-      }
-      if (!ok) continue;
+      const land = landingCells(n);
+      if (!fine({ R: n, C: n, blocks: [] }, land, true)) continue;
+      const blocks = blocksFor(n, land);
+      if (!blocks) continue;
       const p = { R: n, C: n, blocks };
       const res = solve(p, 2);
       if (res.solutions.length !== 1 || res.capped) continue;
