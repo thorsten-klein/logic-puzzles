@@ -31,6 +31,24 @@
     return 1;
   }
 
+  // A white clue at k is true. Returns -1 (broken), cells set, or 0.
+  function whiteClue(s, log, k, v, yes, open) {
+    if (yes > v || yes + open.length < v) {
+      if (log) log.push({ fail: true, at: k, reason: falseText(v, yes, open.length) });
+      return -1;
+    }
+    if (!open.length) return 0;
+    if (yes === v) {
+      open.forEach((j) => { s[j] = NO; });
+      if (log) log.push({ cells: open, v: NO, at: k, reason: `This white clue already sees its ${v} shaded cells.` });
+      return open.length;
+    }
+    if (yes + open.length !== v) return 0;
+    open.forEach((j) => { s[j] = YES; });
+    if (log) log.push({ cells: open, v: YES, at: k, reason: `This white clue needs every open cell in its direction shaded.` });
+    return open.length;
+  }
+
   function model(p) {
     const { R, C, num, dir } = p;
     const N = R * C;
@@ -42,23 +60,6 @@
       }
     }
     const rays = Array.from(num, (v, k) => (v >= 0 ? ray(R, C, k, dir[k]) : null));
-    // A white clue at k is true. Returns -1 (broken), cells set, or 0.
-    function whiteClue(s, log, k, v, yes, open) {
-      if (yes > v || yes + open.length < v) {
-        if (log) log.push({ fail: true, at: k, reason: falseText(v, yes, open.length) });
-        return -1;
-      }
-      if (!open.length) return 0;
-      if (yes === v) {
-        open.forEach((j) => { s[j] = NO; });
-        if (log) log.push({ cells: open, v: NO, at: k, reason: `This white clue already sees its ${v} shaded cells.` });
-        return open.length;
-      }
-      if (yes + open.length !== v) return 0;
-      open.forEach((j) => { s[j] = YES; });
-      if (log) log.push({ cells: open, v: YES, at: k, reason: `This white clue needs every open cell in its direction shaded.` });
-      return open.length;
-    }
     function propagate(s, log) {
       for (let k = 0; k < N; k++) {
         if (num[k] < 0 || s[k] === YES) continue;

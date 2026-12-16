@@ -21,6 +21,20 @@
     return null;
   }
 
+  // 2x2 blocks: white count is never 3 (rectangles) and never 0.
+  // One 2x2 block: -1 broken, 1 if a cell was set, else 0.
+  function block(s, log, cells) {
+    const white = cells.filter((k) => s[k] === NO).length, black = cells.filter((k) => s[k] === YES).length;
+    const open = cells.filter((k) => s[k] === UNKNOWN);
+    if (black === 4 || (white === 3 && black === 1)) return -1;
+    const f = open.length === 1 && forced(white, black);
+    if (!f) return 0;
+    const [v, why] = f;
+    s[open[0]] = v;
+    if (log) log.push({ cells: open, v, reason: why });
+    return 1;
+  }
+
   function model(p) {
     const { R, C, clues } = p;
     const N = R * C;
@@ -42,19 +56,6 @@
       }
       return out;
     };
-    // 2x2 blocks: white count is never 3 (rectangles) and never 0.
-    // One 2x2 block: -1 broken, 1 if a cell was set, else 0.
-    function block(s, log, cells) {
-      const white = cells.filter((k) => s[k] === NO).length, black = cells.filter((k) => s[k] === YES).length;
-      const open = cells.filter((k) => s[k] === UNKNOWN);
-      if (black === 4 || (white === 3 && black === 1)) return -1;
-      const f = open.length === 1 && forced(white, black);
-      if (!f) return 0;
-      const [v, why] = f;
-      s[open[0]] = v;
-      if (log) log.push({ cells: open, v, reason: why });
-      return 1;
-    }
     function propagate(s, log) {
       for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) {
         const res = block(s, log, [r * C + c, r * C + c + 1, (r + 1) * C + c, (r + 1) * C + c + 1]);

@@ -38,7 +38,7 @@
       const own = t.edgesOf(k).filter((e) => s[e] !== CROSS);
       if (own.some((e) => s[e] === LINE)) return false;
       if (own.length) return t.push(own, CROSS, 'The loop never passes through a numbered cell.', k);
-      const yes = near[k].filter(t.on);
+      const yes = near[k].filter((j) => t.on(j));
       const open = near[k].filter((j) => !t.on(j) && !t.off(j));
       if (yes.length > v || yes.length + open.length < v) return false;
       if (!open.length) return 0;
