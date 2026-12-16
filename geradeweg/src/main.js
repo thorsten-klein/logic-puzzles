@@ -73,18 +73,11 @@
       const loop = Loop.randomLoop(n, n, 0.5);
       if (!loop) continue;
       const g = Loop.grid(n, n);
-      const clues = new Int8Array(n * n).fill(-1);
-      for (let k = 0; k < n * n; k++) { const v = valueAt(g, loop, n, k); if (v) clues[k] = v; }
+      const clues = Int8Array.from({ length: n * n }, (_, k) => valueAt(g, loop, n, k) || -1);
       const p = { R: n, C: n, clues };
       const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
       if (!solved()) continue;
-      for (const k of PuzzleShell.shuffle([...new Array(n * n).keys()])) {
-        if (clues[k] < 0) continue;
-        const keep = clues[k];
-        clues[k] = -1;
-        if (!solved()) clues[k] = keep;
-        if (Date.now() > deadline + 4000) break;
-      }
+      PuzzleShell.dropGivens(clues, solved, { empty: -1, until: deadline + 4000 });
       p.solution = loop;
       return p;
     }

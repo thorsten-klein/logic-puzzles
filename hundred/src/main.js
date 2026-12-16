@@ -45,6 +45,12 @@
     for (let c = 0; c < n; c++) sol[(n - 1) * n + c] = 100 - [...new Array(n - 1).keys()].reduce((a, r) => a + sol[r * n + c], 0);
   }
 
+  // Each cell shows one digit of its number (both if it is below 10).
+  const oneDigit = (x) => {
+    if (x < 10) return x;
+    return Math.random() < 0.5 ? Math.floor(x / 10) : x % 10;
+  };
+
   function generate(n) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
@@ -52,11 +58,7 @@
       const sol = new Int32Array(N);
       fillRandomSolution(n, sol);
       if (sol.some((x) => x < 0 || x > 99)) continue;
-      const base = Int8Array.from(sol, (x) => {
-        if (x < 10) return x;
-        if (Math.random() < 0.5) return Math.floor(x / 10);
-        return x % 10;
-      });
+      const base = Int8Array.from(sol, oneDigit);
       // Show full numbers in some cells until the answer is unique.
       const p = { n, base, full: new Int32Array(N) };
       const unique = () => { const r = solve(p, 2, 200000); return r.solutions.length === 1 && !r.capped; };
@@ -65,12 +67,7 @@
         if (sol[k] >= 10) p.full[k] = sol[k];
       }
       if (!unique()) continue;
-      for (let k = 0; k < N; k++) {
-        if (!p.full[k]) continue;
-        const keep = p.full[k];
-        p.full[k] = 0;
-        if (!unique()) p.full[k] = keep;
-      }
+      PuzzleShell.dropGivens(p.full, unique);
       p.solution = sol;
       return p;
     }

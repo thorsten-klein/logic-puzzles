@@ -1512,12 +1512,13 @@ const PuzzleShell = (() => {
   }
 
   // Generator helper: drops givens in random order while `unique()`
-  // holds. `keep(k)` marks givens that stay. Stops at the time `until`.
-  function dropGivens(given, unique, { keep = () => false, until = Infinity } = {}) {
+  // holds. `keep(k)` marks givens that stay. `empty` is the value of a
+  // cell without a given. Stops at the time `until`.
+  function dropGivens(given, unique, { keep = () => false, until = Infinity, empty = 0 } = {}) {
     for (const k of shuffle([...given.keys()])) {
-      if (!given[k] || keep(k)) continue;
+      if (given[k] === empty || !given[k] || keep(k)) continue;
       const v = given[k];
-      given[k] = 0;
+      given[k] = empty;
       if (!unique()) given[k] = v;
       if (Date.now() > until) return;
     }

@@ -14,21 +14,22 @@ const Solver = (() => {
 
   // One pass of propagation. Returns false on contradiction,
   // else the number of cells set. `log` collects steps for hints.
+  // What the open cells of a clue must be: FILLED, EMPTY, 0 (not known)
+  // or -1 (broken).
+  function forcedValue(con, filled, open) {
+    if (filled > con.sum || filled + open < con.sum) return -1;
+    if (!open) return 0;
+    if (filled === con.sum) return EMPTY;
+    return filled + open === con.sum ? FILLED : 0;
+  }
+
   function step(cons, s, log) {
     let set = 0;
     for (const con of cons) {
-      let filled = 0;
-      const open = [];
-      for (const j of con.cells) {
-        if (s[j] === FILLED) filled++;
-        else if (s[j] === UNKNOWN) open.push(j);
-      }
-      if (filled > con.sum || filled + open.length < con.sum) return -1;
-      if (!open.length) continue;
-      let v;
-      if (filled === con.sum) v = EMPTY;
-      else if (filled + open.length === con.sum) v = FILLED;
-      else v = 0;
+      const filled = con.cells.filter((j) => s[j] === FILLED).length;
+      const open = con.cells.filter((j) => s[j] === UNKNOWN);
+      const v = forcedValue(con, filled, open.length);
+      if (v < 0) return -1;
       if (!v) continue;
       for (const j of open) s[j] = v;
       set += open.length;
