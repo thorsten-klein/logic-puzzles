@@ -111,10 +111,57 @@
     const g = Loop.grid(R, C);
     const must = Uint8Array.from(circle);
     const count = circle.reduce((a, b) => a + b, 0);
-    function rule(s) {
+    // Straight blocks of three that hold cell y and exactly one circle,
+    // and that the lines drawn so far allow.
+    const edgeAt = (k, d) => g.cellEdges[k][d];
+    function blocksAt(s, y) {
+      const out = [];
+      const r = Math.floor(y / C), c = y % C;
+      for (const [dir, perp] of [[3, [0, 1]], [1, [2, 3]]]) {
+        for (let back = 0; back < 3; back++) {
+          const first = dir === 3 ? c - back : r - back;
+          const last = first + 2;
+          if (first < 0 || last >= (dir === 3 ? C : R)) continue;
+          const cells = [0, 1, 2].map((i) => (dir === 3 ? r * C + first + i : (first + i) * C + c));
+          if (cells.filter((k) => circle[k]).length !== 1) continue;
+          const inner = [edgeAt(cells[0], dir), edgeAt(cells[1], dir)];
+          if (inner.some((e) => s[e] === Loop.CROSS)) continue;
+          if (perp.some((d) => edgeAt(cells[1], d) >= 0 && s[edgeAt(cells[1], d)] === LINE)) continue;
+          out.push(cells);
+        }
+      }
+      return out;
+    }
+
+    function rule(s, log) {
+      // A cell in no block of three with one circle is not on the loop.
+      for (let y = 0; y < R * C; y++) {
+        const es = g.cellEdges[y].filter((e) => e >= 0);
+        if (es.every((e) => s[e] === Loop.CROSS)) { if (circle[y]) return -1; continue; }
+        if (blocksAt(s, y).length) continue;
+        if (circle[y] || es.some((e) => s[e] === LINE)) return -1;
+        const open = es.filter((e) => s[e] === UNKNOWN);
+        for (const e of open) s[e] = Loop.CROSS;
+        if (log) log.push({ edges: open, v: Loop.CROSS, reason: 'This cell fits in no straight block of three cells with exactly one circle. So the loop does not pass here.' });
+        return open.length;
+      }
       let cells = 0;
       for (let k = 0; k < R * C; k++) if (g.cellEdges[k].some((e) => e >= 0 && s[e] === LINE)) cells++;
       if (cells > 3 * count) return -1;
+      // The loop has 3 cells per circle. With all of them on it, no other
+      // cell can join: their open sides get crosses.
+      if (cells === 3 * count) {
+        const off = [];
+        for (let k = 0; k < R * C; k++) {
+          const es = g.cellEdges[k].filter((e) => e >= 0);
+          if (!es.some((e) => s[e] === LINE)) for (const e of es) if (s[e] === UNKNOWN && !off.includes(e)) off.push(e);
+        }
+        if (off.length) {
+          for (const e of off) s[e] = Loop.CROSS;
+          if (log) log.push({ edges: off, v: Loop.CROSS, reason: `The loop has 3 cells per circle, ${3 * count} in all, and it already reaches that many. No other cell can join it.` });
+          return off.length;
+        }
+      }
       if (!checkAllStraightRuns(R, C, g, s, circle)) return -1;
       if (s.includes(UNKNOWN)) return 0;
       const ring = order(g, s);
@@ -167,10 +214,9 @@
       const circle = extractBlockCircles(ring, n, o1, o2);
       if (!circle || !blocks(n, ring, circle)) continue;
       const p = { R: n, C: n, circle };
-      if (!Loop.solvedBy(Loop.logicSolve(model(p)))) {
-        const r = Loop.solve(model(p), 2, 30000);
-        if (r.solutions.length !== 1 || r.capped) continue;
-      }
+      // The hint steps must solve it; each is sure, so the answer is then
+      // the only one.
+      if (!Loop.solvedBy(Loop.logicSolve(model(p)))) continue;
       p.solution = loop;
       return p;
     }
