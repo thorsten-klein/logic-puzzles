@@ -30,6 +30,23 @@ const Hint = (() => {
     return rowCand & colCand;
   }
 
+  // Hidden singles in one run: a digit the run surely still needs that
+  // fits in exactly one of the run's still-empty cells.
+  function hiddenSingles(puzzle, filled, run, candCache, hints) {
+    const emptyInRun = run.cells.filter((k) => !puzzle.layout[k] && !filled.has(k));
+    if (emptyInRun.length < 2) return; // naked single already covers 0/1
+    const st = runState(run, filled);
+    const needed = neededDigits(emptyInRun.length, run.sum - st.sum, st.usedMask);
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << (d - 1);
+      if (!(needed & bit)) continue;
+      const owners = emptyInRun.filter((k) => candCache.get(k) & bit);
+      if (owners.length !== 1 || hints.some((h) => h.idx === owners[0])) continue;
+      hints.push(makeHint(puzzle, owners[0], d,
+        `Digit ${d} has only one possible cell left in this run.`));
+    }
+  }
+
   function findAll(puzzle, filled) {
     const hints = [];
     const emptyCells = [];
@@ -50,26 +67,7 @@ const Hint = (() => {
       }
     }
 
-    // Hidden singles: for each run, a digit the run surely still needs
-    // that fits in exactly one of the run's still-empty cells.
-    for (const run of [...puzzle.rowRuns, ...puzzle.colRuns]) {
-      const emptyInRun = run.cells.filter((k) => !puzzle.layout[k] && !filled.has(k));
-      if (emptyInRun.length < 2) continue; // naked single already covers 0/1
-      const st = runState(run, filled);
-      const needed = neededDigits(emptyInRun.length, run.sum - st.sum, st.usedMask);
-      for (let d = 1; d <= 9; d++) {
-        const bit = 1 << (d - 1);
-        if (!(needed & bit)) continue;
-        const owners = emptyInRun.filter((k) => candCache.get(k) & bit);
-        if (owners.length === 1) {
-          const k = owners[0];
-          if (hints.some((h) => h.idx === k)) continue;
-          hints.push(makeHint(puzzle, k, d,
-            `Digit ${d} has only one possible cell left in this run.`));
-        }
-      }
-    }
-
+    for (const run of [...puzzle.rowRuns, ...puzzle.colRuns]) hiddenSingles(puzzle, filled, run, candCache, hints);
     return hints;
   }
 

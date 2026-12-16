@@ -66,45 +66,34 @@ const Rules = (() => {
   //     single white cell is very often *both* the start of a row-run
   //     (black cell to its left) *and* a col-run (black cell above it),
   //     and a shared map would let the second overwrite the first.
+  // Runs of white cells along each line. Lines are lists of [r, c, k].
+  function runsAlong(layout, lines, cellRun) {
+    const runs = [];
+    const startAt = new Map();
+    for (const line of lines) {
+      let run = null;
+      for (const [r, c, k] of line) {
+        if (layout[k]) { run = null; continue; }
+        if (!run) {
+          run = { cells: [] };
+          runs.push(run);
+          startAt.set(`${r},${c}`, run);
+        }
+        run.cells.push(k);
+        cellRun[k] = runs.length - 1;
+      }
+    }
+    return { runs, startAt };
+  }
+
   function computeRuns(layout, rows, cols) {
     const cellRow = new Int32Array(rows * cols).fill(-1);
     const cellCol = new Int32Array(rows * cols).fill(-1);
-    const rowRuns = [];
-    const colRuns = [];
-    const rowStartAt = new Map();
-    const colStartAt = new Map();
-
-    for (let r = 0; r < rows; r++) {
-      let run = null;
-      for (let c = 0; c < cols; c++) {
-        const k = idx(r, c, cols);
-        if (layout[k]) { run = null; continue; }
-        if (!run) {
-          run = { cells: [] };
-          rowRuns.push(run);
-          rowStartAt.set(`${r},${c}`, run);
-        }
-        run.cells.push(k);
-        cellRow[k] = rowRuns.length - 1;
-      }
-    }
-
-    for (let c = 0; c < cols; c++) {
-      let run = null;
-      for (let r = 0; r < rows; r++) {
-        const k = idx(r, c, cols);
-        if (layout[k]) { run = null; continue; }
-        if (!run) {
-          run = { cells: [] };
-          colRuns.push(run);
-          colStartAt.set(`${r},${c}`, run);
-        }
-        run.cells.push(k);
-        cellCol[k] = colRuns.length - 1;
-      }
-    }
-
-    return { cellRow, cellCol, rowRuns, colRuns, rowStartAt, colStartAt };
+    const rowLines = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => [r, c, idx(r, c, cols)]));
+    const colLines = Array.from({ length: cols }, (_, c) => Array.from({ length: rows }, (_, r) => [r, c, idx(r, c, cols)]));
+    const across = runsAlong(layout, rowLines, cellRow);
+    const down = runsAlong(layout, colLines, cellCol);
+    return { cellRow, cellCol, rowRuns: across.runs, colRuns: down.runs, rowStartAt: across.startAt, colStartAt: down.startAt };
   }
 
   // Clues attached to a black cell: the sum of the run starting right
