@@ -98,6 +98,8 @@
 
   function generate(n) {
     const deadline = Date.now() + 8000;
+    // A unique board kept in case none a person can solve comes in time.
+    let spare = null;
     while (Date.now() < deadline) {
       const N = n * n;
       const black = new Uint8Array(N);
@@ -107,31 +109,75 @@
       const res = solve(p, startCand(p), 2, 20000);
       if (res.solutions.length !== 1 || res.capped) continue;
       p.solution = res.solutions[0];
+      if (!humane(p)) { spare = p; continue; }
       return p;
     }
-    return null;
+    return spare;
   }
 
   const NAME = ['', 'empty', 'a balloon', 'an iron ball'];
 
-  function hints(p, entries) {
+  // A step a person can see. Units: each room (one balloon, one iron
+  // ball) and each cell over a cell (a balloon needs a balloon above it,
+  // an iron ball one below it). See PuzzleShell.unitHint.
+  function logicStep(p, entries, ms = 2000) {
+    const { n, room } = p;
+    const name = (k) => PuzzleShell.cellName(k, n);
+    const cand = Array.from(entries, (e, k) => {
+      if (room[k] < 0) return [0];
+      return e ? [e] : [1, 2, 3];
+    });
+    const units = p.rooms.map((cells) => ({
+      name: `the room with ${name(cells[0])}`,
+      cells,
+      ok(get, full) {
+        const vs = cells.map(get);
+        const b = vs.filter((v) => v === 2).length, i = vs.filter((v) => v === 3).length;
+        return full ? b === 1 && i === 1 : b <= 1 && i <= 1;
+      },
+    }));
+    for (let k = 0; k + n < n * n; k++) {
+      if (room[k] < 0 || room[k + n] < 0) continue;
+      units.push({
+        name: `${name(k)} over ${name(k + n)}`,
+        cells: [k, k + n],
+        ok(get) {
+          const up = get(k), down = get(k + n);
+          return !(down === 2 && up && up !== 2) && !(up === 3 && down && down !== 3);
+        },
+      });
+    }
+    return PuzzleShell.unitHint({
+      cand, units, name, ms,
+      say: (v) => NAME[v],
+      want: (k, c) => c.length === 1 && c[0] && !entries[k],
+    });
+  }
+
+  function hints(p, entries, ms) {
     for (let k = 0; k < entries.length; k++) {
       const e = entries[k];
       if (e && p.room[k] >= 0 && e !== p.solution[k]) return [{ cells: [k], v: 0, reason: e === 1 ? 'This cell is not empty.' : 'This is wrong here.' }];
     }
-    const cand = Int32Array.from(entries, (e, k) => {
-      if (p.room[k] < 0) return 0;
-      if (e) return 1 << e;
-      return ALL;
-    });
-    propagate(p, cand);
-    for (let k = 0; k < cand.length; k++) {
-      if (entries[k] || p.room[k] < 0 || !one(cand[k])) continue;
-      return [{ cells: [k], v: low(cand[k]), reason: `This cell must be ${NAME[low(cand[k])]}: balloons float up, iron balls sink, and each room has one of each.` }];
-    }
+    const st = logicStep(p, entries, ms);
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
     const k = [...entries.keys()].find((i) => !entries[i] && p.room[i] >= 0);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${NAME[p.solution[k]]}.` }];
   }
+
+  // True if every hint is a step a person can follow. A hint slower than
+  // 400 ms counts as too hard.
+  function humane(p) {
+    const s = new Int8Array(p.n * p.n);
+    for (let guard = 0; guard < p.n * p.n; guard++) {
+      const h = hints(p, s, 400)[0];
+      if (!h) return true;
+      if (PuzzleShell.tooHard(h)) return false;
+      s[h.cells[0]] = h.v;
+    }
+    return true;
+  }
+
 
   function render(p, entries, opts = {}) {
     const { n, room, solution } = p;

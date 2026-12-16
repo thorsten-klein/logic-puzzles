@@ -9,65 +9,59 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('dosun-fuwari', 3, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiZG9zdW4tZnV3YXJpIiwiZCI6eyJuIjo1LCJnIjoiMDMwMzAzMDMuLjAzMDEwMTA0MDIuLjAxMDQwNDAyLi4wMS4uMDQuLjA1MDUwMDAwLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoiZG9zdW4tZnV3YXJpIiwiZCI6eyJuIjo1LCJnIjoiLi4wNTA1Li4wMDAyMDIwMzAwMDAwMjAzMDMuLjAxMDIuLi4uMDEwMTA0MDQuLi4uLi4ifX0',
   steps: [
     // 1
-    { hint: "No simple step is left. This cell is empty.",
-      set: [[0,1]] },
+    { hint: "Suppose E2 is a balloon. Then:\nThe room with E1 can not follow the rules with a balloon at E1. So E1 is empty.\nThe room with E1 can not follow the rules with empty or a balloon at D2. So D2 is an iron ball.\nNow E1 over E2 can not be filled by the rules.\nSo E2 is not a balloon.\nThe room with E3 can not follow the rules with empty or an iron ball at D4. So D4 is a balloon.",
+      set: [[18,2]] },
     // 2
-    { hint: "No simple step is left. This cell is empty.",
-      set: [[1,1]] },
+    { hint: "Suppose E3 is an iron ball. Then:\nThe room with E3 can not follow the rules with an iron ball at E4. So E4 is empty.\nNow E3 over E4 can not be filled by the rules.\nSo E3 is not an iron ball.\nSo E3 is empty.",
+      set: [[14,1]] },
     // 3
-    { hint: "This cell must be a balloon: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[2,2]] },
+    { hint: "The room with E3 can not follow the rules with empty or a balloon at E4. So E4 is an iron ball.",
+      set: [[19,3]] },
     // 4
-    { hint: "This cell must be a balloon: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[7,2]] },
+    { hint: "The room with E1 can not follow the rules with empty or a balloon at D2. So D2 is an iron ball.",
+      set: [[8,3]] },
     // 5
-    { hint: "This cell must be a balloon: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[12,2]] },
+    { hint: "Suppose E1 is empty. Then:\nThe room with E1 can not follow the rules with empty at E2. So E2 is a balloon.\nNow E1 over E2 can not be filled by the rules.\nSo E1 is not empty.\nSo E1 is a balloon.",
+      set: [[4,2]] },
     // 6
-    { hint: "This cell must be a balloon: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[20,2]] },
+    { hint: "The room with E1 can not follow the rules with a balloon or an iron ball at E2. So E2 is empty.",
+      set: [[9,1]] },
     // 7
-    { hint: "This cell must be an iron ball: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[21,3]] },
+    { hint: "Suppose B1 is a balloon. Then:\nThe room with B1 can not follow the rules with a balloon at C1. So C1 is an iron ball.\nC1 over C2 can not follow the rules with empty or a balloon at C2. So C2 is an iron ball.\nC2 over C3 can not follow the rules with empty at C3. So C3 is an iron ball.\nNow the room with C2 can not be filled by the rules.\nSo B1 is not a balloon.\nSo B1 is an iron ball.",
+      set: [[1,3]] },
     // 8
-    { hint: "This cell must be a balloon: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[22,2]] },
+    { hint: "The room with B1 can not follow the rules with empty or an iron ball at C1. So C1 is a balloon.",
+      set: [[2,2]] },
     // 9
-    { hint: "This cell must be an iron ball: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[23,3]] },
+    { hint: "B1 over B2 can not follow the rules with empty or a balloon at B2. So B2 is an iron ball.",
+      set: [[6,3]] },
     // 10
-    { hint: "No simple step is left. This cell is empty.",
-      set: [[3,1]] },
+    { hint: "B2 over B3 can not follow the rules with empty or a balloon at B3. So B3 is an iron ball.",
+      set: [[11,3]] },
     // 11
-    { hint: "This cell must be an iron ball: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[5,3]] },
+    { hint: "Suppose C2 is empty. Then:\nThe room with C2 can not follow the rules with empty at C3. So C3 is a balloon.\nNow C2 over C3 can not be filled by the rules.\nSo C2 is not empty.\nSo C2 is a balloon.",
+      set: [[7,2]] },
     // 12
-    { hint: "No simple step is left. This cell is empty.",
-      set: [[6,1]] },
+    { hint: "The room with C2 can not follow the rules with a balloon or an iron ball at C3. So C3 is empty.",
+      set: [[12,1]] },
     // 13
-    { hint: "No simple step is left. This cell is empty.",
-      set: [[8,1]] },
+    { hint: "Suppose A3 is a balloon. Then:\nThe room with A2 can not follow the rules with a balloon at A2. So A2 is empty.\nThe room with A2 can not follow the rules with a balloon at A4. So A4 is empty.\nNow A2 over A3 can not be filled by the rules.\nSo A3 is not a balloon.\nSo A3 is empty.",
+      set: [[10,1]] },
     // 14
-    { hint: "No simple step is left. This cell is a balloon.",
-      set: [[9,2]] },
+    { hint: "A3 over A4 can not follow the rules with a balloon at A4. So A4 is empty.",
+      set: [[15,1]] },
     // 15
-    { hint: "This cell must be an iron ball: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[14,3]] },
+    { hint: "The room with A2 can not follow the rules with empty or an iron ball at A2. So A2 is a balloon.",
+      set: [[5,2]] },
     // 16
-    { hint: "No simple step is left. This cell is empty.",
-      set: [[11,1]] },
+    { hint: "A4 over A5 can not follow the rules with a balloon at A5. So A5 is an iron ball.",
+      set: [[20,3]] },
     // 17
-    { hint: "This cell must be an iron ball: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[16,3]] },
-    // 18
-    { hint: "No simple step is left. This cell is empty.",
-      set: [[13,1]] },
-    // 19
-    { hint: "This cell must be an iron ball: balloons float up, iron balls sink, and each room has one of each.",
-      set: [[18,3]] },
+    { hint: "The room with A5 can not follow the rules with empty or an iron ball at B5. So B5 is a balloon.",
+      set: [[21,2]] },
   ],
 });
 

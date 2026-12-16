@@ -94,13 +94,15 @@
   function generate(n) {
     const B = n - 1;
     const deadline = Date.now() + 8000;
+    // A board kept in case none a person can solve comes in time.
+    let spare = null;
     while (Date.now() < deadline) {
       const sq = Latin.randomSquare(n);
       const sol = Int8Array.from(sq, (v) => (v >= n - 1 ? B : v));
       const clues = lines(n).map(([, cells]) => between(cells.map((k) => sol[k]), B));
       const p = { n, clues, solution: sol };
       // With all sums shown, a person must be able to solve it.
-      if (!humane(p)) continue;
+      if (!humane(p)) { spare = p; continue; }
       const unique = () => {
         const r = solve(p, startCand(p), 2, 4000);
         return r.solutions.length === 1 && !r.capped;
@@ -114,7 +116,7 @@
       makeHumane(p, full);
       return p;
     }
-    return null;
+    return spare;
   }
 
   // Time for one hint while generating: a slower one counts as too hard.
