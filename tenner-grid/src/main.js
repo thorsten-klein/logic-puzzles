@@ -126,9 +126,63 @@
         if (!unique()) p.given[k] = sol[k];
       }
       p.solution = sol;
+      makeHumane(p);
       return p;
     }
     return null;
+  }
+
+  // A step a person can see: rows (0-9 once), columns (the sum, and
+  // cells above each other differ) and cells that touch at a corner.
+  // See PuzzleShell.unitHint. Values are digit + 1.
+  function logicStep(p, val) {
+    const { R } = p;
+    const name = (k) => PuzzleShell.cellName(k, C);
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const cand = Array.from(val, (v) => (v ? [v] : all.slice()));
+    const units = [];
+    for (let r = 0; r < R; r++) {
+      const cells = all.map((_, c) => r * C + c);
+      units.push({ name: `row ${r + 1}`, cells, distinct: true, ok: () => true });
+    }
+    for (let c = 0; c < C; c++) {
+      const cells = Array.from({ length: R }, (_, r) => r * C + c);
+      const want = p.sums[c];
+      units.push({
+        name: `column ${PuzzleShell.colName(c)} (sum ${want})`,
+        cells,
+        ok(get, full) {
+          const vs = cells.map(get);
+          for (let i = 1; i < vs.length; i++) if (vs[i] && vs[i] === vs[i - 1]) return false;
+          const known = vs.filter(Boolean);
+          const sum = known.reduce((a, v) => a + v - 1, 0);
+          if (full) return sum === want;
+          return sum <= want && sum + 9 * (cells.length - known.length) >= want;
+        },
+      });
+    }
+    for (let r = 0; r + 1 < R; r++) {
+      for (let c = 0; c < C; c++) {
+        for (const dc of [-1, 1]) {
+          const a = r * C + c, b = (r + 1) * C + c + dc;
+          if (c + dc < 0 || c + dc >= C) continue;
+          units.push({ name: `the touching cells ${name(a)} and ${name(b)}`, cells: [a, b], ok: (get) => !get(a) || get(a) !== get(b) });
+        }
+      }
+    }
+    return PuzzleShell.unitHint({ cand, units, name, say: (v) => String(v - 1), want: (k, c) => !val[k] && c.length === 1 });
+  }
+
+  // Walks the hints. Where one is too hard, its cell becomes a given.
+  function makeHumane(p) {
+    const s = new Int8Array(p.R * C);
+    for (let guard = 0; guard < p.R * C; guard++) {
+      const h = hints(p, s)[0];
+      if (!h) break;
+      const k = h.cells[0];
+      if (PuzzleShell.tooHard(h)) p.given[k] = p.solution[k];
+      else s[k] = h.v;
+    }
   }
 
   function hints(p, entries) {
@@ -138,12 +192,8 @@
       if (entries[k] && !p.given[k] && entries[k] !== p.solution[k]) out.push({ cells: [k], v: 0, reason: 'This digit is wrong.' });
     }
     if (out.length) return out;
-    const cand = startCand(p, val);
-    propagate(p, cand);
-    for (let k = 0; k < val.length; k++) {
-      if (val[k] || bits(cand[k]) !== 1) continue;
-      out.push({ cells: [k], v: low(cand[k]) + 1, reason: `Only ${low(cand[k])} fits here. Its row, its neighbours and the column sum rule out the rest.` });
-    }
+    const st = logicStep(p, val);
+    if (st) out.push({ cells: [st.k], v: st.v, reason: st.reason });
     if (!out.length) {
       const k = [...val.keys()].find((i) => !val[i]);
       if (k !== undefined) out.push({ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${p.solution[k] - 1}.` });
