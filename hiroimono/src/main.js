@@ -221,6 +221,7 @@
         if (k === p.first) {
           label(1);
           el.classList.add('given');
+          if (result) el.classList.add(PuzzleShell.resultClass(entries[k], solution[k]));
         } else if (result) {
           label(solution[k]);
           el.classList.add(PuzzleShell.resultClass(entries[k], solution[k]));

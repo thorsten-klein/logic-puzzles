@@ -38,10 +38,13 @@ const misplaced = (page, board) => page.locator(`${board} .cell:has(.pz-arrow)`)
   return ok ? '' : `cell ${el.dataset.k}: off by ${dx.toFixed(2)}, ${dy.toFixed(2)} cells, size ${(a.width / c.width).toFixed(2)} × ${(a.height / c.height).toFixed(2)} cells`;
 }).filter(Boolean));
 
+// The hint board also shows the hinted arrow in its cell.
+const shown = (board) => GIVEN + ENTERED + (board === '#hint-board' ? 1 : 0);
+
 async function checkPositions(page) {
   await openHint(page);
   for (const board of ['#board-wrap', '#hint-board']) {
-    await expect(page.locator(`${board} .pz-arrow`)).toHaveCount(GIVEN + ENTERED);
+    await expect(page.locator(`${board} .pz-arrow`)).toHaveCount(shown(board));
     expect(await misplaced(page, board), `misplaced arrows in ${board}`).toEqual([]);
   }
 }
@@ -69,7 +72,8 @@ test.describe('arofuro arrows', () => {
     const colors = (sel) => page.locator(sel).evaluateAll((els) => els.map((el) => getComputedStyle(el.querySelector('svg')).fill));
     for (const board of ['#board-wrap', '#hint-board']) {
       expect(await colors(`${board} .cell.given`), `given arrows in ${board}`).toEqual(new Array(GIVEN).fill(FG));
-      expect(await colors(`${board} .cell:not(.given):has(.pz-arrow)`), `entered arrows in ${board}`).toEqual(new Array(ENTERED).fill(ACCENT));
+      expect(await colors(`${board} .cell:not(.given):not(.hint):has(.pz-arrow)`), `entered arrows in ${board}`).toEqual(new Array(ENTERED).fill(ACCENT));
     }
+    await expect(page.locator('#hint-board .cell.hint .pz-arrow')).toHaveCount(1);
   });
 });
