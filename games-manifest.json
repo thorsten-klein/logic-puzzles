@@ -723,7 +723,7 @@
   "name": "Kabingurodo",
   "slug": "kabingurodo",
   "description": "Kabingurodo (\"Curving Road\") is a logic puzzle invented by Naoki Inaba (Japan). It consists of a grid, with circles in some cells. The aim is to blacken some cells of a grid according to the following rules:",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Shading"
   ]
@@ -1611,7 +1611,7 @@
   "name": "Deddoanguru",
   "slug": "deddoanguru",
   "description": "Deddoanguru (\"Dead Angle\") is a logic puzzle invented by Naoki Inaba (Japan). A rectangular or square grid contains black circles with numbers. The aim is to divide the grid into regions. Each region contains one black circle. A black circle is an eye that looks in all four directions until a region border. The number in the cell represents how many cells of the region the eye does not see.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Regions"
   ]

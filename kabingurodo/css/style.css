@@ -1,0 +1,10 @@
+/* Kabingurodo board. Shared styles live in ../css/style.css. */
+.pt-board .kb-cell.hint { fill: #fff3e0; stroke: #ff9800; stroke-width: 3; }
+.pt-board .kb-cell.ok { fill: #e8f5e9; }
+.pt-board .kb-cell.bad { fill: #ffebee; }
+.pt-board .kb-cell.show { fill: #fffde7; }
+.kb-black { fill: #263238; pointer-events: none; }
+.kb-black.given { fill: #78909c; }
+.kb-dot { fill: #263238; pointer-events: none; }
+.kb-dot.given { fill: #90a4ae; }
+.kb-circle { fill: #fff; stroke: #263238; stroke-width: 2.5; pointer-events: none; }
