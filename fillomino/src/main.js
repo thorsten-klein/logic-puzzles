@@ -10,5 +10,6 @@ Fillo.startGame({
   size: { min: 4, max: 8, def: 6 },
   maxSize: 5,
   solveMax: 9,
+  parity: true,
   solvedText: 'All regions sized right — nicely done.',
 });

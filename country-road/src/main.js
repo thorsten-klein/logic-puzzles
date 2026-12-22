@@ -2,6 +2,8 @@
 // region exactly once (crossing its border exactly twice). A number
 // tells how many cells of its region the loop visits. Two cells the loop
 // skips may not touch across a region border. Built on the Loop engine.
+// Special rule (p.skip): the loop may skip whole regions. A skipped
+// region has no loop cell; its border is crossed never instead of twice.
 
 (() => {
   const { UNKNOWN, LINE, CROSS } = Loop;
@@ -12,26 +14,43 @@
     return out;
   }
 
-  function checkOneBorder(borderEdges, s, log) {
-    const lines = borderEdges.filter((e) => s[e] === LINE).length;
-    const open = borderEdges.filter((e) => s[e] === UNKNOWN);
-    if (lines > 2 || lines + open.length < 2) return -1;
-    if (open.length && lines === 2) {
-      for (const e of open) s[e] = CROSS;
-      if (log) log.push({ edges: open, v: CROSS, reason: 'The loop already enters and leaves this region. It crosses no more of its border.' });
-      return open.length;
+  // A border crossed twice or never (skip rule): only one way left.
+  function checkSkipBorder(lines, open, s, log) {
+    if (lines === 1 && !open.length) return -1;
+    if (lines === 1 && open.length === 1) {
+      s[open[0]] = LINE;
+      if (log) log.push({ edges: open, v: LINE, reason: 'The loop entered this region and must leave it again. Only this border crossing is left.' });
+      return 1;
     }
-    if (open.length && lines + open.length === 2) {
-      for (const e of open) s[e] = LINE;
-      if (log) log.push({ edges: open, v: LINE, reason: 'The loop must visit this region, and only these border crossings are left.' });
-      return open.length;
+    if (lines === 0 && open.length === 1) {
+      s[open[0]] = CROSS;
+      if (log) log.push({ edges: open, v: CROSS, reason: 'The loop crosses a region border twice or never. Only one crossing is left here, so it is not used.' });
+      return 1;
     }
     return 0;
   }
 
-  function checkRegionCrossing(s, border, list, clues, visited, skipped, log) {
+  // must: the loop surely visits the region.
+  function checkOneBorder(borderEdges, s, log, must = true) {
+    const lines = borderEdges.filter((e) => s[e] === LINE).length;
+    const open = borderEdges.filter((e) => s[e] === UNKNOWN);
+    if (lines > 2) return -1;
+    if (!must && lines < 2) return checkSkipBorder(lines, open, s, log);
+    if (lines + open.length < 2) return -1;
+    if (!open.length) return 0;
+    const set = (v, reason) => {
+      for (const e of open) s[e] = v;
+      if (log) log.push({ edges: open, v, reason });
+      return open.length;
+    };
+    if (lines === 2) return set(CROSS, 'The loop already enters and leaves this region. It crosses no more of its border.');
+    if (lines + open.length === 2) return set(LINE, 'The loop must visit this region, and only these border crossings are left.');
+    return 0;
+  }
+
+  function checkRegionCrossing(s, border, list, clues, visited, skipped, log, skip) {
     for (let i = 0; i < list.length; i++) {
-      const res = checkOneBorder(border[i], s, log);
+      const res = checkOneBorder(border[i], s, log, !skip || clues[i] > 0);
       if (res !== 0) return res;
       const v = clues[i];
       if (v >= 0) {
@@ -84,7 +103,7 @@
       crossPairs.push([a, b]);
     }
     function rule(s, log) {
-      const r = checkRegionCrossing(s, border, list, clues, visited, skipped, log);
+      const r = checkRegionCrossing(s, border, list, clues, visited, skipped, log, p.skip);
       return r !== 0 ? r : checkCrossPairs(s, crossPairs, skipped, visited, edges, log);
     }
     return { g, must: null, rule };
@@ -102,22 +121,23 @@
     return order;
   }
 
-  function patchSkippedCells(region, n) {
+  // Skipped cells join a next region; with own, a patch may become a
+  // region of its own (that the loop skips).
+  function patchSkippedCells(region, n, own) {
     const nbs = (k) => {
-      const r = Math.floor(k / n), c = k % n, out = [];
-      if (r > 0) out.push(k - n);
-      if (r < n - 1) out.push(k + n);
-      if (c > 0) out.push(k - 1);
-      if (c < n - 1) out.push(k + 1);
-      return out;
+      const r = Math.floor(k / n), c = k % n;
+      return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b);
     };
     for (let k = 0; k < n * n; k++) {
       if (region[k] >= 0) continue;
+      // The patch of skipped cells around k.
       const patch = [k];
       const seen = new Set([k]);
-      for (const cur of patch) for (const j of nbs(cur)) if (!seen.has(j) && region[j] < 0) { seen.add(j); patch.push(j); }
+      for (const cur of patch) {
+        for (const j of nbs(cur).filter((x) => !seen.has(x) && region[x] < 0)) { seen.add(j); patch.push(j); }
+      }
       const opts = [...new Set(patch.flatMap(nbs).filter((j) => region[j] >= 0).map((j) => region[j]))];
-      const to = opts[Math.floor(Math.random() * opts.length)];
+      const to = own && Math.random() < 0.5 ? Math.max(...region) + 1 : opts[Math.floor(Math.random() * opts.length)];
       for (const x of patch) region[x] = to;
     }
   }
@@ -137,19 +157,28 @@
     return region;
   }
 
-  function generate(n) {
+  // A board from a random loop: regions along the loop, all numbers.
+  function boardOf(n, loop, skip) {
+    const g = Loop.grid(n, n);
+    const next = Array.from({ length: n * n }, () => []);
+    for (let e = 0; e < g.E; e++) {
+      const [a, b] = g.ends[e];
+      if (loop[e] === LINE) { next[a].push(b); next[b].push(a); }
+    }
+    const region = cutLoop(n, findLoopOrder(next));
+    patchSkippedCells(region, n, skip);
+    const on = (k) => next[k].length > 0;
+    const p = { R: n, C: n, region, clues: groups(region).map((cells) => cells.filter(on).length) };
+    if (skip) p.skip = true;
+    return p;
+  }
+
+  function generate(n, opts = {}) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const loop = Loop.randomLoop(n, n, 0.5, false);
       if (!loop) continue;
-      const g = Loop.grid(n, n);
-      const next = Array.from({ length: n * n }, () => []);
-      for (let e = 0; e < g.E; e++) if (loop[e] === LINE) { const [a, b] = g.ends[e]; next[a].push(b); next[b].push(a); }
-      const region = cutLoop(n, findLoopOrder(next));
-      patchSkippedCells(region, n);
-      const list = groups(region);
-      const on = (k) => next[k].length > 0;
-      const p = { R: n, C: n, region, clues: list.map((cells) => cells.filter(on).length) };
+      const p = boardOf(n, loop, opts.skip);
       const unique = () => { const r = Loop.solve(model(p), 2, 20000); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
       for (const i of PuzzleShell.shuffle([...p.clues.keys()])) {
@@ -171,8 +200,10 @@
       'Two cells the loop skips may not touch across a region border.',
     size: { min: 5, max: 9, def: 7 },
     solvedText: 'A fine country road — nicely done.',
+    options: [{ id: 'skip', label: 'Special rule: the loop may skip regions', def: false }],
+    ruleNotes: (p) => (p.skip ? ['The loop may skip whole regions. It still visits a region at most once.'] : []),
     generate,
-    encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.region, (v) => v.toString(36).padStart(2, '0')).join(''), n: p.clues.join(',') }),
+    encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.region, (v) => v.toString(36).padStart(2, '0')).join(''), n: p.clues.join(','), ...(p.skip ? { s: 1 } : {}) }),
     decode(d) {
       const R = d?.r, C = d?.c;
       if (![R, C].every((x) => Number.isInteger(x) && x >= 3 && x <= 20)) throw new Error('Invalid board size');
@@ -180,7 +211,7 @@
       const region = Int32Array.from({ length: R * C }, (_, k) => Number.parseInt(d.g.slice(2 * k, 2 * k + 2), 36));
       const clues = String(d.n).split(',').map(Number);
       if (Math.max(...region) >= clues.length) throw new Error('Invalid clues');
-      return { R, C, region, clues };
+      return d.s === 1 ? { R, C, region, clues, skip: true } : { R, C, region, clues };
     },
     model,
     drawCell: (p) => (svg, k, x, y, s) => {

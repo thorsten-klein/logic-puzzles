@@ -308,29 +308,30 @@ const Loop = (() => {
 
   // A tour through every point: walk around a random spanning tree of
   // the half-size grid. Each tree square becomes a 2x2 block of points.
-  function randomTour(n) {
-    const h = n / 2;
-    const g = grid(n, n);
-    const H = (r, c) => r * (n - 1) + c; // (r, c)-(r, c+1)
-    const V = (r, c) => n * (n - 1) + r * n + c; // (r, c)-(r+1, c)
+  // R and C are even.
+  function randomTour(R, C = R) {
+    const h = R / 2, w = C / 2;
+    const g = grid(R, C);
+    const H = (r, c) => r * (C - 1) + c; // (r, c)-(r, c+1)
+    const V = (r, c) => R * (C - 1) + r * C + c; // (r, c)-(r+1, c)
     const s = new Uint8Array(g.E).fill(CROSS);
-    for (let i = 0; i < h; i++) for (let j = 0; j < h; j++) {
+    for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) {
       s[H(2 * i, 2 * j)] = LINE; s[H(2 * i + 1, 2 * j)] = LINE;
       s[V(2 * i, 2 * j)] = LINE; s[V(2 * i, 2 * j + 1)] = LINE;
     }
     // Random spanning tree (randomized depth-first search).
-    const seen = new Uint8Array(h * h);
-    const stack = [Math.floor(Math.random() * h * h)];
+    const seen = new Uint8Array(h * w);
+    const stack = [Math.floor(Math.random() * h * w)];
     seen[stack[0]] = 1;
     while (stack.length) {
       const k = stack.at(-1);
-      const i = Math.floor(k / h), j = k % h;
+      const i = Math.floor(k / w), j = k % w;
       const opts = [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]
-        .filter(([a, b]) => a >= 0 && b >= 0 && a < h && b < h && !seen[a * h + b]);
+        .filter(([a, b]) => a >= 0 && b >= 0 && a < h && b < w && !seen[a * w + b]);
       if (!opts.length) { stack.pop(); continue; }
       const [a, b] = opts[Math.floor(Math.random() * opts.length)];
-      seen[a * h + b] = 1;
-      stack.push(a * h + b);
+      seen[a * w + b] = 1;
+      stack.push(a * w + b);
       if (a === i) {
         const jj = Math.min(j, b);
         s[V(2 * i, 2 * jj + 1)] = CROSS; s[V(2 * i, 2 * jj + 2)] = CROSS;
@@ -342,6 +343,59 @@ const Loop = (() => {
       }
     }
     return s;
+  }
+
+  // Special rule "the loop visits every cell" (toggle `full`).
+  const FULL_OPTION = { id: 'full', label: 'Special rule: the loop visits every cell', def: false };
+  const FULL_NOTE = 'The loop visits every cell.';
+
+  // Board size for the full rule. A loop through every cell needs an
+  // even number of cells, so an odd n gets one more column.
+  const fullSize = (n) => [n, n % 2 ? n + 1 : n];
+
+  // must-cells of a model: every cell with the full rule.
+  const mustOf = (p, base) => (p.full ? new Uint8Array(p.R * p.C).fill(1) : base);
+
+  // A random loop through every cell (R * C must be even). A random
+  // tour of an even board, one more row if needed, then random flips of
+  // 2x2 squares while it stays one loop.
+  function fullLoop(R, C) {
+    const g = grid(R, C);
+    const s = new Uint8Array(g.E).fill(CROSS);
+    // Work on A rows x B columns with B even; swap rows and columns if C is odd.
+    const swap = C % 2 === 1;
+    const [A, B] = swap ? [C, R] : [R, C];
+    const at = (r, c) => (swap ? c * C + r : r * C + c);
+    const edgeOf = (a, b) => g.cellEdges[a].find((e) => e >= 0 && g.ends[e].includes(b));
+    const put = (r1, c1, r2, c2, v) => { s[edgeOf(at(r1, c1), at(r2, c2))] = v; };
+    const A0 = A - (A % 2);
+    const base = randomTour(A0, B), gb = grid(A0, B);
+    for (let e = 0; e < gb.E; e++) {
+      const [x, y] = gb.ends[e];
+      if (base[e] === LINE) put(Math.floor(x / B), x % B, Math.floor(y / B), y % B, LINE);
+    }
+    // Odd A: the bottom edges of the tour bend down through the new row.
+    for (let c = 0; A > A0 && c < B; c += 2) {
+      put(A0 - 1, c, A0 - 1, c + 1, CROSS);
+      put(A0 - 1, c, A0, c, LINE);
+      put(A0, c, A0, c + 1, LINE);
+      put(A0, c + 1, A0 - 1, c + 1, LINE);
+    }
+    for (let t = 0; t < R * C * 20; t++) flipSquare(g, s);
+    return s;
+  }
+
+  // Flips a random 2x2 square with two parallel lines to the other two
+  // sides, if the result is still one loop.
+  function flipSquare(g, s) {
+    const { R, C } = g;
+    const r = Math.floor(Math.random() * (R - 1)), c = Math.floor(Math.random() * (C - 1));
+    const sides = [r * (C - 1) + c, (r + 1) * (C - 1) + c, R * (C - 1) + r * C + c, R * (C - 1) + r * C + c + 1];
+    const pattern = sides.map((e) => s[e]).join('');
+    if (pattern !== '1122' && pattern !== '2211') return;
+    const flip = () => { for (const e of sides) s[e] = s[e] === LINE ? CROSS : LINE; };
+    flip();
+    if (paths(g, s).loops !== 1) flip();
   }
 
   // Hints: wrong marks, forced steps, look-ahead, then a reveal.
@@ -441,16 +495,22 @@ const Loop = (() => {
   //   generate(n) -> p (with R, C, solution), encode, decode (no solution),
   //   model(p) -> { g, must, rule }, drawCell(p) -> fn for render,
   //   fixed(p) -> optional list of edges given as lines.
+  //   full: the game offers the toggle "the loop visits every cell"
+  //   (p.full; its generate(n, opts) reads opts.full).
+  //   options, ruleNotes(p): more toggles of the game (see shell.js).
   function startGame(cfg) {
     const fixed = (p) => (cfg.fixed ? cfg.fixed(p) : []);
     const withFixed = (p, s) => { for (const e of fixed(p)) { s[e] = LINE; } return s; };
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, size: cfg.size, solvedText: cfg.solvedText,
       controls: 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
+      options: [...(cfg.full ? [FULL_OPTION] : []), ...(cfg.options || [])],
+      ruleNotes: (p) => [...(p.full ? [FULL_NOTE] : []), ...(cfg.ruleNotes ? cfg.ruleNotes(p) : [])],
       generate: cfg.generate,
-      encode: cfg.encode,
+      encode: (p) => (p.full ? { ...cfg.encode(p), f: 1 } : cfg.encode(p)),
       decode(d) {
         const p = cfg.decode(d);
+        if (cfg.full && d.f === 1) p.full = true;
         // Logic alone gives the unique answer when it finishes.
         const byLogic = logicSolve(cfg.model(p));
         if (solvedBy(byLogic)) {
@@ -541,5 +601,5 @@ const Loop = (() => {
     return 0;
   }
 
-  return { UNKNOWN, LINE, CROSS, grid, randomTour, legs, settle, firstChange, lookahead, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
+  return { UNKNOWN, LINE, CROSS, fullLoop, fullSize, mustOf, grid, randomTour, legs, settle, firstChange, lookahead, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
 })();

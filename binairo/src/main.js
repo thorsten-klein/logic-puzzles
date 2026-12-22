@@ -8,13 +8,16 @@ PuzzleShell.start({
     'Each row and column has as many 0s as 1s. No two rows are the same, and no two columns are the same.',
   controls: 'Click a cell for 0, again for 1, again to clear. Right click cycles the other way.',
   size: { min: 3, max: 7, def: 4, text: (h) => `${2 * h}×${2 * h}` },
-  generate: (h) => Generator.generate(2 * h),
-  encode: (p) => ({ n: p.n, g: Array.from(p.given).join('') }),
+  options: [{ id: 'repeat', label: 'Special rule: rows and columns may repeat', def: false }],
+  ruleNotes: (p) => (p.repeat ? ['Two rows (or two columns) may be the same.'] : []),
+  generate: (h, opts) => Generator.generate(2 * h, opts),
+  encode: (p) => ({ n: p.n, g: Array.from(p.given).join(''), ...(p.repeat ? { r: 1 } : {}) }),
   decode(d) {
     const n = d?.n;
     if (!Number.isInteger(n) || n < 4 || n > 16 || n % 2) throw new Error('Invalid board size');
     if (typeof d.g !== 'string' || d.g.length !== n * n || !/^[012]+$/.test(d.g)) throw new Error('Invalid givens');
     const p = { n, given: Uint8Array.from(d.g, Number) };
+    if (d.r === 1) p.repeat = true;
     // Logic first (generated boards need no more); search only if it stalls.
     const m = Rules.model(p);
     const t = Binary.logicSolve(m);

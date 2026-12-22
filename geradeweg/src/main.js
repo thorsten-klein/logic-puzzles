@@ -13,7 +13,7 @@
   function model(p) {
     const { R, C, clues } = p;
     const g = Loop.grid(R, C);
-    const must = Uint8Array.from(clues, (v) => (v > 0 ? 1 : 0));
+    const must = Loop.mustOf(p, Uint8Array.from(clues, (v) => (v > 0 ? 1 : 0)));
     const step = STEP(C);
     // Leg from cell k in direction d (first edge is LINE): its length so
     // far and whether it surely ends there.
@@ -67,14 +67,16 @@
     return a === b ? a : 0;
   }
 
-  function generate(n) {
+  function generate(n, opts = {}) {
     const deadline = Date.now() + 8000;
+    const [R, C] = opts.full ? Loop.fullSize(n) : [n, n];
     while (Date.now() < deadline) {
-      const loop = Loop.randomLoop(n, n, 0.5);
+      const loop = opts.full ? Loop.fullLoop(R, C) : Loop.randomLoop(n, n, 0.5);
       if (!loop) continue;
-      const g = Loop.grid(n, n);
-      const clues = Int8Array.from({ length: n * n }, (_, k) => valueAt(g, loop, n, k) || -1);
-      const p = { R: n, C: n, clues };
+      const g = Loop.grid(R, C);
+      const clues = Int8Array.from({ length: R * C }, (_, k) => valueAt(g, loop, C, k) || -1);
+      const p = { R, C, clues };
+      if (opts.full) p.full = true;
       const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
       if (!solved()) continue;
       PuzzleShell.dropGivens(clues, solved, { empty: -1, until: deadline + 4000 });
@@ -92,6 +94,7 @@
       'If the loop turns in the circle, both stretches have that length.',
     size: { min: 4, max: 8, def: 6 },
     solvedText: 'Straight to the point — nicely done.',
+    full: true,
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v.toString(36))).join('') }),
     decode(d) {

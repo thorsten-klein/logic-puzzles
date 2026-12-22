@@ -512,6 +512,22 @@ async function workout(page, slug, more) {
     }
   });
 
+  // Each special rule: switch it on (the ones before stay on), play the
+  // smallest and the largest size. Then Reset.
+  const rules = await page.evaluate(() => (window.__puzzleTest?.cfg.options || []).map((o) => ({ id: o.id, def: o.def })));
+  await inOrder(rules, async (o) => {
+    await page.setChecked(`#opt-${o.id}`, !o.def).catch(() => {});
+    await inOrder([sizes[0], sizes.at(-1)], async (n) => {
+      if (!(await playSize(page, n))) return;
+      await solveByHints(page);
+      await closeModals(page);
+      await clickIf(page, '#btn-topbar-back');
+      await clickIf(page, '#btn-back-confirm');
+      await closeModals(page);
+    });
+  });
+  if (rules.length) await clickIf(page, '#size-reset');
+
   // Paste a real game ID (as a link) and a broken one.
   const ids = await page.evaluate(() => {
     const t = window.__puzzleTest;

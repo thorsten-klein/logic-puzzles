@@ -4,7 +4,9 @@
 //
 // cfg: id, name, rules, size, solvedText, maxSize (largest region built),
 //      solveMax (largest region the rules allow; default maxSize),
-//      sizes (optional list of allowed sizes).
+//      sizes (optional list of allowed sizes),
+//      parity (offer the special rules "only odd sizes" / "only even
+//      sizes": p.odd, p.even).
 
 const Fillo = (() => {
   function nbs(R, C, k) {
@@ -80,15 +82,28 @@ const Fillo = (() => {
     return { solutions, capped: nodes > maxNodes };
   }
 
-  function generate(cfg, n) {
+  // Sizes 1..max, without the ones the parity rule forbids.
+  const upTo = (p, max) => Array.from({ length: max }, (_, i) => i + 1).filter((s) => !(p.odd && s % 2 === 0) && !(p.even && s % 2));
+
+  // An empty board with the special rules of opts.
+  function emptyBoard(cfg, n, opts) {
+    const p = { R: n, C: n, given: new Int8Array(n * n) };
+    if (opts.odd) p.odd = true;
+    else if (opts.even) p.even = true;
+    // Even sizes only: one size more, so the answer has three sizes.
+    p.sizes = cfg.sizes || upTo(p, cfg.maxSize + (p.even ? 1 : 0));
+    return p;
+  }
+
+  function generate(cfg, n, opts = {}) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      const p = { R: n, C: n, given: new Int8Array(n * n), sizes: cfg.sizes || Array.from({ length: cfg.maxSize }, (_, i) => i + 1) };
+      const p = emptyBoard(cfg, n, opts);
       const fill = solve(p, 1, 3000, true);
       if (!fill.solutions.length) continue;
       const sol = fill.solutions[0];
       // Uniqueness is checked against every region size the rules allow.
-      if (cfg.solveMax) p.sizes = Array.from({ length: cfg.solveMax }, (_, i) => i + 1);
+      if (cfg.solveMax) p.sizes = upTo(p, cfg.solveMax);
       p.given = Int8Array.from(sol);
       const unique = () => { const r = solve(p, 2, 4000); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
@@ -385,18 +400,28 @@ const Fillo = (() => {
     });
   }
 
+  const PARITY = [
+    { id: 'odd', label: 'Special rule: only odd region sizes', def: false, excludes: ['even'] },
+    { id: 'even', label: 'Special rule: only even region sizes', def: false, excludes: ['odd'] },
+  ];
+
   function startGame(cfg) {
-    const sizesOf = () => cfg.sizes || Array.from({ length: cfg.solveMax || cfg.maxSize }, (_, i) => i + 1);
+    const sizesOf = (p) => cfg.sizes || upTo(p, cfg.solveMax || cfg.maxSize);
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, size: cfg.size, solvedText: cfg.solvedText,
       controls: 'Click a cell and type a number. Arrow keys move between cells. Borders appear between different numbers.',
-      generate: (n) => generate(cfg, n),
-      encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.given).join('') }),
+      options: cfg.parity ? PARITY : undefined,
+      ruleNotes: (p) => [p.odd && 'Every region has an odd size (1, 3, 5, ...).', p.even && 'Every region has an even size (2, 4, 6, ...).'].filter(Boolean),
+      generate: (n, opts) => generate(cfg, n, opts),
+      encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.given).join(''), ...(p.odd || p.even ? { o: p.odd ? 'odd' : 'even' } : {}) }),
       decode(d) {
         const R = d?.r, C = d?.c;
         if (![R, C].every((x) => Number.isInteger(x) && x >= 2 && x <= 15)) throw new Error('Invalid board size');
         if (typeof d.g !== 'string' || d.g.length !== R * C || !/^\d+$/.test(d.g)) throw new Error('Invalid givens');
-        const p = { R, C, given: Int8Array.from(d.g, Number), sizes: sizesOf() };
+        const p = { R, C, given: Int8Array.from(d.g, Number) };
+        if (d.o === 'odd') p.odd = true;
+        if (d.o === 'even') p.even = true;
+        p.sizes = sizesOf(p);
         const res = solve(p, 2, 50000);
         if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
         p.solution = res.solutions[0];

@@ -3,7 +3,8 @@
 // Each cell holds 1 (YES) or 0 (NO). Rules:
 //   - no three of the same digit next to each other in a line
 //   - each row and column has as many 1s as 0s
-//   - no two rows are equal, no two columns are equal
+//   - no two rows are equal, no two columns are equal (not with the
+//     special rule p.repeat)
 // `given[k]` is 0 (open), YES or NO.
 
 const Rules = (() => {
@@ -45,7 +46,7 @@ const Rules = (() => {
           why: (v) => `Three ${v === YES ? '0s' : '1s'} next to each other are not allowed.` });
       }
     });
-    return { N: n * n, cons, check: (s) => distinctLines(n, s) };
+    return { N: n * n, cons, check: (s) => p.repeat || distinctLines(n, s) };
   }
 
   function isSolved(p, s) {
@@ -55,7 +56,7 @@ const Rules = (() => {
     return m.cons.every((con) => {
       const y = con.cells.filter((j) => t[j] === YES).length;
       return y >= con.min && y <= con.max;
-    }) && distinctLines(p.n, t);
+    }) && (p.repeat || distinctLines(p.n, t));
   }
 
   return { model, isSolved };

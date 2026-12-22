@@ -7,6 +7,11 @@
 //   node tests/human/make-boards.js masyu tapa       these puzzles: new boards
 //   node tests/human/make-boards.js --keep masyu     same boards, steps made again
 //                                                    (after hint texts changed)
+//   node tests/human/make-boards.js --options masyu  same boards, new boards for
+//                                                    the special rules
+//
+// After the COUNT boards comes one board per special rule (each toggle
+// of cfg.options, switched away from its default).
 //
 // A game ID is what the Share popup shows: it opens with ?game-id=<id>.
 //
@@ -69,13 +74,13 @@ function stepsOf(cfg, q) {
 
 const js = (x) => JSON.stringify(x);
 
-function specText(name, slug, nr, size, id, steps) {
+function specText(name, slug, nr, size, id, steps, rule) {
   const two = String(nr).padStart(2, '0');
   const lines = steps.map((st, i) => {
     const what = st.set ? `set: ${js(st.set)}` : `add: ${js(st.add)}, remove: ${js(st.remove)}`;
     return `    // ${i + 1}\n    { hint: ${js(st.hint)},\n      ${what} },`;
   });
-  return `// ${name}, board ${two} (size ${size}), played like a person: with a mouse and on a phone.
+  return `// ${name}, board ${two} (size ${size}${rule ? `, ${rule}` : ''}), played like a person: with a mouse and on a phone.
 // Made by tests/human/make-boards.js. The steps are in tests/lib/human.js.
 //
 // Each step: the player taps Hint, which must show exactly this text and
@@ -101,31 +106,43 @@ for (const run of board.runs) {
 `;
 }
 
+// The special rules of a game: options switched away from the default.
+const specialRules = (cfg) => (cfg.options || []).map((o) => {
+  const opts = Object.fromEntries(cfg.options.map((x) => [x.id, x.def]));
+  opts[o.id] = !o.def;
+  return { opts, label: o.label };
+});
+
 // The boards of one puzzle: new ones, or (keep) the ones in the files.
-function makeBoards(slug, keep) {
+// mode: 'new', 'keep' or 'options' (keep the first COUNT, new rule boards).
+function makeBoards(slug, mode) {
   const cfg = loadGame(slug);
-  const old = keep ? boardFiles(slug).map((f) => {
+  const old = mode === 'new' ? null : boardFiles(slug).map((f) => {
     const text = fs.readFileSync(path.join(dir(slug), f), 'utf8');
-    return { size: Number(/size: (\d+),/.exec(text)[1]), id: /id: '([^']+)'/.exec(text)[1] };
-  }) : null;
+    const rule = /^\/\/ .*, board \d+ \(size \d+, (.*)\), played/.exec(text);
+    return { size: Number(/size: (\d+),/.exec(text)[1]), id: /id: '([^']+)'/.exec(text)[1], rule: rule?.[1] };
+  }).slice(0, mode === 'options' ? COUNT : undefined);
   // The page solves the shared board again from its data.
   const stepsOfId = (id) => stepsOf(cfg, cfg.decode(clone(readId(id))));
   const reveals = (steps) => steps.filter((st) => HONEST.test(st.hint)).length;
-  const boards = old ? old.map((b) => ({ ...b, steps: stepsOfId(b.id) })) : sizes(cfg.size).map((n) => {
+  const fresh = (n, opts, rule) => {
     for (let t = 0; t < TRIES; t++) {
-      const p = cfg.generate(n);
+      const p = cfg.generate(n, opts);
       if (!p) continue;
       const id = gameId(cfg, p);
       const steps = stepsOfId(id);
-      if (!reveals(steps)) return { size: n, id, steps };
+      if (!reveals(steps)) return { size: n, id, steps, rule };
     }
     throw new Error(`${slug}: no board of size ${n} without reveals in ${TRIES} tries`);
-  });
+  };
+  const base = old ? old.map((b) => ({ ...b, steps: stepsOfId(b.id) })) : sizes(cfg.size).map((n) => fresh(n));
+  const rules = mode === 'keep' ? [] : specialRules(cfg).map((r) => fresh(cfg.size.def, r.opts, r.label));
+  const boards = [...base, ...rules];
   const bad = boards.map((b) => reveals(b.steps)).reduce((a, x) => a + x, 0);
   if (bad) throw new Error(`${slug}: ${bad} steps are reveals`);
   const files = boards.map((b, i) => {
     const name = `board-${String(i + 1).padStart(2, '0')}.spec.js`;
-    return [name, specText(cfg.name, slug, i + 1, b.size, b.id, b.steps)];
+    return [name, specText(cfg.name, slug, i + 1, b.size, b.id, b.steps, b.rule)];
   });
   fs.mkdirSync(dir(slug), { recursive: true });
   for (const f of boardFiles(slug)) fs.unlinkSync(path.join(dir(slug), f));
@@ -134,13 +151,13 @@ function makeBoards(slug, keep) {
 }
 
 const args = process.argv.slice(2);
-const keep = args.includes('--keep');
-const asked = args.filter((a) => a !== '--keep');
+const mode = (args.includes('--keep') && 'keep') || (args.includes('--options') && 'options') || 'new';
+const asked = args.filter((a) => !a.startsWith('--'));
 const list = asked.length ? asked : playableGames().filter((s) => !boardFiles(s).length);
 for (const slug of list) {
   const t0 = Date.now();
   try {
-    console.log(slug, makeBoards(slug, keep), 'boards', `${Date.now() - t0} ms`);
+    console.log(slug, makeBoards(slug, mode), 'boards', `${Date.now() - t0} ms`);
   } catch (e) {
     console.log(slug, 'FAILED', e.message);
   }

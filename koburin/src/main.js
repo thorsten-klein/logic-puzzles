@@ -3,6 +3,7 @@
 // number tells how many of its four neighbours are shaded. Shaded cells
 // never touch by a side. Built on the shared Loop engine: a cell without
 // a number and without any line is a shaded cell.
+// Special rule (p.diag): a number counts all eight neighbours.
 
 (() => {
   const { UNKNOWN, LINE, CROSS } = Loop;
@@ -11,14 +12,9 @@
     const { R, C, clues } = p;
     const g = Loop.grid(R, C);
     const N = R * C;
-    const nb = (k) => {
-      const r = Math.floor(k / C), c = k % C, out = [];
-      if (r > 0) out.push(k - C);
-      if (r < R - 1) out.push(k + C);
-      if (c > 0) out.push(k - 1);
-      if (c < C - 1) out.push(k + 1);
-      return out;
-    };
+    const nb = (k) => around(R, C, k, false);
+    // The cells a number counts.
+    const counted = (k) => around(R, C, k, p.diag);
     const edgesOf = (k) => g.cellEdges[k].filter((e) => e >= 0);
     const shaded = (s, k) => clues[k] < 0 && edgesOf(k).every((e) => s[e] === CROSS);
     const onLoop = (s, k) => edgesOf(k).some((e) => s[e] === LINE);
@@ -67,7 +63,7 @@
       for (let k = 0; k < N; k++) {
         const v = clues[k];
         if (v < 0) continue;
-        const cells = nb(k).filter((j) => clues[j] < 0);
+        const cells = counted(k).filter((j) => clues[j] < 0);
         const black = cells.filter((j) => shaded(s, j));
         const maybe = cells.filter((j) => !onLoop(s, j));
         if (black.length > v || maybe.length < v) return false;
@@ -102,15 +98,23 @@
     return { g, must: null, rule };
   }
 
+  // Neighbours of cell k: four, or eight with diag.
+  const SIDES = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const CORNERS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  function around(R, C, k, diag) {
+    const r = Math.floor(k / C), c = k % C;
+    return (diag ? [...SIDES, ...CORNERS] : SIDES).map(([dr, dc]) => [r + dr, c + dc])
+      .filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b);
+  }
+
   // Cells off the loop: some shaded (never side by side), the rest numbered.
-  function cluesFor(n, g, loop) {
+  function cluesFor(n, g, loop, diag) {
     const N = n * n;
     const on = (k) => g.cellEdges[k].some((e) => e >= 0 && loop[e] === LINE);
     const black = new Uint8Array(N);
-    const nb = (k) => { const r = Math.floor(k / n), c = k % n; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b); };
-    for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) if (!on(k) && nb(k).every((j) => !black[j]) && Math.random() < 0.6) black[k] = 1;
+    for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) if (!on(k) && around(n, n, k, false).every((j) => !black[j]) && Math.random() < 0.6) black[k] = 1;
     const clues = new Int8Array(N).fill(-1);
-    for (let k = 0; k < N; k++) if (!on(k) && !black[k]) clues[k] = nb(k).filter((j) => black[j]).length;
+    for (let k = 0; k < N; k++) if (!on(k) && !black[k]) clues[k] = around(n, n, k, diag).filter((j) => black[j]).length;
     return clues;
   }
 
@@ -121,12 +125,13 @@
     return r.solutions.length === 1 && !r.capped;
   }
 
-  function generate(n) {
+  function generate(n, opts = {}) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const loop = Loop.randomLoop(n, n, 0.55);
       if (!loop) continue;
-      const p = { R: n, C: n, clues: cluesFor(n, Loop.grid(n, n), loop) };
+      const p = { R: n, C: n, clues: cluesFor(n, Loop.grid(n, n), loop, opts.diag) };
+      if (opts.diag) p.diag = true;
       if (!isUnique(p)) continue;
       p.solution = loop;
       return p;
@@ -142,13 +147,17 @@
       'A cell with crosses on all its sides counts as shaded.',
     size: { min: 5, max: 10, def: 7 },
     solvedText: 'Loop and shade in harmony — nicely done.',
+    options: [{ id: 'diag', label: 'Special rule: numbers also count diagonal neighbours', def: false }],
+    ruleNotes: (p) => (p.diag ? ['A number counts all eight neighbours, diagonal ones too.'] : []),
     generate,
-    encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),
+    encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join(''), ...(p.diag ? { d: 1 } : {}) }),
     decode(d) {
       const R = d?.r, C = d?.c;
       if (![R, C].every((x) => Number.isInteger(x) && x >= 3 && x <= 20)) throw new Error('Invalid board size');
-      if (typeof d.g !== 'string' || d.g.length !== R * C || !/^[.0-4]+$/.test(d.g)) throw new Error('Invalid clues');
-      return { R, C, clues: Int8Array.from(d.g, (ch) => (ch === '.' ? -1 : Number(ch))) };
+      if (typeof d.g !== 'string' || d.g.length !== R * C || !/^[.0-8]+$/.test(d.g)) throw new Error('Invalid clues');
+      const p = { R, C, clues: Int8Array.from(d.g, (ch) => (ch === '.' ? -1 : Number(ch))) };
+      if (d.d === 1) p.diag = true;
+      return p;
     },
     model,
     drawCell: (p) => {

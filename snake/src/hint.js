@@ -183,10 +183,25 @@ const Hint = (() => {
     return null;
   }
 
+  // Open or snake neighbours of (r, c): the cells the snake may use.
+  function freeNeighbours(puzzle, userMarked, r, c) {
+    const { size } = puzzle;
+    let n = 0;
+    for (const [dr, dc] of Rules.ORTHO) {
+      const nr = r + dr, nc = c + dc;
+      if (Rules.inBounds(nr, nc, size) && !userMarked.has(nr * size + nc)) n++;
+    }
+    return n;
+  }
+
   function whyCantBeFilled(puzzle, snake, userMarked, r, c) {
+    // When the snake may touch itself, more filled neighbours are fine.
+    // Only a dead end is ruled out: a body cell needs two ways.
+    if (puzzle.noTouch === false) {
+      return freeNeighbours(puzzle, userMarked, r, c) < 2 ? 'A body cell of the snake needs two neighbours to go on, and this cell has fewer.' : null;
+    }
     const connReason = checkOverConnection(puzzle, snake, r, c);
     if (connReason) return connReason;
-    if (puzzle.noTouch === false) return null;
     return check2x2Block(puzzle.size, snake, r, c) || checkDiagonalTrap(puzzle, snake, userMarked, r, c);
   }
 
@@ -301,14 +316,36 @@ const Hint = (() => {
     return hints;
   }
 
-  function findConflicts(puzzle, snake, userMarked, cellState) {
-    const hints = [
-      ...findLineConflicts(puzzle, snake, cellState),
-      ...findDegreeConflicts(puzzle, snake),
-    ];
-    if (puzzle.noTouch !== false) {
-      hints.push(...findBlockConflicts(puzzle, snake), ...findDiagConflicts(puzzle, snake, userMarked));
+  // Touch rule off: a snake cell without enough free neighbours.
+  function findDeadEnds(puzzle, snake, userMarked) {
+    const { size } = puzzle;
+    const hints = [];
+    for (const k of snake) {
+      const r = Math.floor(k / size), c = k % size;
+      const ep = isEndpoint(puzzle, r, c);
+      if (freeNeighbours(puzzle, userMarked, r, c) >= (ep ? 1 : 2)) continue;
+      if (ep) hints.push(...marksAroundEnd(puzzle, userMarked, r, c));
+      else hints.push({ r, c, action: 'conflict', reason: 'This snake cell has fewer than two free neighbours, so the snake can not pass through it.' });
     }
+    return hints;
+  }
+
+  // An end without a free neighbour: the X marks around it are wrong.
+  function marksAroundEnd(puzzle, userMarked, r, c) {
+    const { size } = puzzle;
+    const reason = `The ${endName(puzzle, r, c)} has no free neighbour left.`;
+    return Rules.ORTHO.map(([dr, dc]) => [r + dr, c + dc])
+      .filter(([nr, nc]) => Rules.inBounds(nr, nc, size) && userMarked.has(nr * size + nc))
+      .map(([nr, nc]) => ({ r: nr, c: nc, action: 'conflict', reason }));
+  }
+
+  function findConflicts(puzzle, snake, userMarked, cellState) {
+    const hints = findLineConflicts(puzzle, snake, cellState);
+    if (puzzle.noTouch === false) {
+      hints.push(...findDeadEnds(puzzle, snake, userMarked));
+      return hints;
+    }
+    hints.push(...findDegreeConflicts(puzzle, snake), ...findBlockConflicts(puzzle, snake), ...findDiagConflicts(puzzle, snake, userMarked));
     return hints;
   }
 

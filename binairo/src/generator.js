@@ -4,15 +4,17 @@
 const Generator = (() => {
   const { UNKNOWN } = Binary;
 
-  function randomGrid(n) {
-    const s = Binary.randomFill(Rules.model({ n, given: new Uint8Array(n * n) }));
-    return s && Rules.isSolved({ n, given: s }, s) ? s : null;
+  function randomGrid(n, repeat) {
+    const s = Binary.randomFill(Rules.model({ n, given: new Uint8Array(n * n), repeat }));
+    return s && Rules.isSolved({ n, given: s, repeat }, s) ? s : null;
   }
 
-  function generate(n) {
-    const sol = randomGrid(n);
+  // opts.repeat: the special rule "rows and columns may repeat".
+  function generate(n, opts = {}) {
+    const sol = randomGrid(n, opts.repeat);
     if (!sol) return null;
     const p = { n, given: Uint8Array.from(sol) };
+    if (opts.repeat) p.repeat = true;
     for (const k of PuzzleShell.shuffle([...new Array(n * n).keys()])) {
       p.given[k] = 0;
       const s = Binary.logicSolve(Rules.model(p));

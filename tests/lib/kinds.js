@@ -102,6 +102,12 @@ const SKIP = {
   words: {},
 };
 
+// Fillo special rules: only odd or only even sizes.
+function parityProblems(p, sol) {
+  const wrong = sol.filter((v) => (p.odd && v % 2 === 0) || (p.even && v % 2));
+  return wrong.length ? [`sizes ${[...new Set(wrong)]} break the ${p.odd ? 'odd' : 'even'} rule`] : [];
+}
+
 const CHECKS = {
   // Shading puzzles: each cell is shaded (1) or not (2), and both occur.
   binary(p) {
@@ -126,12 +132,13 @@ const CHECKS = {
     return out;
   },
 
-  // Loop puzzles: one closed loop, each cell has 0 or 2 lines.
+  // Loop puzzles: one closed loop, each cell has 0 or 2 lines (2 with
+  // the special rule p.full).
   loop(p) {
     const g = lineGraph(p);
     if (!g) return ['the answer does not fit the edge layout'];
     const out = [];
-    g.adj.forEach((a, k) => { if (a.length !== 0 && a.length !== 2) out.push(`cell ${k} has ${a.length} lines`); });
+    g.adj.forEach((a, k) => { if ((a.length !== 0 || p.full) && a.length !== 2) out.push(`cell ${k} has ${a.length} lines`); });
     if (g.comps.length !== 1) out.push(`${g.comps.length} loops instead of one`);
     else if (g.comps[0].length < 4) out.push('the loop is too short');
     return out;
@@ -243,7 +250,7 @@ const CHECKS = {
       for (const cur of group) for (const j of sideNbs(R, C, cur)) if (!seen[j] && sol[j] === sol[k]) { seen[j] = 1; group.push(j); }
       if (group.length !== sol[k]) out.push(`a group of ${sol[k]}s at cell ${k} has ${group.length} cells`);
     }
-    return out;
+    return out.concat(parityProblems(p, sol));
   },
 
   // Sliding puzzles: pieces end on different cells inside the grid, and
