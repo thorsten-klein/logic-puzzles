@@ -6,6 +6,7 @@
 
 (() => {
   const WHITE = 1, BLACK = 2;
+  const { el } = Cells;
   const SAY = { [WHITE]: 'white', [BLACK]: 'black' };
 
   const nbs = (n, k) => {
@@ -103,45 +104,14 @@
     }
   }
 
-  // Null when it takes too long.
-  function generate(n) {
-    let found = null;
-    for (const stop = Date.now() + 30000; !found && Date.now() < stop;) {
-      const p = { n, circle: new Uint8Array(n * n), fixed: new Uint8Array(n * n), solution: randomBlack(n) };
-      addCircles(p);
-      if (makeUnique(p)) { thin(p); found = p; }
-    }
-    return found;
-  }
-
-  // Gives cells until the hints solve the board. False if the search
-  // gets too big.
-  function makeUnique(p) {
-    for (;;) {
-      if (logicSolve(p)) return true;
-      const r = solve(p, 2);
-      if (r.capped) return false;
-      const alt = r.solutions.find((x) => x.some((v, k) => v !== p.solution[k]));
-      const spots = [...p.solution.keys()].filter((k) => open(p, k) && (!alt || alt[k] !== p.solution[k]));
-      if (!spots.length) return false;
-      const k = spots[Math.floor(Math.random() * spots.length)];
-      p.fixed[k] = p.solution[k];
-    }
-  }
-
-  // Fewer given cells while the hints still solve the board.
-  function thin(p) {
-    for (const k of PuzzleShell.shuffle([...p.fixed.keys()])) {
-      if (!p.fixed[k]) continue;
-      const v = p.fixed[k];
-      p.fixed[k] = 0;
-      if (!logicSolve(p, 500)) p.fixed[k] = v;
-    }
+  // Random black cells with as many circles as they allow.
+  function make(n) {
+    const p = { n, circle: new Uint8Array(n * n), fixed: new Uint8Array(n * n), solution: randomBlack(n) };
+    addCircles(p);
+    return p;
   }
 
   // --- Hints ---------------------------------------------------------
-
-  const open = (p, k) => !p.circle[k] && !p.fixed[k];
 
   function hintSetup(p, s) {
     const { n, circle, fixed } = p, N = n * n;
@@ -179,89 +149,14 @@
     };
   }
 
-  // True if the hint deductions alone settle every cell (in less than ms).
-  function logicSolve(p, ms = 4000) {
-    const N = p.n * p.n;
-    let found = 0;
-    const want = (k, c) => {
-      if (k === 0) found = 0;
-      if (c.length === 1) found++;
-      return k === N - 1 && found === N;
-    };
-    return Boolean(PuzzleShell.unitHint({ ...hintSetup(p, new Uint8Array(N)), want, ms }));
-  }
-
-  function hints(p, s) {
-    const sol = p.solution;
-    for (let k = 0; k < s.length; k++) if (open(p, k) && s[k] && s[k] !== sol[k]) return [{ cells: [k], v: 0, reason: 'This cell is wrong.' }];
-    const step = PuzzleShell.unitHint({ ...hintSetup(p, s), want: (k, c) => c.length === 1 && open(p, k) && !s[k] });
-    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
-    const k = [...sol.keys()].find((x) => open(p, x) && !s[x]);
-    return k === undefined ? [] : [{ cells: [k], v: sol[k], reason: `No simple step is left. This cell is ${SAY[sol[k]]}.` }];
-  }
-
-  // --- Page ----------------------------------------------------------
-
-  const check = (p, s) => s.every((v, k) => !open(p, k) || (v || WHITE) === p.solution[k]);
-
-  const NS = 'http://www.w3.org/2000/svg';
-  function el(name, attrs, parent) {
-    const e = document.createElementNS(NS, name);
-    for (const a in attrs) e.setAttribute(a, attrs[a]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-
   // Black square or white dot for value v in the cell at (x, y).
   function drawValue(g, x, y, s, v, cls) {
     if (v === BLACK) el('rect', { x: x + 2, y: y + 2, width: s - 4, height: s - 4, class: 'kb-black' + cls }, g);
     if (v === WHITE) el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.08, class: 'kb-dot' + cls }, g);
   }
 
-  const mark = (p, s, k) => (open(p, k) ? ' ' + PuzzleShell.resultClass(s[k] || WHITE, p.solution[k], Boolean(s[k])) : '');
-
-  function addInput(g, x, y, s, state, k, onChange) {
-    const hit = el('rect', { x, y, width: s, height: s, fill: 'transparent' }, g);
-    hit.style.cursor = 'pointer';
-    const order = [0, BLACK, WHITE];
-    const cycle = (step) => { state[k] = order[(order.indexOf(state[k]) + step) % 3]; onChange(); };
-    hit.addEventListener('click', () => cycle(1));
-    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(2); });
-  }
-
-  function drawCell(g, p, state, k, s, opts) {
-    const x = (k % p.n) * s, y = Math.floor(k / p.n) * s;
-    if (p.circle[k]) { el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.34, class: 'kb-circle' }, g); return; }
-    if (p.fixed[k]) { drawValue(g, x, y, s, p.fixed[k], ' given'); return; }
-    const v = opts.result ? p.solution[k] : state[k];
-    drawValue(g, x, y, s, v, opts.result ? mark(p, state, k) : '');
-    if (!opts.readonly) addInput(g, x, y, s, state, k, opts.onChange);
-  }
-
-  function render(p, state, opts = {}) {
-    const { n } = p;
-    const { readonly, result, hint } = opts;
-    const s = Math.max(30, Math.min(52, Math.floor((Math.min(window.innerWidth, 900) - 40) / n)));
-    const W = n * s, L = PuzzleShell.SVG_LABEL;
-    const svg = el('svg', { width: W + 4 + L, height: W + 4 + L, class: 'gx-board pt-board kb-board' + (readonly ? ' readonly' : '') });
-    PuzzleShell.svgLabels(svg, n, n, s);
-    const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
-    const hintSet = new Set(hint ? hint.cells : []);
-    for (let k = 0; k < n * n; k++) {
-      const x = (k % n) * s, y = Math.floor(k / n) * s;
-      el('rect', { x, y, width: s, height: s, class: 'gx-bg kb-cell' + (hintSet.has(k) ? ' hint' : '') + (result ? mark(p, state, k) : '') }, g);
-    }
-    for (let i = 1; i < n; i++) {
-      el('line', { x1: i * s, y1: 0, x2: i * s, y2: W, class: 'gx-grid' }, g);
-      el('line', { x1: 0, y1: i * s, x2: W, y2: i * s, class: 'gx-grid' }, g);
-    }
-    for (let k = 0; k < n * n; k++) drawCell(g, p, state, k, s, opts);
-    el('rect', { x: 0, y: 0, width: W, height: W, class: 'gx-frame', fill: 'none' }, g);
-    return svg;
-  }
-
   // g: per cell 'o' for a circle or '.'. f: per cell 0, or its given value.
-  PuzzleShell.start({
+  Cells.startGame({
     id: 'kabingurodo',
     name: 'Kabingurodo',
     rules: 'Blacken some cells. Cells with circles stay white. Black cells never touch by a side. All white cells form one ' +
@@ -270,29 +165,22 @@
     controls: 'Click a cell to blacken it, again for a white dot, again to clear. Right click cycles the other way.',
     size: { min: 5, max: 8, def: 6 },
     solvedText: 'Every road curves — nicely done.',
-    generate,
+    order: [0, BLACK, WHITE],
+    blank: WHITE,
+    clue: (p, k) => p.circle[k] > 0,
+    make,
+    solve,
+    setup: hintSetup,
+    say: SAY,
+    wrong: 'This cell is wrong.',
+    prefix: 'kb',
+    cellPx: [30, 52],
+    drawClue: (g, p, k, x, y, s) => el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.34, class: 'kb-circle' }, g),
+    drawValue,
     encode: (p) => ({ n: p.n, g: Array.from(p.circle, (v) => (v ? 'o' : '.')).join(''), f: p.fixed.join('') }),
-    decode(d) {
-      const n = d?.n;
-      if (!Number.isInteger(n) || n < 2 || n > 12) throw new Error('Invalid size');
-      const g = String(d.g), f = String(d.f);
-      if (g.length !== n * n || f.length !== n * n || !/^[.o]*$/.test(g) || !/^[0-2]*$/.test(f)) throw new Error('Invalid board');
-      const p = { n, circle: Uint8Array.from(g, (x) => (x === 'o' ? 1 : 0)), fixed: Uint8Array.from(f, Number) };
-      const res = solve(p, 2, 2000000);
-      if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
-      p.solution = res.solutions[0];
-      return p;
+    parse(d) {
+      const n = Cells.parseGrid(d, ['g', 'f'], { g: /^[.o]*$/, f: /^[0-2]*$/ });
+      return { n, circle: Uint8Array.from(String(d.g), (x) => (x === 'o' ? 1 : 0)), fixed: Uint8Array.from(String(d.f), Number) };
     },
-    newState: (p) => new Uint8Array(p.n * p.n),
-    saveState: (s) => Array.from(s).join(''),
-    loadState(p, v) {
-      const s = new Uint8Array(p.n * p.n);
-      if (typeof v === 'string' && v.length === s.length) for (let k = 0; k < s.length; k++) s[k] = Number(v[k]) % 3;
-      return s;
-    },
-    render,
-    check,
-    hints,
-    applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   });
 })();

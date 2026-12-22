@@ -120,7 +120,7 @@
       ok(get) {
         const v = get(k);
         if (!v || v === NONE) return true;
-        const t = tally(nb.map(get), v);
+        const t = tally(nb.map((j) => get(j)), v);
         if (!t) return false;
         const needDown = v > 1 ? 1 - t.down : 0, needUp = v < 5 ? 1 - t.up : 0;
         return t.down <= 1 && t.up <= 1 && Math.max(needDown, 0) + Math.max(needUp, 0) <= t.open;

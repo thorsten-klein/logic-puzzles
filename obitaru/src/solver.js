@@ -73,7 +73,9 @@ const Obi = (() => {
     };
     // Each white circle still uncovered must be reachable by an option
     // of an open black circle.
-    const reachable = () => whites.every((w) => cover[w] || opts.some((list, i) => !pick[i] && list.some((o) => fits(o) && o.cells.some(([k]) => k === w))));
+    const reaches = (o, w) => fits(o) && o.cells.some(([k]) => k === w);
+    const canCover = (w) => opts.some((list, i) => !pick[i] && list.some((o) => reaches(o, w)));
+    const reachable = () => whites.every((w) => cover[w] || canCover(w));
     const rec = () => {
       if (solutions.length >= stopAt || ++nodes > maxNodes) return;
       // Most constrained open black circle.

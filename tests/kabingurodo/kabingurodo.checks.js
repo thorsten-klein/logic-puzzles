@@ -18,7 +18,7 @@ function cellProblems(p, white) {
 }
 
 function whiteInParts(p, white) {
-  const whites = [...p.solution.keys()].filter(white), seen = new Set([whites[0]]), stack = [whites[0]];
+  const whites = [...p.solution.keys()].filter((k) => white(k)), seen = new Set([whites[0]]), stack = [whites[0]];
   while (stack.length) for (const j of nbsOf(p.n, stack.pop())) if (white(j) && !seen.has(j)) { seen.add(j); stack.push(j); }
   return seen.size !== whites.length;
 }
@@ -26,8 +26,9 @@ function whiteInParts(p, white) {
 // All white cells on a straight run from a to b (b excluded).
 function runWhite(n, white, a, b) {
   const step = Math.sign(Math.floor(b / n) - Math.floor(a / n)) * n + Math.sign((b % n) - (a % n));
-  for (let k = a + step; k !== b; k += step) if (!white(k)) return false;
-  return true;
+  let k = a + step;
+  while (k !== b && white(k)) k += step;
+  return k === b;
 }
 
 // White paths with at most one turn between circles a and b.

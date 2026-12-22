@@ -40,7 +40,10 @@
     const lab = new Int16Array(2 * N), cnt = new Int16Array(2 * N), open = new Int16Array(2 * N);
     const log = [];
     const set = (arr, i, v) => { log.push([arr, i, arr[i]]); arr[i] = v; };
-    const find = (x) => { while (par[x] !== x) x = par[x]; return x; };
+    const find = (x) => {
+      while (par[x] !== x) x = par[x];
+      return x;
+    };
     const total = {};
     for (const v of num) if (v) total[v] = (total[v] || 0) + 1;
     // Joins the groups of a and b (one end of each meets). The new group,
@@ -69,9 +72,10 @@
       undo(mark) { while (log.length > mark) { const [arr, i, v] = log.pop(); arr[i] = v; } },
       // A new cell k with shape o: false if two numbers meet or a loop
       // closes without its number or without all cells of its number.
-      // join: whether to join the cells left and above (else those ends
-      // stay open, for cells not known yet).
-      add(t, k, o, join = { left: true, up: true }) {
+      // left, up: whether to join the cells left and above (else those
+      // ends stay open, for cells not known yet).
+      add(t, k, o, left = true, up = true) {
+        const join = { left, up };
         const [h, v] = start(k, o, join);
         if ((o & L) && join.left && !closedOk(unite(h, 2 * (k - 1)))) return false;
         if (!(o & U) || !join.up) return true;
@@ -243,7 +247,7 @@
   // unknown cells stay open. False if a rule breaks.
   function known(st, t, n) {
     for (let j = 0; j < n * n; j++) {
-      if (t[j] && !st.add(t, j, t[j], { left: j % n > 0 && t[j - 1] > 0, up: j >= n && t[j - n] > 0 })) return false;
+      if (t[j] && !st.add(t, j, t[j], j % n > 0 && t[j - 1] > 0, j >= n && t[j - n] > 0)) return false;
     }
     return true;
   }
@@ -255,8 +259,8 @@
     const units = [];
     for (let k = 0; k < n * n; k++) {
       const c = k % n, r = Math.floor(k / n);
-      if (c < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + 1)}`, cells: [k, k + 1], ok: (get) => !get(k) || !get(k + 1) || !(get(k) & R) === !(get(k + 1) & L) });
-      if (r < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + n)}`, cells: [k, k + n], ok: (get) => !get(k) || !get(k + n) || !(get(k) & D) === !(get(k + n) & U) });
+      if (c < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + 1)}`, cells: [k, k + 1], ok: (get) => !get(k) || !get(k + 1) || Boolean(get(k) & R) === Boolean(get(k + 1) & L) });
+      if (r < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + n)}`, cells: [k, k + n], ok: (get) => !get(k) || !get(k + n) || Boolean(get(k) & D) === Boolean(get(k + n) & U) });
       units.push(loopUnit(p, k, name));
     }
     return { cand, units, name, say: (v) => SHAPE_NAME[v], maxWays: 20000 };

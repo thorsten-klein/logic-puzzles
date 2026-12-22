@@ -20,7 +20,11 @@
   // White cells right of (d = 0) or below (d = 1) black cell k.
   function run(p, k, d) {
     const { S, black } = p, step = d ? S : 1, out = [];
-    for (let j = k + step; j < S * S && (d || j % S) && !black[j]; j += step) out.push(j);
+    let j = k + step;
+    while (j < S * S && (d || j % S) && !black[j]) {
+      out.push(j);
+      j += step;
+    }
     return out;
   }
 
@@ -133,8 +137,7 @@
     for (let i = 0; i < S; i++) {
       const row = all.concat(S).map((_, c) => i * S + c).filter((k) => !black[k]);
       const col = all.concat(S).map((_, r) => r * S + i).filter((k) => !black[k]);
-      units.push({ name: `row ${i + 1}`, cells: row, distinct: true });
-      units.push({ name: `column ${PuzzleShell.colName(i)}`, cells: col, distinct: true });
+      units.push({ name: `row ${i + 1}`, cells: row, distinct: true }, { name: `column ${PuzzleShell.colName(i)}`, cells: col, distinct: true });
     }
     for (const [a, b, dot] of pairs(p)) {
       units.push({

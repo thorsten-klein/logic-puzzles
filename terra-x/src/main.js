@@ -66,7 +66,7 @@
     // Regions in reading order of their first cell: dots fill up early.
     const first = Array.from({ length: count }, (_, r) => p.region.indexOf(r));
     const order = [...val.keys()].filter((r) => !val[r]).sort((a, b) => first[a] - first[b]);
-    const digits = [...Array(10).keys()].map((v) => v + 1);
+    const digits = Array.from({ length: 10 }, (_, v) => v + 1);
     let nodes = 0;
     const rec = (i) => {
       if (solutions.length >= stopAt || ++nodes > maxNodes) return;
@@ -137,7 +137,7 @@
     const first = Array.from({ length: count }, (_, r) => region.indexOf(r));
     const cellName = (k) => PuzzleShell.cellName(k, n);
     const name = (r) => (region.filter((x) => x === r).length > 1 ? `the region at ${cellName(first[r])}` : cellName(first[r]));
-    const all = [...Array(10).keys()].map((v) => v + 1);
+    const all = Array.from({ length: 10 }, (_, v) => v + 1);
     const cand = Array.from({ length: count }, (_, r) => {
       if (given[r]) return [given[r]];
       return s[r] ? [s[r]] : all.slice();

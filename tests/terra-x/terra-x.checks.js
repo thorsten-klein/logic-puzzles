@@ -23,7 +23,7 @@ module.exports = {
   async workout(page) {
     await page.evaluate(() => {
       const { cfg } = window.__puzzleTest;
-      const d = JSON.parse(JSON.stringify(cfg.encode(cfg.generate(4))));
+      const d = structuredClone(cfg.encode(cfg.generate(4)));
       const real = PuzzleShell.unitHint;
       PuzzleShell.unitHint = () => null;
       try { if (!cfg.decode(d).solution) throw new Error('no answer'); } finally { PuzzleShell.unitHint = real; }

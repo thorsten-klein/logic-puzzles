@@ -23,12 +23,15 @@
   // Lengths of the straight pieces along row r (flag D: column r).
   function pieces(n, t, i, col) {
     const at = (j) => bits(t[col ? j * n + i : i * n + j]), go = col ? D : R, out = [];
-    for (let j = 0; j < n; j++) {
-      if (!(at(j) & go)) continue;
-      let e = j;
-      while (at(e) & go) e++;
-      out.push(e - j + 1);
-      j = e;
+    let j = 0;
+    while (j < n) {
+      if (at(j) & go) {
+        let e = j;
+        while (at(e) & go) e++;
+        out.push(e - j + 1);
+        j = e;
+      }
+      j++;
     }
     return out;
   }
@@ -168,23 +171,25 @@
 
   // Null when it takes too long.
   function generate(n) {
-    for (const stop = Date.now() + 30000; Date.now() < stop;) {
+    let found = null;
+    for (const stop = Date.now() + 30000; !found && Date.now() < stop;) {
       const t = randomLoop(n);
-      const clues = cluesOf(n, t);
-      const p = { n, R: n, C: n, clues, shapes: t };
-      p.g = Loop.grid(n, n);
+      const p = { n, R: n, C: n, clues: cluesOf(n, t), shapes: t, g: Loop.grid(n, n) };
       p.solution = edgesOf(p, t);
-      if (!logicSolve(p)) continue;
-      // Fewer clues while the hints still solve the board.
-      for (const [side, i] of PuzzleShell.shuffle(['l', 'r', 't', 'b'].flatMap((x) => clues[x].map((_, j) => [x, j])))) {
-        const keep = clues[side][i];
-        clues[side][i] = -1;
-        // A slow check counts as a fail: keep the clue.
-        if (!logicSolve(p, 500)) clues[side][i] = keep;
-      }
-      return p;
+      if (logicSolve(p)) { thinClues(p); found = p; }
     }
-    return null;
+    return found;
+  }
+
+  // Fewer clues while the hints still solve the board. A slow check
+  // counts as a fail: the clue stays.
+  function thinClues(p) {
+    const { clues } = p;
+    for (const [side, i] of PuzzleShell.shuffle(['l', 'r', 't', 'b'].flatMap((x) => clues[x].map((_, j) => [x, j])))) {
+      const keep = clues[side][i];
+      clues[side][i] = -1;
+      if (!logicSolve(p, 500)) clues[side][i] = keep;
+    }
   }
 
   // Edge states of an answer given as shapes.
@@ -217,8 +222,8 @@
     const units = [];
     for (let k = 0; k < n * n; k++) {
       const c = k % n, r = Math.floor(k / n);
-      if (c < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + 1)}`, cells: [k, k + 1], ok: (get) => !get(k) || !get(k + 1) || !(bits(get(k)) & R) === !(bits(get(k + 1)) & L) });
-      if (r < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + n)}`, cells: [k, k + n], ok: (get) => !get(k) || !get(k + n) || !(bits(get(k)) & D) === !(bits(get(k + n)) & U) });
+      if (c < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + 1)}`, cells: [k, k + 1], ok: (get) => !get(k) || !get(k + 1) || Boolean(bits(get(k)) & R) === Boolean(bits(get(k + 1)) & L) });
+      if (r < n - 1) units.push({ name: `the line between ${name(k)} and ${name(k + n)}`, cells: [k, k + n], ok: (get) => !get(k) || !get(k + n) || Boolean(bits(get(k)) & D) === Boolean(bits(get(k + n)) & U) });
     }
     const line = (cells, a, b, go, backGo, label) => ({
       name: label,
@@ -325,7 +330,7 @@
       if (!Number.isInteger(n) || n < 3 || n > 12) throw new Error('Invalid size');
       const c = String(d.c);
       if (c.length !== 4 * n || !/^[.0-9a-z]*$/.test(c)) throw new Error('Invalid clues');
-      const part = (i) => [...c.slice(i * n, i * n + n)].map((x) => (x === '.' ? -1 : Number.parseInt(x, 36)));
+      const part = (i) => Array.from(c.slice(i * n, i * n + n), (x) => (x === '.' ? -1 : Number.parseInt(x, 36)));
       const p = { n, R: n, C: n, clues: { l: part(0), r: part(1), t: part(2), b: part(3) }, g: Loop.grid(n, n) };
       const t = logicSolve(p) || onlyAnswer(p);
       p.solution = edgesOf(p, t);

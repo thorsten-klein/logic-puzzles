@@ -8,6 +8,7 @@
 (() => {
   const BLACK = 1, WHITE = 2;
   const BACK = 1, SLASH = 2; // "\" and "/"
+  const { el } = Cells;
   const SAY = { [BLACK]: 'black', [WHITE]: 'white' };
   const MAX = 5;
 
@@ -137,44 +138,6 @@
     return { n, line: p.line, rows, cols, fixed: new Uint8Array(n * n), solution: Uint8Array.from(black, (v) => (v ? BLACK : WHITE)) };
   }
 
-  // Null when it takes too long.
-  function generate(n) {
-    let found = null;
-    for (const stop = Date.now() + 30000; !found && Date.now() < stop;) {
-      const p = randomPairs(n);
-      if (p && makeUnique(p)) { thin(p); found = p; }
-    }
-    if (found) delete found.pairs;
-    return found;
-  }
-
-  const open = (p, k) => !p.line[k] && !p.fixed[k];
-
-  // Gives cells until the hints solve the board. False if the search
-  // gets too big.
-  function makeUnique(p) {
-    for (;;) {
-      if (logicSolve(p)) return true;
-      const r = solve(p, 2);
-      if (r.capped) return false;
-      const alt = r.solutions.find((x) => x.some((v, k) => v !== p.solution[k]));
-      const spots = [...p.solution.keys()].filter((k) => open(p, k) && (!alt || alt[k] !== p.solution[k]));
-      if (!spots.length) return false;
-      const k = spots[Math.floor(Math.random() * spots.length)];
-      p.fixed[k] = p.solution[k];
-    }
-  }
-
-  // Fewer given cells while the hints still solve the board.
-  function thin(p) {
-    for (const k of PuzzleShell.shuffle([...p.fixed.keys()])) {
-      if (!p.fixed[k]) continue;
-      const v = p.fixed[k];
-      p.fixed[k] = 0;
-      if (!logicSolve(p, 500)) p.fixed[k] = v;
-    }
-  }
-
   // --- Hints ---------------------------------------------------------
 
   function hintSetup(p, s) {
@@ -246,93 +209,14 @@
     };
   }
 
-  // True if the hint deductions alone settle every cell (in less than ms).
-  function logicSolve(p, ms = 4000) {
-    const N = p.n * p.n;
-    let found = 0;
-    const want = (k, c) => {
-      if (k === 0) found = 0;
-      if (c.length === 1) found++;
-      return k === N - 1 && found === N;
-    };
-    return Boolean(PuzzleShell.unitHint({ ...hintSetup(p, new Uint8Array(N)), want, ms }));
-  }
-
-  function hints(p, s) {
-    const sol = p.solution;
-    for (let k = 0; k < s.length; k++) if (open(p, k) && s[k] && s[k] !== sol[k]) return [{ cells: [k], v: 0, reason: 'This cell is wrong.' }];
-    const step = PuzzleShell.unitHint({ ...hintSetup(p, s), want: (k, c) => c.length === 1 && open(p, k) && !s[k] });
-    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
-    const k = [...sol.keys()].find((x) => open(p, x) && !s[x]);
-    return k === undefined ? [] : [{ cells: [k], v: sol[k], reason: `No simple step is left. This cell is ${SAY[sol[k]]}.` }];
-  }
-
-  // --- Page ----------------------------------------------------------
-
-  const check = (p, s) => s.every((v, k) => !open(p, k) || (v || WHITE) === p.solution[k]);
-
-  const NS = 'http://www.w3.org/2000/svg';
-  function el(name, attrs, parent) {
-    const e = document.createElementNS(NS, name);
-    for (const a in attrs) e.setAttribute(a, attrs[a]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-
   function drawValue(g, x, y, s, v, cls) {
     if (v === BLACK) el('rect', { x: x + 1, y: y + 1, width: s - 2, height: s - 2, class: 'kp-black' + cls }, g);
     if (v === WHITE) el('circle', { cx: x + s / 2, cy: y + s / 2, r: s * 0.08, class: 'kp-dot' + cls }, g);
   }
 
-  const mark = (p, s, k) => (open(p, k) ? ' ' + PuzzleShell.resultClass(s[k] || WHITE, p.solution[k], Boolean(s[k])) : '');
-
-  function addInput(g, x, y, s, state, k, onChange) {
-    const hit = el('rect', { x, y, width: s, height: s, fill: 'transparent' }, g);
-    hit.style.cursor = 'pointer';
-    const order = [0, BLACK, WHITE];
-    const cycle = (step) => { state[k] = order[(order.indexOf(state[k]) + step) % 3]; onChange(); };
-    hit.addEventListener('click', () => cycle(1));
-    hit.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cycle(2); });
-  }
-
-  function drawCell(g, p, state, k, s, opts) {
-    const x = (k % p.n) * s, y = Math.floor(k / p.n) * s;
-    if (p.line[k] === BACK) { el('line', { x1: x + 4, y1: y + 4, x2: x + s - 4, y2: y + s - 4, class: 'kp-line' }, g); return; }
-    if (p.line[k] === SLASH) { el('line', { x1: x + s - 4, y1: y + 4, x2: x + 4, y2: y + s - 4, class: 'kp-line' }, g); return; }
-    if (p.fixed[k]) { drawValue(g, x, y, s, p.fixed[k], ' given'); return; }
-    drawValue(g, x, y, s, opts.result ? p.solution[k] : state[k], opts.result ? mark(p, state, k) : '');
-    if (!opts.readonly) addInput(g, x, y, s, state, k, opts.onChange);
-  }
-
-  function render(p, state, opts = {}) {
-    const { n } = p;
-    const { readonly, result, hint } = opts;
-    const s = Math.max(30, Math.min(48, Math.floor((Math.min(window.innerWidth, 900) - 70) / n)));
-    const W = n * s, L = PuzzleShell.SVG_LABEL, X = s * 0.8;
-    const svg = el('svg', { width: W + 4 + L + X, height: W + 4 + L + X, class: 'gx-board pt-board kp-board' + (readonly ? ' readonly' : '') });
-    PuzzleShell.svgLabels(svg, n, n, s);
-    const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
-    const hintSet = new Set(hint ? hint.cells : []);
-    for (let k = 0; k < n * n; k++) {
-      const x = (k % n) * s, y = Math.floor(k / n) * s;
-      el('rect', { x, y, width: s, height: s, class: 'gx-bg kp-cell' + (hintSet.has(k) ? ' hint' : '') + (result ? mark(p, state, k) : '') }, g);
-    }
-    for (let i = 1; i < n; i++) {
-      el('line', { x1: i * s, y1: 0, x2: i * s, y2: W, class: 'gx-grid' }, g);
-      el('line', { x1: 0, y1: i * s, x2: W, y2: i * s, class: 'gx-grid' }, g);
-    }
-    for (let k = 0; k < n * n; k++) drawCell(g, p, state, k, s, opts);
-    el('rect', { x: 0, y: 0, width: W, height: W, class: 'gx-frame', fill: 'none' }, g);
-    for (let i = 0; i < n; i++) {
-      el('text', { x: W + X / 2, y: i * s + s / 2, 'font-size': s * 0.42, class: 'pt-clue kp-count' }, g).textContent = p.rows[i];
-      el('text', { x: i * s + s / 2, y: W + X / 2, 'font-size': s * 0.42, class: 'pt-clue kp-count' }, g).textContent = p.cols[i];
-    }
-    return svg;
-  }
-
   // l: per cell 0, 1 "\" or 2 "/". f: per cell 0 or its given value.
   // r, c: black cells per row and column.
-  PuzzleShell.start({
+  Cells.startGame({
     id: 'kapama',
     name: 'Kapama',
     rules: 'Blacken cells to make pairs of twin shapes. Each diagonal line joins two twins: one shape touches each end of the ' +
@@ -342,31 +226,37 @@
     controls: 'Click a cell to blacken it, again for a white dot, again to clear. Right click cycles the other way.',
     size: { min: 5, max: 8, def: 6 },
     solvedText: 'Every twin found its partner — nicely done.',
-    generate,
+    order: [0, BLACK, WHITE],
+    blank: WHITE,
+    clue: (p, k) => p.line[k] > 0,
+    make: randomPairs,
+    solve,
+    setup: hintSetup,
+    say: SAY,
+    wrong: 'This cell is wrong.',
+    prefix: 'kp',
+    cellPx: [30, 48],
+    margin: 30,
+    done: (p) => { delete p.pairs; },
+    drawClue(g, p, k, x, y, s) {
+      const back = p.line[k] === BACK;
+      el('line', { x1: back ? x + 4 : x + s - 4, y1: y + 4, x2: back ? x + s - 4 : x + 4, y2: y + s - 4, class: 'kp-line' }, g);
+    },
+    drawValue,
+    // The counts right of the rows and below the columns.
+    decorate(g, p, s, W) {
+      const X = s * 0.8;
+      for (let i = 0; i < p.n; i++) {
+        el('text', { x: W + X / 2, y: i * s + s / 2, 'font-size': s * 0.42, class: 'pt-clue kp-count' }, g).textContent = p.rows[i];
+        el('text', { x: i * s + s / 2, y: W + X / 2, 'font-size': s * 0.42, class: 'pt-clue kp-count' }, g).textContent = p.cols[i];
+      }
+    },
     encode: (p) => ({ n: p.n, l: p.line.join(''), f: p.fixed.join(''), r: p.rows.join(','), c: p.cols.join(',') }),
-    decode(d) {
-      const n = d?.n;
-      if (!Number.isInteger(n) || n < 3 || n > 12) throw new Error('Invalid size');
-      const l = String(d.l), f = String(d.f);
-      if (l.length !== n * n || f.length !== n * n || !/^[0-2]*$/.test(l) || !/^[0-2]*$/.test(f)) throw new Error('Invalid board');
+    parse(d) {
+      const n = Cells.parseGrid(d, ['l', 'f'], { l: /^[0-2]*$/, f: /^[0-2]*$/ });
       const rows = String(d.r).split(',').map(Number), cols = String(d.c).split(',').map(Number);
       if (rows.length !== n || cols.length !== n || [...rows, ...cols].some((x) => !Number.isInteger(x) || x < 0 || x > n)) throw new Error('Invalid counts');
-      const p = { n, line: Uint8Array.from(l, Number), fixed: Uint8Array.from(f, Number), rows, cols };
-      const res = solve(p, 2, 1000000);
-      if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
-      p.solution = res.solutions[0];
-      return p;
+      return { n, line: Uint8Array.from(String(d.l), Number), fixed: Uint8Array.from(String(d.f), Number), rows, cols };
     },
-    newState: (p) => new Uint8Array(p.n * p.n),
-    saveState: (s) => Array.from(s).join(''),
-    loadState(p, v) {
-      const s = new Uint8Array(p.n * p.n);
-      if (typeof v === 'string' && v.length === s.length) for (let k = 0; k < s.length; k++) s[k] = Number(v[k]) % 3;
-      return s;
-    },
-    render,
-    check,
-    hints,
-    applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   });
 })();

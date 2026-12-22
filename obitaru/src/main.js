@@ -87,12 +87,12 @@
   // True if the hints alone place every loop.
   function byLogic(p) {
     const loops = [];
-    for (let i = 0; i < p.solution.length; i++) {
+    // One loop per step, as many steps as loops.
+    return p.solution.every(() => {
       const m = deduce(p, loops);
-      if (!m) return false;
-      loops.push(m.q);
-    }
-    return true;
+      if (m) loops.push(m.q);
+      return Boolean(m);
+    });
   }
 
   // Drops a number or a white circle if the hints still solve the board.
