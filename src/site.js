@@ -1,6 +1,7 @@
 // Shared parts of every page: a fullscreen button at the right end of
 // the topbar (hidden where the browser has no fullscreen support), zoom
-// buttons for the game board, and the author footer with the license link.
+// buttons for the game board, the author footer with the license link,
+// and a wake lock that keeps the screen on.
 
 (() => {
   // Dark mode: html[data-theme] from the saved choice, else from the
@@ -373,9 +374,24 @@
     }
   }
 
+  // Keep the screen on while the page is shown. The browser drops the
+  // lock when the page is hidden, so take it again when it comes back.
+  // Some browsers allow it only after a tap, so a tap also tries again.
+  function keepAwake() {
+    if (!navigator.wakeLock) return;
+    let lock = null;
+    const take = async () => {
+      if (doc.visibilityState !== 'visible' || (lock && !lock.released)) return;
+      try { lock = await navigator.wakeLock.request('screen'); } catch { lock = null; }
+    };
+    doc.addEventListener('visibilitychange', take);
+    doc.addEventListener('pointerdown', take);
+    take();
+  }
+
   const init = () => {
     if (doc.documentElement.classList.contains('preview')) return;  // board preview only
-    recentButton(); themeButton(); add(); addFooter(); addZoom(); addFavs(); addModalHeads();
+    recentButton(); themeButton(); add(); addFooter(); addZoom(); addFavs(); addModalHeads(); keepAwake();
   };
   // Loaded at the end of <body>, before the page is done.
   doc.addEventListener('DOMContentLoaded', init);
