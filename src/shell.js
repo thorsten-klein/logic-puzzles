@@ -1886,7 +1886,9 @@ const PuzzleShell = (() => {
   // o: cand (array of value lists per cell; a list of one = known),
   //    units [{ name, cells, ok(get, full) }] (get(k): the value of cell k
   //    in the way being tried, else its only candidate, else 0; ok
-  //    returns false if the rules break; `full`: all unit cells set),
+  //    returns false if the rules break; `full`: all unit cells set;
+  //    or ways(cand) instead of ok, for a long unit: returns { seen, any }
+  //    like unitWays),
   //    name(k) (cell name), say(v) (value name, "a circle"),
   //    want(k, cand) (true if cell k with these candidates is a step to
   //    show: one value left that the player still has to enter),
@@ -1921,6 +1923,7 @@ const PuzzleShell = (() => {
   // search ran over its limit (capped).
   function unitWays(o, cand, unit) {
     const { cells } = unit;
+    if (unit.ways) return { capped: false, ...unit.ways(cand) };
     if (unit.distinct) return distinctWays(cand, cells);
     const at = new Map(cells.map((k, i) => [k, i]));
     const val = new Array(cells.length).fill(0);

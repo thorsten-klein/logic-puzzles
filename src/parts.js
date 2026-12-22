@@ -29,6 +29,9 @@
 //                            neighbours of a room at once (default 60;
 //                            more for rules that count neighbours)
 //   encodeExtra / decodeExtra(p, x), decorate(p, k, g, x, y, s) optional
+//   givenWalls(p)            optional: edges given as walls (p.given). The
+//                            maker then adds walls until the answer is
+//                            unique. region and grow must respect them.
 // Walls: edge e between cells like Loop.grid (horizontal edges first).
 
 const Parts = (() => {
@@ -140,9 +143,9 @@ const Parts = (() => {
 
   // Edges next to a blocked cell are walls from the start.
   function fixedEdges(cfg, p) {
-    if (!cfg.blocked) return [];
+    const out = cfg.givenWalls ? [...cfg.givenWalls(p)] : [];
+    if (!cfg.blocked) return out;
     const { R, C } = p;
-    const out = [];
     const either = (a, b) => cfg.blocked(p, a) || cfg.blocked(p, b);
     for (let r = 0; r < R; r++) for (let c = 0; c < C - 1; c++) if (either(r * C + c, r * C + c + 1)) out.push(r * (C - 1) + c);
     for (let r = 0; r < R - 1; r++) for (let c = 0; c < C; c++) if (either(r * C + c, (r + 1) * C + c)) out.push(R * (C - 1) + r * C + c);
@@ -173,11 +176,13 @@ const Parts = (() => {
     let r = solve(cfg, p, 2, 30000);
     if (cfg.moveClues) r = fixByMovingClues(cfg, p, regions, r, deadline);
     if (cfg.reroll) r = fixByReroll(cfg, p, regions, r, deadline);
+    if (cfg.givenWalls) r = fixByWalls(cfg, p, regions, r, deadline);
     let sol = r.solutions.length === 1 && !r.capped ? r.solutions[0] : null;
     if (!sol) return null;
     if (cfg.thin !== false) sol = thinClues(cfg, p, sol);
     p.solution = sol;
     p.walls = wallsOf(R, C, sol);
+    if (cfg.givenWalls) thinWalls(cfg, p);
     return p;
   }
 
@@ -230,6 +235,31 @@ const Parts = (() => {
     return r;
   }
 
+  // Or give a wall of the answer that the other answer lacks. Such a wall
+  // always exists: both answers have one region per clue.
+  function fixByWalls(cfg, p, regions, r, deadline) {
+    const walls = wallsOf(p.R, p.C, answerIds(p, regions));
+    for (let fix = 0; fix < 60 && twoAnswers(r) && Date.now() < deadline; fix++) {
+      const alt = wallsOf(p.R, p.C, r.solutions.find((x) => wallsOf(p.R, p.C, x).some((v, e) => v !== walls[e])));
+      const spots = [...walls.keys()].filter((e) => walls[e] && !alt[e]);
+      p.given.push(spots[Math.floor(Math.random() * spots.length)]);
+      r = solve(cfg, p, 2, 30000);
+    }
+    return r;
+  }
+
+  // Fewer given walls while the answer stays unique (within a time budget).
+  function thinWalls(cfg, p) {
+    const stop = Date.now() + 1500;
+    for (const e of PuzzleShell.shuffle(p.given.slice())) {
+      if (Date.now() > stop) break;
+      const keep = p.given;
+      p.given = keep.filter((x) => x !== e);
+      if (!unique(cfg, p)) p.given = keep;
+    }
+    p.given.sort((a, b) => a - b);
+  }
+
   // Thin clues within a time budget; extra clues are fine. Returns the answer.
   function thinClues(cfg, p, sol) {
     const stop = Date.now() + 1500;
@@ -274,11 +304,12 @@ const Parts = (() => {
     // Cells outside all regions (in the solution view) are shaded.
     if (result) drawOutside(p, g, s);
     const hintSet = new Set(hint ? hint.edges : []);
-    const fixed = new Set(fixedEdges(cfg, p));
+    const fixed = new Set(fixedEdges(cfg, p)), given = new Set(cfg.givenWalls ? cfg.givenWalls(p) : []);
     // Class of edge e: wall or grid, with the result marks.
     const edgeClass = (e) => {
       const wall = result ? walls[e] : state[e];
       let cls = wall ? 'gx-wall' : 'gx-grid';
+      if (given.has(e)) cls += ' given';
       if (result) cls = resultEdgeClass(cls, walls[e], state[e], fixed.has(e));
       return hintSet.has(e) ? cls + ' hint' : cls;
     };

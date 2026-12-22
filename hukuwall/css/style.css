@@ -1,0 +1,9 @@
+/* Hukuwall board. Shared styles live in ../css/style.css. */
+.pt-board .hw-cell.hint { fill: #fff3e0; stroke: #ff9800; stroke-width: 3; }
+.pt-board .hw-cell.ok { fill: #e8f5e9; }
+.pt-board .hw-cell.bad { fill: #ffebee; }
+.pt-board .hw-cell.show { fill: #fffde7; }
+.hw-line { stroke: #263238; stroke-width: 4; stroke-linecap: butt; pointer-events: none; }
+.hw-line.given { stroke: #90a4ae; }
+.hw-box { fill: #eceff1; stroke: #607d8b; stroke-width: 1.5; pointer-events: none; }
+.hw-letter { pointer-events: none; }

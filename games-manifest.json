@@ -723,7 +723,7 @@
   "name": "Kabingurodo",
   "slug": "kabingurodo",
   "description": "Kabingurodo (\"Curving Road\") is a logic puzzle invented by Naoki Inaba (Japan). It consists of a grid, with circles in some cells. The aim is to blacken some cells of a grid according to the following rules:",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Shading"
   ]
@@ -1004,7 +1004,7 @@
   "name": "Sukrokuro",
   "slug": "sukrokuro",
   "description": "Sukrokuro combines the elements of three logic puzzles: Sudoku, Kropki Sudoku and Kakuro. It consists of a square grid with white and black cells. The goal is to fill in the white cells, one number in each, so that each column and row contains the numbers 1 through 9 exactly once. Black cells contain a diagonal slash from top left to bottom right with numbers in them, called \"the clues\". Such number tells the sum of numbers in consecutive cells at its right or downward. If absolute difference between two numbers in neighbouring cells equals 1, then they are separated by a dot. If a dot is absent between two white cells, the difference between the numbers in these cells is more than 1.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Shading",
    "Numbers"
@@ -1141,7 +1141,7 @@
   "name": "Hebi-Ichigo",
   "slug": "hebi-ichigo",
   "description": "Hebi-Ichigo is a logic puzzle invented by Nikoli. The goal is to insert the numbers 1 to 5 according to the rules:",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Numbers"
   ]
@@ -1242,7 +1242,7 @@
   "name": "Round Trip",
   "slug": "round-trip",
   "description": "Round Trip is a kind of logic puzzles. The aim is to draw a single loop in a rectangular or square grid. A loop may cross itself orthogonally, but otherwise does not touch or retrace itself. The numbers along the edge of the puzzle indicate the number of cells visited by the nearest section of the loop in corresponding row or column.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]
@@ -1382,7 +1382,7 @@
   "name": "Slash Pack",
   "slug": "slash-pack",
   "description": "Slash Pack is a logic puzzle invented by Yosuke Imai (Japan). The grid of irregular shape contains numbers from 1 to N in some cells. The goal is to divide the grid into regions by placing the diagonal lines into empty cells. Each region must contain the numbers from 1 to N exactly once. Two diagonals cannot cross in one cell, and there can be no loose ends.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Regions"
   ]
@@ -1492,7 +1492,7 @@
   "name": "Kanjo",
   "slug": "kanjo",
   "description": "Kanjo (\"Kanjo-sen supesharu\"; from Japanese, literally \"special ring line\") is a logic puzzle. A rectangular or square grid contains circles with numbers in some cells. The goal is to draw loops that properly passes through all cells. A loop may cross itself or other loops. All given line fregments must be used as a part of a loop. Cells with the same number belong to the same loop. Cells with different numbers belong to different loops. A loop must go trough at least one cell with a number (there are exactly as many loops as a grid contains different numbers). A cell with a number must not contain the intersection point where a loop crosses itself or other loop.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]
@@ -1538,7 +1538,7 @@
   "name": "Hukuwall",
   "slug": "hukuwall",
   "description": "Hukuwall is a logic puzzle created by Nishiyama Yukari (Japan). A rectangular or square grid contains letters in some cells. The goal is to draw a horizontal or vertical line in every empty cell. Each letter stands for a number: all the same letters must be replaced by the same number, different letters must be replaced by different numbers. A number in a cell indicates the total length of the lines that end at the edges of this cell. A line cannot pass over a cell with a letter. Lines must not cross each other. The numbers of line directions coming out of the same letter are all different.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Lines",
    "Math"
@@ -1611,7 +1611,7 @@
   "name": "Deddoanguru",
   "slug": "deddoanguru",
   "description": "Deddoanguru (\"Dead Angle\") is a logic puzzle invented by Naoki Inaba (Japan). A rectangular or square grid contains black circles with numbers. The aim is to divide the grid into regions. Each region contains one black circle. A black circle is an eye that looks in all four directions until a region border. The number in the cell represents how many cells of the region the eye does not see.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Regions"
   ]
@@ -1684,7 +1684,7 @@
   "name": "Terra X",
   "slug": "terra-x",
   "description": "Terra X consists of a rectangular or square grid divided into regions. The aim is to place a digit from 0 to 9 into each region so that regions with equal numbers cannot share an edge (they may touch each other diagonally). For each grid point where four regions meet, the sum of the digits in those regions must equal 10. (All these grid points are marked with a small black dot.)",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Numbers",
    "Regions"
@@ -1694,7 +1694,7 @@
   "name": "Rimotoejji",
   "slug": "rimotoejji",
   "description": "Rimotoejji (\"Remote Edge\") is a logic puzzle created by Naoki Inaba (Japan). The goal is to connect all dots by a single continuous non-intersecting loop. All arrows and crosses are supposed to be contained within the loop. An arrow points in the direction of the longest straight sequence of cells visible from that cell. A cross is placed at the center of more than one longest straight sequences of cells within the loop.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]
@@ -1721,7 +1721,7 @@
   "name": "Kaero",
   "slug": "kaero",
   "description": "Kaero (\"Ouchihekaero\"; from Japanese, literally \"let's go home\") is a logic puzzle created by Naoki Inaba (Japan). A rectangular or square grid is divided into regions. The aim is to move some letters horizontally or vertically, so all letters in a region must be the same. The letters cannot cross the tracks of other letters and cannot move over other letters.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Moving"
   ]
@@ -1730,7 +1730,7 @@
   "name": "Kapama",
   "slug": "kapama",
   "description": "Kapama (from Turkish, literally \"closing\") consists of a rectangular or square grid with diagonal lines in some cells. The goal is to blacken some cells to create pairs of figures (twin shapes). Twin shapes are symmetrical with respect to a diagonal line. Twin shapes are connected with a diagonal line. No two shapes may share an edge. Cells with diagonal lines can not be blacken. Numbers outside the grid show the number of black cells in corresponding row or column.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Shading"
   ]
@@ -1814,7 +1814,7 @@
   "name": "Jemini",
   "slug": "jemini",
   "description": "Jemini (\"Jemini Block\") is a logic puzzle invented by Naoki Inaba (Japan). A rectangular or square grid contains letters in some cells. The goal is to divide the grid into regions such that each region contains exactly one letter. In regions of the same size, shape and orientation the same letter must be exactly at the same position.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Regions",
    "Words"
@@ -2068,7 +2068,7 @@
   "name": "Obitaru",
   "slug": "obitaru",
   "description": "Obitaru (from Japanese, literally \"orbital\") is a logic puzzle published by Nikoli. A grid contains white and black circles; black circles may contain numbers. The goal is to draw square or rectangular loops (\"belts\"). The loops may cross each other, but parallel lines cannot pass through the same cell. Loops must pass through all white cells. There may be loops that do not pass through any white circle. A black circle should be inside exactly one loop (there can be no more than one black circle inside the loop). If the black circle contains a number, it will be equal to the number of white circles through which the loop passes around this black circle.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]

@@ -1,0 +1,3 @@
+/* Deddoanguru board. Shared styles live in ../css/style.css. */
+.pt-board .dd-eye { fill: #263238; pointer-events: none; }
+.pt-board text.pt-clue { fill: #fff; }

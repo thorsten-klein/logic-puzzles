@@ -1,0 +1,4 @@
+/* Rimotoejji board. Shared styles live in ../css/style.css. */
+.loop-board .rm-clue { fill: #263238; font-weight: 700; pointer-events: none; }
+/* Only the dots: grid lines would run through the clue squares. */
+.loop-board .lp-grid { display: none; }

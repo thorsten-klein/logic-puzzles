@@ -1,0 +1,3 @@
+/* Jemini board. Shared styles live in ../css/style.css. */
+.pt-board .gx-wall.given { stroke: #78909c; stroke-width: 4; }
+.pt-board text.pt-clue { font-weight: 700; }

@@ -1,0 +1,5 @@
+/* Terra X board. Shared styles live in ../css/style.css. */
+.tx-board .cell { position: relative; overflow: visible; color: var(--accent); font-weight: 600; font-size: calc(var(--cell) * 0.42); }
+.tx-board .cell:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tx-board .cell.given { color: var(--fg); }
+.tx-board .tx-dot { position: absolute; z-index: 2; right: 0; bottom: 0; width: 22%; height: 22%; border-radius: 50%; background: #263238; transform: translate(50%, 50%); pointer-events: none; }

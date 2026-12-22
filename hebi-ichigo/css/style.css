@@ -1,0 +1,6 @@
+/* Hebi-Ichigo board. Shared styles live in ../css/style.css. */
+.hb-board .cell { color: var(--accent); font-weight: 700; font-size: calc(var(--cell) * 0.42); }
+.hb-board .cell:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hb-board .cell.black { background: #263238; color: #fff; font-size: calc(var(--cell) * 0.34); cursor: default; }
+.hb-board .cell.given { color: var(--fg); cursor: default; }
+.hb-board .cell.none::after { content: '×'; color: var(--muted); font-weight: 400; }
