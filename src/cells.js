@@ -98,7 +98,7 @@ const Cells = (() => {
   const mark = (cfg, p, s, k) => (open(cfg, p, k) ? ' ' + PuzzleShell.resultClass(shown(cfg, s[k]), p.solution[k], Boolean(s[k])) : '');
 
   // Click cycles the values; right click cycles back.
-  function addInput(cfg, g, x, y, s, state, k, onChange) {
+  function addInput(cfg, g, [x, y, s], state, k, onChange) {
     const hit = el('rect', { x, y, width: s, height: s, fill: 'transparent' }, g);
     hit.style.cursor = 'pointer';
     const { order } = cfg;
@@ -112,7 +112,7 @@ const Cells = (() => {
     if (cfg.clue(p, k)) { cfg.drawClue(g, p, k, x, y, s); return; }
     if (p.fixed[k]) { cfg.drawValue(g, x, y, s, p.fixed[k], ' given'); return; }
     cfg.drawValue(g, x, y, s, opts.result ? p.solution[k] : state[k], opts.result ? mark(cfg, p, state, k) : '');
-    if (!opts.readonly) addInput(cfg, g, x, y, s, state, k, opts.onChange);
+    if (!opts.readonly) addInput(cfg, g, [x, y, s], state, k, opts.onChange);
   }
 
   function render(cfg, p, state, opts = {}) {

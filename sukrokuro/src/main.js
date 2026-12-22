@@ -20,11 +20,9 @@
   // White cells right of (d = 0) or below (d = 1) black cell k.
   function run(p, k, d) {
     const { S, black } = p, step = d ? S : 1, out = [];
-    let j = k + step;
-    while (j < S * S && (d || j % S) && !black[j]) {
-      out.push(j);
-      j += step;
-    }
+    // Last cell + 1 of the column, or of the row.
+    const end = d ? S * S : (Math.floor(k / S) + 1) * S;
+    for (let j = k + step; j < end && !black[j]; j += step) out.push(j);
     return out;
   }
 

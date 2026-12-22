@@ -18,8 +18,9 @@ function lineProblems(p) {
 // Sum of the white cells after black cell k (step 1: right, S: down).
 function runSum(p, k, step) {
   const { S, black, solution: s } = p;
+  const end = step === S ? S * S : (Math.floor(k / S) + 1) * S;
   let t = 0;
-  for (let j = k + step; j < S * S && (step === S || j % S) && !black[j]; j += step) t += s[j];
+  for (let j = k + step; j < end && !black[j]; j += step) t += s[j];
   return t;
 }
 
