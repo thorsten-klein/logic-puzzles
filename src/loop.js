@@ -375,14 +375,20 @@ const Loop = (() => {
       if (base[e] === LINE) put(Math.floor(x / B), x % B, Math.floor(y / B), y % B, LINE);
     }
     // Odd A: the bottom edges of the tour bend down through the new row.
-    for (let c = 0; A > A0 && c < B; c += 2) {
-      put(A0 - 1, c, A0 - 1, c + 1, CROSS);
-      put(A0 - 1, c, A0, c, LINE);
-      put(A0, c, A0, c + 1, LINE);
-      put(A0, c + 1, A0 - 1, c + 1, LINE);
-    }
+    if (A > A0) addRow(put, A0, B);
     for (let t = 0; t < R * C * 20; t++) flipSquare(g, s);
     return s;
+  }
+
+  // The new last row (row r): each bottom edge of the row above bends
+  // down through two new cells.
+  function addRow(put, r, B) {
+    for (let c = 0; c < B; c += 2) {
+      put(r - 1, c, r - 1, c + 1, CROSS);
+      put(r - 1, c, r, c, LINE);
+      put(r, c, r, c + 1, LINE);
+      put(r, c + 1, r - 1, c + 1, LINE);
+    }
   }
 
   // Flips a random 2x2 square with two parallel lines to the other two

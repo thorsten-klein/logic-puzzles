@@ -80,7 +80,8 @@ function specText(name, slug, nr, size, id, steps, rule) {
     const what = st.set ? `set: ${js(st.set)}` : `add: ${js(st.add)}, remove: ${js(st.remove)}`;
     return `    // ${i + 1}\n    { hint: ${js(st.hint)},\n      ${what} },`;
   });
-  return `// ${name}, board ${two} (size ${size}${rule ? `, ${rule}` : ''}), played like a person: with a mouse and on a phone.
+  const about = rule ? `size ${size}, ${rule}` : `size ${size}`;
+  return `// ${name}, board ${two} (${about}), played like a person: with a mouse and on a phone.
 // Made by tests/human/make-boards.js. The steps are in tests/lib/human.js.
 //
 // Each step: the player taps Hint, which must show exactly this text and
@@ -117,11 +118,12 @@ const specialRules = (cfg) => (cfg.options || []).map((o) => {
 // mode: 'new', 'keep' or 'options' (keep the first COUNT, new rule boards).
 function makeBoards(slug, mode) {
   const cfg = loadGame(slug);
-  const old = mode === 'new' ? null : boardFiles(slug).map((f) => {
+  const keep = mode === 'options' ? COUNT : undefined;
+  const old = mode === 'new' ? null : boardFiles(slug).slice(0, keep).map((f) => {
     const text = fs.readFileSync(path.join(dir(slug), f), 'utf8');
     const rule = /^\/\/ .*, board \d+ \(size \d+, (.*)\), played/.exec(text);
     return { size: Number(/size: (\d+),/.exec(text)[1]), id: /id: '([^']+)'/.exec(text)[1], rule: rule?.[1] };
-  }).slice(0, mode === 'options' ? COUNT : undefined);
+  });
   // The page solves the shared board again from its data.
   const stepsOfId = (id) => stepsOf(cfg, cfg.decode(clone(readId(id))));
   const reveals = (steps) => steps.filter((st) => HONEST.test(st.hint)).length;

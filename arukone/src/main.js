@@ -16,7 +16,7 @@
       // Cells may stay empty: shorter lines, and the shortest one or two
       // pairs are dropped; their cells stay empty.
       let { paths, state } = Links.randomPaths(n, 3, opts.free ? 5 : Math.max(4, n + 1));
-      if (opts.free) paths = paths.sort((a, b) => a.length - b.length).slice(1 + Math.floor(Math.random() * 2));
+      if (opts.free) paths = paths.toSorted((a, b) => a.length - b.length).slice(1 + Math.floor(Math.random() * 2));
       const label = new Int8Array(n * n).fill(-1);
       paths.forEach((path, i) => { label[path[0]] = i + 1; label[path.at(-1)] = i + 1; });
       const p = { R: n, C: n, label };

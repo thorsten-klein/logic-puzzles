@@ -48,7 +48,9 @@
     return 0;
   }
 
-  function checkRegionCrossing(s, border, list, clues, visited, skipped, log, skip) {
+  // m: the model parts (border, list, clues, visited, skipped, skip).
+  function checkRegionCrossing(s, m, log) {
+    const { border, list, clues, visited, skipped, skip } = m;
     for (let i = 0; i < list.length; i++) {
       const res = checkOneBorder(border[i], s, log, !skip || clues[i] > 0);
       if (res !== 0) return res;
@@ -103,7 +105,7 @@
       crossPairs.push([a, b]);
     }
     function rule(s, log) {
-      const r = checkRegionCrossing(s, border, list, clues, visited, skipped, log, p.skip);
+      const r = checkRegionCrossing(s, { border, list, clues, visited, skipped, skip: p.skip }, log);
       return r !== 0 ? r : checkCrossPairs(s, crossPairs, skipped, visited, edges, log);
     }
     return { g, must: null, rule };
