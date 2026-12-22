@@ -21,5 +21,27 @@
       return [k, sides(p, k, rect) + 1];
     },
     clueText: (v) => v - 1,
+    // Another answer exists: move a clue of a wrong rectangle to a cell
+    // of its true rectangle where the number differs for the wrong one.
+    improve(p, rects, sols) {
+      const key = (r) => r.join(',');
+      const truth = new Set(rects.map(key));
+      const other = sols.find((x) => x.some((r) => !truth.has(key(r))));
+      if (!other) return false;
+      const moves = [];
+      for (const wrong of other.filter((r) => !truth.has(key(r)))) {
+        const wc = Rects.cellsOf(wrong, p.C);
+        const k = wc.find((j) => p.clues[j]);
+        const mine = rects.find((x) => Rects.cellsOf(x, p.C).includes(k));
+        for (const j of Rects.cellsOf(mine, p.C)) {
+          if (j !== k && (!wc.includes(j) || sides(p, j, mine) !== sides(p, j, wrong))) moves.push([k, j, mine]);
+        }
+      }
+      if (!moves.length) return false;
+      const [k, j, mine] = moves[Math.floor(Math.random() * moves.length)];
+      p.clues[k] = 0;
+      p.clues[j] = sides(p, j, mine) + 1;
+      return true;
+    },
   });
 })();
