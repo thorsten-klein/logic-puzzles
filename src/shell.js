@@ -48,6 +48,13 @@ const PuzzleShell = (() => {
         <svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg></button></div></label>`;
   }
 
+  // "Also known as" note from the hub data (games-data.js), if loaded.
+  function akaHtml(cfg) {
+    const g = typeof GAMES === 'undefined' ? null : GAMES.find((x) => x.slug === cfg.id);
+    if (!g?.aka?.length) return '';
+    return `<p class="aka">This puzzle is also known as ${g.aka.join(', ')}.</p>`;
+  }
+
   function pageHtml(cfg) {
     return `${ICONS}
 <div id="app">
@@ -77,6 +84,7 @@ const PuzzleShell = (() => {
     <div id="menu-screen" class="screen">
       <h1>${cfg.name}</h1>
       <p class="rules">${cfg.rules}</p>
+      ${akaHtml(cfg)}
       <div id="menu-example" class="info-example"></div>
       <div class="control"><label>${cfg.size.label || 'Board size'}</label>
         <div class="stepper"><button id="size-dec" type="button">−</button>

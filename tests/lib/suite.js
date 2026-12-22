@@ -19,6 +19,7 @@ const { kindOf, CHECKS, SKIP, MARKS_STATE } = require('./kinds');
 const { workout } = require('./coverage');
 const { times } = require('./steps');
 
+const MANIFEST = require('../../games-manifest.json');
 const full = !!process.env.FULL;
 const MAX_CHANGES = 400;
 
@@ -118,6 +119,10 @@ function uiTests(slug) {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url(slug));
     await expect(page.locator('#menu-example figure')).toHaveCount(2, { timeout: 30000 });
+    // Other names of the puzzle, from the manifest.
+    const aka = MANIFEST.find((g) => g.slug === slug)?.aka;
+    if (aka) await expect(page.locator('#menu-screen .aka')).toHaveText(`This puzzle is also known as ${aka.join(', ')}.`);
+    else await expect(page.locator('#menu-screen .aka')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
