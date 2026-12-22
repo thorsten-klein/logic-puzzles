@@ -1,0 +1,11 @@
+/* Kapama board. Shared styles live in ../css/style.css. */
+.pt-board .kp-cell.hint { fill: #fff3e0; stroke: #ff9800; stroke-width: 3; }
+.pt-board .kp-cell.ok { fill: #e8f5e9; }
+.pt-board .kp-cell.bad { fill: #ffebee; }
+.pt-board .kp-cell.show { fill: #fffde7; }
+.kp-black { fill: #263238; pointer-events: none; }
+.kp-black.given { fill: #78909c; }
+.kp-dot { fill: #263238; pointer-events: none; }
+.kp-dot.given { fill: #90a4ae; }
+.kp-line { stroke: #263238; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.kp-count { pointer-events: none; }

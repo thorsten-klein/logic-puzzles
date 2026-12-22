@@ -1694,7 +1694,7 @@
   "name": "Rimotoejji",
   "slug": "rimotoejji",
   "description": "Rimotoejji (\"Remote Edge\") is a logic puzzle created by Naoki Inaba (Japan). The goal is to connect all dots by a single continuous non-intersecting loop. All arrows and crosses are supposed to be contained within the loop. An arrow points in the direction of the longest straight sequence of cells visible from that cell. A cross is placed at the center of more than one longest straight sequences of cells within the loop.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]
@@ -1721,7 +1721,7 @@
   "name": "Kaero",
   "slug": "kaero",
   "description": "Kaero (\"Ouchihekaero\"; from Japanese, literally \"let's go home\") is a logic puzzle created by Naoki Inaba (Japan). A rectangular or square grid is divided into regions. The aim is to move some letters horizontally or vertically, so all letters in a region must be the same. The letters cannot cross the tracks of other letters and cannot move over other letters.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Moving"
   ]
@@ -1730,7 +1730,7 @@
   "name": "Kapama",
   "slug": "kapama",
   "description": "Kapama (from Turkish, literally \"closing\") consists of a rectangular or square grid with diagonal lines in some cells. The goal is to blacken some cells to create pairs of figures (twin shapes). Twin shapes are symmetrical with respect to a diagonal line. Twin shapes are connected with a diagonal line. No two shapes may share an edge. Cells with diagonal lines can not be blacken. Numbers outside the grid show the number of black cells in corresponding row or column.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Shading"
   ]
