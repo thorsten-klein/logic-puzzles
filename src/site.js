@@ -386,7 +386,7 @@
     };
     doc.addEventListener('visibilitychange', take);
     doc.addEventListener('pointerdown', take);
-    take();
+    void take();  // never rejects: take() catches its own errors
   }
 
   const init = () => {
