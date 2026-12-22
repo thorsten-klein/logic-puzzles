@@ -1004,7 +1004,7 @@
   "name": "Sukrokuro",
   "slug": "sukrokuro",
   "description": "Sukrokuro combines the elements of three logic puzzles: Sudoku, Kropki Sudoku and Kakuro. It consists of a square grid with white and black cells. The goal is to fill in the white cells, one number in each, so that each column and row contains the numbers 1 through 9 exactly once. Black cells contain a diagonal slash from top left to bottom right with numbers in them, called \"the clues\". Such number tells the sum of numbers in consecutive cells at its right or downward. If absolute difference between two numbers in neighbouring cells equals 1, then they are separated by a dot. If a dot is absent between two white cells, the difference between the numbers in these cells is more than 1.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Shading",
    "Numbers"
@@ -1141,7 +1141,7 @@
   "name": "Hebi-Ichigo",
   "slug": "hebi-ichigo",
   "description": "Hebi-Ichigo is a logic puzzle invented by Nikoli. The goal is to insert the numbers 1 to 5 according to the rules:",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Numbers"
   ]
