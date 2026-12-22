@@ -3,6 +3,8 @@
 // Clues: one array of 4n numbers (0 = no clue), in this order:
 //   top (columns, looking down), bottom (looking up),
 //   left (rows, looking right), right (looking left).
+// Special rule (p.sum, "Sum Skyscrapers"): a clue is the sum of the
+// heights you see, not their count.
 
 const Rules = (() => {
   // Lines as [clue index, cells in viewing order].
@@ -15,15 +17,17 @@ const Rules = (() => {
     return out;
   }
 
-  function visible(vals) {
+  // What you see along vals: the count of buildings, or (sum) the sum
+  // of their heights.
+  function visible(vals, sum = false) {
     let seen = 0, top = 0;
-    for (const v of vals) if (v > top) { top = v; seen++; }
+    for (const v of vals) if (v > top) { top = v; seen += sum ? v : 1; }
     return seen;
   }
 
-  function cluesFor(n, grid) {
+  function cluesFor(n, grid, sum = false) {
     const clues = new Array(4 * n).fill(0);
-    for (const [i, cells] of lines(n)) clues[i] = visible(cells.map((k) => grid[k]));
+    for (const [i, cells] of lines(n)) clues[i] = visible(cells.map((k) => grid[k]), sum);
     return clues;
   }
 
@@ -32,9 +36,9 @@ const Rules = (() => {
     return (cand) => {
       for (const [i, cells] of list) {
         const want = p.clues[i];
-        const ok = (vals) => visible(vals) === want;
-        // Stop early once more buildings are seen than allowed.
-        ok.partial = (vals, j) => visible(vals.slice(0, j + 1)) <= want;
+        const ok = (vals) => visible(vals, p.sum) === want;
+        // Stop early once more is seen than allowed.
+        ok.partial = (vals, j) => visible(vals.slice(0, j + 1), p.sum) <= want;
         if (!Latin.filterGroup(cells, cand, ok)) return false;
         for (const k of cells) if (!cand[k]) return false;
       }
@@ -53,7 +57,7 @@ const Rules = (() => {
       for (let j = 0; j < n; j++) { row.add(g[i * n + j]); col.add(g[j * n + i]); }
       if (row.size !== n || col.size !== n || row.has(0) || col.has(0)) return false;
     }
-    const real = cluesFor(n, g);
+    const real = cluesFor(n, g, p.sum);
     return p.clues.every((c, i) => !c || c === real[i]);
   }
 

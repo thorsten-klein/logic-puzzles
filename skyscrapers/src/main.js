@@ -7,14 +7,19 @@ PuzzleShell.start({
     'A number outside the grid tells how many buildings you see from there — taller buildings hide smaller ones behind them.',
   controls: 'Click a cell and type a height. Arrow keys move between cells.',
   size: { min: 4, max: 7, def: 5 },
-  generate: (n) => Generator.generate(n),
-  encode: (p) => ({ n: p.n, c: p.clues.join(''), g: Array.from(p.given).join('') }),
+  options: [{ id: 'sum', label: 'Special rule: clues are sums of the heights seen', def: false }],
+  ruleNotes: (p) => (p.sum ? ['A number outside tells the sum of the heights you see from there (Sum Skyscrapers).'] : []),
+  generate: (n, opts) => Generator.generate(n, opts),
+  // Sums can have two digits: then the clues are joined with commas (s: 1).
+  encode: (p) => (p.sum ? { n: p.n, s: 1, c: p.clues.join(','), g: Array.from(p.given).join('') } : { n: p.n, c: p.clues.join(''), g: Array.from(p.given).join('') }),
   decode(d) {
     const n = d?.n;
     if (!Number.isInteger(n) || n < 3 || n > 9) throw new Error('Invalid board size');
-    if (typeof d.c !== 'string' || d.c.length !== 4 * n || !/^\d+$/.test(d.c)) throw new Error('Invalid clues');
+    const clues = typeof d.c === 'string' ? (d.s === 1 ? d.c.split(',') : Array.from(d.c)).map(Number) : [];
+    if (clues.length !== 4 * n || !clues.every((x) => Number.isInteger(x) && x >= 0)) throw new Error('Invalid clues');
     if (typeof d.g !== 'string' || d.g.length !== n * n || !/^\d+$/.test(d.g)) throw new Error('Invalid givens');
-    const p = { n, clues: Array.from(d.c, Number), given: Int8Array.from(d.g, Number) };
+    const p = { n, clues, given: Int8Array.from(d.g, Number) };
+    if (d.s === 1) p.sum = true;
     const res = Latin.solve(n, Latin.startCand(n, p.given), Rules.makePrune(p), 2, 50000);
     if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
     p.solution = res.solutions[0];

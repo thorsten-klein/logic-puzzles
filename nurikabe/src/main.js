@@ -7,8 +7,10 @@ PuzzleShell.start({
     'All sea cells are connected. The sea may not fill any 2×2 block.',
   controls: 'Click a cell to shade it as sea, click again to mark it island. Right click cycles the other way.',
   size: { min: 5, max: 8, def: 7 },
-  generate: (n) => Generator.generate(n),
-  encode: (p) => ({ n: p.n, g: Array.from(p.clues, (v) => v.toString(36)).join('') }),
+  options: [{ id: 'line', label: 'Special rule: no five sea cells in a row (2×2 sea is fine)', def: false }],
+  ruleNotes: (p) => (p.line ? ['The sea may fill 2×2 blocks, but five sea cells never sit in a row or column (Line Nurikabe).'] : []),
+  generate: (n, opts) => Generator.generate(n, opts),
+  encode: (p) => ({ n: p.n, g: Array.from(p.clues, (v) => v.toString(36)).join(''), ...(p.line ? { l: 1 } : {}) }),
   decode(d) {
     const n = d?.n;
     if (!Number.isInteger(n) || n < 3 || n > 15) throw new Error('Invalid board size');
@@ -16,6 +18,7 @@ PuzzleShell.start({
     const clues = Int8Array.from(d.g, (ch) => Number.parseInt(ch, 36));
     if (clues.some((v) => !Number.isInteger(v) || v < 0)) throw new Error('Invalid clues');
     const p = { n, clues };
+    if (d.l === 1) p.line = true;
     const res = Binary.solveFull(Rules.model(p));
     if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
     p.solution = res.solutions[0];

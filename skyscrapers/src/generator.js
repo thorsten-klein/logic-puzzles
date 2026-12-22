@@ -12,9 +12,11 @@ const Generator = (() => {
     return res.solutions.length === 1 && !res.capped;
   }
 
-  function generate(n) {
+  // opts.sum: the special rule "clues are sums".
+  function generate(n, opts = {}) {
     const sol = Latin.randomSquare(n);
-    const p = { n, clues: Rules.cluesFor(n, sol), given: new Int8Array(n * n), solution: sol };
+    const p = { n, clues: Rules.cluesFor(n, sol, opts.sum), given: new Int8Array(n * n), solution: sol };
+    if (opts.sum) p.sum = true;
     for (let guard = 0; guard < n * n && !unique(p); guard++) {
       const other = solutions(p).solutions.find((x) => x.some((v, k) => v !== sol[k]));
       const diff = [...new Array(n * n).keys()].filter((k) => !p.given[k] && (other?.[k] !== sol[k]));

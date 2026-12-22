@@ -3,6 +3,8 @@
 // Puzzle: { n, clues (Int8Array, 0 = none) }. YES = sea (shaded).
 // Rules: each island (white area) holds exactly one number, equal to
 // its size. All sea cells are connected. No 2x2 block is all sea.
+// Special rule (p.line, "Line Nurikabe"): instead, no five sea cells in
+// a row or column; 2x2 sea blocks are fine.
 
 const Rules = (() => {
   const { UNKNOWN, YES, NO } = Binary;
@@ -36,6 +38,19 @@ const Rules = (() => {
     return { id, list };
   }
 
+  // Cell groups that may not be all sea: 2x2 blocks, or (line) five
+  // cells in a row or column.
+  function seaWindows(n, line) {
+    const out = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const k = r * n + c;
+      if (!line && r < n - 1 && c < n - 1) out.push([k, k + 1, k + n, k + n + 1]);
+      if (line && c + 4 < n) out.push([0, 1, 2, 3, 4].map((i) => k + i));
+      if (line && r + 4 < n) out.push([0, 1, 2, 3, 4].map((i) => k + i * n));
+    }
+    return out;
+  }
+
   function model(p) {
     const { n, clues } = p;
     const N = n * n;
@@ -46,10 +61,10 @@ const Rules = (() => {
         cons.push({ cells: [k], min: 0, max: 0, why: () => 'Numbered cells are part of an island.' });
       }
     }
-    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
-      const k = r * n + c;
-      cons.push({ cells: [k, k + 1, k + n, k + n + 1], min: 0, max: 3,
-        why: () => 'The sea may not fill a 2×2 block. The last cell must be island.' });
+    for (const cells of seaWindows(n, p.line)) {
+      cons.push({ cells, min: 0, max: cells.length - 1, why: p.line
+        ? () => 'Five sea cells in a row are not allowed. The last cell must be island.'
+        : () => 'The sea may not fill a 2×2 block. The last cell must be island.' });
     }
 
     // Island facts from the white cells: comp id, number in it (0 / -1 if two).
@@ -196,5 +211,5 @@ const Rules = (() => {
     return m.check(t, true);
   }
 
-  return { model, isSolved, neighbours, components };
+  return { model, isSolved, neighbours, components, seaWindows };
 })();
