@@ -1,0 +1,19 @@
+/* Obitaru board. Shared styles live in ../css/style.css. */
+.ob-board .cell { position: relative; touch-action: none; }
+.ob-board .cell.drag { background: #e3f2fd; }
+.ob-board .ob-seg { position: absolute; background: var(--accent); pointer-events: none; z-index: 1; }
+.ob-board .ob-seg.ok { background: #2e7d32; }
+.ob-board .ob-seg.miss { background: #f9a825; }
+.ob-board .ob-seg.bad { background: #c62828; }
+.ob-board .ob-l, .ob-board .ob-r { top: calc(50% - 2px); height: 4px; width: 50%; }
+.ob-board .ob-l { left: 0; }
+.ob-board .ob-r { right: 0; }
+.ob-board .ob-u, .ob-board .ob-d { left: calc(50% - 2px); width: 4px; height: 50%; }
+.ob-board .ob-u { top: 0; }
+.ob-board .ob-d { bottom: 0; }
+.ob-board .ob-circle {
+  position: relative; z-index: 2; width: 58%; height: 58%; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(var(--cell) * 0.34); pointer-events: none;
+}
+.ob-board .ob-white { background: #fff; border: 2px solid #263238; }
+.ob-board .ob-black { background: #263238; color: #fff; }

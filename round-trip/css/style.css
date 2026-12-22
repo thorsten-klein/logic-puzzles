@@ -1,0 +1,9 @@
+/* Round Trip board. Shared styles live in ../css/style.css. */
+.rt-wrap { display: inline-grid; grid-template-rows: auto var(--s) auto var(--s); align-items: center; justify-items: center; }
+.rt-clues { display: flex; font-weight: 700; font-size: calc(var(--s) * 0.42); color: var(--fg); }
+.rt-clues span { display: flex; align-items: center; justify-content: center; width: var(--s); height: var(--s); }
+.rt-label { display: flex; font-size: 11px; color: var(--muted); }
+.rt-label span { display: flex; align-items: center; justify-content: center; width: var(--s); }
+.rt-label.rt-left span { width: auto; height: var(--s); padding-right: 4px; }
+.rt-top, .rt-bottom { padding: 0 2px; }
+.rt-left, .rt-right { flex-direction: column; padding: 2px 0; }

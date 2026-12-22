@@ -1,0 +1,3 @@
+/* Kanjo board. Shared styles live in ../css/style.css. */
+.loop-board .kj-circle { fill: #fff; stroke: #263238; stroke-width: 2; }
+.loop-board .kj-num { fill: #263238; font-weight: 700; }

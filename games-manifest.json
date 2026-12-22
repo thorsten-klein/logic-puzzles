@@ -1242,7 +1242,7 @@
   "name": "Round Trip",
   "slug": "round-trip",
   "description": "Round Trip is a kind of logic puzzles. The aim is to draw a single loop in a rectangular or square grid. A loop may cross itself orthogonally, but otherwise does not touch or retrace itself. The numbers along the edge of the puzzle indicate the number of cells visited by the nearest section of the loop in corresponding row or column.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]
@@ -1382,7 +1382,7 @@
   "name": "Slash Pack",
   "slug": "slash-pack",
   "description": "Slash Pack is a logic puzzle invented by Yosuke Imai (Japan). The grid of irregular shape contains numbers from 1 to N in some cells. The goal is to divide the grid into regions by placing the diagonal lines into empty cells. Each region must contain the numbers from 1 to N exactly once. Two diagonals cannot cross in one cell, and there can be no loose ends.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Regions"
   ]
@@ -1492,7 +1492,7 @@
   "name": "Kanjo",
   "slug": "kanjo",
   "description": "Kanjo (\"Kanjo-sen supesharu\"; from Japanese, literally \"special ring line\") is a logic puzzle. A rectangular or square grid contains circles with numbers in some cells. The goal is to draw loops that properly passes through all cells. A loop may cross itself or other loops. All given line fregments must be used as a part of a loop. Cells with the same number belong to the same loop. Cells with different numbers belong to different loops. A loop must go trough at least one cell with a number (there are exactly as many loops as a grid contains different numbers). A cell with a number must not contain the intersection point where a loop crosses itself or other loop.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]
@@ -1538,7 +1538,7 @@
   "name": "Hukuwall",
   "slug": "hukuwall",
   "description": "Hukuwall is a logic puzzle created by Nishiyama Yukari (Japan). A rectangular or square grid contains letters in some cells. The goal is to draw a horizontal or vertical line in every empty cell. Each letter stands for a number: all the same letters must be replaced by the same number, different letters must be replaced by different numbers. A number in a cell indicates the total length of the lines that end at the edges of this cell. A line cannot pass over a cell with a letter. Lines must not cross each other. The numbers of line directions coming out of the same letter are all different.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Lines",
    "Math"
@@ -1684,7 +1684,7 @@
   "name": "Terra X",
   "slug": "terra-x",
   "description": "Terra X consists of a rectangular or square grid divided into regions. The aim is to place a digit from 0 to 9 into each region so that regions with equal numbers cannot share an edge (they may touch each other diagonally). For each grid point where four regions meet, the sum of the digits in those regions must equal 10. (All these grid points are marked with a small black dot.)",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Numbers",
    "Regions"
@@ -2068,7 +2068,7 @@
   "name": "Obitaru",
   "slug": "obitaru",
   "description": "Obitaru (from Japanese, literally \"orbital\") is a logic puzzle published by Nikoli. A grid contains white and black circles; black circles may contain numbers. The goal is to draw square or rectangular loops (\"belts\"). The loops may cross each other, but parallel lines cannot pass through the same cell. Loops must pass through all white cells. There may be loops that do not pass through any white circle. A black circle should be inside exactly one loop (there can be no more than one black circle inside the loop). If the black circle contains a number, it will be equal to the number of white circles through which the loop passes around this black circle.",
-  "status": "placeholder",
+  "status": "available",
   "tags": [
    "Loop"
   ]
