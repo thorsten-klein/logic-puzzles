@@ -15,7 +15,9 @@ PuzzleShell.start({
   decode(d) {
     const n = d?.n;
     if (!Number.isInteger(n) || n < 3 || n > 9) throw new Error('Invalid board size');
-    const clues = typeof d.c === 'string' ? (d.s === 1 ? d.c.split(',') : Array.from(d.c)).map(Number) : [];
+    // Sum clues may have two digits, so they are split by commas.
+    const parts = d.s === 1 ? String(d.c).split(',') : Array.from(String(d.c));
+    const clues = typeof d.c === 'string' ? parts.map(Number) : [];
     if (clues.length !== 4 * n || !clues.every((x) => Number.isInteger(x) && x >= 0)) throw new Error('Invalid clues');
     if (typeof d.g !== 'string' || d.g.length !== n * n || !/^\d+$/.test(d.g)) throw new Error('Invalid givens');
     const p = { n, clues, given: Int8Array.from(d.g, Number) };

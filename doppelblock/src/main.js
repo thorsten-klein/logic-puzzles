@@ -107,7 +107,10 @@
       };
       // With all sums shown, a person must be able to solve it. A spare
       // must still have only one answer.
-      if (!humane(p)) { if (!spare && unique()) spare = p; continue; }
+      if (!humane(p)) {
+        if (!spare && unique()) spare = p;
+        continue;
+      }
       const full = clues.slice();
       for (const i of PuzzleShell.shuffle([...clues.keys()])) {
         const keep = clues[i];
