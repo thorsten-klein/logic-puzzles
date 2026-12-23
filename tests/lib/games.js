@@ -71,11 +71,11 @@ function watch(p, reads, answerKeys) {
 // All logic checks for one new board. Returns { ms, steps, reveals, peeks,
 // warnings, q (the decoded board), end (the solved state) }; throws (via
 // `expect`) on a failure.
-function checkBoard(cfg, n, expect) {
+function checkBoard(cfg, n, expect, opts = undefined) {
   // Like the page: one more try if the first one runs out of time.
   const t0 = Date.now();
   let p = null;
-  for (let t = 0; t < 2 && !p; t++) p = cfg.generate(n);
+  for (let t = 0; t < 2 && !p; t++) p = cfg.generate(n, opts);
   const ms = Date.now() - t0;
   expect(p, `generate(${n}) gave a board`).toBeTruthy();
   expect(ms, `generate(${n}) time in ms`).toBeLessThan(GEN_LIMIT_MS);

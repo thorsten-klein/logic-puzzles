@@ -71,7 +71,7 @@ const Generator = (() => {
     // no-touch rule the snake can fold tightly, so we cap density lower
     // to keep the solver's search space tractable.
     // Sizes up to 6, 8, 10, 12, and bigger.
-    const steps = noTouch ? [0.55, 0.5, 0.42, 0.34, 0.26] : [0.45, 0.36, 0.3, 0.24, 0.2];
+    const steps = noTouch ? [0.55, 0.5, 0.42, 0.34, 0.26] : [0.45, 0.36, 0.3, 0.24, 0.15];
     const step = [6, 8, 10, 12].findIndex((max) => size <= max);
     const density = steps[step < 0 ? 4 : step];
     const targetLen = Math.floor(size * size * density);

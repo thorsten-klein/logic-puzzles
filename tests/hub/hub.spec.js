@@ -40,6 +40,9 @@ async function steps(page) {
   await page.fill('#game-search', 'masyu');
   await expect(page.locator('#hub-stats')).toContainText('match');
   expect(await cards.count()).toBeLessThan(all);
+  // Other names count too: "Tectonic" is Suguru.
+  await page.fill('#game-search', 'tectonic');
+  await expect(page.locator('#game-grid .game-card[href="suguru/index.html"]')).toBeVisible();
   await page.fill('#game-search', 'no such puzzle xyz');
   await expect(page.locator('.hub-empty')).toBeVisible();
   await page.fill('#game-search', '');

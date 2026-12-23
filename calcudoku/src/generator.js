@@ -50,15 +50,17 @@ const Generator = (() => {
     return [op, Rules.value(op, vals)];
   }
 
-  function generate(n) {
+  // opts.hidden: the special rule "operations are hidden".
+  function generate(n, opts = {}) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       const sol = Latin.randomSquare(n);
       const { cage, count } = makeCages(n);
       const groups = Array.from({ length: count }, () => []);
       for (let k = 0; k < n * n; k++) groups[cage[k]].push(sol[k]);
-      const ops = groups.map(pickOp);
+      const ops = groups.map(pickOp).map(([op, t]) => [opts.hidden && op ? '?' : op, t]);
       const p = { n, cage, ops, cages: Rules.cagesFrom(n, cage, ops), solution: sol };
+      if (opts.hidden) p.hidden = true;
       const res = Latin.solve(n, Latin.startCand(n), Rules.makePrune(p), 2, 5000);
       if (res.solutions.length === 1 && !res.capped) return p;
     }

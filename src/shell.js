@@ -19,6 +19,12 @@
 //   check(puzzle, state)      -> true if solved
 //   hints(puzzle, state)      -> [{ reason, ... }]
 //   solvedText                optional success line
+//   options                   optional toggles [{ id, label, def, excludes }];
+//                             generate gets them as generate(size, opts);
+//                             excludes: ids of toggles switched off when
+//                             this one goes on
+//   ruleNotes(puzzle)         optional texts for the special rules the
+//                             puzzle uses; shown above the board
 
 const PuzzleShell = (() => {
   const ICONS = `
@@ -46,6 +52,13 @@ const PuzzleShell = (() => {
         <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg></button>
       <button class="copy-btn share-btn" type="button" data-share="${id}" title="Share with an app" hidden>
         <svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg></button></div></label>`;
+  }
+
+  // "Also known as" note from the hub data (games-data.js), if loaded.
+  function akaHtml(cfg) {
+    const g = typeof GAMES === 'undefined' ? null : GAMES.find((x) => x.slug === cfg.id);
+    if (!g?.aka?.length) return '';
+    return `<p class="aka">This puzzle is also known as ${g.aka.join(', ')}.</p>`;
   }
 
   function pageHtml(cfg) {
@@ -77,6 +90,7 @@ const PuzzleShell = (() => {
     <div id="menu-screen" class="screen">
       <h1>${cfg.name}</h1>
       <p class="rules">${cfg.rules}</p>
+      ${akaHtml(cfg)}
       <div id="menu-example" class="info-example"></div>
       <div class="control"><label>${cfg.size.label || 'Board size'}</label>
         <div class="stepper"><button id="size-dec" type="button">−</button>
@@ -92,6 +106,7 @@ const PuzzleShell = (() => {
     </div>
     <div id="game-screen" class="screen" hidden>
       ${cfg.controls ? `<p class="rules controls-help">${cfg.controls}</p>` : ''}
+      <p id="rule-notes" class="rules rule-notes" hidden></p>
       <div id="board-wrap"></div>
       <div class="actions">
         <button id="undo-btn" class="icon-btn" type="button" title="Undo (Ctrl+Z)" disabled><svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg>Undo</button>
@@ -677,6 +692,10 @@ const PuzzleShell = (() => {
       st.state = savedState != null ? cfg.loadState(puzzle, savedState) : cfg.newState(puzzle);
       st.submittedOk = null;
       st.openedAs = null;
+      // Special rules this puzzle uses (toggles on the setup screen).
+      const notes = cfg.ruleNotes ? cfg.ruleNotes(puzzle) : [];
+      $('rule-notes').hidden = !notes.length;
+      $('rule-notes').textContent = notes.length ? `Special rule: ${notes.join(' ')}` : '';
       resetHistory();
       renderBoard();
       saveGame();
@@ -700,7 +719,13 @@ const PuzzleShell = (() => {
     }
     const saveSettings = () => store.set(SETTINGS_KEY, { size: st.size, opts: st.opts });
     for (const o of cfg.options || []) {
-      $(`opt-${o.id}`).addEventListener('change', (ev) => { st.opts[o.id] = ev.target.checked; saveSettings(); refreshStepper(); });
+      $(`opt-${o.id}`).addEventListener('change', (ev) => {
+        st.opts[o.id] = ev.target.checked;
+        // Toggles that do not go together: switching one on clears the others.
+        for (const x of ev.target.checked ? o.excludes || [] : []) { st.opts[x] = false; $(`opt-${x}`).checked = false; }
+        saveSettings();
+        refreshStepper();
+      });
     }
     // Reset: default size and options again.
     $('size-reset').addEventListener('click', () => {

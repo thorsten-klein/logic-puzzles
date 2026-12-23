@@ -11,6 +11,7 @@
 //   loopFill, thinLoop   shape of the random loop (see Loop.randomLoop)
 //   fits(kind, info, k, g, s)  false if the circle can not be right.
 //                        info = Loop.legs(g, s, k)
+//   full                 offer the toggle "the loop visits every cell"
 
 const LegLoop = (() => {
   const { LINE, CROSS } = Loop;
@@ -18,7 +19,7 @@ const LegLoop = (() => {
   function model(cfg, p) {
     const { R, C, kind, num } = p;
     const g = Loop.grid(R, C);
-    const must = Uint8Array.from(kind, (x) => (x ? 1 : 0));
+    const must = Loop.mustOf(p, Uint8Array.from(kind, (x) => (x ? 1 : 0)));
     // The game's own step, then every clue. Returns -1 when a clue is
     // broken, else what the game's step set (or 0).
     function rule(s, log) {
@@ -51,12 +52,15 @@ const LegLoop = (() => {
     return info.dirs.length === 2 ? { turn: info.turn, a: info.legs[0].len, b: info.legs[1].len } : null;
   }
 
-  function generate(cfg, n) {
+  function generate(cfg, n, opts = {}) {
     const deadline = Date.now() + 8000;
+    const full = Boolean(cfg.full && opts.full);
+    const [R, C] = full ? Loop.fullSize(n) : [n, n];
     while (Date.now() < deadline) {
-      const loop = Loop.randomLoop(n, n, cfg.loopFill || 0.5, !!cfg.thinLoop);
+      const loop = full ? Loop.fullLoop(R, C) : Loop.randomLoop(n, n, cfg.loopFill || 0.5, !!cfg.thinLoop);
       if (!loop) continue;
-      const p = { R: n, C: n, ...cluesOf(cfg, n, loop) };
+      const p = { R, C, ...cluesOf(cfg, R, C, loop) };
+      if (full) p.full = true;
       if (!solvedOnce(cfg, p)) continue;
       thinCircles(cfg, p, deadline);
       p.solution = loop;
@@ -66,10 +70,10 @@ const LegLoop = (() => {
   }
 
   // Circles (kind) and numbers for every loop cell the game marks.
-  function cluesOf(cfg, n, loop) {
-    const g = Loop.grid(n, n);
-    const kind = new Array(n * n).fill(''), num = new Int8Array(n * n);
-    for (let k = 0; k < n * n; k++) {
+  function cluesOf(cfg, R, C, loop) {
+    const g = Loop.grid(R, C);
+    const kind = new Array(R * C).fill(''), num = new Int8Array(R * C);
+    for (let k = 0; k < R * C; k++) {
       const L = legsOf(g, loop, k);
       if (!L) continue;
       kind[k] = cfg.kindOf(L.turn, L.a, L.b);
@@ -104,7 +108,8 @@ const LegLoop = (() => {
   function startGame(cfg) {
     Loop.startGame({
       id: cfg.id, name: cfg.name, rules: cfg.rules, size: cfg.size, solvedText: cfg.solvedText,
-      generate: (n) => generate(cfg, n),
+      full: cfg.full,
+      generate: (n, opts) => generate(cfg, n, opts),
       encode: (p) => ({ r: p.R, c: p.C, k: p.kind.map((x) => x || '.').join(''), n: Array.from(p.num, (v) => v.toString(36)).join('') }),
       decode(d) {
         const R = d?.r, C = d?.c;

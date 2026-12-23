@@ -32,6 +32,9 @@
 //   givenWalls(p)            optional: edges given as walls (p.given). The
 //                            maker then adds walls until the answer is
 //                            unique. region and grow must respect them.
+//   options                  optional special rules [{ id, label, note }],
+//                            off by default. When on, p[id] is true (also
+//                            in the share code); split(R, C, p) sees it.
 // Walls: edge e between cells like Loop.grid (horizontal edges first).
 
 const Parts = (() => {
@@ -157,21 +160,23 @@ const Parts = (() => {
     return r.solutions.length === 1 && !r.capped ? r.solutions[0] : null;
   }
 
-  function generate(cfg, n) {
+  function generate(cfg, n, opts = {}) {
     const deadline = Date.now() + 8000;
+    const flags = (cfg.options || []).filter((o) => opts[o.id]).map((o) => o.id);
     while (Date.now() < deadline) {
-      const p = generateOnce(cfg, n, deadline);
+      const p = generateOnce(cfg, n, deadline, flags);
       if (p) return p;
     }
     return null;
   }
 
   // One try: regions, clues, a unique answer. Returns the puzzle or null.
-  function generateOnce(cfg, n, deadline) {
+  function generateOnce(cfg, n, deadline, flags = []) {
     const R = n, C = n;
-    const regions = cfg.split(R, C);
-    if (!regions) return null;
     const p = { R, C, clues: new Int16Array(R * C) };
+    for (const id of flags) p[id] = true;
+    const regions = cfg.split(R, C, p);
+    if (!regions) return null;
     if (cfg.clues(p, regions) === false) return null;
     let r = solve(cfg, p, 2, 30000);
     if (cfg.moveClues) r = fixByMovingClues(cfg, p, regions, r, deadline);
@@ -791,14 +796,20 @@ const Parts = (() => {
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, info: cfg.info, size: cfg.size, solvedText: cfg.solvedText,
       controls: 'Click a grid line between two cells to draw a wall, click again to remove it.',
-      generate: (n) => generate(cfg, cfg.boardSize ? cfg.boardSize(n) : n),
-      encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues).join(','), x: cfg.encodeExtra ? cfg.encodeExtra(p) : undefined }),
+      options: (cfg.options || []).map((o) => ({ id: o.id, label: o.label, def: false })),
+      ruleNotes: (p) => (cfg.options || []).filter((o) => p[o.id]).map((o) => o.note),
+      generate: (n, opts) => generate(cfg, cfg.boardSize ? cfg.boardSize(n) : n, opts),
+      encode: (p) => {
+        const on = (cfg.options || []).filter((o) => p[o.id]).map((o) => o.id);
+        return { r: p.R, c: p.C, g: Array.from(p.clues).join(','), x: cfg.encodeExtra ? cfg.encodeExtra(p) : undefined, ...(on.length ? { o: on.join(',') } : {}) };
+      },
       decode(d) {
         const R = d?.r, C = d?.c;
         if (![R, C].every((x) => Number.isInteger(x) && x >= 2 && x <= 20)) throw new Error('Invalid board size');
         const clues = Int16Array.from(String(d.g).split(','), Number);
         if (clues.length !== R * C) throw new Error('Invalid clues');
         const p = { R, C, clues };
+        for (const o of cfg.options || []) if (String(d.o || '').split(',').includes(o.id)) p[o.id] = true;
         if (cfg.decodeExtra) cfg.decodeExtra(p, d.x);
         const res = solve(cfg, p, 2, 80000);
         if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');

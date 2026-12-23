@@ -8,7 +8,9 @@ PuzzleShell.start({
     'For − and ÷ take the bigger number minus or divided by the smaller one; their places in the cage do not matter. A number may repeat in a cage if not in the same row or column.',
   controls: 'Click a cell and type a number. Arrow keys move between cells.',
   size: { min: 4, max: 8, def: 5 },
-  generate: (n) => Generator.generate(n),
+  options: [{ id: 'hidden', label: 'Special rule: operations are hidden', def: false }],
+  ruleNotes: (p) => (p.hidden ? ['The cages show no operation. Find one that gives the target: + or × (and − or ÷ in a cage of two).'] : []),
+  generate: (n, opts) => Generator.generate(n, opts),
   encode: (p) => ({
     n: p.n,
     c: Array.from(p.cage, (v) => v.toString(36).padStart(2, '0')).join(''),
@@ -20,12 +22,13 @@ PuzzleShell.start({
     if (typeof d.c !== 'string' || d.c.length !== 2 * n * n || typeof d.o !== 'string') throw new Error('Invalid cages');
     const cage = Int32Array.from({ length: n * n }, (_, k) => Number.parseInt(d.c.slice(2 * k, 2 * k + 2), 36));
     const ops = d.o.split(',').map((s) => {
-      const m = s.match(/^([+\-*/=])(\d+)$/);
+      const m = /^([+\-*/=?])(\d+)$/.exec(s);
       if (!m) throw new Error('Invalid cage rule');
       return [m[1] === '=' ? '' : m[1], Number(m[2])];
     });
     if (cage.some((v) => !(v >= 0 && v < ops.length))) throw new Error('Invalid cages');
     const p = { n, cage, ops, cages: Rules.cagesFrom(n, cage, ops) };
+    if (ops.some(([op]) => op === '?')) p.hidden = true;
     const res = Latin.solve(n, Latin.startCand(n), Rules.makePrune(p), 2, 50000);
     if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
     p.solution = res.solutions[0];

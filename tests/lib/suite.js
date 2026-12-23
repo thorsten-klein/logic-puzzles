@@ -19,6 +19,7 @@ const { kindOf, CHECKS, SKIP, MARKS_STATE } = require('./kinds');
 const { workout } = require('./coverage');
 const { times } = require('./steps');
 
+const MANIFEST = require('../../games-manifest.json');
 const full = !!process.env.FULL;
 const MAX_CHANGES = 400;
 
@@ -42,17 +43,35 @@ function oneChangeBreaks(cfg, q, end) {
   return bad;
 }
 
+// The special rules of a game: each toggle switched away from its
+// default, the other toggles at their default.
+function specialRules(cfg) {
+  const defaults = Object.fromEntries((cfg.options || []).map((o) => [o.id, o.def]));
+  return (cfg.options || []).map((o) => ({ id: o.id, label: o.label, def: o.def, opts: { ...defaults, [o.id]: !o.def } }));
+}
+
 function logicTests(slug, cfg, extra) {
   for (const n of sizesOf(cfg, full)) {
     test(`size ${n} @logic`, () => times(full ? 3 : 1, () => checkOneBoard(slug, cfg, extra, n)));
   }
+  // Each special rule: the smallest and the largest size.
+  for (const rule of specialRules(cfg)) {
+    for (const n of [cfg.size.min, cfg.size.max]) {
+      test(`size ${n}, rule ${rule.id} @logic`, () => checkOneBoard(slug, cfg, extra, n, rule.opts));
+    }
+  }
 }
 
-// All logic checks for one new board of size n.
-async function checkOneBoard(slug, cfg, extra, n) {
+// All logic checks for one new board of size n (opts: the toggles).
+async function checkOneBoard(slug, cfg, extra, n, opts = undefined) {
   const kind = kindOf(slug);
   const skipKind = extra.skipKind || SKIP[kind]?.[slug];
-  const r = await test.step('board, unique answer, hints', () => checkBoard(cfg, n, expect));
+  const r = await test.step('board, unique answer, hints', () => checkBoard(cfg, n, expect, opts));
+  if (opts && cfg.ruleNotes) {
+    // The board says which special rule it uses; the default board does not.
+    const special = Object.keys(opts).filter((id) => opts[id] !== cfg.options.find((o) => o.id === id).def);
+    expect(cfg.ruleNotes(r.q).length, 'notes for the special rules').toBe(special.length);
+  }
   for (const w of r.warnings) test.info().annotations.push({ type: 'warning', description: w });
   test.info().annotations.push({ type: 'hints', description: `${r.steps} hints, ${r.reveals} reveals, made in ${r.ms} ms` });
   expect(r.peeks, 'hints that use the hidden answer without saying so').toEqual([]);
@@ -112,12 +131,36 @@ async function move(page) {
   await page.click('#btn-hint-apply');
 }
 
+// Applies hints until none is left.
+async function solveByHints(page) {
+  const applied = await page.evaluate(async () => {
+    const $ = (s) => document.querySelector(s);
+    // Open the hint, apply it, again: until no hint is left (n = hints applied).
+    const next = async (n) => {
+      if (n >= 1000) return n;
+      $('#btn-topbar-hint').click();
+      await new Promise((r) => setTimeout(r, 0));
+      if ($('#btn-hint-apply').hidden) return n;
+      $('#btn-hint-apply').click();
+      return next(n + 1);
+    };
+    const n = await next(0);
+    $('#btn-hint-close').click();
+    return n;
+  });
+  expect(applied).toBeGreaterThan(0);
+}
+
 function uiTests(slug) {
   test('setup screen shows the example @ui', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url(slug));
     await expect(page.locator('#menu-example figure')).toHaveCount(2, { timeout: 30000 });
+    // Other names of the puzzle, from the manifest.
+    const aka = MANIFEST.find((g) => g.slug === slug)?.aka;
+    if (aka) await expect(page.locator('#menu-screen .aka')).toHaveText(`This puzzle is also known as ${aka.join(', ')}.`);
+    else await expect(page.locator('#menu-screen .aka')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -126,26 +169,33 @@ function uiTests(slug) {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url(slug));
     await play(page);
-    const applied = await page.evaluate(async () => {
-      const $ = (s) => document.querySelector(s);
-      // Open the hint, apply it, again: until no hint is left (n = hints applied).
-      const next = async (n) => {
-        if (n >= 1000) return n;
-        $('#btn-topbar-hint').click();
-        await new Promise((r) => setTimeout(r, 0));
-        if ($('#btn-hint-apply').hidden) return n;
-        $('#btn-hint-apply').click();
-        return next(n + 1);
-      };
-      const n = await next(0);
-      $('#btn-hint-close').click();
-      return n;
-    });
-    expect(applied).toBeGreaterThan(0);
+    await solveByHints(page);
     await page.click('#submit-btn');
     await expect(page.locator('#modal-title')).toContainText('Correct');
     expect(errors).toEqual([]);
   });
+
+  // Each special rule: switch it on the setup screen, play with hints.
+  // The game screen names the rule.
+  for (const rule of specialRules(loadGame(slug))) {
+    test(`rule ${rule.id}: toggle, note, hints solve @ui`, async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(url(slug));
+      await page.setChecked(`#opt-${rule.id}`, !rule.def);
+      await expect(page.locator('#size-reset')).toBeEnabled();
+      await play(page);
+      if (!rule.def) await expect(page.locator('#rule-notes')).toBeVisible();
+      await solveByHints(page);
+      await page.click('#submit-btn');
+      await expect(page.locator('#modal-title')).toContainText('Correct');
+      // Reset on the setup screen brings back the default.
+      await page.click('#modal-close');
+      await page.click('#size-reset');
+      await expect(page.locator(`#opt-${rule.id}`)).toBeChecked({ checked: rule.def });
+      expect(errors).toEqual([]);
+    });
+  }
 
   // "Show solution" and Submit: the red/green view must mark a wrong
   // cell red, mark nothing on a correct part, and mark the missing part

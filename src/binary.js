@@ -425,6 +425,8 @@ const Binary = (() => {
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, info: cfg.info, controls: cfg.controls, size: cfg.size,
       solvedText: cfg.solvedText,
+      options: cfg.options,
+      ruleNotes: cfg.ruleNotes,
       generate: cfg.generate,
       encode: cfg.encode,
       decode(d) {
@@ -651,9 +653,11 @@ const Binary = (() => {
 
   // Generator helper: a random full state that the model accepts.
   // `yesRate` biases the random choice. Returns null after many tries.
-  function randomFill(model, yesRate = 0.5, tries = 30) {
+  // deep > 0: on a dead end, back up and try the other value (at most
+  // `deep` steps per try). For rules where plain tries rarely get through.
+  function randomFill(model, yesRate = 0.5, tries = 30, deep = 0) {
     for (let t = 0; t < tries; t++) {
-      const s = fillOnce(model, yesRate);
+      const s = deep ? fillDeep(model, yesRate, deep) : fillOnce(model, yesRate);
       if (s && model.check?.(s, true) !== false) return s;
     }
     return null;
@@ -676,6 +680,29 @@ const Binary = (() => {
       if (!settle(model, s)) return null;
     }
     return s;
+  }
+
+  // One try of randomFill with backing up: a random search that stops
+  // after `budget` steps. Returns the full state, or null.
+  function fillDeep(model, yesRate, budget) {
+    const start = new Uint8Array(model.N);
+    if (!settle(model, start)) return null;
+    const rec = (s) => {
+      const open = [];
+      for (let k = 0; k < model.N; k++) if (s[k] === UNKNOWN) open.push(k);
+      if (!open.length) return model.check?.(s, true) === false ? null : s;
+      if (--budget < 0) return null;
+      const k = open[Math.floor(Math.random() * open.length)];
+      const first = Math.random() < yesRate ? YES : NO;
+      for (const v of [first, first === YES ? NO : YES]) {
+        const t = Uint8Array.from(s);
+        t[k] = v;
+        const got = settle(model, t) ? rec(t) : null;
+        if (got) return got;
+      }
+      return null;
+    };
+    return rec(start);
   }
 
   // Generator helper: removes clues (clues[k] = empty) in random order
@@ -800,12 +827,14 @@ const Binary = (() => {
     return id;
   }
 
-  function generateRoomClues(n, modelFn, fillRate = 0.3) {
+  // flags: special rules, set on the puzzle before the random fill.
+  // deep: see randomFill.
+  function generateRoomClues(n, modelFn, fillRate = 0.3, flags = {}, deep = 0) {
     const R = n, C = n;
     const room = splitRooms(R, C);
     const count = Math.max(...room) + 1;
-    const p = { R, C, room, clues: new Int8Array(count).fill(-1) };
-    const sol = randomFill(modelFn(p), fillRate, 5);
+    const p = { R, C, room, clues: new Int8Array(count).fill(-1), ...flags };
+    const sol = randomFill(modelFn(p), fillRate, 5, deep);
     if (!sol) return null;
     for (let k = 0; k < R * C; k++) if (p.clues[room[k]] < 0) p.clues[room[k]] = 0;
     for (let k = 0; k < R * C; k++) if (sol[k] === YES) p.clues[room[k]]++;

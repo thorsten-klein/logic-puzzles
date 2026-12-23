@@ -208,6 +208,17 @@ h1 {
   line-height: 1.4;
 }
 
+.aka {
+  max-width: 460px;
+  text-align: center;
+  color: var(--muted);
+  margin: -12px 0 0;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.rule-notes { color: inherit; font-weight: 600; }
+
 .control {
   display: flex;
   flex-wrap: wrap;

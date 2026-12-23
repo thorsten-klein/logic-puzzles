@@ -95,7 +95,8 @@
   function render() {
     const filterText = search.value;
     const q = filterText.trim().toLowerCase();
-    const matchText = (g) => !q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q);
+    const matchText = (g) => !q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q)
+      || (g.aka || []).some((a) => a.toLowerCase().includes(q));
     prefs.tags = (prefs.tags || []).filter((t) => TAGS.includes(t));
     const favSet = new Set(Favs.list());
     const playedSet = new Set(Played.list());

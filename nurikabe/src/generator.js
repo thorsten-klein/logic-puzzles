@@ -6,20 +6,15 @@
 const Generator = (() => {
   const { YES, NO } = Binary;
 
-  // 2×2 blocks of sea (cells not in an island).
-  function seaBlocks(n, island) {
-    const blocks = [];
-    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
-      const k = r * n + c;
-      const b = [k, k + 1, k + n, k + n + 1];
-      if (b.every((j) => island[j] < 0)) blocks.push(b);
-    }
-    return blocks;
+  // 2×2 blocks of sea (cells not in an island); with line, rows of five.
+  function seaBlocks(n, island, line) {
+    return Rules.seaWindows(n, line).filter((b) => b.every((j) => island[j] < 0));
   }
 
   // Grow island `id` from a cell of a random sea block. Keeps the sea in
-  // one piece. False if there is no free cell to start from.
-  function growIsland(n, nb, island, id, block) {
+  // one piece. False if there is no free cell to start from. Islands
+  // have at most `most` cells.
+  function growIsland(n, nb, island, id, block, most) {
     const N = n * n;
     const seaOk = () => Rules.components(N, nb, (k) => island[k] < 0).list.length <= 1;
     const free = (k) => island[k] < 0 && nb[k].every((j) => island[j] < 0 || island[j] === id);
@@ -28,7 +23,7 @@ const Generator = (() => {
     const start = startOpts[Math.floor(Math.random() * startOpts.length)];
     island[start] = id;
     if (!seaOk()) { island[start] = -1; return false; }
-    const size = 1 + Math.floor(Math.random() * Math.min(7, n));
+    const size = 1 + Math.floor(Math.random() * Math.min(most, n));
     const cells = [start];
     for (let tries = 0; cells.length < size && tries < 30; tries++) {
       const opts = [...new Set(cells.flatMap((k) => nb[k]))].filter(free);
@@ -51,19 +46,21 @@ const Generator = (() => {
     return clues;
   }
 
-  function tryOnce(n) {
+  function tryOnce(n, line) {
     const N = n * n;
     const nb = Rules.neighbours(n);
     const island = new Int32Array(N).fill(-1);
     let count = 0;
     for (let guard = 0; guard < 200; guard++) {
-      const blocks = seaBlocks(n, island);
+      const blocks = seaBlocks(n, island, line);
       if (!blocks.length) break;
       const block = blocks[Math.floor(Math.random() * blocks.length)];
-      if (growIsland(n, nb, island, count, block)) count++;
+      // Line Nurikabe needs small islands (more numbers) to be unique.
+      if (growIsland(n, nb, island, count, block, line ? 4 : 7)) count++;
     }
-    if (seaBlocks(n, island).length) return null;
+    if (seaBlocks(n, island, line).length) return null;
     const p = { n, clues: islandClues(N, island, count) };
+    if (line) p.line = true;
     const s = Binary.logicSolve(Rules.model(p));
     if (!s || s.includes(0)) return null;
     p.solution = Uint8Array.from(island, (v) => (v < 0 ? YES : NO));
@@ -71,10 +68,11 @@ const Generator = (() => {
     return p;
   }
 
-  function generate(n) {
+  // opts.line: the special rule "Line Nurikabe".
+  function generate(n, opts = {}) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      const p = tryOnce(n);
+      const p = tryOnce(n, opts.line);
       if (p) return p;
     }
     return null;

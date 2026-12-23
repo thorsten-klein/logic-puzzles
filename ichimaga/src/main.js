@@ -4,6 +4,8 @@
 // many lines touch its circle; a circle without a number needs at least
 // one. Adapted from Korekutokonekuto: each pair of circles has up to
 // three line options (straight, or an L through one of two corners).
+// Special rule (p.magnet, "Magnetic Ichimaga"): two circles with the
+// same number are never joined.
 
 (() => {
   // --- puzzle model ---
@@ -60,9 +62,25 @@
     return 0;
   }
 
+  // Magnetic rule: no line between two circles with the same number.
+  function checkMagnets(p, lo, hi, log) {
+    if (!p.magnet) return 0;
+    for (let j = 0; j < p.pairs.length; j++) {
+      const na = p.isl[p.pairs[j].a].n;
+      if (na < 0 || na !== p.isl[p.pairs[j].b].n || !hi[j]) continue;
+      hi[j] = 0;
+      if (lo[j]) return -1;
+      if (log) log.push({ pairs: [j], reason: 'Two circles with the same number are never joined.' });
+      return 1;
+    }
+    return 0;
+  }
+
   function checkCrossings(p, lo, hi, log) {
     const res = PuzzleShell.checkCrossingPairs(p, lo, hi, log, 'Lines');
-    return res !== 0 ? res : checkClosedPairs(p, lo, hi, log);
+    if (res !== 0) return res;
+    const res2 = checkMagnets(p, lo, hi, log);
+    return res2 !== 0 ? res2 : checkClosedPairs(p, lo, hi, log);
   }
 
   const formatIslandReason = (n, sumLo, sumHi) => {
@@ -172,24 +190,42 @@
     }
   }
 
-  function generate(n) {
-    const R = n, C = n;
+  // Random circles joined by lines. Returns { isl, joined } or null.
+  function randomCircles(R, C) {
+    const grid = new Int32Array(R * C).fill(-1);
+    const isl = [];
+    const add = (k) => { grid[k] = isl.length; isl.push({ k, n: 0 }); };
+    add(Math.floor(Math.random() * R * C));
+    const target = Math.round(R * C * 0.15);
+    const joined = new Set();
+    for (let tries = 0; tries < 3000 && isl.length < target; tries++) {
+      tryAddCirclePath(R, C, isl, grid, joined, add);
+    }
+    return isl.length < Math.max(4, target * 0.7) ? null : { isl, joined };
+  }
+
+  // Magnetic rule: one circle of each joined pair with the same number
+  // loses its number.
+  function unmagnet(isl, joined) {
+    for (const key of joined) {
+      const [a, b] = key.split(':').map(Number);
+      if (isl[a].n > 0 && isl[a].n === isl[b].n) isl[Math.random() < 0.5 ? a : b].n = -1;
+    }
+  }
+
+  function generate(n, opts = {}) {
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      const grid = new Int32Array(R * C).fill(-1);
-      const isl = [];
-      const add = (k) => { grid[k] = isl.length; isl.push({ k, n: 0 }); };
-      add(Math.floor(Math.random() * R * C));
-      const target = Math.round(R * C * 0.15);
-      const joined = new Set();
-      for (let tries = 0; tries < 3000 && isl.length < target; tries++) {
-        tryAddCirclePath(R, C, isl, grid, joined, add);
-      }
-      if (isl.length < Math.max(4, target * 0.7)) continue;
-      const p = prepare({ R, C, isl });
+      const made = randomCircles(n, n);
+      if (!made) continue;
+      if (opts.magnet) unmagnet(made.isl, made.joined);
+      const p = prepare({ R: n, C: n, isl: made.isl });
+      if (opts.magnet) p.magnet = true;
       const unique = () => byLogic(p);
       if (!unique()) continue;
       thinIchimagaGivens(p, unique, deadline);
+      // Magnetic rule: prefer boards that need it (small boards seldom do).
+      if (p.magnet && n >= 6 && Date.now() < deadline - 2000 && byLogic({ ...p, magnet: false })) continue;
       p.solution = solve(p, 1).solutions[0];
       p.edges = edgesOf(p, p.solution);
       return p;
@@ -320,14 +356,17 @@
     controls: 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
     size: { min: 5, max: 8, def: 6 },
     solvedText: 'All circles linked — nicely done.',
+    options: [{ id: 'magnet', label: 'Special rule: circles with the same number are never joined', def: false }],
+    ruleNotes: (p) => (p.magnet ? ['Two circles with the same number are never joined (Magnetic Ichimaga).'] : []),
     generate,
-    encode: (p) => ({ r: p.R, c: p.C, i: p.isl.map((x) => `${x.k}.${x.n}`).join(',') }),
+    encode: (p) => ({ r: p.R, c: p.C, i: p.isl.map((x) => `${x.k}.${x.n}`).join(','), ...(p.magnet ? { m: 1 } : {}) }),
     decode(d) {
       const R = d?.r, C = d?.c;
       if (![R, C].every((x) => Number.isInteger(x) && x >= 3 && x <= 25)) throw new Error('Invalid board size');
       const isl = String(d.i).split(',').map((s) => { const [k, n] = s.split('.').map(Number); return { k, n }; });
       if (isl.some((x) => !(x.k >= 0 && x.k < R * C && (x.n === -1 || (x.n >= 1 && x.n <= 4))))) throw new Error('Invalid circles');
       const p = prepare({ R, C, isl });
+      if (d.m === 1) p.magnet = true;
       const res = solve(p, 2, 50000);
       if (res.solutions.length !== 1) throw new Error('Puzzle has no unique solution');
       p.solution = res.solutions[0];

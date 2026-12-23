@@ -101,12 +101,16 @@
       const sol = Int8Array.from(sq, (v) => (v >= n - 1 ? B : v));
       const clues = lines(n).map(([, cells]) => between(cells.map((k) => sol[k]), B));
       const p = { n, clues, solution: sol };
-      // With all sums shown, a person must be able to solve it.
-      if (!humane(p)) { spare = p; continue; }
       const unique = () => {
         const r = solve(p, startCand(p), 2, 4000);
         return r.solutions.length === 1 && !r.capped;
       };
+      // With all sums shown, a person must be able to solve it. A spare
+      // must still have only one answer.
+      if (!humane(p)) {
+        if (!spare && unique()) spare = p;
+        continue;
+      }
       const full = clues.slice();
       for (const i of PuzzleShell.shuffle([...clues.keys()])) {
         const keep = clues[i];

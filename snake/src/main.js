@@ -119,6 +119,7 @@
     controls: 'Click a cell to fill it with snake, again to mark it with an X (no snake), again to clear it. Right click marks a cell with an X.',
     size: { min: 5, max: 15, def: 8 },
     options: [{ id: 'noTouch', label: 'Snake may not touch itself (classic rule)', def: true }],
+    ruleNotes: (p) => (p.noTouch === false ? ['The snake may touch itself.'] : []),
     solvedText: 'The snake is complete — nicely done.',
     generate: (n, opts = {}) => Generator.generate(n, opts.noTouch !== false),
     encode(p) {

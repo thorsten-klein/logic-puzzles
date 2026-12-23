@@ -1,7 +1,9 @@
 // Calcudoku helpers. Exposes the global `Rules`.
 //
 // `cage[k]` is the cage number of cell k. `cages[i]` is
-// { cells, op, target } with op one of '+', '-', '*', '/', '' (single cell).
+// { cells, op, target } with op one of '+', '-', '*', '/', '' (single cell),
+// or '?' with the special rule "hidden operations" (p.hidden): then any
+// operation that fits the cage may give the target.
 
 const Rules = (() => {
   function cagesFrom(n, cage, ops) {
@@ -18,12 +20,19 @@ const Rules = (() => {
     return a % b === 0 ? a / b : -1;
   }
 
+  // Operations a cage may use.
+  const opsFor = (op, size) => {
+    if (op !== '?') return [op];
+    return size === 2 ? ['+', '-', '*', '/'] : ['+', '*'];
+  };
+  const fits = (op, vals, target) => opsFor(op, vals.length).some((o) => value(o, vals) === target);
+
   function makePrune(p) {
     const n = p.n;
     return (cand) => {
       for (const cg of p.cages) {
         const { cells, op, target } = cg;
-        const ok = (vals) => value(op, vals) === target;
+        const ok = (vals) => fits(op, vals, target);
         // No repeat within a row or column inside the cage.
         ok.partial = (vals, j) => {
           const r = Math.floor(cells[j] / n), c = cells[j] % n;
@@ -50,10 +59,10 @@ const Rules = (() => {
       for (let j = 0; j < n; j++) { row.add(g[i * n + j]); col.add(g[j * n + i]); }
       if (row.size !== n || col.size !== n || row.has(0) || col.has(0)) return false;
     }
-    return p.cages.every((cg) => value(cg.op, cg.cells.map((k) => g[k])) === cg.target);
+    return p.cages.every((cg) => fits(cg.op, cg.cells.map((k) => g[k]), cg.target));
   }
 
-  const SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷', '': '' };
+  const SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷', '': '', '?': '' };
 
-  return { cagesFrom, value, makePrune, isSolved, SYMBOL };
+  return { cagesFrom, value, fits, makePrune, isSolved, SYMBOL };
 })();

@@ -6,6 +6,7 @@
 (() => {
   LegLoop.startGame({
     id: 'balance-loop',
+    full: true,
     name: 'Balance Loop',
     rules: 'Draw one closed loop through the centres of cells. It visits every circle. At a white circle the two straight ' +
       'lines that leave it are equally long; at a black circle they differ in length. A number tells the sum of both ' +

@@ -79,6 +79,7 @@
   }
   LegLoop.startGame({
     id: 'masyu',
+    full: true,
     name: 'Masyu',
     rules: 'Draw one closed loop through the centres of cells that visits every pearl. At a white pearl the loop goes ' +
       'straight through, and turns in the cell just before or just after it (or both). At a black pearl the loop turns, ' +

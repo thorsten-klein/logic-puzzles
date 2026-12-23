@@ -282,6 +282,8 @@ const Links = (() => {
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, size: cfg.size, solvedText: cfg.solvedText,
       controls: 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
+      options: cfg.options,
+      ruleNotes: cfg.ruleNotes,
       generate: cfg.generate,
       encode: cfg.encode,
       decode(d) {

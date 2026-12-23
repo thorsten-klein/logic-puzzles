@@ -12,6 +12,7 @@
     const g = Loop.grid(R, C);
     const must = Uint8Array.from(cdot);
     for (const e of edot) for (const k of g.ends[e]) must[k] = 1;
+    if (p.full) must.fill(1);
     const step = [-C, C, -1, 1];
     // Straight run from cell x in direction d: edges so far, and whether
     // it surely stops there.
@@ -65,13 +66,13 @@
   }
 
   // All possible dots of a full loop.
-  function dotsOf(n, loop) {
-    const g = Loop.grid(n, n);
-    const step = [-n, n, -1, 1];
+  function dotsOf(R, C, loop) {
+    const g = Loop.grid(R, C);
+    const step = [-C, C, -1, 1];
     const has = (x, d) => g.cellEdges[x][d] >= 0 && loop[g.cellEdges[x][d]] === LINE;
     const len = (x, d) => { let k = 0; while (has(x, d)) { x += step[d]; k++; } return k; };
     const cells = [], edges = [];
-    for (let k = 0; k < n * n; k++) {
+    for (let k = 0; k < R * C; k++) {
       for (const [a, b] of [[0, 1], [2, 3]]) if (has(k, a) && has(k, b) && len(k, a) === len(k, b)) cells.push(k);
     }
     for (let e = 0; e < g.E; e++) {
@@ -95,13 +96,15 @@
     p.edot.sort((a, b) => a - b);
   }
 
-  function generate(n) {
+  function generate(n, opts = {}) {
     const deadline = Date.now() + 8000;
+    const [R, C] = opts.full ? Loop.fullSize(n) : [n, n];
     while (Date.now() < deadline) {
-      const loop = Loop.randomLoop(n, n, 0.5);
+      const loop = opts.full ? Loop.fullLoop(R, C) : Loop.randomLoop(n, n, 0.5);
       if (!loop) continue;
-      const { cells, edges } = dotsOf(n, loop);
-      const p = { R: n, C: n, cdot: new Uint8Array(n * n), edot: edges.slice() };
+      const { cells, edges } = dotsOf(R, C, loop);
+      const p = { R, C, cdot: new Uint8Array(R * C), edot: edges.slice() };
+      if (opts.full) p.full = true;
       cells.forEach((k) => { p.cdot[k] = 1; });
       if (!Loop.solvedBy(Loop.logicSolve(model(p)))) continue;
       dropDots(p, cells, edges, deadline);
@@ -118,16 +121,18 @@
       'between two cells. The loop goes straight through each dot, and the dot is exactly in the middle of that straight stretch.',
     size: { min: 5, max: 8, def: 6 },
     solvedText: 'Right down the middle — nicely done.',
+    full: true,
     generate,
-    encode: (p) => ({ n: p.R, c: Array.from(p.cdot).join(''), e: p.edot.join(',') }),
+    // w: the width, only when it differs from n (full rule, odd n).
+    encode: (p) => ({ n: p.R, ...(p.C === p.R ? {} : { w: p.C }), c: Array.from(p.cdot).join(''), e: p.edot.join(',') }),
     decode(d) {
-      const n = d?.n;
-      if (!Number.isInteger(n) || n < 3 || n > 16) throw new Error('Invalid board size');
-      if (typeof d.c !== 'string' || d.c.length !== n * n || !/^[01]+$/.test(d.c)) throw new Error('Invalid dots');
-      const E = Loop.grid(n, n).E;
+      const R = d?.n, C = d?.w ?? R;
+      if (![R, C].every((x) => Number.isInteger(x) && x >= 3 && x <= 17)) throw new Error('Invalid board size');
+      if (typeof d.c !== 'string' || d.c.length !== R * C || !/^[01]+$/.test(d.c)) throw new Error('Invalid dots');
+      const E = Loop.grid(R, C).E;
       const edot = String(d.e || '').split(',').filter((t) => t !== '').map(Number);
       if (edot.some((e) => !(e >= 0 && e < E))) throw new Error('Invalid dots');
-      return { R: n, C: n, cdot: Uint8Array.from(d.c, Number), edot };
+      return { R, C, cdot: Uint8Array.from(d.c, Number), edot };
     },
     model,
     drawCell: (p) => {
