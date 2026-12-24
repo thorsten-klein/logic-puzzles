@@ -179,11 +179,8 @@
       while (j < STEPS.length - 1 && base(n) * STEPS[j + 1] * n.w <= (wrap.clientWidth + 1) * 1.01) j++;
       return j;
     };
-    const apply = (save) => {
-      const n = natural();
-      if (!n) return;
-      const top = maxStep(n);
-      if (i > top) i = top;  // shrink when it does not fit (new board, smaller window)
+    // Give the board the size of the current step, or the fit size.
+    const setZoom = () => {
       // Never wider than the space, even at the first step.
       // Lines snap to whole pixels, so the size is not exact at once:
       // measure again and correct it.
@@ -198,6 +195,13 @@
         if (natural().w * now <= wrap.clientWidth + 1.5) break;
         wrap.style.setProperty('--board-zoom', (now * 0.997).toFixed(4));
       }
+    };
+    const apply = (save) => {
+      const n = natural();
+      if (!n) return;
+      const top = maxStep(n);
+      if (i > top) i = top;  // shrink when it does not fit (new board, smaller window)
+      setZoom();
       out.disabled = !fit && i === 0;
       inn.disabled = fit || i >= top;
       max.setAttribute('aria-pressed', String(fit));
