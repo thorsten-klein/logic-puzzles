@@ -1,9 +1,17 @@
 // Shared parts of every page: a fullscreen button at the right end of
 // the topbar (hidden where the browser has no fullscreen support), zoom
 // buttons for the game board, the author footer with the license link,
-// and a wake lock that keeps the screen on.
+// a wake lock that keeps the screen on, and no animations on e-book
+// readers.
 
 (() => {
+  // E-book readers: html.eink turns all animations off (see CSS). Most
+  // of them can only be told by the browser name; PocketBook says that
+  // its screen is fast. Kindle Fire is a tablet with a normal screen.
+  if (/pocketbook|kindle(?! fire)|kobo|tolino/i.test(navigator.userAgent) || window.matchMedia?.('(update: slow)').matches) {
+    document.documentElement.classList.add('eink');
+  }
+
   // Dark mode: html[data-theme] from the saved choice, else from the
   // system setting. A button in the top bar switches it.
   const THEME = 'logic-puzzles:theme';
@@ -74,6 +82,25 @@
   const current = () => doc.fullscreenElement || doc.webkitFullscreenElement;
   const supported = doc.fullscreenEnabled || doc.webkitFullscreenEnabled;
 
+  // Some browsers (PocketBook) say they can do fullscreen, but ignore the
+  // request: no change and no error. Then the button goes away for good.
+  const NO_FULL = 'logic-puzzles:no-fullscreen';
+  const ignored = () => { try { return !!localStorage.getItem(NO_FULL); } catch { return false; } };
+  function enterFullscreen(btn) {
+    const el = doc.documentElement;
+    let answered = false;
+    const answer = () => { answered = true; };
+    const events = ['fullscreenchange', 'webkitfullscreenchange', 'fullscreenerror', 'webkitfullscreenerror'];
+    for (const ev of events) doc.addEventListener(ev, answer, { once: true });
+    (el.requestFullscreen || el.webkitRequestFullscreen).call(el)?.then(answer, answer);
+    setTimeout(() => {
+      for (const ev of events) doc.removeEventListener(ev, answer);
+      if (answered || current()) return;
+      btn.hidden = true;
+      try { localStorage.setItem(NO_FULL, '1'); } catch { /* no storage */ }
+    }, 1500);
+  }
+
   function add() {
     const actions = doc.getElementById('topbar-actions');
     if (!actions || doc.getElementById('btn-topbar-fullscreen')) return;
@@ -81,7 +108,7 @@
     btn.id = 'btn-topbar-fullscreen';
     btn.className = 'topbar-btn';
     btn.type = 'button';
-    btn.hidden = !supported;
+    btn.hidden = !supported || ignored();
     const show = () => {
       const on = !!current();
       btn.title = on ? 'Leave fullscreen' : 'Fullscreen';
@@ -89,9 +116,8 @@
       btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${on ? EXIT : ENTER}</svg>`;
     };
     btn.addEventListener('click', () => {
-      const el = doc.documentElement;
       if (current()) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
-      else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+      else enterFullscreen(btn);
     });
     doc.addEventListener('fullscreenchange', show);
     doc.addEventListener('webkitfullscreenchange', show);

@@ -202,7 +202,7 @@
     if (bar) hint.style.top = `${Math.round(bar.getBoundingClientRect().bottom) + 26}px`;
   };
   hint.addEventListener('click', () => {
-    document.getElementById('game-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('game-grid').scrollIntoView({ behavior: document.documentElement.classList.contains('eink') ? 'auto' : 'smooth', block: 'start' });
   });
   window.addEventListener('scroll', showHint, { passive: true });
   window.addEventListener('resize', showHint);
