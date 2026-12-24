@@ -14,6 +14,13 @@ const moving = (page) => page.evaluate(() => [...document.querySelectorAll('body
   return s.animationName !== 'none' || Number.parseFloat(s.transitionDuration) > 0;
 }).length);
 
+// Shown elements with a blurred shadow (sharp ones mark cells on boards).
+// The browser gives a shadow as: colour x y blur.
+const softShadows = (page) => page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => {
+  const s = getComputedStyle(e);
+  return e.getClientRects().length && (/\) \S+ \S+ [1-9]/.test(s.boxShadow) || s.filter.includes('drop-shadow'));
+}).map((e) => e.id || e.className));
+
 // Different pictures of the page within about 2 seconds (1 = nothing
 // moves). This also sees animations inside images, like the logo.
 const pictures = async (page) => {
@@ -31,6 +38,11 @@ test.describe('e-book reader', () => {
     await page.goto(url);
     expect(await moving(page)).toBe(0);
     expect(await pictures(page), 'main page').toBe(1);
+    expect(await softShadows(page)).toEqual([]);
+    // No glow or shadow: right beside the bulb it looks like the page.
+    const { x, y } = await page.locator('.hero-logo').boundingBox();
+    const spot = (px, py) => page.screenshot({ clip: { x: px, y: py, width: 8, height: 24 } });
+    expect((await spot(x + 24, y + 62)).equals(await spot(x - 150, y + 62)), 'no glow').toBe(true);
     await page.hover('.hero-logo');
     expect(await pictures(page), 'mouse on the logo').toBe(1);
     await page.goto(url.replace('index.html', 'kakuro/index.html'));
@@ -41,6 +53,7 @@ test.describe('e-book reader', () => {
     await page.click('#submit-btn');
     const emoji = page.locator('#modal-title .title-emoji');
     await expect(emoji).toHaveClass(/sad/);
+    expect(await softShadows(page)).toEqual([]);
     expect(await pictures(page), 'popup: not solved').toBe(1);
     await emoji.evaluate((e) => { e.className = 'title-emoji happy'; });
     expect(await pictures(page), 'popup: solved').toBe(1);
@@ -51,6 +64,7 @@ test('other browsers keep the animations @ui', async ({ page }) => {
   await page.goto(url);
   expect(await moving(page)).toBeGreaterThan(0);
   expect(await pictures(page)).toBeGreaterThan(1);
+  expect(await softShadows(page)).toContain('scroll-hint');
 });
 
 test('fullscreen button goes away when the browser ignores it @ui', async ({ page }) => {

@@ -31,6 +31,9 @@ html, body {
 
 /* E-book readers (site.js sets the class): nothing moves. */
 html.eink *, html.eink *::before, html.eink *::after { animation: none !important; transition: none !important; }
+/* No soft shadows: they look like grey stains there. */
+html.eink .hero-logo { filter: none; }
+html.eink :is(.scroll-hint, .modal-content, .game-card, #zoom-box button) { box-shadow: none; }
 html.eink .game-card:hover, html.eink .coffee-badge:hover img { transform: none; }
 
 /* --- Topbar --- */
