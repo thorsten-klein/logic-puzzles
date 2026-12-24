@@ -105,9 +105,9 @@ const PuzzleShell = (() => {
       <p id="menu-status" class="status"></p>
     </div>
     <div id="game-screen" class="screen" hidden>
-      ${cfg.controls ? `<p class="rules controls-help">${cfg.controls}</p>` : ''}
       <p id="rule-notes" class="rules rule-notes" hidden></p>
       <div id="board-wrap"></div>
+      ${cfg.controls ? `<p class="rules controls-help">${cfg.controls}</p>` : ''}
       <div class="actions">
         <button id="undo-btn" class="icon-btn" type="button" title="Undo (Ctrl+Z)" disabled><svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg>Undo</button>
         <button id="redo-btn" class="icon-btn" type="button" title="Redo (Ctrl+Y)" disabled><svg class="icon" aria-hidden="true"><use href="#icon-redo"/></svg>Redo</button>

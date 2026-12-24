@@ -198,7 +198,7 @@
     const footer = document.getElementById('site-footer');
     const bottom = footer ? footer.getBoundingClientRect().top : window.innerHeight;
     hint.hidden = !(card && card.getBoundingClientRect().bottom > bottom);
-    // Below the top bar, which is taller in fullscreen (26px: see CSS).
+    // Below the top bar, which is taller in fullscreen on phones (26px: see CSS).
     const bar = document.getElementById('topbar');
     if (bar) hint.style.top = `${Math.round(bar.getBoundingClientRect().bottom) + 26}px`;
   };
