@@ -14,8 +14,6 @@
   const TAGS = ['Shading', 'Loop', 'Lines', 'Regions', 'Numbers', 'Math', 'Objects', 'Moving', 'Words']
     .filter((t) => GAMES.some((g) => (g.tags || []).includes(t)));
 
-  const availableCount = GAMES.filter((g) => g.status === 'available').length;
-
   // Remembered choices (may fail in private mode; then use defaults).
   const PREFS_KEY = 'logic-puzzles:hub';
   // favOnly: show only the favourite games (Favs in site.js).
@@ -85,7 +83,7 @@
     const playedSet = new Set(Played.list());
     const playable = GAMES.filter((g) => g.status === 'available' && matchText(g));
     const nNew = playable.filter((g) => !playedSet.has(g.slug)).length, nPlayed = playable.length - nNew;
-    tagBox.innerHTML = `<button type="button" class="chip" data-tag="" aria-pressed="${!chosen.size && !prefs.favOnly && !prefs.played}">All</button>` +
+    tagBox.innerHTML = `<button type="button" class="chip" data-tag="" aria-pressed="${!chosen.size && !prefs.favOnly && !prefs.played}">All <span>${GAMES.filter(matchText).length}</span></button>` +
       `<button type="button" class="chip chip-fav" data-fav="1" aria-pressed="${!!prefs.favOnly}"><b class="chip-star">★</b> Favourites <span>${favs}</span></button>` +
       `<button type="button" class="chip" data-played="new" aria-pressed="${prefs.played === 'new'}">New <span>${nNew}</span></button>` +
       `<button type="button" class="chip" data-played="played" aria-pressed="${prefs.played === 'played'}">Already played <span>${nPlayed}</span></button>` +
@@ -112,10 +110,11 @@
     grid.innerHTML = sorted.map(cardHtml).join('');
     for (const b of viewBtns) b.setAttribute('aria-pressed', String(b.dataset.view === prefs.view));
     sortPick.value = SORTS[prefs.sort] ? prefs.sort : 'name';
+    // The count shows only while a search or filter is on.
     const playable = filtered.filter((g) => g.status === 'available').length;
     stats.textContent = q || prefs.tags.length || prefs.favOnly || prefs.played
       ? `${filtered.length} of ${GAMES.length} puzzles match, ${playable} playable`
-      : `${availableCount} of ${GAMES.length} puzzles playable so far`;
+      : '';
     if (!filtered.length) {
       grid.innerHTML = prefs.favOnly && !favSet.size
         ? '<p class="hub-empty">No favourites yet. Click the star on a puzzle to add it.</p>'
