@@ -12,7 +12,11 @@ const SIZES = [[1920, 1080], [1280, 900], [1280, 650], [800, 1280], [390, 844]];
 const measure = (page) => page.evaluate(() => {
   const box = (s) => document.querySelector(s).getBoundingClientRect();
   const board = box('#board-wrap > *'), wrap = box('#board-wrap'), foot = box('#site-footer').top;
+  // Part of an SVG board that is cut off: it must be as wide as it is drawn.
+  const el = document.querySelector('#board-wrap > *');
+  const drawn = Number.parseFloat(el.getAttribute('width')) * Number(document.getElementById('board-wrap').style.getPropertyValue('--board-zoom'));
   return {
+    cut: el.matches('svg') && drawn ? drawn - board.width : 0,
     scroll: window.scrollY,
     next: foot - box('#btn-regen-similar').bottom,
     above: board.top - box('#topbar').bottom,
@@ -37,11 +41,13 @@ for (const slug of playableGames()) {
       await expect.poll(async () => (await measure(page)).next, `${at}: Next is on the screen`).toBeGreaterThanOrEqual(0);
       const d = await measure(page);
       expect(d.scroll).toBe(0);
+      expect(d.cut, `${at}: default board not cut off`).toBeLessThanOrEqual(2);
       expect(d.side, `${at}: default board not too wide`).toBeGreaterThanOrEqual(-2);
       expect(Math.min(d.next, d.side), `${at}: default board fills the space`).toBeLessThanOrEqual(16);
       await fit.click();
       const m = await measure(page);
       expect(m.scroll).toBe(0);
+      expect(m.cut, `${at}: board not cut off`).toBeLessThanOrEqual(2);
       expect(m.above, `${at}: board below the top bar`).toBeGreaterThanOrEqual(0);
       expect(m.below, `${at}: board above the footer`).toBeGreaterThanOrEqual(0);
       expect(m.side, `${at}: board not too wide`).toBeGreaterThanOrEqual(-2);
