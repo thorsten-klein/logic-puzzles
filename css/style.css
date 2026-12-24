@@ -30,18 +30,21 @@ html, body {
 }
 
 /* --- Topbar --- */
-/* Fullscreen: a little room at the top and sides, so the buttons stay
-   off the curved screen edges. Fixed values: the phone's safe-area
-   inset (camera) is far too much. */
-:fullscreen #topbar {
-  padding-top: 25px;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-:-webkit-full-screen #topbar {
-  padding-top: 25px;
-  padding-left: 1rem;
-  padding-right: 1rem;
+/* Fullscreen on phones: a little room at the top and sides, so the
+   buttons stay off the curved screen edges. Fixed values: the phone's
+   safe-area inset (camera) is far too much. Phone = touch screen with
+   a short side under 600px. Tablets and PCs keep the normal bar. */
+@media (pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px) {
+  :fullscreen #topbar {
+    padding-top: 25px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  :-webkit-full-screen #topbar {
+    padding-top: 25px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
 }
 /* Top bar and footer stay in view; only the page between them scrolls. */
 #topbar {
@@ -1125,6 +1128,8 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 }
 
 /* Board zoom (buttons from site.js). */
+/* The board may use the whole window width. */
+#game-screen { max-width: none; }
 /* Full width, so the zoom can tell how much room there is. */
 #board-wrap { align-self: stretch; display: flex; justify-content: center; }
 #board-wrap > * { zoom: var(--board-zoom, 1); }
@@ -1278,7 +1283,8 @@ html.preview body { display: flex; align-items: center; justify-content: center;
 #game-grid { scroll-margin-top: 64px; }
 /* Main page: "Scroll down to see all games" badge, a diagonal ribbon
    across the top left corner, tucked under the top bar. top: 26px below
-   the bar (main.js sets it; the bar is taller in fullscreen). */
+   the bar (main.js sets it; the bar is taller in fullscreen
+   on phones). */
 .scroll-hint {
   position: fixed; z-index: 9; top: 74px; left: -84px; width: 280px;
   transform: rotate(-45deg);

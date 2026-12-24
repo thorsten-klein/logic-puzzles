@@ -275,3 +275,37 @@ test('main page: dark mode button @ui', async ({ page }) => {
   await page.reload();
   expect(await theme()).toBe('dark');
 });
+
+test('the fit button shows the whole board @ui', async ({ page }) => {
+  await page.goto(url.replace('index.html', 'nurikabe/index.html'));
+  await page.click('#play-btn');
+  await expect(page.locator('#board-wrap > *').first()).toBeVisible({ timeout: 40000 });
+  await page.click('#btn-zoom-fit');
+  for (const size of [{ width: 1280, height: 900 }, { width: 800, height: 1280 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(size);
+    // Between the top bar and the footer.
+    await expect.poll(() => page.evaluate(() => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect();
+      const b = box('#board-wrap > *');
+      return b.top >= box('#topbar').bottom && b.bottom <= box('#site-footer').top && b.right <= window.innerWidth;
+    })).toBe(true);
+  }
+});
+
+test('fullscreen: room above the top bar only on phones @ui', async ({ browser }) => {
+  const cases = [
+    { width: 390, height: 844, touch: true, pad: '25px' },
+    { width: 844, height: 390, touch: true, pad: '25px' },
+    { width: 800, height: 1280, touch: true, pad: '4px' },
+    { width: 1280, height: 900, touch: false, pad: '4px' },
+  ];
+  for (const { width, height, touch, pad } of cases) {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.click('#btn-topbar-fullscreen');
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+    await expect(page.locator('#topbar'), `${width}x${height}`).toHaveCSS('padding-top', pad);
+    await context.close();
+  }
+});

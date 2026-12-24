@@ -116,11 +116,11 @@
 
   // Zoom buttons (magnifier − and +) in the bottom left corner of the game
   // screen. They scale the board; phones often can not pinch-zoom here.
-  // By default the board's longer side is 60% of the smaller of the app
-  // width and height (height without the top bar). The buttons step from
-  // there. The board never grows wider than its space. The step is kept
-  // per puzzle. The third button fits the board to the space: as big as
-  // the width and the height (below the top bar) allow.
+  // By default the board is as big as possible with the Next button still
+  // on the screen. The buttons step from there. The board never grows
+  // wider than its space. The step is kept per puzzle. The third button
+  // fits the board to the space: as big as the width and the height
+  // allow.
   const STEPS = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3];
   const LENS = '<circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="7" y1="10" x2="13" y2="10"/>';
   function addZoom() {
@@ -147,27 +147,36 @@
     const inn = button('btn-zoom-in', 'Bigger board', true);
     const max = button('btn-zoom-fit', 'Fit board to screen', false);
     max.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14 4 20 4 20 10"/><polyline points="10 20 4 20 4 14"/><line x1="20" y1="4" x2="13.5" y2="10.5"/><line x1="4" y1="20" x2="10.5" y2="13.5"/></svg>';
-    // Board size without zoom, or null while it is not shown.
+    // Board size without zoom, or null while it is not shown. The height
+    // comes from the wrapper: it includes the margin some boards have.
     const natural = () => {
       const board = wrap.firstElementChild;
       const now = Number(wrap.style.getPropertyValue('--board-zoom')) || 1;
       const r = board ? board.getBoundingClientRect() : null;
-      return r?.width && wrap.clientWidth ? { w: r.width / now, h: r.height / now } : null;
+      return r?.width && wrap.clientWidth ? { w: r.width / now, h: wrap.getBoundingClientRect().height / now } : null;
     };
-    // Zoom at step 1: the longer side is 60% of the smaller app side.
-    const barHeight = () => doc.getElementById('topbar')?.offsetHeight || 0;
-    const base = (n) => (0.6 * Math.min(window.innerWidth, window.innerHeight - barHeight())) / Math.max(n.w, n.h);
-    // Fit: as big as the width and the height between the sticky top bar
-    // and footer allow (8px margin).
-    const fitZoom = (n) => {
-      const room = window.innerHeight - barHeight() - (doc.getElementById('site-footer')?.offsetHeight || 0) - 8;
-      return Math.min((wrap.clientWidth + 1) / n.w, room / n.h);
+    // Height from the top of the board to the sticky footer (8px margin).
+    const room = () => window.innerHeight - (wrap.getBoundingClientRect().top + window.scrollY) -
+      (doc.getElementById('site-footer')?.offsetHeight || 0) - 8;
+    // Height of the text and buttons below the board, down to the Next button.
+    const belowHeight = () => {
+      const next = doc.getElementById('btn-regen-similar');
+      return next?.offsetHeight ? next.getBoundingClientRect().bottom - wrap.getBoundingClientRect().bottom : 0;
+    };
+    // Fit: as big as the width and the height allow (at least 120px high).
+    const fitZoom = (n) => Math.min((wrap.clientWidth + 1) / n.w, Math.max(room(), 120) / n.h);
+    // Zoom at step 1: as big as possible with the Next button on the
+    // screen. Very low screens have no room for that (board under 200px):
+    // there only the board fits.
+    const base = (n) => {
+      const left = room() - belowHeight();
+      return left >= 200 ? Math.min((wrap.clientWidth + 1) / n.w, left / n.h) : fitZoom(n);
     };
     // Largest step at which the board still fits the width.
     const maxStep = (n) => {
       let j = 0;
-      // 1px slack for sub-pixel sizes.
-      while (j < STEPS.length - 1 && base(n) * STEPS[j + 1] * n.w <= wrap.clientWidth + 1) j++;
+      // A little slack for sub-pixel sizes. Step 1 always fits.
+      while (j < STEPS.length - 1 && base(n) * STEPS[j + 1] * n.w <= (wrap.clientWidth + 1) * 1.01) j++;
       return j;
     };
     const apply = (save) => {
@@ -176,8 +185,19 @@
       const top = maxStep(n);
       if (i > top) i = top;  // shrink when it does not fit (new board, smaller window)
       // Never wider than the space, even at the first step.
-      const z = fit ? fitZoom(n) : Math.min(base(n) * STEPS[i], (wrap.clientWidth + 1) / n.w);
-      wrap.style.setProperty('--board-zoom', z.toFixed(4));
+      // Lines snap to whole pixels, so the size is not exact at once:
+      // measure again and correct it.
+      for (let pass = 0; pass < 3; pass++) {
+        const m = natural();
+        const z = fit ? fitZoom(m) : Math.min(base(m) * STEPS[i], (wrap.clientWidth + 1) / m.w);
+        wrap.style.setProperty('--board-zoom', z.toFixed(4));
+      }
+      // Still a bit too wide (the lines snapped up): shrink a little.
+      for (let pass = 0; pass < 5; pass++) {
+        const now = Number(wrap.style.getPropertyValue('--board-zoom'));
+        if (natural().w * now <= wrap.clientWidth + 1.5) break;
+        wrap.style.setProperty('--board-zoom', (now * 0.997).toFixed(4));
+      }
       out.disabled = !fit && i === 0;
       inn.disabled = fit || i >= top;
       max.setAttribute('aria-pressed', String(fit));
@@ -208,6 +228,7 @@
     max.addEventListener('click', () => {
       if (fit) { fit = false; i = before; } else { before = i; fit = true; }
       apply(true);
+      if (fit) window.scrollTo(0, 0);  // the whole board is in view there
     });
     box.append(out, inn, max);
     // Inside the game screen, so it hides with it.
