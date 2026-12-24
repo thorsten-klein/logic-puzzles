@@ -651,6 +651,7 @@ a.btn:hover {
   font-size: 14px;
   margin: 0;
 }
+.hub-stats:empty { display: none; }
 
 .game-grid {
   display: grid;

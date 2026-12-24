@@ -36,9 +36,16 @@ async function steps(page) {
     await expect(page.locator(`[data-view="${v}"]`)).toHaveAttribute('aria-pressed', 'true');
   });
 
+  // The "All" button shows the number of games.
+  const allCount = page.locator('#tag-filter .chip[data-tag=""] span');
+  await expect(allCount).toHaveText(String(all));
+  // Without a search or filter there is no match count.
+  await expect(page.locator('#hub-stats')).toBeHidden();
+  await expect(page.locator('#hub-stats')).toHaveText('');
   // Search narrows the list and says how many match.
   await page.fill('#game-search', 'masyu');
   await expect(page.locator('#hub-stats')).toContainText('match');
+  await expect(allCount).toHaveText(String(await cards.count()));
   expect(await cards.count()).toBeLessThan(all);
   // Other names count too: "Tectonic" is Suguru.
   await page.fill('#game-search', 'tectonic');
@@ -46,6 +53,7 @@ async function steps(page) {
   await page.fill('#game-search', 'no such puzzle xyz');
   await expect(page.locator('.hub-empty')).toBeVisible();
   await page.fill('#game-search', '');
+  await expect(page.locator('#hub-stats')).toBeHidden();
 
   // Tags: pick one, pick it again to drop it, then "All".
   const chip = page.locator('#tag-filter .chip[data-tag]:not([data-tag=""])').first();
