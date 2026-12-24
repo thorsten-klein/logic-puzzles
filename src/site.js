@@ -10,6 +10,10 @@
   // its screen is fast. Kindle Fire is a tablet with a normal screen.
   if (/pocketbook|kindle(?! fire)|kobo|tolino/i.test(navigator.userAgent) || window.matchMedia?.('(update: slow)').matches) {
     document.documentElement.classList.add('eink');
+    // The logo has its own animation: use its still version. The CSS of
+    // the page does not reach into images.
+    for (const img of document.querySelectorAll('img[src$="logo.svg"]')) img.src += '#still';
+    for (const link of document.querySelectorAll('link[rel="icon"]')) link.href += '#still';
   }
 
   // Dark mode: html[data-theme] from the saved choice, else from the

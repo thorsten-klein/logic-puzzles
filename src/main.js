@@ -214,7 +214,7 @@
 
   // Intermittently shake and rotate the hero logo (1-2s every 2-5s)
   const heroLogo = document.querySelector('.hero-logo');
-  if (heroLogo) {
+  if (heroLogo && !document.documentElement.classList.contains('eink')) {
     const scheduleNextShake = () => {
       const pause = 2000 + Math.random() * 3000;
       setTimeout(() => {

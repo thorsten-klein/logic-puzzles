@@ -14,19 +14,43 @@ const moving = (page) => page.evaluate(() => [...document.querySelectorAll('body
   return s.animationName !== 'none' || Number.parseFloat(s.transitionDuration) > 0;
 }).length);
 
+// Different pictures of the page within about 2 seconds (1 = nothing
+// moves). This also sees animations inside images, like the logo.
+const pictures = async (page) => {
+  const seen = new Set();
+  for (let i = 0; i < 6; i++) {
+    seen.add((await page.screenshot({ animations: 'allow' })).toString('base64'));
+    await page.waitForTimeout(300);
+  }
+  return seen.size;
+};
+
 test.describe('e-book reader', () => {
   test.use({ userAgent: READER });
   test('no animations @ui', async ({ page }) => {
     await page.goto(url);
     expect(await moving(page)).toBe(0);
+    expect(await pictures(page), 'main page').toBe(1);
+    await page.hover('.hero-logo');
+    expect(await pictures(page), 'mouse on the logo').toBe(1);
     await page.goto(url.replace('index.html', 'kakuro/index.html'));
     expect(await moving(page)).toBe(0);
+    expect(await pictures(page), 'game page').toBe(1);
+    // The result popup: first the sad emoji, then the happy one.
+    await page.click('#play-btn');
+    await page.click('#submit-btn');
+    const emoji = page.locator('#modal-title .title-emoji');
+    await expect(emoji).toHaveClass(/sad/);
+    expect(await pictures(page), 'popup: not solved').toBe(1);
+    await emoji.evaluate((e) => { e.className = 'title-emoji happy'; });
+    expect(await pictures(page), 'popup: solved').toBe(1);
   });
 });
 
 test('other browsers keep the animations @ui', async ({ page }) => {
   await page.goto(url);
   expect(await moving(page)).toBeGreaterThan(0);
+  expect(await pictures(page)).toBeGreaterThan(1);
 });
 
 test('fullscreen button goes away when the browser ignores it @ui', async ({ page }) => {
