@@ -1133,7 +1133,9 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 #game-screen { max-width: none; }
 /* Full width, so the zoom can tell how much room there is. */
 #board-wrap { align-self: stretch; display: flex; justify-content: center; }
-#board-wrap > * { zoom: var(--board-zoom, 1); }
+/* No shrinking: it would cut off SVG boards, and the zoom would read a
+   wrong size. */
+#board-wrap > * { zoom: var(--board-zoom, 1); flex-shrink: 0; }
 #zoom-box {
   position: fixed;
   left: 0.75rem;
