@@ -78,9 +78,16 @@
     return seen.every((x) => x.size > 0);
   }
 
+  // Strikes out the values that do not fit a sum to the right or below.
+  function pruneStraight(cells, cand, want) {
+    const ok = (vals) => vals.reduce((x, y) => x + y, 0) === want;
+    ok.partial = (vals, i) => vals.slice(0, i + 1).reduce((x, y) => x + y, 0) < want + (i + 1 === cells.length ? 1 : 0);
+    return Latin.filterGroup(cells, cand, ok);
+  }
+
   // Prune for Latin.propagate: the dots and the sums.
   function makePrune(p) {
-    const list = pairs(p), clues = sums(p);
+    const list = pairs(p), clues = sums(p), pruneSum = p.diag ? pruneDiagonal : pruneStraight;
     return (cand) => {
       for (const [a, b, dot] of list) {
         if (dot) { cand[a] &= near(cand[b]); cand[b] &= near(cand[a]); }
@@ -91,16 +98,7 @@
         }
         if (!cand[a] || !cand[b]) return false;
       }
-      for (const [, , cells, want] of clues) {
-        if (p.diag) {
-          if (!pruneDiagonal(cells, cand, want)) return false;
-          continue;
-        }
-        const ok = (vals) => vals.reduce((x, y) => x + y, 0) === want;
-        ok.partial = (vals, i) => vals.slice(0, i + 1).reduce((x, y) => x + y, 0) < want + (i + 1 === cells.length ? 1 : 0);
-        if (!Latin.filterGroup(cells, cand, ok)) return false;
-      }
-      return true;
+      return clues.every(([, , cells, want]) => pruneSum(cells, cand, want));
     };
   }
 
@@ -250,6 +248,22 @@
 
   const check = (p, s) => s.every((v, k) => p.black[k] || p.given[k] || v === p.solution[k]);
 
+  // The sums of black cell k, and the line that splits the cell.
+  function drawSums(p, k, el) {
+    for (const [d, [, , , cls]] of dirsOf(p).entries()) {
+      const v = p.sum[sumAt(p, k, d)];
+      if (!v) continue;
+      el.classList.add('has-clue');
+      if (p.diag) el.classList.add('has-diag');
+      // Up left and down right: the line goes the other way.
+      if (p.diag && d % 2) el.classList.add('sk-flip');
+      const t = document.createElement('span');
+      t.className = cls;
+      t.textContent = v;
+      el.append(t);
+    }
+  }
+
   function render(p, s, opts = {}) {
     const { S, black, dots, given, solution } = p;
     const { readonly, result, hint, onChange } = opts;
@@ -259,18 +273,7 @@
       renderCell(k, el) {
         if (black[k]) {
           el.classList.add('black');
-          for (const [d, [, , , cls]] of dirsOf(p).entries()) {
-            const v = p.sum[sumAt(p, k, d)];
-            if (!v) continue;
-            el.classList.add('has-clue');
-            if (p.diag) el.classList.add('has-diag');
-            // Up left and down right: the line goes the other way.
-            if (p.diag && d % 2) el.classList.add('sk-flip');
-            const t = document.createElement('span');
-            t.className = cls;
-            t.textContent = v;
-            el.append(t);
-          }
+          drawSums(p, k, el);
           return;
         }
         if (dots[2 * k]) { const d = document.createElement('span'); d.className = 'sk-dot sk-dot-r'; el.append(d); }
