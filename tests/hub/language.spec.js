@@ -1,4 +1,4 @@
-// Settings popup: the language (English or German), and that no text of
+// Settings popup: reload, the language (English or German), and that no text of
 // the games is missing in German.
 
 const { test, expect } = require('@playwright/test');
@@ -64,6 +64,40 @@ test('settings: pick the language by flag @ui', async ({ page }) => {
   await expect(page.locator('#game-screen')).toBeVisible();
   expect(await id()).toBe(before);
   expect(errors).toEqual([]);
+});
+
+test('settings: reload the page, the board stays @ui', async ({ page }) => {
+  await page.goto(url);
+  await page.click('#settings-btn');
+  await Promise.all([page.waitForEvent('load'), page.click('#reload-btn')]);
+  await expect(page.locator('#modal-settings')).toBeHidden();
+  await page.goto(game('nurikabe'));
+  await page.click('#play-btn');
+  await page.locator('#board-wrap .cell').first().waitFor({ timeout: 40000 });
+  const id = () => page.evaluate(() => JSON.parse(localStorage.getItem('nurikabe.savedGame')).id);
+  const before = await id();
+  await page.click('#settings-btn');
+  await expect(page.locator('#reload-btn')).toHaveText('Reload page');
+  await Promise.all([page.waitForEvent('load'), page.click('#reload-btn')]);
+  await expect(page.locator('#game-screen')).toBeVisible();
+  expect(await id()).toBe(before);
+});
+
+test('settings: reload without a connection keeps the page @ui', async ({ page }) => {
+  // The site from a web address, answered with the local files.
+  let online = true;
+  await page.route('http://site.test/**', (route) => (online
+    ? route.fulfill({ path: path.join(root, new URL(route.request().url()).pathname) }) : route.abort()));
+  await page.goto('http://site.test/index.html');
+  online = false;
+  await page.click('#settings-btn');
+  await page.click('#reload-btn');
+  await expect(page.locator('#reload-status')).toContainText('No connection');
+  await expect(page.locator('.game-card').first()).toBeAttached();
+  online = true;
+  await Promise.all([page.waitForEvent('load'), page.click('#reload-btn')]);
+  await expect(page.locator('#modal-settings')).toBeHidden();
+  await expect(page.locator('.game-card').first()).toBeVisible();
 });
 
 test('the top bar fits on phones @ui', async ({ page }) => {

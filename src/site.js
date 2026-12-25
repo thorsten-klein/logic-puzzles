@@ -84,6 +84,28 @@
     { lang: 'de', name: 'Deutsch', svg: '<svg viewBox="0 0 24 15" preserveAspectRatio="none" aria-hidden="true"><rect width="24" height="5"/><rect y="5" width="24" height="5" fill="#d00"/><rect y="10" width="24" height="5" fill="#ffce00"/></svg>' },
   ];
   const TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 20 7"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><line x1="10" y1="11" x2="10" y2="16"/><line x1="14" y1="11" x2="14" y2="16"/></svg>';
+  const RELOAD = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><polyline points="20 4 20 9 15 9"/></svg>';
+  // "Reload page": loads the files of this page past the browser cache
+  // first, so the newest version shows. Without a connection (e-book
+  // readers switch their Wi-Fi off) the page stays: a reload would only
+  // show the error page of the browser.
+  async function reloadPage(btn) {
+    const status = document.getElementById('reload-status');
+    btn.disabled = true;
+    status.textContent = I18n.t('Loading…');
+    const load = (url) => fetch(url, { cache: 'reload' }).catch(() => null);
+    const wait = new Promise((done) => { setTimeout(done, 10000, null); });  // at most 10 seconds
+    const page = await Promise.race([load(location.href.split('#')[0]), wait]);
+    // Opened as a local file: fetch never works there, a reload does.
+    if (!page && location.protocol !== 'file:') {
+      status.textContent = I18n.t('No connection. Check the Wi-Fi and try again.');
+      btn.disabled = false;
+      return;
+    }
+    const files = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((el) => el.src || el.href);
+    await Promise.race([Promise.all(files.map(load)), wait]);
+    location.reload();
+  }
   function settingsButton() {
     const theme = document.getElementById('theme-btn');
     if (!theme || document.getElementById('settings-btn')) return;
@@ -100,12 +122,18 @@
   <h2>${I18n.t('Settings')}</h2>
   <fieldset class="lang-pick"><legend>${I18n.t('Language')}</legend>${FLAGS.map(flag).join('')}</fieldset>
   ${I18n.lang === 'en' ? '' : `<p>${I18n.t('Hints in the games are in English for now.')}</p>`}
+  <button id="reload-btn" class="icon-btn" type="button">${RELOAD}${I18n.t('Reload page')}</button>
+  <p id="reload-status" class="reload-status" role="status"></p>
   ${window.openClearData ? `<button id="clear-btn" class="icon-btn" type="button">${TRASH}${I18n.t('Clear saved data')}</button>` : ''}
   <div class="actions"><button id="btn-settings-close" class="primary" type="button">${I18n.t('Close')}</button></div>
 </div></div>`);
     const modal = document.getElementById('modal-settings');
-    btn.addEventListener('click', () => { modal.hidden = false; });
+    btn.addEventListener('click', () => {
+      document.getElementById('reload-status').textContent = '';
+      modal.hidden = false;
+    });
     document.getElementById('btn-settings-close').addEventListener('click', () => { modal.hidden = true; });
+    document.getElementById('reload-btn').addEventListener('click', (ev) => reloadPage(ev.currentTarget));
     document.getElementById('clear-btn')?.addEventListener('click', () => { modal.hidden = true; window.openClearData(); });
     modal.addEventListener('click', (ev) => {
       if (ev.target === modal) modal.hidden = true;
