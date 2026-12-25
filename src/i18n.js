@@ -10,9 +10,9 @@
 
 const I18n = (() => {
   const KEY = 'logic-puzzles:lang';
-  const LANGS = ['en', 'de'];
+  const LANGS = new Set(['en', 'de']);
   const saved = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-  const lang = LANGS.includes(saved()) ? saved() : 'en';
+  const lang = LANGS.has(saved()) ? saved() : 'en';
   const german = lang === 'de';
   const TEXTS = german ? DE_TEXTS : {};
 
@@ -43,7 +43,7 @@ const I18n = (() => {
   // Saves the choice and loads the page again in that language. A game
   // goes on where it was: the board is saved.
   function set(next) {
-    if (!LANGS.includes(next) || next === lang) return;
+    if (!LANGS.has(next) || next === lang) return;
     try { localStorage.setItem(KEY, next); } catch { return; }
     location.reload();
   }
