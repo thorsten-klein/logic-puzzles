@@ -9,6 +9,9 @@ const root = path.join(__dirname, '..', '..');
 const GEN_LIMIT_MS = 30000;
 // A hint that reads the hidden answer must say so openly with these words.
 const HONEST = /no (simple|single|one-step) (step|deduction)/i;
+// A step that is hard for a person: a value is supposed and tried out, or
+// the hint needs more than three lines. Games with `direct` have none.
+const isHard = (hint) => hint.includes('Suppose') || hint.split('\n').length > 3;
 
 function playableGames() {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'games-manifest.json'), 'utf8'));
@@ -138,4 +141,4 @@ function peeksOf(seen, s) {
   return [...peeks];
 }
 
-module.exports = { root, playableGames, loadGame, sizesOf, checkBoard, HONEST, isEmpty, ser, clone };
+module.exports = { root, playableGames, loadGame, sizesOf, checkBoard, HONEST, isHard, isEmpty, ser, clone };

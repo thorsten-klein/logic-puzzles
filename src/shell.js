@@ -23,11 +23,12 @@
 //                             generate gets them as generate(size, opts);
 //                             excludes: ids of toggles switched off when
 //                             this one goes on;
-//                             direct: true if boards with this one on need
-//                             only direct steps, no trying out (for tests);
+//                             direct: like below, for boards with this on;
 //                             rules: the full rules text with this one on
 //                             (in German: '<game>:<option>' in de-rules.js).
 //                             Then puzzle[id] must be true on such boards
+//   direct                    true: every step is easy (for the human tests):
+//                             no trying out, a hint of at most three lines
 //   modes                     optional kinds of clicks [{ id, label }]: a
 //                             button for each below the board; the first
 //                             one is on at the start
@@ -1971,8 +1972,7 @@ const PuzzleShell = (() => {
   //    name(k) (cell name), say(v) (value name, "a circle"),
   //    want(k, cand) (true if cell k with these candidates is a step to
   //    show: one value left that the player still has to enter),
-  //    maxWays (per unit, default 20000), ms (time limit, default 2000),
-  //    direct (true: never suppose a value; null if that is needed).
+  //    maxWays (per unit, default 20000), ms (time limit, default 2000).
   // Returns { k, v, reason } or null.
   function unitHint(o) {
     const until = Date.now() + (o.ms || 2000);
@@ -1980,7 +1980,7 @@ const PuzzleShell = (() => {
     const found = () => cand.findIndex((c, k) => o.want(k, c));
     const log = [];
     if (settleUnits(o, cand, log, () => found() >= 0)) return null;
-    for (let round = 0; round < (o.direct ? 0 : 10) && found() < 0; round++) {
+    for (let round = 0; round < 10 && found() < 0; round++) {
       if (!tryUnitCell(o, cand, log, until) || settleUnits(o, cand, log, () => found() >= 0)) return null;
     }
     const k = found();
@@ -2155,5 +2155,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, plural, unitHint, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, plural, unitHint, unitWays, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

@@ -12,7 +12,8 @@
 //
 // After the COUNT boards comes one board per special rule (each toggle
 // of cfg.options, switched away from its default). An option with
-// `direct` gets a board of every size, and no step may try out a value.
+// `direct` gets a board of every size. In `direct` games every step is
+// easy (isHard in tests/lib/games.js).
 //
 // A game ID is what the Share popup shows: it opens with ?game-id=<id>.
 //
@@ -21,7 +22,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadGame, playableGames, clone, HONEST } = require('../lib/games');
+const { loadGame, playableGames, clone, HONEST, isHard } = require('../lib/games');
 
 const COUNT = 5;
 const MAX_STEPS = 3000;
@@ -127,7 +128,7 @@ function makeBoards(slug, mode) {
   });
   // The page solves the shared board again from its data.
   const stepsOfId = (id) => stepsOf(cfg, cfg.decode(clone(readId(id))));
-  const tooHard = ({ steps, direct }) => steps.filter((st) => HONEST.test(st.hint) || (direct && st.hint.includes('Suppose'))).length;
+  const tooHard = ({ steps, direct }) => steps.filter((st) => HONEST.test(st.hint) || (direct && isHard(st.hint))).length;
   const fresh = (n, opts, rule, direct) => {
     for (let t = 0; t < TRIES; t++) {
       const p = cfg.generate(n, opts);
@@ -138,7 +139,7 @@ function makeBoards(slug, mode) {
     }
     throw new Error(`${slug}: no board of size ${n} without reveals in ${TRIES} tries`);
   };
-  const base = old ? old.map((b) => ({ ...b, steps: stepsOfId(b.id) })) : sizes(cfg.size).map((n) => fresh(n));
+  const base = old ? old.map((b) => ({ ...b, steps: stepsOfId(b.id) })) : sizes(cfg.size).map((n) => fresh(n, undefined, undefined, cfg.direct));
   const rules = mode === 'keep' ? [] : specialRules(cfg).flatMap((r) => {
     const { min, max, def } = cfg.size;
     const all = r.direct ? Array.from({ length: max - min + 1 }, (_, i) => min + i) : [def];

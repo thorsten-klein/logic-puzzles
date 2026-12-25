@@ -10,68 +10,65 @@ const { test, boardSpec } = require('../../lib/human');
 const board = boardSpec('sukrokuro', 6, {
   size: 5,
   direct: true,
-  id: 'eyJ2IjoxLCJnIjoic3Vrcm9rdXJvIiwiZCI6eyJTIjo1LCJnIjoiLi4jLi4uIy4uLiMuLi4uLi4uLiMuLi4jLiIsImRvdHMiOiIxMDAxMjAwMTIwMDMwMzAwMDAwMDAwMDAwIiwic3VtcyI6Ijk6MiwyNTo5LDQxOjcsNzk6Niw5NTo3IiwiZCI6MX19',
+  id: 'eyJ2IjoxLCJnIjoic3Vrcm9rdXJvIiwiZCI6eyJTIjo1LCJnIjoiIy4uLi4uLiMuLi4uLi4jLjEuIy4uIy4uLiIsImRvdHMiOiIwMjAzMjEyMDEwMzMzMDAzMDAwMjAwMTAwIiwic3VtcyI6IjE6NiwyOTo3LDU5OjMsNzU6Niw4NDo5IiwiZCI6MX19',
   steps: [
     // 1
-    { hint: "The sum 2 diagonally down and right of C1 can not follow the rules with 2, 3 or 4 at D2. So D2 is 1.",
-      set: [[8,1]] },
+    { hint: "The dot between B3 and B4 can not follow the rules with 3 or 4 at B3. So B3 is 2.",
+      set: [[11,2]] },
     // 2
-    { hint: "The dot between C2 and D2 can not follow the rules with 3 or 4 at C2. So C2 is 2.",
-      set: [[7,2]] },
+    { hint: "The dot between B2 and B3 can not follow the rules with 4 at B2. So B2 is 3.",
+      set: [[6,3]] },
     // 3
-    { hint: "The gap between C2 and C3 (no dot) can not follow the rules with 1 or 3 at C3. So C3 is 4.",
-      set: [[12,4]] },
+    { hint: "The row and the column of B1 already hold all other numbers. So B1 is 4.",
+      set: [[1,4]] },
     // 4
-    { hint: "The dot between D2 and D3 can not follow the rules with 3 at D3. So D3 is 2.",
-      set: [[13,2]] },
+    { hint: "The sum 6 diagonally down and right of A1 can not follow the rules with 1 or 4 at C3. So C3 is 3.",
+      set: [[12,3]] },
     // 5
-    { hint: "The dot between B3 and C3 can not follow the rules with 1 at B3. So B3 is 3.",
-      set: [[11,3]] },
+    { hint: "The dot between A3 and B3 can not follow the rules with 4 at A3. So A3 is 1.",
+      set: [[10,1]] },
     // 6
-    { hint: "Row 3 can not follow the rules with 2, 3 or 4 at E3. So E3 is 1.",
-      set: [[14,1]] },
+    { hint: "The row and the column of D3 already hold all other numbers. So D3 is 4.",
+      set: [[13,4]] },
     // 7
-    { hint: "The gap between C3 and C4 (no dot) can not follow the rules with 3 at C4. So C4 is 1.",
-      set: [[17,1]] },
+    { hint: "The gap between A2 and A3 (no dot) can not follow the rules with 2 at A2. So A2 is 4.",
+      set: [[5,4]] },
     // 8
-    { hint: "Column C can not follow the rules with 1, 2 or 4 at C5. So C5 is 3.",
-      set: [[22,3]] },
+    { hint: "The sum 9 diagonally up and right of B5 can not follow the rules with 2 at E2. So E2 is 1.",
+      set: [[9,1]] },
     // 9
-    { hint: "The dot between D3 and D4 can not follow the rules with 4 at D4. So D4 is 3.",
-      set: [[18,3]] },
+    { hint: "The row and the column of D2 already hold all other numbers. So D2 is 2.",
+      set: [[8,2]] },
     // 10
-    { hint: "Column D can not follow the rules with 1, 2 or 3 at D1. So D1 is 4.",
-      set: [[3,4]] },
+    { hint: "The gap between C1 and D1 (no dot) can not follow the rules with 2 at C1. So C1 is 1.",
+      set: [[2,1]] },
     // 11
-    { hint: "The dot between D1 and E1 can not follow the rules with 2 at E1. So E1 is 3.",
-      set: [[4,3]] },
+    { hint: "The row and the column of D1 already hold all other numbers. So D1 is 3.",
+      set: [[3,3]] },
     // 12
-    { hint: "Column E can not follow the rules with 3 at E2. So E2 is 4.",
-      set: [[9,4]] },
+    { hint: "The row and the column of E1 already hold all other numbers. So E1 is 2.",
+      set: [[4,2]] },
     // 13
-    { hint: "Row 2 can not follow the rules with 1, 2 or 4 at A2. So A2 is 3.",
-      set: [[5,3]] },
+    { hint: "The row and the column of D5 already hold all other numbers. So D5 is 1.",
+      set: [[23,1]] },
     // 14
-    { hint: "Column E can not follow the rules with 1 or 4 at E5. So E5 is 2.",
-      set: [[24,2]] },
-    // 15
-    { hint: "The gap between A1 and A2 (no dot) can not follow the rules with 2 at A1. So A1 is 1.",
-      set: [[0,1]] },
-    // 16
-    { hint: "Row 1 can not follow the rules with 1, 3 or 4 at B1. So B1 is 2.",
-      set: [[1,2]] },
-    // 17
-    { hint: "Row 4 can not follow the rules with 4 at A4. So A4 is 2.",
+    { hint: "The dot between A3 and A4 can not follow the rules with 3 at A4. So A4 is 2.",
       set: [[15,2]] },
+    // 15
+    { hint: "The row and the column of C4 already hold all other numbers. So C4 is 4.",
+      set: [[17,4]] },
+    // 16
+    { hint: "The row and the column of E4 already hold all other numbers. So E4 is 3.",
+      set: [[19,3]] },
+    // 17
+    { hint: "The row and the column of A5 already hold all other numbers. So A5 is 3.",
+      set: [[20,3]] },
     // 18
-    { hint: "Column A can not follow the rules with 1, 2 or 3 at A5. So A5 is 4.",
-      set: [[20,4]] },
+    { hint: "The row and the column of C5 already hold all other numbers. So C5 is 2.",
+      set: [[22,2]] },
     // 19
-    { hint: "Row 4 can not follow the rules with 1 at B4. So B4 is 4.",
-      set: [[16,4]] },
-    // 20
-    { hint: "Column B can not follow the rules with 2, 3 or 4 at B5. So B5 is 1.",
-      set: [[21,1]] },
+    { hint: "The row and the column of E5 already hold all other numbers. So E5 is 4.",
+      set: [[24,4]] },
   ],
 });
 

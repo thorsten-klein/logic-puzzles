@@ -136,21 +136,17 @@
     return p;
   }
 
-  // True if the hint deductions settle every cell. Boards with diagonal
-  // sums must do without supposing a value: too hard for a person. One run of the hint
-  // search from an empty board, much faster than a walk.
-  function byLogic(p) {
-    const N = p.S * p.S;
-    let found = 0;
-    const want = (k, c) => {
-      if (k === 0) found = 0;
-      if (c.length === 1) found++;
-      return k === N - 1 && found === N;
-    };
-    return !!PuzzleShell.unitHint({ ...hintSetup(p, new Int8Array(N)), want, ms: 4000, direct: p.diag });
+  // True if easy steps alone fill the whole board.
+  function isEasy(p) {
+    const s = new Int8Array(p.S * p.S);
+    for (;;) {
+      const steps = easySteps(p, s);
+      if (!steps.length) return s.every((v, k) => v || p.black[k] || p.given[k]);
+      for (const x of steps) s[x.k] = x.v;
+    }
   }
 
-  // Givens until the hints can solve it (all givens always can), then
+  // Givens until easy steps can solve it (all givens always can), then
   // fewer sums and givens while they still can. Diagonal sums all stay:
   // the dots alone settle most cells, so nearly all sums would go.
   function generate(S, opts = {}) {
@@ -162,18 +158,18 @@
     }
     p.solution = Int8Array.from(sq, (v) => (v === S ? 0 : v));
     const order = PuzzleShell.shuffle([...sq.keys()].filter((k) => !p.black[k]));
-    for (let i = 0; i < order.length && !byLogic(p); i++) p.given[order[i]] = sq[order[i]];
+    for (let i = 0; i < order.length && !isEasy(p); i++) p.given[order[i]] = sq[order[i]];
     for (const i of PuzzleShell.shuffle([...p.sum.keys()])) {
       if (p.diag || !p.sum[i]) continue;
       const keep = p.sum[i];
       p.sum[i] = 0;
-      if (!byLogic(p)) p.sum[i] = keep;
+      if (!isEasy(p)) p.sum[i] = keep;
     }
     for (const k of PuzzleShell.shuffle([...p.given.keys()])) {
       if (!p.given[k]) continue;
       const keep = p.given[k];
       p.given[k] = 0;
-      if (!byLogic(p)) p.given[k] = keep;
+      if (!isEasy(p)) p.given[k] = keep;
     }
     return p;
   }
@@ -233,9 +229,107 @@
     return { cand, units, name, say: String };
   }
 
+  // --- Easy steps ----------------------------------------------------
+  // What a person can see: from the numbers on the board, at most
+  // MAX_FACTS facts settle a cell. A fact is one look at one row, column,
+  // dot, gap or sum. It may use notes: facts about other cells.
+  const MAX_FACTS = 3;
+
+  // The values left in each cell after a look at its row and column.
+  function startValues(p, o) {
+    const { S } = p, known = o.cand.map((c) => (c.length === 1 ? c[0] : 0));
+    return o.cand.map((c, k) => {
+      if (known[k]) return c;
+      const r = Math.floor(k / S);
+      return c.filter((v) => !known.some((x, j) => x === v && (Math.floor(j / S) === r || j % S === k % S)));
+    });
+  }
+
+  // One look at every unit: per cell, the facts [{ unit, vals }] with the
+  // values that the unit rules out there.
+  function look(o, cand) {
+    const facts = cand.map(() => []);
+    for (const unit of o.units) {
+      const w = PuzzleShell.unitWays(o, cand, unit);
+      if (w.capped) continue;
+      unit.cells.forEach((k, i) => {
+        const vals = cand[k].filter((v) => !w.seen[i].has(v));
+        if (vals.length) facts[k].push({ unit, vals });
+      });
+    }
+    return facts;
+  }
+
+  const strike = (cand, facts) => cand.map((c, k) => c.filter((v) => !facts[k].some((f) => f.vals.includes(v))));
+
+  // Few facts that together rule out all of `vals` (most values first).
+  function cover(facts, vals) {
+    const out = [];
+    let left = vals;
+    while (left.length) {
+      const gain = (f) => f.vals.filter((v) => left.includes(v)).length;
+      const best = facts.reduce((a, b) => (gain(b) > gain(a) ? b : a));
+      out.push({ unit: best.unit, vals: left.filter((v) => best.vals.includes(v)) });
+      left = left.filter((v) => !best.vals.includes(v));
+    }
+    return out;
+  }
+
+  // The cells whose notes a fact about cell k really needs.
+  function neededNotes(o, first, noted, k, { unit, vals }) {
+    const cand = first.slice(), at = unit.cells.indexOf(k);
+    const cells = unit.cells.filter((j) => j !== k && noted[j].length < first[j].length);
+    for (const j of cells) cand[j] = noted[j];
+    return cells.filter((j) => {
+      cand[j] = first[j];
+      const w = PuzzleShell.unitWays(o, cand, unit);
+      if (!w.capped && vals.every((v) => !w.seen[at].has(v))) return false;
+      cand[j] = noted[j];
+      return true;
+    });
+  }
+
+  // All cells that easy steps settle now: [{ k, v, facts }], where facts
+  // is a list of { k, unit, vals }, notes first. Steps without notes come
+  // alone if there are any.
+  function easySteps(p, s) {
+    const o = hintSetup(p, s), first = startValues(p, o);
+    const facts1 = look(o, first), noted = strike(first, facts1);
+    const about = (facts, k, vals) => cover(facts, vals).map((f) => ({ ...f, k }));
+    const gone = (k, cand) => first[k].filter((v) => !cand[k].includes(v));
+    const settled = (cand) => [...cand.keys()].filter((k) => cand[k].length === 1 && !p.black[k] && !p.given[k] && !s[k]);
+    const fits = (x) => x.facts.length <= MAX_FACTS;
+    const plain = settled(noted).map((k) => ({ k, v: noted[k][0], facts: about(facts1[k], k, gone(k, noted)) })).filter(fits);
+    if (plain.length) return plain;
+    const facts2 = look(o, noted), last = strike(noted, facts2);
+    return settled(last).map((k) => {
+      const own = about([...facts1[k], ...facts2[k]], k, gone(k, last));
+      const cells = new Set(own.flatMap((f) => neededNotes(o, first, noted, k, f)));
+      const notes = [...cells].flatMap((j) => about(facts1[j], j, gone(j, noted)));
+      return { k, v: last[k][0], facts: [...notes, ...own] };
+    }).filter(fits);
+  }
+
+  const list = (vs, word) => (vs.length > 1 ? `${vs.slice(0, -1).join(', ')} ${word} ${vs.at(-1)}` : `${vs[0]}`);
+
+  // The text of an easy step: every fact it needs, one per line.
+  function easyReason(p, { k, v, facts }) {
+    const name = (j) => PuzzleShell.cellName(j, p.S);
+    const lines = facts.map((f) => {
+      const unit = f.unit.name.charAt(0).toUpperCase() + f.unit.name.slice(1);
+      return `${unit} can not follow the rules with ${list(f.vals, 'or')} at ${name(f.k)}.`;
+    });
+    if (!lines.length) lines.push(`The row and the column of ${name(k)} already hold all other numbers.`);
+    lines[lines.length - 1] += ` So ${name(k)} is ${v}.`;
+    return lines.join('\n');
+  }
+
   function hints(p, s) {
     const { S, solution: sol } = p, N = S * S;
     for (let k = 0; k < N; k++) if (s[k] && s[k] !== sol[k]) return [{ cells: [k], v: 0, reason: 'This number is wrong.' }];
+    const [easy] = easySteps(p, s).sort((a, b) => a.facts.length - b.facts.length);
+    if (easy) return [{ cells: [easy.k], v: easy.v, reason: easyReason(p, easy) }];
+    // Boards from old links can need harder steps.
     const o = hintSetup(p, s);
     const open = (k) => !p.black[k] && !p.given[k] && !s[k];
     const step = PuzzleShell.unitHint({ ...o, want: (k, c) => c.length === 1 && open(k) });
@@ -301,6 +395,7 @@
       'A dot sits between two white cells exactly when their numbers differ by 1.',
     controls: 'Click a white cell and type a number. Arrow keys move between cells.',
     size: { min: 5, max: 8, def: 6 },
+    direct: true,
     options: [{
       id: 'diag',
       label: 'Special rule: sums run diagonally',
