@@ -15,7 +15,7 @@
 //   loadState(puzzle, value)  -> state
 //   render(puzzle, state, opts) -> element
 //       opts.readonly, opts.onChange(), opts.result (show solution),
-//       opts.hint (one hint object)
+//       opts.hint (one hint object), opts.mode (id of the chosen mode)
 //   check(puzzle, state)      -> true if solved
 //   hints(puzzle, state)      -> [{ reason, ... }]
 //   solvedText                optional success line
@@ -23,10 +23,17 @@
 //                             generate gets them as generate(size, opts);
 //                             excludes: ids of toggles switched off when
 //                             this one goes on
+//   modes                     optional kinds of clicks [{ id, label }]: a
+//                             button for each below the board; the first
+//                             one is on at the start
 //   ruleNotes(puzzle)         optional texts for the special rules the
 //                             puzzle uses; shown above the board
 
 const PuzzleShell = (() => {
+  // Buttons to pick what a click on the board does.
+  const modesHtml = (cfg) => (cfg.modes ? `<div class="actions mode-picker">${cfg.modes.map((m) =>
+    `<button id="mode-${m.id}" class="mode-btn" type="button" aria-pressed="false">${m.label}</button>`).join('')}</div>` : '');
+
   const ICONS = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="icon-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="7.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="16.6"/></symbol>
@@ -107,6 +114,7 @@ const PuzzleShell = (() => {
     <div id="game-screen" class="screen" hidden>
       <p id="rule-notes" class="rules rule-notes" hidden></p>
       <div id="board-wrap"></div>
+      ${modesHtml(cfg)}
       ${cfg.controls ? `<p class="rules controls-help">${cfg.controls}</p>` : ''}
       <div class="actions">
         <button id="undo-btn" class="icon-btn" type="button" title="Undo (Ctrl+Z)" disabled><svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg>Undo</button>
@@ -686,9 +694,18 @@ const PuzzleShell = (() => {
       const el = cfg.render(st.puzzle, st.state, {
         // onChange(false) saves without a redraw (keeps input focus).
         onChange: (redraw = true) => { saveGame(); if (redraw) renderBoard(); },
+        mode: st.mode,
       });
       $('board-wrap').replaceChildren(el);
     }
+
+    // The buttons below the board: what a click on the board does.
+    function setMode(id) {
+      st.mode = id;
+      for (const m of cfg.modes) $(`mode-${m.id}`).setAttribute('aria-pressed', String(m.id === id));
+    }
+    for (const m of cfg.modes || []) $(`mode-${m.id}`).addEventListener('click', () => { setMode(m.id); renderBoard(); });
+    if (cfg.modes) setMode(cfg.modes[0].id);
 
     function startGame(puzzle, savedState) {
       st.puzzle = puzzle;

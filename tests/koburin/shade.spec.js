@@ -34,13 +34,19 @@ for (const touch of [false, true]) {
       await expect(black).toHaveCount(1);
       await expect(cross).toHaveCount(4);
 
-      // A cell with a line stays as it is.
-      const [a, b] = [await cell(19).boundingBox(), await cell(24).boundingBox()];
-      await page.mouse.click(a.x + a.width / 2, (a.y + b.y + b.height) / 2);
+      // Draw a line in the mode Loop. Shading a cell takes its line away.
+      await page.click('#mode-line');
+      const spot = await page.locator('#board-wrap .lp-hit').last().evaluate((e) => {
+        e.scrollIntoView({ block: 'center' });
+        const r = e.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      });
+      await page.mouse.click(spot.x, spot.y);
       await expect(page.locator('#board-wrap .lp-line')).toHaveCount(1);
+      await page.click('#mode-shade');
       await press(24);
-      await expect(page.locator('#board-wrap .lp-line')).toHaveCount(1);
-      await expect(black).toHaveCount(1);
+      await expect(page.locator('#board-wrap .lp-line')).toHaveCount(0);
+      await expect(black).toHaveCount(2);
 
       // Numbered cells can not be shaded.
       await expect(page.locator('#board-wrap .lp-cell')).toHaveCount(await page.evaluate(() =>

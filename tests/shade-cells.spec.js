@@ -14,7 +14,7 @@ test('games with shading say how to click a cell @logic', () => {
   const missing = playableGames().filter((slug) => {
     const { rules, controls } = loadGame(slug);
     const shades = /\b(shade|blacken)\b|on the loop or black/i.test(rules) || GAMES.includes(slug);
-    return shades && !/^Click an? (cell|arrow)\b/.test(controls);
+    return shades && !/^(Click|Pick .*: click) an? (cell|arrow)\b/.test(controls);
   });
   expect(missing).toEqual([]);
 });
@@ -42,6 +42,14 @@ for (const touch of [false, true]) {
         const shaded = await page.locator(DARK).count();
         await press();
         await expect.poll(() => page.locator(DARK).count()).toBeLessThan(shaded);
+
+        // The other button: now only the gaps between cells react.
+        await expect(page.locator('#mode-shade')).toHaveAttribute('aria-pressed', 'true');
+        await page.click('#mode-line');
+        await expect(page.locator('#mode-line')).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('#mode-shade')).toHaveAttribute('aria-pressed', 'false');
+        await expect(page.locator('#board-wrap :is(.lp-cell, .gx-tap)')).toHaveCount(0);
+        await expect(page.locator('#board-wrap :is(.lp-hit, .gx-hit)')).not.toHaveCount(0);
       });
     }
   });

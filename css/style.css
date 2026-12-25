@@ -1060,6 +1060,7 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .modal-solution .pz-board .cell.show { color: var(--fg); }
 .modal-solution[hidden] { display: none; }
 #game-screen .actions button { font-size: 16px; padding: 10px 20px; }
+#game-screen .mode-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* Result title: big emoji left of the text */
 #modal-title { display: flex; align-items: center; justify-content: center; gap: 12px; }

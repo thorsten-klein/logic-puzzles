@@ -13,8 +13,8 @@
 //   candidates(p, k, id)     optional: list the possible regions whose first
 //                            cell is k (instead of growing them)
 //   skip(p, k)               optional: cell k may stay outside all regions
-//                            (a click on it draws all its walls)
-//   shadeText                optional: help text for that click
+//                            (adds the buttons Empty and Wall)
+//   shades                   true: such cells are called shaded, not empty
 //   outside(p, k, id)        optional: false if k may not stay outside now
 //   blocked(p, k)            optional: cell k is always outside (black cell)
 //   final(p, id)             optional whole-board check
@@ -299,7 +299,8 @@ const Parts = (() => {
 
   function render(cfg, p, state, opts = {}) {
     const { R, C, walls } = p;
-    const { readonly, result, hint, onChange } = opts;
+    const { readonly, result, hint, onChange, mode } = opts;
+    const shading = mode === 'shade';
     const s = Math.max(26, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
     // Room for the labels (A, B, … on top; 1, 2, … on the left): the
     // hints name cells like "B2".
@@ -323,12 +324,12 @@ const Parts = (() => {
     };
     for (const [e, x1, y1, x2, y2] of edgeLines(R, C, s)) {
       el('line', { x1, y1, x2, y2, class: edgeClass(e) }, g);
-      if (!readonly && !fixed.has(e)) {
+      if (!readonly && !shading && !fixed.has(e)) {
         const hit = el('line', { x1, y1, x2, y2, class: 'gx-hit', 'stroke-width': s * 0.35 }, g);
         hit.addEventListener('click', () => { state[e] = state[e] ? 0 : 1; onChange(); });
       }
     }
-    if (!readonly) addCells(cfg, p, state, g, s, onChange);
+    if (shading && !readonly) addCells(cfg, p, state, g, s, onChange);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-frame', 'pointer-events': 'none' }, g);
     drawClues(cfg, p, g, s);
     return svg;
@@ -359,12 +360,12 @@ const Parts = (() => {
     for (const j of free) state[edgeOf(p.C, p.R, Math.min(j, k), Math.max(j, k))] = 0;
   }
 
-  // Click targets in the middle of the cells that may stay outside.
+  // Click targets: the cells that may stay outside.
   function addCells(cfg, p, state, g, s, onChange) {
     for (let k = 0; k < p.R * p.C; k++) {
       if (!canSkip(cfg, p, k)) continue;
-      const x = (k % p.C) * s + s / 4, y = Math.floor(k / p.C) * s + s / 4;
-      const hit = el('rect', { x, y, width: s / 2, height: s / 2, class: 'gx-tap', 'data-k': k }, g);
+      const x = (k % p.C) * s, y = Math.floor(k / p.C) * s;
+      const hit = el('rect', { x, y, width: s, height: s, class: 'gx-tap', 'data-k': k }, g);
       hit.addEventListener('click', () => { toggleCell(cfg, p, state, k); onChange(); });
     }
   }
@@ -823,11 +824,18 @@ const Parts = (() => {
     return e < 0 ? [] : [{ edges: [e], v: 1, reason: 'No simple step is shown here. A wall of the answer goes here.' }];
   }
 
+  // Help text: with cells that may stay outside, there are two modes.
+  function controlsOf(cfg) {
+    if (cfg.shades) return 'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again to remove it.';
+    if (cfg.skip) return 'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again to remove it.';
+    return 'Click a grid line between two cells to draw a wall, click again to remove it.';
+  }
+
   function startGame(cfg) {
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, info: cfg.info, size: cfg.size, solvedText: cfg.solvedText,
-      controls: (cfg.skip ? cfg.shadeText || 'Click a cell to leave it empty (walls on all its sides), click again to clear it. ' : '') +
-        'Click a grid line between two cells to draw a wall, click again to remove it.',
+      controls: controlsOf(cfg),
+      modes: cfg.skip && [{ id: 'shade', label: cfg.shades ? 'Shade' : 'Empty' }, { id: 'line', label: 'Wall' }],
       options: (cfg.options || []).map((o) => ({ id: o.id, label: o.label, def: false })),
       ruleNotes: (p) => (cfg.options || []).filter((o) => p[o.id]).map((o) => o.note),
       generate: (n, opts) => generate(cfg, cfg.boardSize ? cfg.boardSize(n) : n, opts),
