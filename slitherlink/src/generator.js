@@ -105,6 +105,8 @@ const Generator = (() => {
       if (!unique()) continue;
       const full = clues.slice();
       for (const k of shuffle([...new Array(R * C).keys()])) {
+        // Out of time: the other clues stay.
+        if (Date.now() > deadline) break;
         const keep = clues[k];
         clues[k] = -1;
         if (!unique()) clues[k] = keep;
