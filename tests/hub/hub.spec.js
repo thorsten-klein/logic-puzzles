@@ -103,20 +103,26 @@ async function steps(page) {
   await recentGames(page);
   await collections(page);
 
-  // "Clear saved data": clear one kind, then all; "Full reload of the page".
+  // "Clear saved data" is in the settings: clear one kind, then all; "Full reload of the page".
   await page.evaluate(() => { localStorage.setItem('logic-puzzles:favourites', '["masyu"]'); localStorage.setItem('zoomstep:masyu', '2'); });
-  await page.click('#clear-btn');
+  const openClear = async () => {
+    await page.click('#settings-btn');
+    await page.click('#clear-btn');
+    await expect(page.locator('#modal-settings')).toBeHidden();
+    await expect(page.locator('#modal-clear')).toBeVisible();
+  };
+  await openClear();
   await page.locator('#modal-clear').click({ position: { x: 2, y: 2 } });
-  await page.click('#clear-btn');
+  await openClear();
   await page.click('#btn-clear-cancel');
-  await page.click('#clear-btn');
+  await openClear();
   await page.locator('#clear-list input[value="favs"]').check();
   await Promise.all([page.waitForEvent('load'), page.click('#btn-clear-selected')]);
   expect(await page.evaluate(() => localStorage.getItem('logic-puzzles:favourites'))).toBeNull();
-  await page.click('#clear-btn');
+  await openClear();
   await Promise.all([page.waitForEvent('load'), page.click('#btn-clear-all')]);
   expect(await page.evaluate(() => localStorage.getItem('zoomstep:masyu'))).toBeNull();
-  await page.click('#clear-btn');
+  await openClear();
   await Promise.all([page.waitForEvent('load', { timeout: 60000 }), page.click('#btn-clear-files')]);
 
   // "Play random puzzle" opens a playable game.
@@ -247,15 +253,15 @@ test('main page: search, tags, sort, views, random @ui @coverage', async ({ page
   expect(errors).toEqual([]);
 });
 
-// Dark mode: the button next to "Clear saved data" switches it. The choice
+// Dark mode: the button in the top bar switches it. The choice
 // is kept, also for the game pages; "Clear saved data" can remove it.
 test('main page: dark mode button @ui', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto(url);
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
   const btn = page.locator('#theme-btn');
-  // It sits right before the clear button.
-  expect(await page.evaluate(() => document.getElementById('theme-btn').nextElementSibling.id)).toBe('clear-btn');
+  // It sits right before the fullscreen button.
+  expect(await page.evaluate(() => document.getElementById('theme-btn').nextElementSibling.id)).toBe('btn-topbar-fullscreen');
   expect(await theme()).toBe('light');
   await expect(btn).toHaveAttribute('aria-pressed', 'false');
   await btn.click();

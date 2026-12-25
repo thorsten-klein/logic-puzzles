@@ -28,7 +28,7 @@
   const MOON = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
   const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   let showTheme = () => {};
-  // The main page has the button next to "Clear saved data"; on other
+  // The main page has the button in its HTML; on other
   // pages it is made here, at the end of the top bar.
   function themeButton() {
     let btn = document.getElementById('theme-btn');
@@ -76,12 +76,14 @@
 
   // Settings: a button before the dark mode button opens a popup to pick
   // the language, one flag each. Drawn flags: Windows has no flag emoji.
+  // On the main page it also has "Clear saved data" (clear.js).
   const STRIPES = [0, 2, 4, 6, 8, 10, 12].map((y) => `<rect y="${y}" width="24" height="1"/>`).join('');
   const STARS = [1, 2.5, 4, 5.5].flatMap((y) => [1.5, 3.5, 5.5, 7.5].map((x) => `<circle cx="${x}" cy="${y}" r="0.4"/>`)).join('');
   const FLAGS = [
     { lang: 'en', name: 'English', svg: `<svg viewBox="0 0 24 13" preserveAspectRatio="none" aria-hidden="true"><rect width="24" height="13" fill="#fff"/><g fill="#b22234">${STRIPES}</g><rect width="9.6" height="7" fill="#3c3b6e"/><g fill="#fff">${STARS}</g></svg>` },
     { lang: 'de', name: 'Deutsch', svg: '<svg viewBox="0 0 24 15" preserveAspectRatio="none" aria-hidden="true"><rect width="24" height="5"/><rect y="5" width="24" height="5" fill="#d00"/><rect y="10" width="24" height="5" fill="#ffce00"/></svg>' },
   ];
+  const TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 20 7"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><line x1="10" y1="11" x2="10" y2="16"/><line x1="14" y1="11" x2="14" y2="16"/></svg>';
   function settingsButton() {
     const theme = document.getElementById('theme-btn');
     if (!theme || document.getElementById('settings-btn')) return;
@@ -98,11 +100,13 @@
   <h2>${I18n.t('Settings')}</h2>
   <fieldset class="lang-pick"><legend>${I18n.t('Language')}</legend>${FLAGS.map(flag).join('')}</fieldset>
   ${I18n.lang === 'en' ? '' : `<p>${I18n.t('Hints in the games are in English for now.')}</p>`}
+  ${window.openClearData ? `<button id="clear-btn" class="icon-btn" type="button">${TRASH}${I18n.t('Clear saved data')}</button>` : ''}
   <div class="actions"><button id="btn-settings-close" class="primary" type="button">${I18n.t('Close')}</button></div>
 </div></div>`);
     const modal = document.getElementById('modal-settings');
     btn.addEventListener('click', () => { modal.hidden = false; });
     document.getElementById('btn-settings-close').addEventListener('click', () => { modal.hidden = true; });
+    document.getElementById('clear-btn')?.addEventListener('click', () => { modal.hidden = true; window.openClearData(); });
     modal.addEventListener('click', (ev) => {
       if (ev.target === modal) modal.hidden = true;
       const pick = ev.target.closest('.lang-btn');
