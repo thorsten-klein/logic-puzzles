@@ -212,7 +212,8 @@
       const R = n, C = n;
       const sol = randomColours(R, C);
       const regions = regionsOf(R, C, sol);
-      if (regions.some((c) => c.length > 30)) continue;
+      // Not all in one colour: that is no puzzle.
+      if (regions.length < 2 || regions.some((c) => c.length > 30)) continue;
       const clues = allClues(R, C, sol, regions);
       // Numbered cells show their colour: without it a person can not
       // start, as a number may be a size or a count.
