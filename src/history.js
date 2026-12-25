@@ -35,7 +35,7 @@
     const frame = document.createElement('iframe');
     frame.loading = 'lazy';
     frame.tabIndex = -1;
-    frame.title = `${e.name} board`;
+    frame.title = I18n.t('{name} board', e);
     frame.src = pageUrl(e, `preview=${e.sid}`);
     preview.appendChild(frame);
     if (e.solved) {
@@ -49,7 +49,7 @@
     const name = document.createElement('b');
     name.textContent = e.name || e.g;
     const when = document.createElement('span');
-    when.textContent = new Date(e.when).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    when.textContent = new Date(e.when).toLocaleString(I18n.locale, { dateStyle: 'medium', timeStyle: 'short' });
     text.append(name, when);
     // The state in words too, not only the tick.
     if (e.state) {
@@ -62,8 +62,8 @@
     const share = document.createElement('button');
     share.type = 'button';
     share.className = 'history-share icon-btn';
-    share.title = 'Share this puzzle';
-    share.setAttribute('aria-label', `Share this ${e.name} puzzle`);
+    share.title = I18n.t('Share this puzzle');
+    share.setAttribute('aria-label', I18n.t('Share this {name} puzzle', e));
     share.innerHTML = SHARE;
     share.addEventListener('click', () => sharePuzzle(e, status));
     li.append(open, share);
@@ -74,19 +74,19 @@
   function sharePuzzle(e, status) {
     const url = pageUrl(e, `game-id=${e.id}`);
     if (navigator.share) {
-      navigator.share({ title: `${e.name} — Logic Puzzles`, url }).catch(() => { /* closed */ });
+      navigator.share({ title: `${e.name} — ${I18n.t('Logic Puzzles')}`, url }).catch(() => { /* closed */ });
       return;
     }
-    const failed = () => { status.textContent = `Copy this link: ${url}`; };
+    const failed = () => { status.textContent = I18n.t('Copy this link: {url}', { url }); };
     if (!navigator.clipboard?.writeText) { failed(); return; }
-    navigator.clipboard.writeText(url).then(() => { status.textContent = `Link to this ${e.name} puzzle copied.`; }, failed);
+    navigator.clipboard.writeText(url).then(() => { status.textContent = I18n.t('Link to this {name} puzzle copied.', e); }, failed);
   }
 
   $('history-btn').addEventListener('click', () => {
     const list = entries();
     const status = $('history-status');
     $('history-list').replaceChildren(...list.map((e) => row(
-      { ...e, when: e.created, state: e.solved ? 'Solved' : 'In progress' }, status)));
+      { ...e, when: e.created, state: I18n.t(e.solved ? 'Solved' : 'In progress') }, status)));
     $('history-empty').hidden = list.length > 0;
     $('history-status').textContent = '';
     $('modal-history').hidden = false;

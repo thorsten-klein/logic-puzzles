@@ -15,6 +15,7 @@
     { id: 'settings', label: 'Game settings (board size and options)', test: (k) => k.endsWith('.settings') },
     { id: 'zoom', label: 'Board zoom', test: (k) => k.startsWith('zoomstep:') || k.startsWith('zoom:') },
     { id: 'hub', label: 'Main page view (view, sort and filters)', test: (k) => k === 'logic-puzzles:hub' },
+    { id: 'lang', label: 'Language', test: (k) => k === 'logic-puzzles:lang' },
     { id: 'theme', label: 'Dark mode choice', test: (k) => k === 'logic-puzzles:theme' },
   ];
 
@@ -33,7 +34,7 @@
       box.disabled = !n;
       box.addEventListener('change', refresh);
       const text = document.createElement('span');
-      text.textContent = n ? kind.label : `${kind.label}: nothing saved`;
+      text.textContent = n ? I18n.t(kind.label) : I18n.t('{label}: nothing saved', { label: I18n.t(kind.label) });
       row.append(box, text);
       return row;
     }));
@@ -73,7 +74,7 @@
         const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
         await Promise.all(filesOf(doc, url).map(get));
       }
-      status.textContent = `Loading the newest files… ${++n} of ${pages.length + 1} pages`;
+      status.textContent = I18n.t('Loading the newest files… {n} of {all} pages', { n: ++n, all: pages.length + 1 });
     };
     await page(location.href.split('#')[0]);
     // A few pages at a time: each worker takes the next page when done.

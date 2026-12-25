@@ -222,7 +222,7 @@
       const val = (k) => p.full[k] || s[k] || base[k];
       const rows = [...new Array(n).keys()].map((r) => [...new Array(n).keys()].reduce((a, c) => a + val(r * n + c), 0));
       const cols = [...new Array(n).keys()].map((c) => [...new Array(n).keys()].reduce((a, r) => a + val(r * n + c), 0));
-      sums.textContent = `Rows: ${rows.join(', ')} · Columns: ${cols.join(', ')}`;
+      sums.textContent = I18n.t('Rows: {rows} · Columns: {cols}', { rows: rows.join(', '), cols: cols.join(', ') });
       wrap.append(sums);
     }
     return wrap;
