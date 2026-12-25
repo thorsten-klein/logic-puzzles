@@ -19,7 +19,7 @@ test('the rules follow the switch and the board @ui', async ({ page }) => {
   await page.check('#opt-diag');
   await expectRules(page, '#menu-screen', DIAGONAL, STRAIGHT);
   await expect(page.locator('#menu-example .has-diag')).not.toHaveCount(0);
-  await expect(page.locator('#menu-example .has-clue')).toHaveCount(0);
+  await expect(page.locator('#menu-example .has-clue:not(.has-diag)')).toHaveCount(0);
 
   // Playing: the popup and the note above the board.
   await page.click('#play-btn');

@@ -27,13 +27,15 @@ function runSum(p, k, [dr, dc]) {
   return t;
 }
 
-// The sums add up. With the special rule a black cell gives at most two.
+// The sums add up. With the special rule a black cell gives at most two,
+// in opposite corners.
 function sumProblems(p) {
   const { S, black, sum } = p, out = [], dirs = p.diag ? DIAGONAL : STRAIGHT;
   for (let k = 0; k < S * S; k++) {
     const mine = dirs.map((_, d) => sum[dirs.length * k + d]);
     if (!black[k] && mine.some(Boolean)) out.push(`sum in white cell ${k}`);
     if (mine.filter(Boolean).length > 2) out.push(`more than two sums in cell ${k}`);
+    if (p.diag && (mine[0] || mine[2]) && (mine[1] || mine[3])) out.push(`sums of cell ${k} are not in opposite corners`);
     dirs.forEach((step, d) => { if (mine[d] && mine[d] !== runSum(p, k, step)) out.push(`sum ${d} of cell ${k}`); });
   }
   return out;

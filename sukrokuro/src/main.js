@@ -3,7 +3,8 @@
 // cells to its right and below (up to the next black cell or the edge).
 // A dot sits between two side neighbours exactly when they differ by 1.
 // Special rule (p.diag): the sums run along the diagonals instead, in up
-// to four directions, but a black cell gives at most two of them.
+// to four directions. A black cell gives at most two, in opposite
+// corners, so one line can split it into two halves.
 // Board size S = N + 1. In the solver a black cell holds the value S.
 
 (() => {
@@ -24,7 +25,6 @@
   const STRAIGHT = [[0, 1, 'right of', 'sk-right'], [1, 0, 'below', 'sk-down']];
   const DIAGONAL = [[-1, 1, 'diagonally up and right of', 'sk-right'], [1, 1, 'diagonally down and right of', 'sk-down-right'],
     [1, -1, 'diagonally down and left of', 'sk-down'], [-1, -1, 'diagonally up and left of', 'sk-up-left']];
-  const MAX_DIAG_SUMS = 2; // per black cell
   const dirsOf = (p) => (p.diag ? DIAGONAL : STRAIGHT);
   // p.sum holds one entry per cell and direction.
   const sumAt = (p, k, d) => dirsOf(p).length * k + d;
@@ -119,7 +119,10 @@
   // none: its sum would give the number away.
   function sumDirs(p, k) {
     const all = [...dirsOf(p).keys()].filter((d) => run(p, k, d).length > 1);
-    return p.diag ? PuzzleShell.shuffle(all).slice(0, MAX_DIAG_SUMS) : all;
+    if (!p.diag || !all.length) return all;
+    // One of the two diagonals: a random direction and its opposite.
+    const pick = PuzzleShell.shuffle(all.slice())[0];
+    return all.filter((d) => d % 2 === pick % 2);
   }
 
   function fromSquare(S, sq, diag) {
@@ -258,7 +261,10 @@
           for (const [d, [, , , cls]] of dirsOf(p).entries()) {
             const v = p.sum[sumAt(p, k, d)];
             if (!v) continue;
-            el.classList.add(p.diag ? 'has-diag' : 'has-clue');
+            el.classList.add('has-clue');
+            if (p.diag) el.classList.add('has-diag');
+            // Up left and down right: the line goes the other way.
+            if (p.diag && d % 2) el.classList.add('sk-flip');
             const t = document.createElement('span');
             t.className = cls;
             t.textContent = v;
@@ -298,7 +304,7 @@
       rules: 'Fill the white cells with the numbers 1 to N: each row and each column has one black cell, ' +
         'and its white cells hold every number once. A number in a corner of a black cell is the sum of the white cells ' +
         'on the diagonal that starts at this corner, up to the next black cell or the edge. A diagonal may hold the same ' +
-        'number more than once. A black cell has at most two sums. ' +
+        'number more than once. A black cell has at most two sums, in opposite corners. ' +
         'A dot sits between two white cells exactly when their numbers differ by 1.',
     }],
     ruleNotes: (p) => (p.diag ? ['Sums run diagonally. A number in a corner of a black cell adds up the diagonal that starts at this corner.'] : []),
