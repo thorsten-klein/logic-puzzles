@@ -294,7 +294,7 @@
     }
     const note = document.createElement('p');
     note.className = 'lits-note';
-    note.textContent = 'Turned and mirrored shapes count too. So a Z is an S, mirrored.';
+    note.textContent = I18n.t('Turned and mirrored shapes count too. So a Z is an S, mirrored.');
     const wrap = document.createElement('div');
     wrap.append(box, note);
     return wrap;

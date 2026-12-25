@@ -191,7 +191,7 @@
     }
     const info = document.createElement('div');
     info.className = 'sw-info';
-    info.textContent = `Find a ${L}-letter word` + (path.length ? `: ${path.map((x) => letters[x]).join('')}` : '');
+    info.textContent = I18n.t('Find a {n}-letter word', { n: L }) + (path.length ? `: ${path.map((x) => letters[x]).join('')}` : '');
     wrap.append(info);
     return wrap;
   }

@@ -58,7 +58,7 @@ const PuzzleShell = (() => {
   function akaHtml(cfg) {
     const g = typeof GAMES === 'undefined' ? null : GAMES.find((x) => x.slug === cfg.id);
     if (!g?.aka?.length) return '';
-    return `<p class="aka">This puzzle is also known as ${g.aka.join(', ')}.</p>`;
+    return `<p class="aka">${I18n.t('This puzzle is also known as {names}.', { names: g.aka.join(', ') })}</p>`;
   }
 
   function pageHtml(cfg) {
@@ -89,13 +89,13 @@ const PuzzleShell = (() => {
   <div id="screens">
     <div id="menu-screen" class="screen">
       <h1>${cfg.name}</h1>
-      <p class="rules">${cfg.rules}</p>
+      <p class="rules">${I18n.rules(cfg.id, cfg.rules)}</p>
       ${akaHtml(cfg)}
       <div id="menu-example" class="info-example"></div>
       <div class="control"><label>${cfg.size.label || 'Board size'}</label>
         <div class="stepper"><button id="size-dec" type="button">−</button>
           <span id="size-val"></span><button id="size-inc" type="button">+</button></div>
-        <span class="size-default">Default: ${cfg.size.text ? cfg.size.text(cfg.size.def) : cfg.size.def}</span>
+        <span class="size-default">${I18n.t('Default: {size}', { size: cfg.size.text ? cfg.size.text(cfg.size.def) : cfg.size.def })}</span>
         <button id="size-reset" class="icon-btn" type="button" title="Back to the default settings"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>Reset</button></div>
       ${(cfg.options || []).map((o) => `<div class="control"><label class="toggle">
         <input type="checkbox" id="opt-${o.id}"><span>${o.label}</span></label></div>`).join('')}
@@ -201,11 +201,11 @@ const PuzzleShell = (() => {
     <button id="btn-hint-close" class="primary" type="button">Close</button></div>
 </div></div>
 <div id="modal-info" class="modal" hidden><div class="modal-content">
-  <h2>How to play ${cfg.name}</h2><p class="rules">${cfg.rules}</p>
+  <h2>${I18n.t('How to play {name}', { name: cfg.name })}</h2><p class="rules">${I18n.rules(cfg.id, cfg.rules)}</p>
   ${cfg.controls ? `<p class="rules">${cfg.controls}</p>` : ''}
   <div id="info-example" class="info-example"></div>
   <div class="actions">
-    <button id="btn-regenerate" class="icon-btn" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg>Create a customized ${cfg.name} game</button>
+    <button id="btn-regenerate" class="icon-btn" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg>${I18n.t('Create a customized {name} game', { name: cfg.name })}</button>
     <button id="btn-info-close" class="primary" type="button">Close</button>
   </div>
 </div></div>
@@ -424,7 +424,7 @@ const PuzzleShell = (() => {
   function drawQr(ctx, grid, width, top, name) {
     const font = getComputedStyle(document.body).fontFamily;  // the site's font
     const lines = [[`bold 46px ${font}`, '#222', name],
-      [`30px ${font}`, '#555', 'Scan to play this puzzle'], [`30px ${font}`, '#555', 'or to see its solution.']];
+      [`30px ${font}`, '#555', I18n.t('Scan to play this puzzle')], [`30px ${font}`, '#555', I18n.t('or to see its solution.')]];
     const textW = Math.max(...lines.map(([font, , t]) => { ctx.font = font; return ctx.measureText(t).width; }));
     const left = Math.round((width - QR_SIZE - 36 - textW) / 2);
     const n = grid.length, at = (i) => Math.round((i * QR_SIZE) / n);
@@ -502,7 +502,7 @@ const PuzzleShell = (() => {
       const list = Collections.list();
       const none = document.createElement('li');
       none.className = 'collect-none';
-      none.textContent = 'No collections yet. Make one with "+ New collection".';
+      none.textContent = I18n.t('No collections yet. Make one with "+ New collection".');
       $('collect-list').replaceChildren(...(list.length ? list.map((c) => {
         const li = document.createElement('li');
         const b = document.createElement('button');
@@ -512,13 +512,13 @@ const PuzzleShell = (() => {
         name.textContent = c.name;
         const info = document.createElement('span');
         const there = Collections.has(c, cfg.id, id);
-        const count = c.items.length === 1 ? '1 puzzle' : `${c.items.length} puzzles`;
-        info.textContent = there ? '✓ Added' : count;
+        const count = I18n.t(c.items.length === 1 ? '{n} puzzle' : '{n} puzzles', { n: c.items.length });
+        info.textContent = there ? I18n.t('✓ Added') : count;
         b.classList.toggle('added', there);
         b.append(name, info);
         b.addEventListener('click', () => {
           const added = Collections.add(c.name, { g: cfg.id, name: cfg.name, id, added: Date.now() });
-          $('collect-status').textContent = added ? `Added to "${c.name}".` : `This puzzle is in "${c.name}" already.`;
+          $('collect-status').textContent = I18n.t(added ? 'Added to "{name}".' : 'This puzzle is in "{name}" already.', { name: c.name });
           showCollections();
         });
         li.append(b);
@@ -544,7 +544,7 @@ const PuzzleShell = (() => {
       ev.preventDefault();
       const err = Collections.create($('collect-name').value);
       if (err) { $('collect-new-status').textContent = err; return; }
-      $('collect-status').textContent = `"${$('collect-name').value.trim()}" made. Click it to add this puzzle.`;
+      $('collect-status').textContent = I18n.t('"{name}" made. Click it to add this puzzle.', { name: $('collect-name').value.trim() });
       showCollections();
       backToList();
     });
@@ -561,13 +561,16 @@ const PuzzleShell = (() => {
     };
   }
 
+  const pageTitle = (cfg) => `${cfg.name} — ${I18n.t('Logic Puzzles')}`;
+
   function start(cfg) {
     prepare(cfg);
     const previewId = new URLSearchParams(location.search).get('preview');
     if (previewId) { showPreview(cfg, previewId); return; }
     markResults(cfg);
-    document.title = `${cfg.name} — Logic Puzzles`;
+    document.title = pageTitle(cfg);
     document.body.insertAdjacentHTML('afterbegin', pageHtml(cfg));
+    I18n.page(document.body);
     watchLabels();
     // Optional picture under the rules (setup screen and info popup).
     const rulesEls = cfg.info ? document.querySelectorAll('#menu-screen > p.rules, #modal-info h2 + p.rules') : [];
@@ -653,7 +656,7 @@ const PuzzleShell = (() => {
 
     function setTopbar(inGame) {
       // Back: from a game to the setup screen, from there to all puzzles.
-      $('btn-topbar-back').title = inGame ? 'Back to new game' : 'Back to all puzzles';
+      $('btn-topbar-back').title = I18n.t(inGame ? 'Back to new game' : 'Back to all puzzles');
       $('btn-topbar-share').hidden = !inGame;
       $('btn-topbar-hint').hidden = !inGame || !cfg.hints;
       $('btn-topbar-undo').hidden = !inGame;
@@ -695,7 +698,7 @@ const PuzzleShell = (() => {
       // Special rules this puzzle uses (toggles on the setup screen).
       const notes = cfg.ruleNotes ? cfg.ruleNotes(puzzle) : [];
       $('rule-notes').hidden = !notes.length;
-      $('rule-notes').textContent = notes.length ? `Special rule: ${notes.join(' ')}` : '';
+      $('rule-notes').textContent = notes.length ? I18n.t('Special rule: {rules}', { rules: notes.map((n) => I18n.t(n)).join(' ') }) : '';
       resetHistory();
       renderBoard();
       saveGame();
@@ -740,7 +743,7 @@ const PuzzleShell = (() => {
 
     $('play-btn').addEventListener('click', () => {
       $('play-btn').disabled = true;
-      $('menu-status').textContent = 'Generating puzzle…';
+      $('menu-status').textContent = I18n.t('Generating puzzle…');
       setTimeout(() => {
         let puzzle = null;
         // One more try before giving up: generators have a time limit.
@@ -748,12 +751,15 @@ const PuzzleShell = (() => {
           try { puzzle = cfg.generate(st.size, st.opts); } catch (e) { console.error(e); }
         }
         $('play-btn').disabled = false;
-        $('menu-status').textContent = puzzle ? '' : 'Could not generate a puzzle. Try again.';
+        $('menu-status').textContent = puzzle ? '' : I18n.t('Could not generate a puzzle. Try again.');
         if (puzzle) startGame(puzzle);
       }, 30);
     });
 
     // --- game buttons ---
+    // The success lines of the games are English: one line for all in
+    // other languages.
+    const solvedText = () => (I18n.lang === 'en' && cfg.solvedText) || I18n.t('Puzzle solved — nicely done.');
     // Submit: correct or not, with a button to share.
     function showSubmit(correct) {
       // Title: a big emoji on the left, the text on the right.
@@ -761,11 +767,11 @@ const PuzzleShell = (() => {
       face.className = 'title-emoji';
       face.textContent = correct ? '🎉' : '😞';
       face.classList.add(correct ? 'happy' : 'sad');
-      $('modal-title').replaceChildren(face, correct ? 'Correct!' : 'Not solved yet');
-      $('modal-close').textContent = correct ? 'Exit' : 'Quit';
+      $('modal-title').replaceChildren(face, I18n.t(correct ? 'Correct!' : 'Not solved yet'));
+      $('modal-close').textContent = I18n.t(correct ? 'Exit' : 'Quit');
       $('modal-subtitle').textContent = correct
-        ? (cfg.solvedText || 'Puzzle solved — nicely done.')
-        : 'Keep going, or open the solution below.';
+        ? solvedText()
+        : I18n.t('Keep going, or open the solution below.');
       const result = cfg.render(st.puzzle, st.state, { readonly: true, result: true });
       $('modal-board').replaceChildren(correct ? result : '');
       // Not solved: the solution stays folded, so it is no spoiler. Inside:
@@ -846,10 +852,10 @@ const PuzzleShell = (() => {
     function showSolution() {
       const diff = cfg.render(st.puzzle, st.state, { readonly: true, result: true });
       const errors = mistakes(st.state);
-      if (errors) $('solution-fix').textContent = `Remove wrong ${wrongNouns()}`;
-      $('solution-title').textContent = errors ? 'Your solution contains errors' : 'Everything correct until now';
-      $('solution-subtitle').textContent = errors ? 'Green marks your correct cells, red your mistakes.'
-        : 'Nothing you entered is wrong.';
+      if (errors) $('solution-fix').textContent = I18n.lang === 'en' ? `Remove wrong ${wrongNouns()}` : I18n.t('Remove wrong entries');
+      $('solution-title').textContent = I18n.t(errors ? 'Your solution contains errors' : 'Everything correct until now');
+      $('solution-subtitle').textContent = I18n.t(errors ? 'Green marks your correct cells, red your mistakes.'
+        : 'Nothing you entered is wrong.');
       // With mistakes: first the player's board in green and red only. Then
       // the board against the final solution (yellow: still missing).
       $('solution-diff').replaceChildren(errors ? ownMarks(diff) : '');
@@ -927,7 +933,7 @@ const PuzzleShell = (() => {
     function showExample(id) {
       const box = $(id);
       if (box.dataset.done) return;
-      box.innerHTML = '<p class="status">Making an example…</p>';
+      box.innerHTML = '<p class="status">' + I18n.t('Making an example…') + '</p>';
       setTimeout(() => {
         const p = getExample();
         if (!p) { box.innerHTML = ''; return; }
@@ -935,7 +941,7 @@ const PuzzleShell = (() => {
         const part = (title, el) => {
           const fig = document.createElement('figure');
           const cap = document.createElement('figcaption');
-          cap.textContent = title;
+          cap.textContent = I18n.t(title);
           const zoom = document.createElement('div');
           zoom.className = 'info-zoom';
           zoom.appendChild(el);
@@ -1039,12 +1045,12 @@ const PuzzleShell = (() => {
     const makeImage = () => boardImage(cfg.render(st.puzzle, st.state, { readonly: true }),
       { qr: shareUrl(encodeId(st.puzzle)), name: cfg.name });
     const imageFile = (blob) => new File([blob], `${cfg.id}.jpg`, { type: 'image/jpeg' });
-    const cantImage = () => { $('share-status').textContent = 'This browser can not make an image of the board.'; };
+    const cantImage = () => { $('share-status').textContent = I18n.t('This browser can not make an image of the board.'); };
     $('btn-share-image-send').hidden = !navigator.canShare?.({ files: [imageFile(new Blob([], { type: 'image/jpeg' }))] });
     $('btn-share-image-send').addEventListener('click', () => {
       makeImage().then((blob) => navigator.share({
-        files: [imageFile(blob)], title: `${cfg.name} — Logic Puzzles`,
-        text: `Can you solve this ${cfg.name} puzzle? ${shareUrl(encodeId(st.puzzle))}`,
+        files: [imageFile(blob)], title: pageTitle(cfg),
+        text: `${I18n.t('Can you solve this {name} puzzle?', cfg)} ${shareUrl(encodeId(st.puzzle))}`,
       }).catch(() => { /* closed */ }), cantImage);
     });
     $('btn-share-image').addEventListener('click', () => {
@@ -1057,7 +1063,7 @@ const PuzzleShell = (() => {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        $('share-status').textContent = 'Image saved.';
+        $('share-status').textContent = I18n.t('Image saved.');
       }, cantImage);
     });
 
@@ -1072,14 +1078,14 @@ const PuzzleShell = (() => {
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); /* NOSONAR */ statusEl.textContent = 'Copied to clipboard.'; } catch {
-          statusEl.textContent = 'Copy failed — please select and copy manually.';
+        try { document.execCommand('copy'); /* NOSONAR */ statusEl.textContent = I18n.t('Copied to clipboard.'); } catch {
+          statusEl.textContent = I18n.t('Copy failed — please select and copy manually.');
         }
         ta.remove();
       };
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(text)
-          .then(() => { statusEl.textContent = 'Copied to clipboard.'; })
+          .then(() => { statusEl.textContent = I18n.t('Copied to clipboard.'); })
           .catch(fallback);
       } else fallback();
     }
@@ -1096,16 +1102,17 @@ const PuzzleShell = (() => {
     // Share buttons next to the copy buttons (where the browser can share):
     // the phone's share menu with a short text.
     const SHARE_TEXT = {
-      'share-url': () => ({ text: `Can you solve this ${cfg.name} puzzle?`, url: $('share-url').value }),
-      'share-game-id': () => ({ text: `Can you solve this ${cfg.name} puzzle? Open ${new URL('../', location.href).href}, click "Play shared puzzle…" and paste this game ID: ${$('share-game-id').value}` }),
-      'share-state-url': () => ({ text: `Here is how far I got with this ${cfg.name} puzzle:`, url: $('share-state-url').value }),
+      'share-url': () => ({ text: I18n.t('Can you solve this {name} puzzle?', cfg), url: $('share-url').value }),
+      'share-game-id': () => ({ text: I18n.t('Can you solve this {name} puzzle? Open {site}, click "Play shared puzzle…" and paste this game ID: {id}',
+        { name: cfg.name, site: new URL('../', location.href).href, id: $('share-game-id').value }) }),
+      'share-state-url': () => ({ text: I18n.t('Here is how far I got with this {name} puzzle:', cfg), url: $('share-state-url').value }),
     };
     for (const btn of document.querySelectorAll('[data-share]')) {
       btn.hidden = !navigator.share;
       btn.addEventListener('click', () => {
         const status = btn.closest('.modal-content').querySelector('.status');
-        navigator.share({ title: `${cfg.name} — Logic Puzzles`, ...SHARE_TEXT[btn.dataset.share]() }).catch((err) => {
-          if (err?.name !== 'AbortError') status.textContent = 'Sharing did not work. Copy the text instead.';
+        navigator.share({ title: pageTitle(cfg), ...SHARE_TEXT[btn.dataset.share]() }).catch((err) => {
+          if (err?.name !== 'AbortError') status.textContent = I18n.t('Sharing did not work. Copy the text instead.');
         });
       });
     }
@@ -1130,14 +1137,14 @@ const PuzzleShell = (() => {
       $('btn-hint-apply').hidden = none || !cfg.applyHint;
       if (none) {
         $('hint-counter').textContent = '0/0';
-        $('hint-reason').textContent = 'No simple deduction found from the current board. Check your marks for mistakes.';
+        $('hint-reason').textContent = I18n.t('No simple deduction found from the current board. Check your marks for mistakes.');
         $('hint-board').replaceChildren();
         $('btn-hint-prev').disabled = true;
         $('btn-hint-next').disabled = true;
         return;
       }
       const h = hintList[hintIndex];
-      $('hint-counter').textContent = `Hint ${hintIndex + 1}/${hintList.length}`;
+      $('hint-counter').textContent = I18n.t('Hint {n}/{all}', { n: hintIndex + 1, all: hintList.length });
       $('hint-reason').replaceChildren(...withCellRefs(h.reason));
       // Several lines: a step-by-step list.
       $('hint-reason').classList.toggle('steps', h.reason.includes('\n'));
@@ -1172,13 +1179,13 @@ const PuzzleShell = (() => {
     $('btn-paste-cancel').addEventListener('click', () => hideModal('modal-paste'));
     $('btn-paste-start').addEventListener('click', () => {
       const id = extractGameId($('paste-input').value);
-      if (!id) { $('paste-status').textContent = 'No game ID found in that text.'; return; }
+      if (!id) { $('paste-status').textContent = I18n.t('No game ID found in that text.'); return; }
       try {
         const { puzzle, s } = readId(id);
         hideModal('modal-paste');
         startGame(puzzle, s);
       } catch (e) {
-        $('paste-status').textContent = 'Could not load that puzzle: ' + e.message;
+        $('paste-status').textContent = I18n.t('Could not load that puzzle: {error}', { error: I18n.t(e.message) });
       }
     });
 
@@ -1234,7 +1241,7 @@ const PuzzleShell = (() => {
         }
         if (puzzle) { st.size = cfg.size.def; startGame(puzzle); return; }
         $('menu-screen').hidden = false;
-        $('menu-status').textContent = 'Could not generate a puzzle. Try again.';
+        $('menu-status').textContent = I18n.t('Could not generate a puzzle. Try again.');
         showExample('menu-example');
       }, 30);
     }
@@ -1250,7 +1257,7 @@ const PuzzleShell = (() => {
         clearUrl();
         return true;
       } catch (e) {
-        $('menu-status').textContent = 'Shared link is invalid: ' + e.message;
+        $('menu-status').textContent = I18n.t('Shared link is invalid: {error}', { error: I18n.t(e.message) });
         clearUrl();
         return false;
       }
@@ -1625,7 +1632,7 @@ const PuzzleShell = (() => {
     if (title) {
       const p = document.createElement('p');
       p.className = 'shape-title';
-      p.textContent = title;
+      p.textContent = I18n.t(title);
       wrap.append(p);
     }
     const box = document.createElement('div');

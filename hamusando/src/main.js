@@ -213,7 +213,7 @@
       wrap.className = 'hm-wrap';
       const head = document.createElement('p');
       head.className = 'hm-count';
-      head.textContent = `Each row and column: 2 squares, ${p.k} circle${p.k === 1 ? '' : 's'}`;
+      head.textContent = I18n.t(p.k === 1 ? 'Each row and column: 2 squares, {n} circle' : 'Each row and column: 2 squares, {n} circles', { n: p.k });
       wrap.append(head, render(p, s, opts));
       return wrap;
     },

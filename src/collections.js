@@ -26,7 +26,7 @@
     return b;
   }
 
-  const plural = (n) => `${n} puzzle${n === 1 ? '' : 's'}`;
+  const plural = (n) => I18n.t(n === 1 ? '{n} puzzle' : '{n} puzzles', { n });
 
   function collection(c) {
     const box = document.createElement('details');
@@ -41,19 +41,19 @@
     const name = document.createElement('b');
     name.textContent = c.name;
     const info = document.createElement('span');
-    info.textContent = `${plural(c.items.length)} · made ${new Date(c.created).toLocaleDateString()}`;
+    info.textContent = I18n.t('{puzzles} · made {date}', { puzzles: plural(c.items.length), date: new Date(c.created).toLocaleDateString(I18n.locale) });
     title.append(name, info);
     head.append(title,
-      iconButton('rename', `Rename "${c.name}"`, () => rename(c, name)),
-      iconButton('download', `Download "${c.name}" as a file`, () => download(c)),
-      iconButton('remove', `Remove "${c.name}"`, () => askRemove(c)));
+      iconButton('rename', I18n.t('Rename "{name}"', c), () => rename(c, name)),
+      iconButton('download', I18n.t('Download "{name}" as a file', c), () => download(c)),
+      iconButton('remove', I18n.t('Remove "{name}"', c), () => askRemove(c)));
     const list = document.createElement('ul');
     list.className = 'history-list';
     list.append(...c.items.slice().reverse().map((e) => {
       const li = window.PuzzleRow({ ...e, sid: e.id, when: e.added }, status);
-      li.append(iconButton('remove', `Remove this ${e.name} puzzle from "${c.name}"`, () => {
+      li.append(iconButton('remove', I18n.t('Remove this {game} puzzle from "{name}"', { game: e.name, name: c.name }), () => {
         Collections.removeItem(c.name, e.g, e.id);
-        status.textContent = `${e.name} puzzle removed from "${c.name}".`;
+        status.textContent = I18n.t('{game} puzzle removed from "{name}".', { game: e.name, name: c.name });
         show();
       }));
       return li;
@@ -61,7 +61,7 @@
     if (!c.items.length) {
       const none = document.createElement('p');
       none.className = 'coll-none';
-      none.textContent = 'No puzzles yet. Add them in the share popup of a game.';
+      none.textContent = I18n.t('No puzzles yet. Add them in the share popup of a game.');
       list.append(none);
     }
     box.append(head, list);
@@ -81,7 +81,7 @@
     input.className = 'coll-name-input';
     input.value = c.name;
     input.maxLength = 60;
-    input.setAttribute('aria-label', 'New name');
+    input.setAttribute('aria-label', I18n.t('New name'));
     let done = false;
     const finish = (save) => {
       if (done) return;
@@ -115,14 +115,14 @@
 
   function askRemove(c) {
     removing = c.name;
-    $('coll-remove-text').textContent = `"${c.name}" with ${plural(c.items.length)} will be removed. The puzzles stay playable.`;
+    $('coll-remove-text').textContent = I18n.t('"{name}" with {puzzles} will be removed. The puzzles stay playable.', { name: c.name, puzzles: plural(c.items.length) });
     $('modal-coll-remove').hidden = false;
   }
   $('btn-coll-remove').addEventListener('click', () => {
     Collections.remove(removing);
     opened.delete(removing);
     $('modal-coll-remove').hidden = true;
-    status.textContent = `"${removing}" removed.`;
+    status.textContent = I18n.t('"{name}" removed.', { name: removing });
     show();
   });
   $('btn-coll-remove-cancel').addEventListener('click', () => { $('modal-coll-remove').hidden = true; });
@@ -134,9 +134,9 @@
     const texts = await Promise.all(files.map((f) => f.text().catch(() => '')));
     const notes = texts.map((t, i) => {
       const c = Collections.import(t);
-      if (!c) return `"${files[i].name}" is not a collection file.`;
+      if (!c) return I18n.t('"{name}" is not a collection file.', { name: files[i].name });
       opened.add(c.name);
-      return `"${c.name}" imported (${plural(c.items.length)}).`;
+      return I18n.t('"{name}" imported ({puzzles}).', { name: c.name, puzzles: plural(c.items.length) });
     });
     status.textContent = notes.join(' ');
     ev.target.value = '';

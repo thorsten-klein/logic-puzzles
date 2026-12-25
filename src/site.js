@@ -1,5 +1,6 @@
 // Shared parts of every page: a fullscreen button at the right end of
-// the topbar (hidden where the browser has no fullscreen support), zoom
+// the topbar (hidden where the browser has no fullscreen support),
+// settings (language), dark mode, zoom
 // buttons for the game board, the author footer with the license link,
 // a wake lock that keeps the screen on, and no animations on e-book
 // readers.
@@ -42,7 +43,7 @@
     }
     const show = showTheme = () => {
       const dark = isDark();
-      btn.title = dark ? 'Light mode' : 'Dark mode';
+      btn.title = I18n.t(dark ? 'Light mode' : 'Dark mode');
       btn.setAttribute('aria-label', btn.title);
       btn.setAttribute('aria-pressed', String(dark));
       btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${dark ? SUN : MOON}</svg>`;
@@ -64,13 +65,49 @@
     btn.id = 'btn-topbar-recent';
     btn.className = 'topbar-btn';
     btn.type = 'button';
-    btn.title = 'My recent games';
+    btn.title = I18n.t('My recent games');
     btn.setAttribute('aria-label', btn.title);
     btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>';
     btn.addEventListener('click', () => list.click());
     const theme = document.getElementById('theme-btn');
     if (theme?.parentNode === actions) theme.before(btn);
     else actions.appendChild(btn);
+  }
+
+  // Settings: a button before the dark mode button opens a popup to pick
+  // the language, one flag each. Drawn flags: Windows has no flag emoji.
+  const STRIPES = [0, 2, 4, 6, 8, 10, 12].map((y) => `<rect y="${y}" width="24" height="1"/>`).join('');
+  const STARS = [1, 2.5, 4, 5.5].flatMap((y) => [1.5, 3.5, 5.5, 7.5].map((x) => `<circle cx="${x}" cy="${y}" r="0.4"/>`)).join('');
+  const FLAGS = [
+    { lang: 'en', name: 'English', svg: `<svg viewBox="0 0 24 13" preserveAspectRatio="none" aria-hidden="true"><rect width="24" height="13" fill="#fff"/><g fill="#b22234">${STRIPES}</g><rect width="9.6" height="7" fill="#3c3b6e"/><g fill="#fff">${STARS}</g></svg>` },
+    { lang: 'de', name: 'Deutsch', svg: '<svg viewBox="0 0 24 15" preserveAspectRatio="none" aria-hidden="true"><rect width="24" height="5"/><rect y="5" width="24" height="5" fill="#d00"/><rect y="10" width="24" height="5" fill="#ffce00"/></svg>' },
+  ];
+  function settingsButton() {
+    const theme = document.getElementById('theme-btn');
+    if (!theme || document.getElementById('settings-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'settings-btn';
+    btn.className = 'topbar-btn';
+    btn.type = 'button';
+    btn.title = I18n.t('Settings');
+    btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = '<svg class="icon" viewBox="0 0 24 26" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L1.8 14.9v-3.4l2.6-.5.7-1.6-1.5-2.2L6 4.8l2.2 1.5 1.6-.7z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
+    theme.before(btn);
+    const flag = (f) => `<button type="button" class="lang-btn" data-lang="${f.lang}" lang="${f.lang}" aria-pressed="${f.lang === I18n.lang}">${f.svg}<span>${f.name}</span></button>`;
+    document.body.insertAdjacentHTML('beforeend', `<div id="modal-settings" class="modal" hidden><div class="modal-content">
+  <h2>${I18n.t('Settings')}</h2>
+  <fieldset class="lang-pick"><legend>${I18n.t('Language')}</legend>${FLAGS.map(flag).join('')}</fieldset>
+  ${I18n.lang === 'en' ? '' : `<p>${I18n.t('Hints in the games are in English for now.')}</p>`}
+  <div class="actions"><button id="btn-settings-close" class="primary" type="button">${I18n.t('Close')}</button></div>
+</div></div>`);
+    const modal = document.getElementById('modal-settings');
+    btn.addEventListener('click', () => { modal.hidden = false; });
+    document.getElementById('btn-settings-close').addEventListener('click', () => { modal.hidden = true; });
+    modal.addEventListener('click', (ev) => {
+      if (ev.target === modal) modal.hidden = true;
+      const pick = ev.target.closest('.lang-btn');
+      if (pick) I18n.set(pick.dataset.lang);
+    });
   }
 
   // Other tabs and a changed system setting follow along.
@@ -115,7 +152,7 @@
     btn.hidden = !supported || ignored();
     const show = () => {
       const on = !!current();
-      btn.title = on ? 'Leave fullscreen' : 'Fullscreen';
+      btn.title = I18n.t(on ? 'Leave fullscreen' : 'Fullscreen');
       btn.setAttribute('aria-label', btn.title);
       btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${on ? EXIT : ENTER}</svg>`;
     };
@@ -141,6 +178,7 @@
       '<a class="gh" href="https://github.com/thorsten-klein/logic-puzzles" target="_blank" rel="noopener" title="Logic Puzzles on GitHub" aria-label="Logic Puzzles source code on GitHub">' +
       `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${GITHUB}"/></svg></a>` +
       `<span aria-hidden="true">·</span><a href="${licenseUrl}">MIT License</a>`;
+    I18n.page(foot);
     (doc.getElementById('app') || doc.body).appendChild(foot);
   }
 
@@ -173,9 +211,9 @@
       b.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${LENS}${plus ? '<line x1="10" y1="7" x2="10" y2="13"/>' : ''}</svg>`;
       return b;
     };
-    const out = button('btn-zoom-out', 'Smaller board', false);
-    const inn = button('btn-zoom-in', 'Bigger board', true);
-    const max = button('btn-zoom-fit', 'Fit board to screen', false);
+    const out = button('btn-zoom-out', I18n.t('Smaller board'), false);
+    const inn = button('btn-zoom-in', I18n.t('Bigger board'), true);
+    const max = button('btn-zoom-fit', I18n.t('Fit board to screen'), false);
     max.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14 4 20 4 20 10"/><polyline points="10 20 4 20 4 14"/><line x1="20" y1="4" x2="13.5" y2="10.5"/><line x1="4" y1="20" x2="10.5" y2="13.5"/></svg>';
     // Board size without zoom, or null while it is not shown. The height
     // comes from the wrapper: it includes the margin some boards have.
@@ -289,13 +327,13 @@
     paint(b) {
       const on = Favs.has(b.dataset.slug);
       b.setAttribute('aria-pressed', String(on));
-      b.title = on ? 'Remove from favourites' : 'Add to favourites';
+      b.title = I18n.t(on ? 'Remove from favourites' : 'Add to favourites');
       b.setAttribute('aria-label', b.title);
     },
     // Star button HTML (for pages that build HTML strings).
     html(slug) {
       const on = Favs.has(slug);
-      const t = on ? 'Remove from favourites' : 'Add to favourites';
+      const t = I18n.t(on ? 'Remove from favourites' : 'Add to favourites');
       return `<button type="button" class="fav-star" data-slug="${slug}" aria-pressed="${on}" title="${t}" aria-label="${t}">${STAR}</button>`;
     },
     button(slug) {
@@ -340,18 +378,18 @@
     // A new, empty collection. Returns an error text, or '' when done.
     create(name) {
       const n = text(name, 60);
-      if (!n) return 'Please enter a name.';
+      if (!n) return I18n.t('Please enter a name.');
       const list = Collections.list();
-      if (list.some((c) => c.name.toLowerCase() === n.toLowerCase())) return `"${n}" already exists.`;
+      if (list.some((c) => c.name.toLowerCase() === n.toLowerCase())) return I18n.t('"{name}" already exists.', { name: n });
       Collections.save([...list, { name: n, created: Date.now(), items: [] }]);
       return '';
     },
     // New name. Returns an error text, or '' when done.
     rename(from, to) {
       const n = text(to, 60);
-      if (!n) return 'Please enter a name.';
+      if (!n) return I18n.t('Please enter a name.');
       const list = Collections.list();
-      if (list.some((c) => c.name !== from && c.name.toLowerCase() === n.toLowerCase())) return `"${n}" already exists.`;
+      if (list.some((c) => c.name !== from && c.name.toLowerCase() === n.toLowerCase())) return I18n.t('"{name}" already exists.', { name: n });
       const c = list.find((x) => x.name === from);
       if (c) c.name = n;
       Collections.save(list);
@@ -415,8 +453,8 @@
         x = doc.createElement('button');
         x.className = 'modal-x';
         x.type = 'button';
-        x.title = 'Close';
-        x.setAttribute('aria-label', 'Close');
+        x.title = I18n.t('Close');
+        x.setAttribute('aria-label', x.title);
         x.textContent = '×';
         x.addEventListener('click', () => close.click());
       }
@@ -446,7 +484,7 @@
 
   const init = () => {
     if (doc.documentElement.classList.contains('preview')) return;  // board preview only
-    recentButton(); themeButton(); add(); addFooter(); addZoom(); addFavs(); addModalHeads(); keepAwake();
+    recentButton(); themeButton(); settingsButton(); add(); addFooter(); addZoom(); addFavs(); addModalHeads(); keepAwake();
   };
   // Loaded at the end of <body>, before the page is done.
   doc.addEventListener('DOMContentLoaded', init);

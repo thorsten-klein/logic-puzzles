@@ -5,6 +5,8 @@
 // from a file:// URL.
 
 (() => {
+  document.title = I18n.t(document.title);
+  I18n.page(document.body);
   const grid = document.getElementById('game-grid');
   const search = document.getElementById('game-search');
   const stats = document.getElementById('hub-stats');
@@ -34,25 +36,25 @@
   function cardHtml(game) {
     const isAvailable = game.status === 'available';
     const badgeClass = isAvailable ? 'available' : 'placeholder';
-    const badgeText = isAvailable ? 'Play' : 'Coming soon';
+    const badgeText = I18n.t(isAvailable ? 'Play' : 'Coming soon');
     let pic;
     if (prefs.view !== 'details') pic = '';
     else if (isAvailable) {
       const part = (kind, title) => `<figure><figcaption>${title}</figcaption><img src="thumbs/${game.slug}-${kind}.webp" `
-        + `alt="${title} of ${game.name}" loading="lazy" onerror="this.closest('.card-pic').classList.add('none')"></figure>`;
-      pic = `<div class="card-pic">${part('example', 'Example')}${part('solution', 'Solution')}</div>`;
+        + `alt="${I18n.t('{title} of {name}', { title, name: game.name })}" loading="lazy" onerror="this.closest('.card-pic').classList.add('none')"></figure>`;
+      pic = `<div class="card-pic">${part('example', I18n.t('Example'))}${part('solution', I18n.t('Solution'))}</div>`;
     }
     else pic = '<div class="card-pic none"></div>';
     return `
       <a class="game-card${isAvailable ? '' : ' is-placeholder'}" href="${game.slug}/index.html">
         ${pic}
         <h3>${game.name}</h3>
-        <p>${excerpt(game.description)}</p>
+        <p>${excerpt(I18n.rules(game.slug, game.description))}</p>
         <div class="card-foot">
           <span class="badge ${badgeClass}">${badgeText}</span>
-          <span class="card-tags">${(game.tags || []).map((t) => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="card-tags">${(game.tags || []).map((t) => `<span class="tag">${I18n.t(t)}</span>`).join('')}</span>
         </div>
-        <span class="card-corner">${isAvailable && !Played.has(game.slug) ? '<span class="badge new">New</span>' : ''}${Favs.html(game.slug)}</span>
+        <span class="card-corner">${isAvailable && !Played.has(game.slug) ? `<span class="badge new">${I18n.t('New')}</span>` : ''}${Favs.html(game.slug)}</span>
       </a>`;
   }
 
@@ -83,17 +85,18 @@
     const playedSet = new Set(Played.list());
     const playable = GAMES.filter((g) => g.status === 'available' && matchText(g));
     const nNew = playable.filter((g) => !playedSet.has(g.slug)).length, nPlayed = playable.length - nNew;
-    tagBox.innerHTML = `<button type="button" class="chip" data-tag="" aria-pressed="${!chosen.size && !prefs.favOnly && !prefs.played}">All <span>${GAMES.filter(matchText).length}</span></button>` +
-      `<button type="button" class="chip chip-fav" data-fav="1" aria-pressed="${!!prefs.favOnly}"><b class="chip-star">★</b> Favourites <span>${favs}</span></button>` +
-      `<button type="button" class="chip" data-played="new" aria-pressed="${prefs.played === 'new'}">New <span>${nNew}</span></button>` +
-      `<button type="button" class="chip" data-played="played" aria-pressed="${prefs.played === 'played'}">Already played <span>${nPlayed}</span></button>` +
-      TAGS.map((t) => `<button type="button" class="chip" data-tag="${t}" aria-pressed="${chosen.has(t)}">${t} <span>${count(t)}</span></button>`).join('');
+    tagBox.innerHTML = `<button type="button" class="chip" data-tag="" aria-pressed="${!chosen.size && !prefs.favOnly && !prefs.played}">${I18n.t('All')} <span>${GAMES.filter(matchText).length}</span></button>` +
+      `<button type="button" class="chip chip-fav" data-fav="1" aria-pressed="${!!prefs.favOnly}"><b class="chip-star">★</b> ${I18n.t('Favourites')} <span>${favs}</span></button>` +
+      `<button type="button" class="chip" data-played="new" aria-pressed="${prefs.played === 'new'}">${I18n.t('New')} <span>${nNew}</span></button>` +
+      `<button type="button" class="chip" data-played="played" aria-pressed="${prefs.played === 'played'}">${I18n.t('Already played')} <span>${nPlayed}</span></button>` +
+      TAGS.map((t) => `<button type="button" class="chip" data-tag="${t}" aria-pressed="${chosen.has(t)}">${I18n.t(t)} <span>${count(t)}</span></button>`).join('');
   }
 
   function render() {
     const filterText = search.value;
     const q = filterText.trim().toLowerCase();
     const matchText = (g) => !q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q)
+      || I18n.rules(g.slug, '').toLowerCase().includes(q)
       || (g.aka || []).some((a) => a.toLowerCase().includes(q));
     prefs.tags = (prefs.tags || []).filter((t) => TAGS.includes(t));
     const favSet = new Set(Favs.list());
@@ -113,12 +116,13 @@
     // The count shows only while a search or filter is on.
     const playable = filtered.filter((g) => g.status === 'available').length;
     stats.textContent = q || prefs.tags.length || prefs.favOnly || prefs.played
-      ? `${filtered.length} of ${GAMES.length} puzzles match, ${playable} playable`
+      ? I18n.t('{n} of {all} puzzles match, {playable} playable', { n: filtered.length, all: GAMES.length, playable })
       : '';
     if (!filtered.length) {
-      grid.innerHTML = prefs.favOnly && !favSet.size
-        ? '<p class="hub-empty">No favourites yet. Click the star on a puzzle to add it.</p>'
-        : '<p class="hub-empty">No puzzles match. Try fewer tags or another search.</p>';
+      const empty = prefs.favOnly && !favSet.size
+        ? 'No favourites yet. Click the star on a puzzle to add it.'
+        : 'No puzzles match. Try fewer tags or another search.';
+      grid.innerHTML = `<p class="hub-empty">${I18n.t(empty)}</p>`;
     }
   }
 
@@ -148,7 +152,7 @@
     if (m) id = m[1];
     else if (/^[A-Za-z0-9_-]+$/.test(t)) id = t;
     else id = null;
-    if (!id) { pasteStatus.textContent = 'No game ID found in that text.'; return; }
+    if (!id) { pasteStatus.textContent = I18n.t('No game ID found in that text.'); return; }
     let slug = null;
     try {
       const b64 = id.replaceAll('-', '+').replaceAll('_', '/');
@@ -156,7 +160,7 @@
       slug = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)).g;
     } catch { /* not readable */ }
     const game = GAMES.find((g) => g.slug === slug && g.status === 'available');
-    if (!game) { pasteStatus.textContent = 'This is not a game ID of a puzzle here.'; return; }
+    if (!game) { pasteStatus.textContent = I18n.t('This is not a game ID of a puzzle here.'); return; }
     location.href = `${game.slug}/index.html?game-id=${id}`;
   });
 
