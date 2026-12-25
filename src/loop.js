@@ -450,6 +450,21 @@ const Loop = (() => {
     return e;
   }
 
+  // Mode "Shade": a click on a cell shades it or clears it. s: cell size.
+  function addCells({ g, state, canShade, onChange }, layer, s) {
+    for (let k = 0; k < g.R * g.C; k++) {
+      if (!canShade(k)) continue;
+      const hit = el('rect', { x: (k % g.C) * s, y: Math.floor(k / g.C) * s, width: s, height: s, class: 'lp-cell', 'data-k': k }, layer);
+      const toggle = (ev) => {
+        ev.preventDefault();
+        toggleShade(g, state, k, canShade);
+        onChange();
+      };
+      hit.addEventListener('click', toggle);
+      hit.addEventListener('contextmenu', toggle);
+    }
+  }
+
   // SVG board. `drawCell(svg, k, x, y, size, state)` adds cell content
   // (pearls...); `state` is the edge state shown (the solution on result).
   // drawOnTop: draw the cell marks above the loop (for numbers in circles).
@@ -509,18 +524,7 @@ const Loop = (() => {
       drawEdge(e, p1, p2);
       if (!readonly && !shading && !fixedSet.has(e)) addHit(e, p1, p2);
     }
-    // Mode "Shade": a click on a cell shades it or clears it.
-    const addCell = (k, [x, y]) => {
-      const hit = el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, class: 'lp-cell', 'data-k': k }, gHits);
-      const toggle = (ev) => {
-        ev.preventDefault();
-        toggleShade(m.g, state, k, canShade);
-        onChange();
-      };
-      hit.addEventListener('click', toggle);
-      hit.addEventListener('contextmenu', toggle);
-    };
-    if (shading && !readonly) for (let k = 0; k < R * C; k++) if (canShade(k)) addCell(k, center(k));
+    if (shading && !readonly) addCells({ g: m.g, state, canShade, onChange }, gHits, s);
     return svg;
   }
 

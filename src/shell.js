@@ -31,8 +31,19 @@
 
 const PuzzleShell = (() => {
   // Buttons to pick what a click on the board does.
-  const modesHtml = (cfg) => (cfg.modes ? `<div class="actions mode-picker">${cfg.modes.map((m) =>
-    `<button id="mode-${m.id}" class="mode-btn" type="button" aria-pressed="false">${m.label}</button>`).join('')}</div>` : '');
+  const modeButton = (m) => `<button id="mode-${m.id}" class="mode-btn" type="button" aria-pressed="false">${m.label}</button>`;
+  const modesHtml = (cfg) => (cfg.modes ? '<div class="actions mode-picker">' + cfg.modes.map(modeButton).join('') + '</div>' : '');
+
+  // Makes those buttons work. st.mode is the chosen one, at first the first.
+  function startModes(modes, st, redraw) {
+    const button = (m) => document.getElementById(`mode-${m.id}`);
+    const pick = (id) => {
+      st.mode = id;
+      for (const m of modes) button(m).setAttribute('aria-pressed', String(m.id === id));
+    };
+    for (const m of modes) button(m).addEventListener('click', () => { pick(m.id); redraw(); });
+    if (modes.length) pick(modes[0].id);
+  }
 
   const ICONS = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -699,13 +710,7 @@ const PuzzleShell = (() => {
       $('board-wrap').replaceChildren(el);
     }
 
-    // The buttons below the board: what a click on the board does.
-    function setMode(id) {
-      st.mode = id;
-      for (const m of cfg.modes) $(`mode-${m.id}`).setAttribute('aria-pressed', String(m.id === id));
-    }
-    for (const m of cfg.modes || []) $(`mode-${m.id}`).addEventListener('click', () => { setMode(m.id); renderBoard(); });
-    if (cfg.modes) setMode(cfg.modes[0].id);
+    startModes(cfg.modes || [], st, renderBoard);
 
     function startGame(puzzle, savedState) {
       st.puzzle = puzzle;
