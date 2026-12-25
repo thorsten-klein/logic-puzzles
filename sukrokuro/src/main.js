@@ -138,7 +138,8 @@
     return p;
   }
 
-  // True if the hint deductions settle every cell. One run of the hint
+  // True if the hint deductions settle every cell. Boards with diagonal
+  // sums must do without supposing a value: too hard for a person. One run of the hint
   // search from an empty board, much faster than a walk.
   function byLogic(p) {
     const N = p.S * p.S;
@@ -148,7 +149,7 @@
       if (c.length === 1) found++;
       return k === N - 1 && found === N;
     };
-    return !!PuzzleShell.unitHint({ ...hintSetup(p, new Int8Array(N)), want, ms: 4000 });
+    return !!PuzzleShell.unitHint({ ...hintSetup(p, new Int8Array(N)), want, ms: 4000, direct: p.diag });
   }
 
   // Givens until the hints can solve it (all givens always can), then
@@ -301,6 +302,7 @@
       id: 'diag',
       label: 'Special rule: sums run diagonally',
       def: false,
+      direct: true,
       rules: 'Fill the white cells with the numbers 1 to N: each row and each column has one black cell, ' +
         'and its white cells hold every number once. A number in a corner of a black cell is the sum of the white cells ' +
         'on the diagonal that starts at this corner, up to the next black cell or the edge. A diagonal may hold the same ' +

@@ -495,6 +495,8 @@ function boardRuns(slug, kind, url, board, nr) {
     expect(errors, 'page errors').toEqual([]);
     // A person can not make a step the hint only reveals.
     expect(r.reveals, 'steps a person can not deduce from the board').toEqual([]);
+    // Boards made for direct steps: no value is supposed and tried out.
+    if (board.direct) expect(board.steps.filter((s) => s.hint.includes('Suppose')), 'steps that try out a value').toEqual([]);
   };
   const both = !!process.env.HUMAN_BOTH;
   const { defaultBrowserType, ...phone } = devices['Pixel 7'];
