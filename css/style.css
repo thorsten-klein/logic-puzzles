@@ -943,6 +943,8 @@ a.btn:hover {
 .wrong-x .wx-halo { stroke: #fff; stroke-width: 5; }
 .wrong-x .wx-mark { stroke: #c62828; stroke-width: 2.2; }
 .loop-board .lp-line.hint, .loop-board .lp-cross.hint { stroke: #ff9800; }
+.loop-board .lp-cell { fill: transparent; cursor: pointer; }
+.loop-board .lp-cell:hover { fill: rgba(25, 118, 210, 0.12); }
 .loop-board.readonly .lp-hit { cursor: default; }
 .loop-board .pearl { stroke: #333; stroke-width: 2; }
 .loop-board .pearl.white { fill: #fff; }

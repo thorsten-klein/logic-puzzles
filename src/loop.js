@@ -428,6 +428,22 @@ const Loop = (() => {
     return out;
   }
 
+  // Shades cell k (crosses on all its sides) or clears it again.
+  // A cell with a line stays as it is. Clearing keeps the crosses of
+  // shaded neighbours. canShade(k): can this cell be shaded?
+  function toggleShade(g, s, k, canShade) {
+    const sides = (j) => g.cellEdges[j].filter((e) => e >= 0);
+    const shaded = (j) => canShade(j) && sides(j).every((e) => s[e] === CROSS);
+    if (sides(k).some((e) => s[e] === LINE)) return false;
+    if (!shaded(k)) {
+      for (const e of sides(k)) s[e] = CROSS;
+      return true;
+    }
+    const clear = sides(k).filter((e) => !g.ends[e].some((j) => j !== k && shaded(j)));
+    for (const e of clear) s[e] = UNKNOWN;
+    return clear.length > 0;
+  }
+
   const NS = 'http://www.w3.org/2000/svg';
   function el(name, attrs, parent) {
     const e = document.createElementNS(NS, name);
@@ -441,7 +457,7 @@ const Loop = (() => {
   // drawOnTop: draw the cell marks above the loop (for numbers in circles).
   function render(m, state, opts = {}, drawCell = null, drawOnTop = false) {
     const { R, C, E, ends } = m.g;
-    const { readonly, result, hint, onChange, solution, fixed } = opts;
+    const { readonly, result, hint, onChange, solution, fixed, canShade } = opts;
     const fixedSet = new Set(fixed || []);
     const s = Math.max(26, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
     const svg = el('svg', { width: C * s + 4, height: R * s + 4, class: 'loop-board' + (readonly ? ' readonly' : '') });
@@ -494,6 +510,17 @@ const Loop = (() => {
       drawEdge(e, p1, p2);
       if (!readonly && !fixedSet.has(e)) addHit(e, p1, p2);
     }
+    // Click target in the middle of a cell: shade it or clear it.
+    const addCell = (k, [x, y]) => {
+      const hit = el('rect', { x: x - s / 4, y: y - s / 4, width: s / 2, height: s / 2, class: 'lp-cell', 'data-k': k }, gHits);
+      const toggle = (ev) => {
+        ev.preventDefault();
+        if (toggleShade(m.g, state, k, canShade)) onChange();
+      };
+      hit.addEventListener('click', toggle);
+      hit.addEventListener('contextmenu', toggle);
+    };
+    if (canShade && !readonly) for (let k = 0; k < R * C; k++) if (canShade(k)) addCell(k, center(k));
     return svg;
   }
 
@@ -501,6 +528,8 @@ const Loop = (() => {
   //   generate(n) -> p (with R, C, solution), encode, decode (no solution),
   //   model(p) -> { g, must, rule }, drawCell(p) -> fn for render,
   //   fixed(p) -> optional list of edges given as lines.
+  //   canShade(p, k) -> optional: a click on cell k shades it.
+  //   controls: help text, if not the usual one.
   //   full: the game offers the toggle "the loop visits every cell"
   //   (p.full; its generate(n, opts) reads opts.full).
   //   options, ruleNotes(p): more toggles of the game (see shell.js).
@@ -509,7 +538,7 @@ const Loop = (() => {
     const withFixed = (p, s) => { for (const e of fixed(p)) { s[e] = LINE; } return s; };
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, size: cfg.size, solvedText: cfg.solvedText,
-      controls: 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
+      controls: cfg.controls || 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
       options: [...(cfg.full ? [FULL_OPTION] : []), ...(cfg.options || [])],
       ruleNotes: (p) => [...(p.full ? [FULL_NOTE] : []), ...(cfg.ruleNotes ? cfg.ruleNotes(p) : [])],
       generate: cfg.generate,
@@ -535,7 +564,7 @@ const Loop = (() => {
         if (typeof v === 'string' && v.length === s.length) for (let i = 0; i < s.length; i++) s[i] = Number(v[i]) % 3;
         return withFixed(p, s);
       },
-      render: (p, s, opts) => render(cfg.model(p), s, { ...opts, solution: p.solution, fixed: fixed(p) },
+      render: (p, s, opts) => render(cfg.model(p), s, { ...opts, solution: p.solution, fixed: fixed(p), canShade: cfg.canShade && ((k) => cfg.canShade(p, k)) },
         cfg.drawCell ? cfg.drawCell(p) : null, cfg.drawOnTop),
       check(p, s) {
         const m = cfg.model(p);
