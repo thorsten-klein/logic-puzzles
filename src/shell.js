@@ -22,7 +22,10 @@
 //   options                   optional toggles [{ id, label, def, excludes }];
 //                             generate gets them as generate(size, opts);
 //                             excludes: ids of toggles switched off when
-//                             this one goes on
+//                             this one goes on;
+//                             rules: the full rules text with this one on
+//                             (in German: '<game>:<option>' in de-rules.js).
+//                             Then puzzle[id] must be true on such boards
 //   modes                     optional kinds of clicks [{ id, label }]: a
 //                             button for each below the board; the first
 //                             one is on at the start
@@ -107,7 +110,7 @@ const PuzzleShell = (() => {
   <div id="screens">
     <div id="menu-screen" class="screen">
       <h1>${cfg.name}</h1>
-      <p class="rules">${I18n.rules(cfg.id, cfg.rules)}</p>
+      <p class="rules game-rules">${I18n.rules(cfg.id, cfg.rules)}</p>
       ${akaHtml(cfg)}
       <div id="menu-example" class="info-example"></div>
       <div class="control"><label>${cfg.size.label || 'Board size'}</label>
@@ -220,7 +223,7 @@ const PuzzleShell = (() => {
     <button id="btn-hint-close" class="primary" type="button">Close</button></div>
 </div></div>
 <div id="modal-info" class="modal" hidden><div class="modal-content">
-  <h2>${I18n.t('How to play {name}', { name: cfg.name })}</h2><p class="rules">${I18n.rules(cfg.id, cfg.rules)}</p>
+  <h2>${I18n.t('How to play {name}', { name: cfg.name })}</h2><p class="rules game-rules">${I18n.rules(cfg.id, cfg.rules)}</p>
   ${cfg.controls ? `<p class="rules">${cfg.controls}</p>` : ''}
   <div id="info-example" class="info-example"></div>
   <div class="actions">
@@ -694,6 +697,7 @@ const PuzzleShell = (() => {
     function goMenu() {
       showScreen('menu-screen');
       setTopbar(false);
+      showRules(st.opts);
       showExample('menu-example');
       st.puzzle = null;
       st.state = null;
@@ -717,6 +721,7 @@ const PuzzleShell = (() => {
       st.state = savedState != null ? cfg.loadState(puzzle, savedState) : cfg.newState(puzzle);
       st.submittedOk = null;
       st.openedAs = null;
+      showRules(puzzle);
       // Special rules this puzzle uses (toggles on the setup screen).
       const notes = cfg.ruleNotes ? cfg.ruleNotes(puzzle) : [];
       $('rule-notes').hidden = !notes.length;
@@ -730,6 +735,7 @@ const PuzzleShell = (() => {
 
     // --- menu ---
     function refreshStepper() {
+      showRules(st.opts);
       $('size-val').textContent = cfg.size.text ? cfg.size.text(st.size) : String(st.size);
       $('size-dec').disabled = st.size <= cfg.size.min;
       $('size-inc').disabled = st.size >= cfg.size.max;
@@ -750,6 +756,7 @@ const PuzzleShell = (() => {
         for (const x of ev.target.checked ? o.excludes || [] : []) { st.opts[x] = false; $(`opt-${x}`).checked = false; }
         saveSettings();
         refreshStepper();
+        showExample('menu-example');
       });
     }
     // Reset: default size and options again.
@@ -759,6 +766,7 @@ const PuzzleShell = (() => {
       for (const o of cfg.options || []) $(`opt-${o.id}`).checked = st.opts[o.id];
       refreshStepper();
       saveSettings();
+      showExample('menu-example');
     });
     $('size-dec').addEventListener('click', () => changeSize(-1));
     $('size-inc').addEventListener('click', () => changeSize(1));
@@ -946,9 +954,24 @@ const PuzzleShell = (() => {
     // Example for the setup screen and the info popup: one small puzzle
     // and its solution, made once with the game's own generator.
     let example;
+    // Options with their own rules text, and which of them is on.
+    const ruleOptions = (cfg.options || []).filter((o) => o.rules);
+    let rulesOn = '';
+    // Shows the rules that fit `from` (the chosen options, or the puzzle
+    // being played). New rules need a new example.
+    function showRules(from) {
+      const o = ruleOptions.find((x) => from[x.id]);
+      if ((o?.id || '') === rulesOn) return;
+      rulesOn = o?.id || '';
+      const text = o ? I18n.rules(`${cfg.id}:${o.id}`, o.rules) : I18n.rules(cfg.id, cfg.rules);
+      for (const e of document.querySelectorAll('.game-rules')) e.innerHTML = text;
+      example = undefined;
+      for (const id of ['menu-example', 'info-example']) delete $(id).dataset.done;
+    }
     function getExample() {
       if (example === undefined) {
-        try { example = cfg.generate(cfg.size.min, st.opts) || null; } catch (e) { console.error(e); example = null; }
+        const opts = { ...st.opts, ...Object.fromEntries(ruleOptions.map((o) => [o.id, o.id === rulesOn])) };
+        try { example = cfg.generate(cfg.size.min, opts) || null; } catch (e) { console.error(e); example = null; }
       }
       return example;
     }

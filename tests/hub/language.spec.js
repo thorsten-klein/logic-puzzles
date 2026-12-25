@@ -16,6 +16,7 @@ test('every game has German texts @logic', () => {
   for (const slug of playableGames()) {
     const cfg = loadGame(slug);
     if (!rules[slug]) missing.push(`${slug}: rules`);
+    for (const o of cfg.options || []) if (o.rules && !rules[`${slug}:${o.id}`]) missing.push(`${slug}: rules of ${o.id}`);
     for (const text of [cfg.controls, cfg.size.label, ...(cfg.options || []).map((o) => o.label)]) {
       if (text && !texts[text]) missing.push(`${slug}: ${text}`);
     }
