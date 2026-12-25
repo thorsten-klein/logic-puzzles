@@ -529,7 +529,6 @@ const Loop = (() => {
   //   model(p) -> { g, must, rule }, drawCell(p) -> fn for render,
   //   fixed(p) -> optional list of edges given as lines.
   //   canShade(p, k) -> optional: a click on cell k shades it.
-  //   controls: help text, if not the usual one.
   //   full: the game offers the toggle "the loop visits every cell"
   //   (p.full; its generate(n, opts) reads opts.full).
   //   options, ruleNotes(p): more toggles of the game (see shell.js).
@@ -538,7 +537,8 @@ const Loop = (() => {
     const withFixed = (p, s) => { for (const e of fixed(p)) { s[e] = LINE; } return s; };
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, size: cfg.size, solvedText: cfg.solvedText,
-      controls: cfg.controls || 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
+      controls: (cfg.canShade ? 'Click a cell to shade it, click again to clear it. ' : '') +
+        'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
       options: [...(cfg.full ? [FULL_OPTION] : []), ...(cfg.options || [])],
       ruleNotes: (p) => [...(p.full ? [FULL_NOTE] : []), ...(cfg.ruleNotes ? cfg.ruleNotes(p) : [])],
       generate: cfg.generate,

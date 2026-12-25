@@ -13,6 +13,8 @@
 //   candidates(p, k, id)     optional: list the possible regions whose first
 //                            cell is k (instead of growing them)
 //   skip(p, k)               optional: cell k may stay outside all regions
+//                            (a click on it draws all its walls)
+//   shadeText                optional: help text for that click
 //   outside(p, k, id)        optional: false if k may not stay outside now
 //   blocked(p, k)            optional: cell k is always outside (black cell)
 //   final(p, id)             optional whole-board check
@@ -307,7 +309,8 @@ const Parts = (() => {
     const g = el('g', { transform: `translate(${L + 2} ${L + 2})` }, svg);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-bg' }, g);
     // Cells outside all regions (in the solution view) are shaded.
-    if (result) drawOutside(p, g, s);
+    // While playing, so are cells walled in on their own.
+    drawOutside(p, g, s, result ? (k) => p.solution[k] === -2 : (k) => walledIn(cfg, p, state, k));
     const hintSet = new Set(hint ? hint.edges : []);
     const fixed = new Set(fixedEdges(cfg, p)), given = new Set(cfg.givenWalls ? cfg.givenWalls(p) : []);
     // Class of edge e: wall or grid, with the result marks.
@@ -325,7 +328,8 @@ const Parts = (() => {
         hit.addEventListener('click', () => { state[e] = state[e] ? 0 : 1; onChange(); });
       }
     }
-    el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-frame' }, g);
+    if (!readonly) addCells(cfg, p, state, g, s, onChange);
+    el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-frame', 'pointer-events': 'none' }, g);
     drawClues(cfg, p, g, s);
     return svg;
   }
@@ -338,10 +342,37 @@ const Parts = (() => {
     return edges;
   }
 
-  // Shaded cells: outside all regions in the answer.
-  function drawOutside(p, g, s) {
+  // May the player leave cell k outside all regions?
+  const canSkip = (cfg, p, k) => Boolean(cfg.skip?.(p, k)) && !cfg.blocked?.(p, k);
+  const sidesOf = (p, k) => nbs(p.R, p.C, k).map((j) => edgeOf(p.C, p.R, Math.min(j, k), Math.max(j, k)));
+  // Is cell k walled in on its own, so outside all regions?
+  const walledIn = (cfg, p, state, k) => canSkip(cfg, p, k) && sidesOf(p, k).every((e) => state[e]);
+
+  // Walls cell k in, or clears its walls again. Clearing keeps the walls
+  // of black cells and of other cells walled in on their own.
+  function toggleCell(cfg, p, state, k) {
+    if (!walledIn(cfg, p, state, k)) {
+      for (const e of sidesOf(p, k)) state[e] = 1;
+      return;
+    }
+    const free = nbs(p.R, p.C, k).filter((j) => !cfg.blocked?.(p, j) && !walledIn(cfg, p, state, j));
+    for (const j of free) state[edgeOf(p.C, p.R, Math.min(j, k), Math.max(j, k))] = 0;
+  }
+
+  // Click targets in the middle of the cells that may stay outside.
+  function addCells(cfg, p, state, g, s, onChange) {
     for (let k = 0; k < p.R * p.C; k++) {
-      if (p.solution[k] === -2) el('rect', { x: (k % p.C) * s, y: Math.floor(k / p.C) * s, width: s, height: s, class: 'pt-out' }, g);
+      if (!canSkip(cfg, p, k)) continue;
+      const x = (k % p.C) * s + s / 4, y = Math.floor(k / p.C) * s + s / 4;
+      const hit = el('rect', { x, y, width: s / 2, height: s / 2, class: 'gx-tap', 'data-k': k }, g);
+      hit.addEventListener('click', () => { toggleCell(cfg, p, state, k); onChange(); });
+    }
+  }
+
+  // Shades every cell k with isOut(k).
+  function drawOutside(p, g, s, isOut) {
+    for (let k = 0; k < p.R * p.C; k++) {
+      if (isOut(k)) el('rect', { x: (k % p.C) * s, y: Math.floor(k / p.C) * s, width: s, height: s, class: 'pt-out' }, g);
     }
   }
 
@@ -795,7 +826,8 @@ const Parts = (() => {
   function startGame(cfg) {
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, info: cfg.info, size: cfg.size, solvedText: cfg.solvedText,
-      controls: 'Click a grid line between two cells to draw a wall, click again to remove it.',
+      controls: (cfg.skip ? cfg.shadeText || 'Click a cell to leave it empty (walls on all its sides), click again to clear it. ' : '') +
+        'Click a grid line between two cells to draw a wall, click again to remove it.',
       options: (cfg.options || []).map((o) => ({ id: o.id, label: o.label, def: false })),
       ruleNotes: (p) => (cfg.options || []).filter((o) => p[o.id]).map((o) => o.note),
       generate: (n, opts) => generate(cfg, cfg.boardSize ? cfg.boardSize(n) : n, opts),

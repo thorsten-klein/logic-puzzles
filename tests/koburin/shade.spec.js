@@ -45,7 +45,6 @@ for (const touch of [false, true]) {
       // Numbered cells can not be shaded.
       await expect(page.locator('#board-wrap .lp-cell')).toHaveCount(await page.evaluate(() =>
         25 - document.querySelectorAll('#board-wrap .kb-clue').length));
-      if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${touch}.png` });
     });
   });
 }

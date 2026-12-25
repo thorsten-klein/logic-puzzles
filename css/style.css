@@ -1101,6 +1101,8 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .pt-board .gx-wall.hint, .pt-board .gx-grid.hint { stroke: #ff9800; stroke-width: 4; }
 .pt-board .gx-hit { stroke: transparent; cursor: pointer; }
 .pt-board .gx-hit:hover { stroke: rgba(25, 118, 210, 0.15); }
+.pt-board .gx-tap { fill: transparent; cursor: pointer; }
+.pt-board .gx-tap:hover { fill: rgba(25, 118, 210, 0.15); }
 .pt-board.readonly .gx-hit { cursor: default; }
 .pt-board .dd-eye { fill: #263238; }
 .pt-board .dd-eye + text, .pt-board text.pt-clue.on-dark { fill: #fff; }
