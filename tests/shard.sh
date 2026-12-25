@@ -18,11 +18,11 @@ echo 'games.spec.js › only to open the file' >> "$list"
 
 # No test may get lost.
 got=$("$playwright" test --list --test-list "$list" | grep -c ' › ')
-if [ "$want" != "$got" ]; then
+if [[ "$want" != "$got" ]]; then
   echo "Part $1 should have $want tests, but Playwright finds $got." >&2
   exit 1
 fi
 
 echo "Part $1: $want tests"
-if [ -n "${LIST_ONLY:-}" ]; then cat "$list"; exit; fi
+if [[ -n "${LIST_ONLY:-}" ]]; then cat "$list"; exit; fi
 "$playwright" test --test-list "$list"
