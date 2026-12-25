@@ -89,6 +89,17 @@ const Generator = (() => {
     return [c - 1, c].filter((x) => x >= 0 && x < C).map((x) => r * C + x);
   }
 
+  // Removes clues in random order while the answer stays unique. Out of
+  // time: the other clues stay.
+  function thinClues(clues, unique, deadline) {
+    for (const k of shuffle([...clues.keys()])) {
+      if (Date.now() > deadline) return;
+      const keep = clues[k];
+      clues[k] = -1;
+      if (!unique()) clues[k] = keep;
+    }
+  }
+
   function generate(n) {
     const R = n, C = n;
     const deadline = Date.now() + 6000;
@@ -104,11 +115,7 @@ const Generator = (() => {
       const unique = () => Binary.isUnique(Hint.model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
       const full = clues.slice();
-      for (const k of shuffle([...new Array(R * C).keys()])) {
-        const keep = clues[k];
-        clues[k] = -1;
-        if (!unique()) clues[k] = keep;
-      }
+      thinClues(clues, unique, deadline);
       makeHumane(p, full);
       return p;
     }

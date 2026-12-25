@@ -1,5 +1,6 @@
 # Runs the Playwright tests on pushes to main and on pull requests.
-# The tests are split into 8 shards that run at the same time.
+# The tests are split into 16 shards that run at the same time
+# (tests/shard.sh).
 name: Tests
 
 on:
@@ -14,8 +15,8 @@ jobs:
       # Let every shard finish, so one run shows all failures.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-    name: test (shard ${{ matrix.shard }}/8)
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    name: test (shard ${{ matrix.shard }}/16)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +31,7 @@ jobs:
       # WebKit (Safari) for the tests of the arrow positions.
       - run: ./node_modules/.bin/playwright install --with-deps webkit
       # Two workers: each generator gets more of the slow CI machine.
-      - run: npm test -- --shard=${{ matrix.shard }}/8
+      - run: tests/shard.sh ${{ matrix.shard }}/16
         env:
           WORKERS: 2
       - uses: actions/upload-artifact@v4

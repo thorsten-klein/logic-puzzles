@@ -1,4 +1,4 @@
-// Main page: "Clear data…" opens a popup to delete what this browser
+// Main page: "Clear saved data" in the settings opens a popup to delete what this browser
 // keeps for the site (localStorage). Each kind can be cleared alone, or
 // all at once. The page reloads afterwards, so it shows the new state.
 // It can also load the newest files of the site past the browser cache.
@@ -85,7 +85,8 @@
   }
 
   $('btn-clear-files').addEventListener('click', loadNewest);
-  $('clear-btn').addEventListener('click', () => { fill(); $('modal-clear').hidden = false; });
+  // The button is in the settings popup (site.js).
+  window.openClearData = () => { fill(); $('modal-clear').hidden = false; };
   $('btn-clear-cancel').addEventListener('click', () => { $('modal-clear').hidden = true; });
   $('modal-clear').addEventListener('click', (ev) => { if (ev.target === $('modal-clear')) $('modal-clear').hidden = true; });
   $('btn-clear-selected').addEventListener('click', () => {
