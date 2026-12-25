@@ -37,6 +37,7 @@ Run one test command at a time: each browser is heavy.
 - `coverage-report.js`: turns the coverage data into line coverage.
 - `lib/kinds.js`: checks per kind of puzzle (the shared engine in
   `src/`), plus grid helpers for the checks files.
+- `shard.sh`: runs one of the 16 parts of the tests in CI.
 - `lib/games.js`: loads a game's code in Node and runs the board checks.
 
 ## What is tested
