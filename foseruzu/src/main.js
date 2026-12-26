@@ -16,7 +16,7 @@
     rules: 'Divide the grid into regions of exactly four cells by drawing walls. A number tells how many of its cell\'s ' +
       'four sides are region borders; the edge of the grid counts as a border.',
     // The menu size is half the board side (the cell count must divide by 4).
-    size: { min: 2, max: 4, def: 3, text: (h) => `${2 * h}×${2 * h}` },
+    size: { min: 2, max: 5, def: 3, text: (h) => `${2 * h}×${2 * h}` },
     boardSize: (h) => 2 * h,
     solvedText: 'Four by four by four — nicely done.',
     maxSize: () => 4,

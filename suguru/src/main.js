@@ -6,7 +6,7 @@ RegionNum.startGame({
   name: 'Suguru',
   rules: 'Fill each outlined region with the numbers 1 to its size (a region of 4 cells holds 1, 2, 3, 4). ' +
     'Equal numbers may never touch, not even at a corner.',
-  size: { min: 5, max: 10, def: 7 },
+  size: { min: 5, max: 12, def: 7 },
   maxSize: 5,
   what: 'the touching cells',
   solvedText: 'No twins touching — nicely done.',

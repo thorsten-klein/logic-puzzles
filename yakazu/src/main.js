@@ -148,7 +148,7 @@
     rules: 'Black cells split the rows and columns into stretches of white cells. Fill every white cell with a number so ' +
       'that each stretch (across and down) of two or more cells holds exactly the numbers 1 to its length, in any order.',
     controls: 'Click a cell and type a number. Arrow keys move between cells.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 13, def: 6 },
     solvedText: 'Every stretch complete — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, b: Array.from(p.black).join(''), v: Array.from(p.given).join('') }),

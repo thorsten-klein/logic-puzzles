@@ -135,7 +135,7 @@
       'in one room, all B\'s in another, and so on. Letters may stay. Here a letter moves in one straight line; a small ' +
       'number after a letter tells how many cells it moves (0: it stays). ' +
       'Letters never cross, pass or land on another letter\'s track.',
-    size: { min: 4, max: 7, def: 5 },
+    size: { min: 4, max: 8, def: 5 },
     solvedText: 'Everyone is home — nicely done.',
     generate,
     encodeExtra: (p) => Array.from(p.room, (v) => v.toString(36).padStart(2, '0')).join(''),

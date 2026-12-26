@@ -166,7 +166,7 @@
     rules: 'Every cell holds a number from 1 to N, where N is the largest number in the grid. Draw one line through the centres of ' +
       'cells from the top left corner to the bottom right corner. The cells on the line hold every number from 1 to N ' +
       'exactly once.',
-    size: { min: 4, max: 7, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'An unbroken chain — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, t: p.top, g: Array.from(p.num, (v) => v.toString(36)).join('') }),

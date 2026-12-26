@@ -111,7 +111,7 @@
     rules: 'Put an arrow (up, down, left or right) into every empty cell. Equal arrows never touch by a side. Following ' +
       'the arrows from any cell always ends at a number. A number tells how many arrows lead to it in the end. Some ' +
       'arrows may be given.',
-    size: { min: 4, max: 5, def: 5 },
+    size: { min: 4, max: 6, def: 5 },
     solvedText: 'Everything flows home — nicely done.',
     rule,
     accept,

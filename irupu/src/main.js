@@ -243,7 +243,7 @@
     name: 'Irupu',
     rules: 'Draw one closed loop through the centres of cells. The loop is made of straight blocks of three cells. Each ' +
       'block holds exactly one circle and touches only two other blocks: the ones before and after it on the loop.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 13, def: 6 },
     solvedText: 'A loop of perfect blocks — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, m: Array.from(p.circle).join('') }),

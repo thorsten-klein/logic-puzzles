@@ -175,7 +175,7 @@
     rules: 'Put exactly one rabbit (white circle) and one tree (black circle) into every row and every column. A number ' +
       'tells how many rabbits it can see in its row and column together; trees block the view. Numbered cells stay empty.',
     controls: 'Click a cell to cycle rabbit, tree, empty mark, blank. Right click cycles back.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 12, def: 6 },
     solvedText: 'Every rabbit has its tree — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, g: Array.from(p.num, (v) => (v < 0 ? '.' : v)).join('') }),

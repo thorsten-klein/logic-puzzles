@@ -80,7 +80,7 @@
     rules: 'Move the circles across or down so that each outlined room ends up with exactly one circle. A number tells ' +
       'how many cells its circle moves (0 means it stays). Circles without a number may move any distance or stay. ' +
       'Circles never cross, pass or land on another circle\'s track.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 12, def: 6 },
     solvedText: 'Everyone made it home — nicely done.',
     generate,
     encodeExtra: (p) => Array.from(p.room, (v) => v.toString(36).padStart(2, '0')).join(''),

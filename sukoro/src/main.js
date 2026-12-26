@@ -121,7 +121,7 @@
     rules: 'Find the cells that hold numbers. A number tells how many of its side neighbours hold numbers. ' +
       'Two numbers next to each other are never equal. All numbered cells form one connected group.',
     controls: 'Click a cell to mark it as numbered, again to mark it empty. Right click cycles the other way. Numbers appear by themselves.',
-    size: { min: 5, max: 9, def: 6 },
+    size: { min: 5, max: 15, def: 6 },
     solvedText: 'Every number counts right — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),

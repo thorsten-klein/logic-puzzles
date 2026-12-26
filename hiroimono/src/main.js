@@ -250,7 +250,7 @@
       'first stone you meet is picked up. At a stone you may go on or turn left or right, but never turn back. Number ' +
       'the stones in the order you pick them up. The trip starts at the stone marked 1.',
     controls: 'Click a stone and type its number. Arrow keys move between cells.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 12, def: 6 },
     solvedText: 'Every stone collected — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, s: Array.from(p.stone).join(''), f: p.first }),

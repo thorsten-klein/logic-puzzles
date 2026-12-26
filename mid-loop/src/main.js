@@ -119,7 +119,7 @@
     name: 'Mid-Loop',
     rules: 'Draw one closed loop through the centres of cells. It passes every dot; dots sit in cells or on the border ' +
       'between two cells. The loop goes straight through each dot, and the dot is exactly in the middle of that straight stretch.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 11, def: 6 },
     solvedText: 'Right down the middle — nicely done.',
     full: true,
     generate,

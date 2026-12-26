@@ -77,7 +77,7 @@
     rules: 'Fill every cell with a black or white circle. All black circles form one connected group, and so do all white ones ' +
       '(by sides, not corners). No 2×2 block may hold four circles of one colour.',
     controls: 'Click a cell for black, again for white, again to clear. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 6 },
+    size: { min: 5, max: 13, def: 6 },
     solvedText: 'Balance restored — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.given).join('') }),

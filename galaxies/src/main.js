@@ -370,7 +370,7 @@
     rules: 'Draw walls along the grid lines to split the grid into galaxies. Each galaxy holds exactly one dot, ' +
       'and looks the same when turned half a turn around its dot.',
     controls: 'Click a grid line between two cells to draw a wall, click again to remove it.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 11, def: 7 },
     solvedText: 'Every galaxy is in balance — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(8000);

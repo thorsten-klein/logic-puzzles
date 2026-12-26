@@ -224,7 +224,7 @@
       `Shapes never share a side. Cells with a line stay white. Here a shape has at most ${MAX} cells. ` +
       'The numbers give the black cells in each row and column. Grey cells and dots are given.',
     controls: 'Click a cell to blacken it, again for a white dot, again to clear. Right click cycles the other way.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 10, def: 6 },
     solvedText: 'Every twin found its partner — nicely done.',
     order: [0, BLACK, WHITE],
     blank: WHITE,

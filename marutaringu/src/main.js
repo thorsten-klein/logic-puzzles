@@ -161,7 +161,7 @@
       'shaded cells connect. In every outlined room the shaded cells form exactly one rectangle (here: one straight ' +
       'piece), and every room has at least one shaded cell. A number tells how many cells its room has shaded.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 9, def: 6 },
     solvedText: 'The ring is closed — nicely done.',
     generate,
     encode: Binary.encodeRoomClues,

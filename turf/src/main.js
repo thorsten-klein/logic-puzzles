@@ -235,7 +235,7 @@
       'Every region holds at least one number. One number in it is the region\'s size; any other number tells how many ' +
       'white cells are in the 3×3 block around it, itself included. Numbered cells may be shaded or white; the board shows which.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 4, max: 7, def: 5 },
+    size: { min: 4, max: 8, def: 5 },
     solvedText: 'Every patch of turf in place — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues).join(','), h: Array.from(p.shade || []).join('') }),

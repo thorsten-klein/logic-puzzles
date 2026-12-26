@@ -131,7 +131,7 @@
       'Bridges run straight across or down, never cross, and at most two join the same pair of islands. ' +
       'In the end every island must be connected to every other.',
     controls: 'Click between two islands to add a bridge, again for a double bridge, again to remove. Right click goes back.',
-    size: { min: 5, max: 12, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'All islands linked — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, i: p.isl.map((x) => `${x.k}.${x.n}`).join(',') }),

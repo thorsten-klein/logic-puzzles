@@ -79,7 +79,7 @@
     rules: 'Shade some tiles. Each outlined tile is either fully shaded or fully empty. ' +
       'The numbers outside tell how many shaded cells each row and column has.',
     controls: 'Click a cell to shade it, click again to mark it empty. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 6 },
+    size: { min: 5, max: 15, def: 6 },
     solvedText: 'A perfect pavement — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(8000);

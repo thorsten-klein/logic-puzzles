@@ -80,7 +80,7 @@
       'Every ship is in the row or column of at least one lighthouse. Ships never touch each other or a lighthouse, ' +
       'not even at a corner.',
     controls: 'Click a cell to place a ship, click again to mark water. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 8 },
+    size: { min: 5, max: 11, def: 8 },
     solvedText: 'All ships in the light — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(8000);

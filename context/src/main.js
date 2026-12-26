@@ -110,7 +110,7 @@
       'A number in a white cell counts the shaded cells next to it by a side. A number in a shaded cell counts ' +
       'the shaded cells touching it at a corner. Numbered cells may be shaded.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 11, def: 7 },
     solvedText: 'Everything in context — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),

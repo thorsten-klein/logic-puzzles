@@ -6,7 +6,7 @@ PuzzleShell.start({
   rules: 'Fill the grid with the numbers 1 to N (N = number of cells). Each next number must sit right next to ' +
     'the one before it — in any of the eight directions, diagonals included.',
   controls: 'Click a cell and type a number. Arrow keys move between cells.',
-  size: { min: 4, max: 9, def: 6 },
+  size: { min: 4, max: 11, def: 6 },
   generate: (n) => NumberPath.makePuzzle(n, n, true, 0.1),
   encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.given).join(',') }),
   decode: (d) => Game.decode(d, true),

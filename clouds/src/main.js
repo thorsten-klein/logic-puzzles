@@ -119,7 +119,7 @@
     rules: 'Mark the clouds. Every cloud is a rectangle at least 2 cells wide and 2 cells high. ' +
       'Clouds never touch, not even at a corner. The numbers tell how many cloud cells each row and column has.',
     controls: 'Click a cell to mark cloud, click again to mark sky. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 14, def: 7 },
     solvedText: 'Clear forecast — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(6000);

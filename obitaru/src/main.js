@@ -362,7 +362,7 @@
       'Loops may cross each other, but two lines in the same direction never share a cell, and no line passes through a black circle. ' +
       'Every white circle lies on a loop. A number in a black circle tells how many white circles its loop passes through.',
     controls: 'Drag from one corner of a loop to the other. Drag it again, or tap one of its cells, to take it away.',
-    size: { min: 6, max: 12, def: 8 },
+    size: { min: 6, max: 14, def: 8 },
     solvedText: 'Every loop in place — nicely done.',
     generate,
     // Per cell: '.' empty, 'o' white, '*' black, or the number of a black.

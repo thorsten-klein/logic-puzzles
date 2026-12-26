@@ -129,7 +129,7 @@
       'lie in the arrow\'s direction. A shaded clue is switched off: its number means nothing. ' +
       'So a clue whose number cannot be true must be shaded.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 9, def: 7 },
+    size: { min: 5, max: 10, def: 7 },
     solvedText: 'Truth and lies sorted — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, n: Array.from(p.num, (v, k) => (v < 0 ? '.' : v.toString(36) + p.dir[k])).join(',') }),

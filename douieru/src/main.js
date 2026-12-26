@@ -73,7 +73,7 @@
     name: 'Douieru',
     rules: 'Divide the grid into L shapes with legs one cell wide. Every L bends at a circle. ' +
       'At a double circle both legs are equally long; at a black circle the legs differ in length; a white circle allows either.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 9, def: 6 },
     solvedText: 'Same and different, all sorted — nicely done.',
     shapes: (p, k) => ells(p.R, p.C, k)
       .filter((L) => {

@@ -131,7 +131,7 @@
     rules: 'Draw one closed loop through the centres of cells. The loop never enters a wall cell. Black walls lie outside ' +
       'the loop, white walls inside it, grey walls may be either. A number with an arrow tells how many loop segments run ' +
       'in the arrow\'s direction, between the wall and the edge of the grid.',
-    size: { min: 5, max: 9, def: 7 },
+    size: { min: 5, max: 11, def: 7 },
     solvedText: 'The castle is safe — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, w: p.wall.map((x) => x || '.').join(''),

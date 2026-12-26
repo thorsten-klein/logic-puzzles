@@ -6,7 +6,7 @@ PuzzleShell.start({
   rules: 'Draw one closed loop along the dotted lines. The loop never crosses or touches itself. ' +
     'A number tells how many sides of its cell are part of the loop.',
   controls: 'Click an edge to draw a line, click again for a cross (no line), again to clear. Right click cycles the other way.',
-  size: { min: 5, max: 10, def: 7 },
+  size: { min: 5, max: 13, def: 7 },
   generate: (n) => Generator.generate(n),
   encode: (p) => ({
     r: p.R, c: p.C,

@@ -111,7 +111,7 @@
       'cells connect, and every outside cell reaches the edge of the grid (the fence has no holes). A number tells how ' +
       'many inside cells it sees up, down, left and right, itself included.',
     controls: 'Click a cell to mark it inside, click again to mark it outside. Right click cycles the other way.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 10, def: 6 },
     solvedText: 'The herd is safe — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v ? v.toString(36) : '.')).join('') }),

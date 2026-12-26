@@ -7,7 +7,7 @@ RegionNum.startGame({
   name: 'Hakyuu',
   rules: 'Fill each outlined room with the numbers 1 to its size. If the same number N appears twice in a row ' +
     'or column, at least N other cells must sit between them.',
-  size: { min: 5, max: 10, def: 7 },
+  size: { min: 5, max: 12, def: 7 },
   maxSize: 5,
   what: 'the ripple rule',
   solvedText: 'Ripples spread out nicely — well done.',

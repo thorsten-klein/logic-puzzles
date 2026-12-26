@@ -72,7 +72,7 @@
     name: 'Renban',
     rules: 'Fill the grid with 1 to N so each row and column holds every number once. ' +
       'The numbers in each outlined region are all different and form a run of consecutive numbers, in any order (like 5-3-4).',
-    size: { min: 4, max: 7, def: 5 },
+    size: { min: 4, max: 9, def: 5 },
     solvedText: 'Every run in order — nicely done.',
     what: 'its region',
     generate,

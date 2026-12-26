@@ -180,7 +180,7 @@
     rules: 'Draw one closed loop that passes through every cell, moving up, down, left and right. The loop may cross ' +
       'itself: then it goes straight through that cell in both directions. All dark line pieces are given and belong to the loop.',
     controls: 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
-    size: { min: 2, max: 4, def: 3, text: (h) => `${2 * h}×${2 * h}` },
+    size: { min: 2, max: 6, def: 3, text: (h) => `${2 * h}×${2 * h}` },
     solvedText: 'Pipes all linked — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, e: p.given.join(',') }),

@@ -225,7 +225,7 @@
       'left of the grid tell how many digits a column or row holds; the blue numbers below and right give their sum. ' +
       'Some digits may be given.',
     controls: 'Click a cell and type a digit. Type 0 or x to mark a cell as empty. Arrow keys move between cells.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'Top marks — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, c: Array.from(p.cnt).join(','), s: Array.from(p.sum).join(','), g: Array.from(p.given).join('') }),

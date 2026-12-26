@@ -168,7 +168,7 @@
       'Clue cells stay white. A number counts all shaded cells in the squares next to it (by a side). ' +
       'A "?" needs at least one square next to it. All white cells are connected.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 8, def: 7 },
+    size: { min: 5, max: 9, def: 7 },
     solvedText: 'All squares found — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => {

@@ -133,7 +133,7 @@
     rules: 'Find the hidden fleet (listed under the grid). Ships are straight lines of cells and never touch each other, ' +
       'not even at a corner. A number tells how many ship parts are in the eight cells around it. Numbered cells hold no ship.',
     controls: 'Click a cell to mark a ship part, click again to mark water. Right click cycles the other way.',
-    size: { min: 6, max: 10, def: 8 },
+    size: { min: 6, max: 15, def: 8 },
     solvedText: 'Fleet found — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v.toString(36))).join('') }),

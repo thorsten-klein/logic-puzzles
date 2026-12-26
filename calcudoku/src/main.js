@@ -7,7 +7,7 @@ PuzzleShell.start({
     'The numbers in each outlined cage must give the target with the shown operation. ' +
     'For − and ÷ take the bigger number minus or divided by the smaller one; their places in the cage do not matter. A number may repeat in a cage if not in the same row or column.',
   controls: 'Click a cell and type a number. Arrow keys move between cells.',
-  size: { min: 4, max: 8, def: 5 },
+  size: { min: 4, max: 9, def: 5 },
   options: [{ id: 'hidden', label: 'Special rule: operations are hidden', def: false }],
   ruleNotes: (p) => (p.hidden ? ['The cages show no operation. Find one that gives the target: + or × (and − or ÷ in a cage of two).'] : []),
   generate: (n, opts) => Generator.generate(n, opts),

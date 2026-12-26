@@ -108,7 +108,7 @@
     rules: 'Shade some cells. A number on a corner tells how many of the (up to four) cells around it are shaded. ' +
       'All white cells must stay connected (by sides).',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 13, def: 7 },
     solvedText: 'The creek flows freely — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),

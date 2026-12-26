@@ -292,7 +292,7 @@
     rules: 'The grid is full of letters. Find every word of the list below the grid. A word runs through cells that ' +
       'touch by a side, and it may turn. Each letter belongs to exactly one word, so the words fill the whole grid.',
     controls: 'Click the letters of a word one after the other; it is marked as soon as it matches a word of the list. Click the last letter again to step back. Right click a marked word to remove it.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 12, def: 6 },
     solvedText: 'Every word found — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, l: p.letters, w: p.words.join(',') }),

@@ -48,7 +48,7 @@
     rules: 'Shade some cells. In a row, a shaded cell counts its column number (1 to N from the left). ' +
       'In a column, it counts its row number (1 to N from the top). The clues give the total for each row and column.',
     controls: 'Click a cell to shade it, click again to mark it empty. Right click cycles the other way.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'All sums match — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(6000);

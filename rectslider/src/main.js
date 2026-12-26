@@ -195,7 +195,7 @@
     rules: 'Move the black cells across or down so that together they form rectangles of two or more cells. Rectangles ' +
       'never share a side. A number tells how many cells its black cell moves (0 means it stays); black cells without a ' +
       'number may move any distance or stay. Black cells never cross, pass or land on another one\'s track.',
-    size: { min: 4, max: 7, def: 5 },
+    size: { min: 4, max: 13, def: 5 },
     solvedText: 'Every block in shape — nicely done.',
     generate,
     partial,

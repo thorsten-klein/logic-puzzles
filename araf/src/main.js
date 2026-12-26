@@ -10,7 +10,7 @@
     name: 'Araf',
     rules: 'Divide the grid into regions by drawing walls. Each region holds exactly two numbers, and its size lies ' +
       'strictly between them: with 2 and 5 the region has 3 or 4 cells.',
-    size: { min: 4, max: 6, def: 5 },
+    size: { min: 4, max: 9, def: 5 },
     solvedText: 'Everything in between — nicely done.',
     maxSize: (p) => Math.max(...p.clues) - 1,
     grow(p, cells) {

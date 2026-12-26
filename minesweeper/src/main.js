@@ -47,7 +47,7 @@
     name: 'Minesweeper',
     rules: 'Find all the mines. A number tells how many of the eight cells around it hold a mine. Numbered cells are safe.',
     controls: 'Click a cell to place a mine flag, click again to mark it safe. Right click cycles the other way.',
-    size: { min: 5, max: 14, def: 9 },
+    size: { min: 5, max: 15, def: 9 },
     solvedText: 'All mines found — nicely done.',
     generate(n) { for (let i = 0; i < 50; i++) { const p = generate(n); if (p) return p; } return null; },
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),

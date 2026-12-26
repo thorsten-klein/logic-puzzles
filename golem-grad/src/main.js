@@ -170,7 +170,7 @@
       'of its island. All shaded cells connect, and no 2×2 block is all shaded. The shaded cells split into snakes: paths ' +
       'one cell wide whose two ends are circles. Every circle is the end of a snake.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 9, def: 7 },
+    size: { min: 5, max: 10, def: 7 },
     solvedText: 'Snakes and islands in order — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v > 0 ? v.toString(36) : '.')).join(''), o: Array.from(p.ring).join('') }),

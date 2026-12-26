@@ -202,7 +202,7 @@
     rules: 'Circles with letters are joined by lines. One English word of the shown length runs along joined circles, ' +
       'each circle used once. Find it and trace it from its first letter to its last.',
     controls: 'Click circles one after the other along the lines. Click the last circle again to step back; click another circle to start over.',
-    size: { min: 4, max: 6, def: 5 },
+    size: { min: 4, max: 8, def: 5 },
     solvedText: 'You found the hidden word — nicely done.',
     generate,
     encode: (p) => ({ m: p.m, l: p.letters, e: p.links.map(([a, b]) => a + '-' + b).join(','), n: p.L }),

@@ -12,7 +12,7 @@
     name: 'Nawabari',
     rules: 'Divide the grid into rectangles, each holding exactly one digit. ' +
       'A digit tells how many of its cell\'s four sides lie on a border (the edge of the grid counts).',
-    size: { min: 4, max: 10, def: 6 },
+    size: { min: 4, max: 11, def: 6 },
     solvedText: 'Every territory marked — nicely done.',
     fits: (p, k, rect) => sides(p, k, rect) === p.clues[k] - 1,
     split: (R, C) => Rects.randomSplit(R, C, 4),

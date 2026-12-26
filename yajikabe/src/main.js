@@ -66,7 +66,7 @@
     rules: 'Shade some cells. Clue cells stay white. A number with an arrow tells how many shaded cells lie in the ' +
       'arrow\'s direction. All shaded cells connect by their sides, and no 2×2 block is all shaded.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 9, def: 7 },
+    size: { min: 5, max: 13, def: 7 },
     solvedText: 'One solid wall — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, n: Array.from(p.num, (v, k) => (v < 0 ? '.' : v.toString(36) + p.dir[k])).join(',') }),

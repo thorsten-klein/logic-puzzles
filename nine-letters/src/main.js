@@ -150,7 +150,7 @@
     rules: 'The grid is cut into 3×3 blocks. Each block hides one nine-letter word of the list below the grid. The word ' +
       'runs through all nine cells of its block, each step to a cell that touches by a side.',
     controls: 'Click the letters of a word one after the other; it is marked as soon as it matches a word of the list. Click the last letter again to step back. Right click a marked word to remove it.',
-    size: { min: 1, max: 3, def: 2, text: (b) => `${3 * b}×${3 * b}` },
+    size: { min: 1, max: 4, def: 2, text: (b) => `${3 * b}×${3 * b}` },
     solvedText: 'All nine-letter words found — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, l: p.letters, w: p.words.join(',') }),

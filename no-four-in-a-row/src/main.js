@@ -44,7 +44,7 @@
     name: 'No Four in a Row',
     rules: 'Fill every cell with X or O. Four equal symbols may never line up next to each other in a row, column or diagonal.',
     controls: 'Click a cell for X, again for O, again to clear. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'No four in a row anywhere — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.given).join('') }),

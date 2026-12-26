@@ -192,7 +192,7 @@
       'other cells stay empty. K is the board size minus 2. A circle cell holds a number, a cross cell stays empty. Some ' +
       'numbers are given.',
     controls: 'Click a cell and type a number. Leave empty cells blank. Arrow keys move between cells.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'Every ball in place — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, k: p.k, m: Array.from(p.mark).join(''), v: Array.from(p.given).join('') }),

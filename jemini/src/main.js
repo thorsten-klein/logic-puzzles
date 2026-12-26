@@ -74,7 +74,7 @@
     rules: 'Divide the grid into regions by drawing walls. Each region holds exactly one letter. ' +
       'Two regions with the same shape (not turned or flipped) must have the same letter in the same place. ' +
       `Thick grey walls are given. Here regions have at most ${MAX} cells.`,
-    size: { min: 4, max: 6, def: 5 },
+    size: { min: 4, max: 7, def: 5 },
     solvedText: 'Every twin matches — nicely done.',
     maxSize: () => MAX,
     grow: (p, cells) => letters(p, cells) <= 1 && !crossesGiven(p, cells),

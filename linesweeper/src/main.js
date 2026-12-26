@@ -102,7 +102,7 @@
     name: 'Linesweeper',
     rules: 'Draw one closed loop through the centres of cells. The loop never enters a numbered cell. ' +
       'A number tells how many of the eight cells around it the loop passes through.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 13, def: 7 },
     solvedText: 'The loop is clear — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),

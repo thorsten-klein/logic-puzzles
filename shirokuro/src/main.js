@@ -215,7 +215,7 @@
     rules: 'Join every white circle to one black circle with a straight line, across or down. Every circle gets exactly ' +
       'one line. Lines never cross each other and never pass over another circle.',
     controls: 'Click between a white and a black circle to draw a line, click again to remove it.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'Black and white, all paired — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.col).join('') }),

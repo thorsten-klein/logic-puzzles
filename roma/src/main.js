@@ -68,7 +68,7 @@
     name: 'Roma',
     rules: 'Put an arrow (up, down, left or right) in every empty cell. The arrows in one outlined region are all different. ' +
       'Starting from any cell and following the arrows, you always end at a black circle. Some arrows are given.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 12, def: 6 },
     solvedText: 'All roads lead to Rome — nicely done.',
     rule,
     why: 'its region needs different arrows',
