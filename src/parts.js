@@ -93,27 +93,39 @@ const Parts = (() => {
 
   function coverNext(st) {
     if (enough(st) || ++st.nodes > st.maxNodes) return;
-    const { N, id, left, rooms, hits } = st;
-    let k = -1;
-    for (let x = 0; x < N; x++) if (id[x] === -1 && (k < 0 || left[x] < left[k])) k = x;
+    const k = tightest(st);
     if (k < 0) {
-      if (st.picked.every((i) => roomFits(st, i)) && (!st.cfg.final || st.cfg.final(st.p, id))) st.out.push(inOrder(id));
+      if (allFits(st)) st.out.push(inOrder(st.id));
       return;
     }
     for (const i of st.byCell[k]) {
-      if (hits[i]) continue;
-      const { cells, out } = rooms[i];
-      for (const x of cells) id[x] = out ? -2 : i;
-      st.picked.push(i);
-      if (roomFits(st, i)) {
-        countHits(st, cells, 1);
-        coverNext(st);
-        countHits(st, cells, -1);
-      }
-      st.picked.pop();
-      for (const x of cells) id[x] = -1;
+      if (st.hits[i]) continue;
+      tryRoom(st, i);
       if (enough(st)) return;
     }
+  }
+
+  // The free cell with the fewest rooms left, or -1.
+  function tightest({ N, id, left }) {
+    let k = -1;
+    for (let x = 0; x < N; x++) if (id[x] === -1 && (k < 0 || left[x] < left[k])) k = x;
+    return k;
+  }
+
+  const allFits = (st) => st.picked.every((i) => roomFits(st, i)) && (!st.cfg.final || st.cfg.final(st.p, st.id));
+
+  // Places room i, searches on, and takes it away again.
+  function tryRoom(st, i) {
+    const { cells, out } = st.rooms[i];
+    for (const x of cells) st.id[x] = out ? -2 : i;
+    st.picked.push(i);
+    if (roomFits(st, i)) {
+      countHits(st, cells, 1);
+      coverNext(st);
+      countHits(st, cells, -1);
+    }
+    st.picked.pop();
+    for (const x of cells) st.id[x] = -1;
   }
 
   // Does room i follow the rules beside the rooms placed so far?
@@ -125,10 +137,12 @@ const Parts = (() => {
   // hits: how many cells of each room are taken; left: rooms without a
   // taken cell, per cell. Takes (by = 1) or frees (by = -1) the cells.
   function countHits({ byCell, rooms, hits, left }, cells, by) {
-    for (const x of cells) for (const i of byCell[x]) {
-      if (by > 0 && hits[i] === 0) for (const y of rooms[i].cells) left[y]--;
+    for (const i of cells.flatMap((x) => byCell[x])) {
+      const before = hits[i];
       hits[i] += by;
-      if (by < 0 && hits[i] === 0) for (const y of rooms[i].cells) left[y]++;
+      // Only the change from or to 0 matters.
+      if (before && hits[i]) continue;
+      for (const y of rooms[i].cells) left[y] -= by;
     }
   }
 
@@ -286,7 +300,7 @@ const Parts = (() => {
   // depend on its cell). Repeat while that helps.
   function fixByMovingClues(cfg, p, regions, r, deadline) {
     const ans = answerIds(p, regions);
-    for (let fix = 0; fix < 400 && twoAnswers(r) && Date.now() < deadline; fix++) {
+    for (let fix = 0; fix < 40 && twoAnswers(r) && Date.now() < deadline; fix++) {
       const other = r.solutions.find((x) => x.some((v, k) => (v === -2) !== (ans[k] === -2) || (v >= 0 && ans[k] >= 0 && x[k] !== x[regions[ans[k]][0]])));
       if (!other || !moveOneClue(p, regions, other)) break;
       r = solve(cfg, p, 2, 30000);
@@ -335,11 +349,10 @@ const Parts = (() => {
   function climb(cfg, p, regions, deadline) {
     const m = shapeModel(cfg, p);
     if (!m) return false;
-    let open = openCells(m);
-    for (let stuck = 0; open.length && stuck < 250 && Date.now() < deadline; stuck++) {
-      const now = changeRegion(cfg, m, p, regions, open);
-      if (!now) continue;
-      if (now.length < open.length) stuck = 0;
+    let open = openCells(m), stuck = 0;
+    while (open.length && stuck < 250 && Date.now() < deadline) {
+      const now = changeRegion(cfg, m, p, regions, open) || open;
+      stuck = now.length < open.length ? 0 : stuck + 1;
       open = now;
     }
     return !open.length;
@@ -390,7 +403,7 @@ const Parts = (() => {
   // Or re-roll the clues of one region that the other answer splits.
   function fixByReroll(cfg, p, regions, r, deadline) {
     const ans = answerIds(p, regions);
-    for (let fix = 0; fix < 400 && twoAnswers(r) && Date.now() < deadline; fix++) {
+    for (let fix = 0; fix < 40 && twoAnswers(r) && Date.now() < deadline; fix++) {
       const other = r.solutions.find((x) => x.some((v, k) => ans[k] >= 0 && x[k] !== x[regions[ans[k]][0]]));
       if (!other) break;
       const bad = regions.filter((cells) => cells.some((x) => other[x] !== other[cells[0]]));

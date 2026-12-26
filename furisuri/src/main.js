@@ -28,7 +28,7 @@
     rules: 'Place blocks of exactly three cells by drawing walls. Each block holds exactly one circle, and every circle ' +
       'is in a block. Every block can slide by one cell in at least one direction, onto empty cells. Black cells belong ' +
       'to no block. Wall in each empty cell on its own.',
-    size: { min: 4, max: 6, def: 5 },
+    size: { min: 4, max: 5, def: 5 },
     solvedText: 'Every block free to move — nicely done.',
     maxSize: () => 3,
     blocked: (p, k) => p.black[k] === 1,

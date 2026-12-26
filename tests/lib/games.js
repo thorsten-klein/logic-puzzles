@@ -111,7 +111,8 @@ function checkBoard(cfg, n, expect, opts = undefined) {
 // each hint read (`seen`), except for honest reveals.
 function watchedHintWalk(cfg, q, expect) {
   let s = cfg.newState(q);
-  const limit = 4 * (ser(s).length + 20);
+  // A list of pieces is empty at first: then the cells count.
+  const limit = 4 * (Math.max(ser(s).length, q.R * q.C || 0) + 20);
   let steps = 0, reveals = 0;
   const hard = [];
   const seen = []; // per step: { reads, flat, reason }
