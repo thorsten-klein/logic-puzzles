@@ -61,7 +61,8 @@ for (const touch of [false, true]) {
 
       await drag(...t.whites);
       expect(await lines(page)).toEqual(sorted(t.stem));
-      await page.click('#btn-topbar-undo');
+      // On a phone, Undo is below the board.
+      await page.locator('#btn-topbar-undo:visible, #undo-btn:visible').first().click();
       expect(await lines(page)).toEqual(sorted([...t.bar, ...t.stem]));
     });
   });
