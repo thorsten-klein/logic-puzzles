@@ -299,8 +299,8 @@ const PuzzleShell = (() => {
   }
 
   // Until when a generator may work: `ms` from now. The try for an easy
-  // board gets half the time, so a second, normal try is not too late.
-  const makeUntil = (ms) => Date.now() + (level.easy ? ms / 2 : ms);
+  // board gets less time (easyMs), so a second, normal try is not too late.
+  const makeUntil = (ms, easyMs = ms / 2) => Date.now() + (level.easy ? easyMs : ms);
 
   // For generators that drop clues: can a person still solve board p
   // (with p.solution set)? Always true once a harder board is allowed.
