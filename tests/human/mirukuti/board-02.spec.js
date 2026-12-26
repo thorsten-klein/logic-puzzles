@@ -9,17 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('mirukuti', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoibWlydWt1dGkiLCJkIjp7InIiOjYsImMiOjYsImciOiIxMDAyMDAwMDIwMDAxMDAwMDAwMTAwMTEwMDAyMDAwMDAwMDEifX0',
+  id: 'eyJ2IjoxLCJnIjoibWlydWt1dGkiLCJkIjp7InIiOjYsImMiOjYsImciOiIxMDAxMDEwMDIyMjAxMTAwMTExMDAyMDAwMjAyMDExMDEwMTAifX0',
   steps: [
     // 1
-    { hint: "This circle can only be joined in one way.",
-      set: [[0,1]] },
+    { hint: "The white circle at B3 can only be joined with the one at E3. No T fits any other way.",
+      set: [[11,1],[12,1],[13,1]] },
     // 2
-    { hint: "This circle can only be joined in one way.",
-      set: [[2,1]] },
+    { hint: "The white circle at A3 can only be joined with the one at A1. No T fits any other way.",
+      set: [[30,1],[36,1]] },
     // 3
-    { hint: "This circle can only be joined in one way.",
-      set: [[4,1]] },
+    { hint: "Only one T fits the white circle at A1.",
+      set: [[5,1],[6,1]] },
+    // 4
+    { hint: "The white circle at D1 can only be joined with the one at F1. No T fits any other way.",
+      set: [[3,1],[4,1]] },
+    // 5
+    { hint: "Only one T fits the white circle at D1.",
+      set: [[34,1]] },
+    // 6
+    { hint: "The stem of the black circle at D2 can only go down. No T fits any other way.",
+      set: [[39,1]] },
+    // 7
+    { hint: "The white circle at F3 can only be joined with the one at F5. No T fits any other way.",
+      set: [[47,1],[53,1]] },
+    // 8
+    { hint: "Only one T fits the white circle at F3.",
+      set: [[18,1],[19,1]] },
+    // 9
+    { hint: "The white circle at E6 can only be joined with the one at C6. No T fits any other way.",
+      set: [[27,1],[28,1]] },
+    // 10
+    { hint: "Only one T fits the white circle at E6.",
+      set: [[57,1]] },
+    // 11
+    { hint: "The stem of the black circle at B5 can only go to the left. No T fits any other way.",
+      set: [[20,1]] },
+    // 12
+    { hint: "Only one T fits the black circle at B5.",
+      set: [[48,1],[54,1]] },
   ],
 });
 

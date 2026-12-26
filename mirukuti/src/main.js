@@ -2,8 +2,11 @@
 // a T-shaped line: the two whites are joined by a straight bar, and the
 // black's straight stem meets the bar between them. Lines never cross or
 // touch other circles. p = { R, C, col } (0 empty, 1 white, 2 black).
+// The player draws the lines. State: 0 open, 1 line, 2 cross per grid
+// edge, as in the loop engine (Loop.grid).
 
 (() => {
+  const { LINE, CROSS } = Loop;
   // All T shapes for each black circle.
   // From joint j, the cells of the bar arm in direction (br, bc) up to a
   // white circle; null if it runs into the edge or another circle.
@@ -32,7 +35,7 @@
       stem.push(j);
       // Bar through j, perpendicular to the stem.
       const a = arm(p, at, j, dc, dr), b = arm(p, at, j, -dc, -dr);
-      if (a && b) out.push({ black: k, whites: [a.end, b.end], cells: [...stem, ...a.cells, ...b.cells], stem: stem.slice(), joint: j });
+      if (a && b) out.push({ black: k, whites: [a.end, b.end], cells: [...stem, ...a.cells, ...b.cells], joint: j });
     }
   }
 
@@ -48,7 +51,41 @@
     p.opts.forEach((o, i) => {
       for (const x of [o.black, ...o.whites]) { if (!p.by.has(x)) { p.by.set(x, []); } p.by.get(x).push(i); }
     });
+    p.g = Loop.grid(R, C);
+    p.opts.forEach((o) => addEdges(p.g, o));
     return p;
+  }
+
+  // The cells of the straight line from a to b.
+  function between(C, a, b) {
+    const step = Math.sign(b - a) * (Math.floor(a / C) === Math.floor(b / C) ? 1 : C);
+    const cells = [a];
+    while (cells.at(-1) !== b) cells.push(cells.at(-1) + step);
+    return cells;
+  }
+
+  // The grid edges of the straight line from a to b.
+  function edgesOn(g, a, b) {
+    const cells = between(g.C, a, b);
+    return cells.slice(1).map((x, i) => g.cellEdges[x].find((e) => e >= 0 && g.ends[e].includes(cells[i])));
+  }
+
+  // Notes the edges of T shape o, and the other edges at its cells:
+  // they must stay without a line.
+  function addEdges(g, o) {
+    o.bar = edgesOn(g, ...o.whites);
+    o.stem = edgesOn(g, o.black, o.joint);
+    o.edges = [...o.bar, ...o.stem];
+    const own = new Set(o.edges);
+    const near = [o.black, ...o.whites, ...o.cells].flatMap((k) => g.cellEdges[k]);
+    o.around = near.filter((e) => e >= 0 && !own.has(e));
+  }
+
+  // The answer as edges, from the picked T shapes.
+  function answerOf(p, picked) {
+    const s = new Uint8Array(p.g.E);
+    p.opts.forEach((o, i) => { if (picked[i]) for (const e of o.edges) s[e] = LINE; });
+    return s;
   }
 
   const clash = (a, b) => a.black === b.black || a.whites.some((w) => b.whites.includes(w)) || a.cells.some((x) => b.cells.includes(x));
@@ -106,18 +143,31 @@
     return col;
   }
 
+  // A board is more fun with many T shapes, and with many circles that
+  // have more than one way at the start.
+  function funOf(p) {
+    const empty = new Uint8Array(p.g.E);
+    const circles = [...p.by.keys()];
+    return circles.length / 3 + 2 * circles.filter((k) => !sureLines(p, empty, k)).length;
+  }
+
+  // Makes boards for a short time and keeps the one that is most fun.
   function generate(n) {
-    const R = n, C = n;
-    const deadline = PuzzleShell.makeUntil(6000);
-    while (Date.now() < deadline) {
-      const p = prepare({ R, C, col: randomCircles(R, C) });
+    const deadline = PuzzleShell.makeUntil(6000), soon = Date.now() + 700;
+    let best = null, most = -1;
+    while (Date.now() < (best ? soon : deadline)) {
+      const p = prepare({ R: n, C: n, col: randomCircles(n, n) });
       if (!p.opts.length) continue;
+      const fun = funOf(p);
+      if (fun <= most) continue;
       const sols = solve(p);
       if (sols.length !== 1) continue;
-      p.solution = sols[0];
-      return p;
+      p.solution = answerOf(p, sols[0]);
+      if (!PuzzleShell.staysEasy(p)) continue;
+      best = p;
+      most = fun;
     }
-    return null;
+    return best;
   }
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -128,60 +178,147 @@
     return e;
   }
 
+  // Is T shape o drawn in full, with no other line at its cells?
+  const isDone = (o, s) => o.edges.every((e) => s[e] === LINE) && o.around.every((e) => s[e] !== LINE);
+
   function render(p, state, opts = {}) {
-    const { R, C, col, solution } = p;
-    const { readonly, result, hint, onChange } = opts;
-    const s = Math.max(28, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
-    const svg = el('svg', { width: C * s, height: R * s, class: 'sk-board' + (readonly ? ' readonly' : '') });
-    el('rect', { x: 0, y: 0, width: C * s, height: R * s, rx: 6, class: 'sk-bg' }, svg);
-    for (let r = 1; r < R; r++) el('line', { x1: 0, y1: r * s, x2: C * s, y2: r * s, class: 'sk-grid' }, svg);
-    for (let c = 1; c < C; c++) el('line', { x1: c * s, y1: 0, x2: c * s, y2: R * s, class: 'sk-grid' }, svg);
-    const xy = (k) => [(k % C) * s + s / 2, Math.floor(k / C) * s + s / 2];
-    const hintSet = new Set(hint ? hint.opts : []);
-    const drawT = (o, cls) => {
-      const [a1, b1] = xy(o.whites[0]), [a2, b2] = xy(o.whites[1]);
-      const [x0, y0] = xy(o.black), [xj, yj] = xy(o.joint);
-      el('line', { x1: a1, y1: b1, x2: a2, y2: b2, class: cls }, svg);
-      el('line', { x1: x0, y1: y0, x2: xj, y2: yj, class: cls }, svg);
+    // The circles of a finished T are filled with tea.
+    const done = new Set(opts.result ? [] : p.opts.filter((o) => isDone(o, state)).flatMap((o) => [o.black, ...o.whites]));
+    const drawCell = (layer, k, x, y, s) => {
+      if (!p.col[k]) return;
+      const cls = p.col[k] === 1 ? 'mk-white' : 'mk-black';
+      el('circle', { cx: x, cy: y, r: s * 0.3, class: done.has(k) ? cls + ' done' : cls }, layer);
     };
-    p.opts.forEach((o, i) => {
-      const v = result ? solution[i] : state[i];
-      let cls = 'sk-line';
-      if (result && state[i]) cls += solution[i] ? ' ok' : ' bad';
-      else if (result && solution[i]) cls += ' miss'; // not entered yet
-      if (hintSet.has(i)) cls += ' hint';
-      if (v) drawT(o, cls);
-      else if (hintSet.has(i) || cls.includes('bad')) drawT(o, cls + ' ghost'); // hint, or a wrong T
-    });
-    // Clicking a black circle cycles through its T shapes.
-    for (let k = 0; k < R * C; k++) {
-      if (!col[k]) continue;
-      const [cx, cy] = xy(k);
-      const c = el('circle', { cx, cy, r: s * 0.3, class: col[k] === 1 ? 'sk-white' : 'sk-black mk-pick' }, svg);
-      if (!readonly && col[k] === 2) {
-        c.addEventListener('click', () => {
-          const mine = p.by.get(k) || [];
-          const cur = mine.findIndex((i) => state[i]);
-          for (const i of mine) state[i] = 0;
-          if (cur + 1 < mine.length) state[mine[cur + 1]] = 1;
-          onChange();
-        });
-      }
-    }
+    const svg = Loop.render({ g: p.g }, state, { ...opts, solution: p.solution }, drawCell, true);
+    svg.classList.add('mk-board');
+    if (!opts.readonly) addDrag(p, state, svg, opts.onChange);
     return svg;
   }
 
-  function hints(p, state) {
-    for (let i = 0; i < state.length; i++) if (state[i] && !p.solution[i]) return [{ opts: [i], v: 0, reason: 'This T is wrong.' }];
-    const st = Uint8Array.from(state, (v) => (v ? 1 : 0));
-    for (let guard = 0; guard < 100; guard++) {
-      const log = [];
-      if (!settle(p, st, log) || !log.length) break;
-      const add = log.find((x) => x.v === 1 && !state[x.opts[0]]);
-      if (add) return [{ opts: add.opts, v: 1, reason: add.reason }];
+  // The cell where a drag from cell a to cell b ends: straight along the
+  // longer way, and not past the next circle.
+  function dragEnd(p, a, b) {
+    const { C, col } = p;
+    const dr = Math.floor(b / C) - Math.floor(a / C), dc = (b % C) - (a % C);
+    const goal = Math.abs(dc) >= Math.abs(dr) ? a + dc : a + dr * C;
+    if (goal === a) return a;
+    return between(C, a, goal).slice(1).find((k) => col[k]) ?? goal;
+  }
+
+  // Drag: draws a straight line. Over a line that is there, it erases.
+  // A click without a move goes to the edges (see Loop.render).
+  function addDrag(p, state, svg, onChange) {
+    const { R, C } = p;
+    let from = -1, to = -1, ghost = null;
+    const cellAt = (ev) => {
+      const b = svg.getBoundingClientRect();
+      const part = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n)));
+      return part((ev.clientY - b.top) / b.height, R) * C + part((ev.clientX - b.left) / b.width, C);
+    };
+    const showGhost = () => {
+      ghost?.remove();
+      ghost = null;
+      if (to === from) return;
+      const s = (svg.getAttribute('width') - 4) / C;
+      const at = (k) => [(k % C + 0.5) * s + 2, (Math.floor(k / C) + 0.5) * s + 2];
+      const [x1, y1] = at(from), [x2, y2] = at(to);
+      ghost = el('line', { x1, y1, x2, y2, class: 'mk-drag' }, svg);
+    };
+    const stop = () => {
+      from = -1;
+      to = -1;
+      ghost?.remove();
+    };
+    svg.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      from = cellAt(ev);
+      to = from;
+    });
+    svg.addEventListener('pointermove', (ev) => {
+      if (from < 0) return;
+      const end = dragEnd(p, from, cellAt(ev));
+      if (end === to) return;
+      // From here on it is a drag: no click at its end.
+      svg.setPointerCapture(ev.pointerId);
+      to = end;
+      showGhost();
+    });
+    svg.addEventListener('pointerup', () => {
+      const line = from >= 0 && from !== to ? edgesOn(p.g, from, to) : [];
+      stop();
+      if (!line.length) return;
+      const v = line.every((e) => state[e] === LINE) ? 0 : LINE;
+      for (const e of line) state[e] = v;
+      onChange();
+    });
+    svg.addEventListener('pointercancel', stop);
+  }
+
+  // The T shapes of circle k that still fit the marks on the board.
+  const fits = (o, s) => o.edges.every((e) => s[e] !== CROSS) && o.around.every((e) => s[e] !== LINE);
+  const leftFor = (p, s, k) => p.by.get(k).map((i) => p.opts[i]).filter((o) => fits(o, s));
+
+  // Which way the line from circle k starts in shape o.
+  function wayOf(p, o, k) {
+    const to = k === o.black ? o.joint : o.whites.find((w) => w !== k);
+    if (Math.floor(k / p.C) === Math.floor(to / p.C)) return to > k ? 'to the right' : 'to the left';
+    return to > k ? 'down' : 'up';
+  }
+
+  // The lines that circle k surely has: { edges, reason }, or null.
+  function sureLines(p, s, k) {
+    const left = leftFor(p, s, k);
+    if (!left.length || new Set(left.map((o) => wayOf(p, o, k))).size > 1) return null;
+    const open = (list) => list.filter((e) => s[e] !== LINE);
+    const name = (x) => PuzzleShell.cellName(x, p.C), way = wayOf(p, left[0], k);
+    if (p.col[k] === 1) {
+      const mate = left[0].whites.find((w) => w !== k), edges = open(left[0].bar);
+      if (edges.length) return { edges, reason: `The white circle at ${name(k)} can only be joined with the one at ${name(mate)}. No T fits any other way.` };
+    } else {
+      const edges = open(left[0].stem.filter((e) => left.every((o) => o.stem.includes(e))));
+      if (edges.length) return { edges, reason: `The stem of the black circle at ${name(k)} can only go ${way}. No T fits any other way.` };
     }
-    const i = p.solution.findIndex((v, j) => v && !state[j]);
-    return i < 0 ? [] : [{ opts: [i], v: 1, reason: 'No simple step is left. Here is one T.' }];
+    const edges = left.length === 1 ? open(left[0].edges) : [];
+    return edges.length ? { edges, reason: `Only one T fits the ${p.col[k] === 1 ? 'white' : 'black'} circle at ${name(k)}.` } : null;
+  }
+
+  // The first sure lines of any circle.
+  function sureStep(p, s) {
+    for (const k of p.by.keys()) {
+      const x = sureLines(p, s, k);
+      if (x) return x;
+    }
+    return null;
+  }
+
+  // Supposes a line on each open edge: if a circle then fits in no T, the
+  // edge gets a cross. A cross that leads on at once is taken first.
+  function crossStep(p, s) {
+    let first = null;
+    const edges = new Set(p.opts.filter((o) => fits(o, s)).flatMap((o) => o.edges).filter((e) => !s[e]));
+    for (const e of edges) {
+      const t = Uint8Array.from(s);
+      t[e] = LINE;
+      const k = [...p.by.keys()].find((x) => !leftFor(p, t, x).length);
+      if (k === undefined) continue;
+      const [a, b, c] = [...p.g.ends[e], k].map((x) => PuzzleShell.cellName(x, p.C));
+      const step = { edges: [e], v: CROSS, reason: `Suppose a line goes from ${a} to ${b}.\nThen no T fits the circle at ${c} any more. So no line goes there.` };
+      t[e] = CROSS;
+      if (sureStep(p, t)) return step;
+      first ??= step;
+    }
+    return first;
+  }
+
+  function hints(p, state) {
+    const wrong = Loop.wrongEdges(p.g, state, p.solution);
+    if (wrong.length) return wrong;
+    const sure = sureStep(p, state);
+    if (sure) return [{ ...sure, v: LINE }];
+    const cross = crossStep(p, state);
+    if (cross) return [cross];
+    const e = p.solution.findIndex((v, i) => v === LINE && state[i] !== LINE);
+    return e < 0 ? [] : [{ edges: [e], v: LINE, reason: 'No simple step is left. Here is one line.' }];
   }
 
   PuzzleShell.start({
@@ -190,7 +327,7 @@
     rules: 'Join each black circle with two white circles by a T-shaped line. The two white circles are joined by the ' +
       'straight bar of the T; the black circle\'s straight stem meets the bar between them. Lines never cross, ' +
       'and every circle belongs to exactly one T.',
-    controls: 'Click a black circle to cycle through the T shapes it can make (and back to none).',
+    controls: 'Drag to draw a straight line, drag over it again to remove it. Click between two cells for a line, again for a cross, again to clear.',
     size: { min: 5, max: 10, def: 7 },
     solvedText: 'Milk tea served — nicely done.',
     generate,
@@ -202,24 +339,19 @@
       const p = prepare({ R, C, col: Int8Array.from(d.g, Number) });
       const sols = solve(p);
       if (sols.length !== 1) throw new Error('Puzzle has no unique solution');
-      p.solution = sols[0];
+      p.solution = answerOf(p, sols[0]);
       return p;
     },
-    newState: (p) => new Uint8Array(p.opts.length),
+    newState: (p) => new Uint8Array(p.g.E),
     saveState: (s) => Array.from(s).join(''),
     loadState(p, v) {
-      const s = new Uint8Array(p.opts.length);
-      if (typeof v === 'string' && v.length === s.length) for (let i = 0; i < s.length; i++) s[i] = v[i] === '1' ? 1 : 0;
+      const s = new Uint8Array(p.g.E);
+      if (typeof v === 'string' && v.length === s.length) for (let i = 0; i < s.length; i++) s[i] = Number(v[i]) % 3;
       return s;
     },
     render,
-    check: (p, s) => s.every((v, i) => v === p.solution[i]),
+    check: (p, s) => s.every((v, e) => (v === LINE) === (p.solution[e] === LINE)),
     hints,
-    applyHint(p, s, h) {
-      for (const i of h.opts) {
-        if (h.v === 1) for (const j of p.by.get(p.opts[i].black)) s[j] = 0;
-        s[i] = h.v === 1 ? 1 : 0;
-      }
-    },
+    applyHint(p, s, h) { for (const e of h.edges) s[e] = h.v; },
   });
 })();
