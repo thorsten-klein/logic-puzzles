@@ -29,7 +29,7 @@
           const k = line[i];
           if (s[k] === UNKNOWN) { last = -1; continue; }
           if (s[k] !== YES) continue;
-          if (last >= 0 && i - last !== Math.abs(size(k) - size(line[last]))) return false;
+          if (last >= 0 && i - last !== Math.abs(size(k) - size(line[last]))) return Binary.fail('the numbers at @ and @ have the wrong distance', line[last], k);
           last = i;
         }
       }
@@ -58,7 +58,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 3.5));

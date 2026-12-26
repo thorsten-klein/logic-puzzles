@@ -77,7 +77,7 @@
         if (num[k] < 0 || s[k] !== NO) continue;
         const yes = rays[k].filter((j) => s[j] === YES).length;
         const open = rays[k].filter((j) => s[j] === UNKNOWN).length;
-        if (yes > num[k] || yes + open < num[k]) return false;
+        if (yes > num[k] || yes + open < num[k]) return Binary.fail('the white clue at @ is not true', k);
       }
       return Binary.canConnect(R, C, s, NO);
     }
@@ -104,7 +104,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const base = { R, C, num: new Int8Array(N).fill(-1), dir: new Int8Array(N) };

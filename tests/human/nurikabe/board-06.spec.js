@@ -9,77 +9,86 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('nurikabe', 6, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoibnVyaWthYmUiLCJkIjp7Im4iOjcsImciOiIwMDEwMDAwMDAwMzAwMDIwMDAwMDAwMDEwMDAyMjAwMDAyMDAwMTAwMDAwMDAzMDAwIiwibCI6MX19',
+  id: 'eyJ2IjoxLCJnIjoibnVyaWthYmUiLCJkIjp7Im4iOjcsImciOiIwMDAwMTAwMDMwMDAwMDAwMDAxMDAwMDIwMDAzMDAwMjAwMDIwMDAwMDAwMDAyMDAyIiwibCI6MX19',
   steps: [
     // 1
     { hint: "This island of 1 is complete. The cells around it are sea.",
-      set: [[9,1],[1,1],[3,1]] },
+      set: [[11,1],[3,1],[5,1]] },
     // 2
     { hint: "This island of 1 is complete. The cells around it are sea.",
-      set: [[16,1],[30,1],[22,1],[24,1]] },
+      set: [[25,1],[17,1],[19,1]] },
     // 3
-    { hint: "This island of 1 is complete. The cells around it are sea.",
-      set: [[44,1],[36,1],[38,1]] },
+    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
+      set: [[24,1]] },
     // 4
-    { hint: "This island of 3 needs more cells, and this is its only way out.",
-      set: [[46,2]] },
+    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
+      set: [[30,1]] },
     // 5
-    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
-      set: [[4,1]] },
+    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
+      set: [[38,1]] },
     // 6
-    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
-      set: [[43,1]] },
-    // 7
-    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
-      set: [[21,1]] },
-    // 8
-    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
-      set: [[26,1]] },
-    // 9
-    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
-      set: [[34,1]] },
-    // 10
     { hint: "This island of 2 needs more cells, and this is its only way out.",
-      set: [[20,2]] },
-    // 11
-    { hint: "This island of 2 is complete. The cells around it are sea.",
-      set: [[13,1],[19,1]] },
-    // 12
-    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
-      set: [[41,1]] },
-    // 13
-    { hint: "No island can reach these cells. They must be sea.",
-      set: [[0,1],[5,1],[6,1],[8,1],[25,1],[31,1],[42,1],[48,1]] },
-    // 14
-    { hint: "Suppose E5 is a sea cell.\nThen F6 is an island cell, since this island of 2 needs more cells, and this is its only way out.\nThen F7 and E6 are sea cells, since this island of 2 is complete. The cells around it are sea.\nNow a rule is broken.\nThat is not possible, so E5 must be an island cell.",
       set: [[32,2]] },
-    // 15
+    // 7
     { hint: "This island of 2 is complete. The cells around it are sea.",
-      set: [[39,1],[40,1]] },
+      set: [[39,1],[33,1]] },
+    // 8
+    { hint: "No island can reach these cells. They must be sea.",
+      set: [[6,1],[12,1],[21,1],[29,1],[37,1],[40,1],[43,1]] },
+    // 9
+    { hint: "Five sea cells in a row are not allowed. The last cell must be island.",
+      set: [[26,2]] },
+    // 10
+    { hint: "Five sea cells in a row are not allowed. The last cell must be island.",
+      set: [[36,2]] },
+    // 11
+    { hint: "Five sea cells in a row are not allowed. The last cell must be island.",
+      set: [[41,2]] },
+    // 12
+    { hint: "This island of 2 is complete. The cells around it are sea.",
+      set: [[28,1],[42,1]] },
+    // 13
+    { hint: "This island of 2 is complete. The cells around it are sea.",
+      set: [[34,1],[47,1]] },
+    // 14
+    { hint: "This island of 3 needs more cells, and this is its only way out.",
+      set: [[20,2]] },
+    // 15
+    { hint: "This island of 3 is complete. The cells around it are sea.",
+      set: [[13,1]] },
     // 16
-    { hint: "This island of 3 needs more cells, and this is its only way out.",
-      set: [[47,2]] },
+    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
+      set: [[10,1]] },
     // 17
-    { hint: "Suppose A2 is an island cell.\n(2 steps before)\nThen A6 is a sea cell, since this island of 2 is complete. The cells around it are sea.\nThen D3 is a sea cell, since this part of the sea must connect to the rest, and this is its only way out.\nThen E3 is an island cell, since five sea cells in a row are not allowed. The last cell must be island.\nThen E2 is an island cell, since this island of 3 needs more cells, and this is its only way out.\nThen F2 is a sea cell, since this island of 3 is complete. The cells around it are sea.\nNow a rule is broken.\nThat is not possible, so A2 must be a sea cell.",
-      set: [[7,1]] },
+    { hint: "Five sea cells in a row are not allowed. The last cell must be island.",
+      set: [[9,2]] },
     // 18
-    { hint: "This island of 2 needs more cells, and this is its only way out.",
-      set: [[15,2]] },
+    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
+      set: [[44,1]] },
     // 19
-    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
-      set: [[17,1]] },
+    { hint: "This island of 2 needs more cells, and this is its only way out.",
+      set: [[46,2]] },
     // 20
-    { hint: "This island of 3 needs more cells, and this is its only way out.",
-      set: [[11,2]] },
+    { hint: "This cell touches two numbered islands. It must be sea to keep them apart.",
+      set: [[16,1]] },
     // 21
-    { hint: "This part of the sea must connect to the rest, and this is its only way out.",
-      set: [[12,1]] },
+    { hint: "This island of 2 needs more cells, and this is its only way out.",
+      set: [[22,2]] },
     // 22
-    { hint: "This island of 3 needs more cells, and this is its only way out.",
-      set: [[18,2]] },
+    { hint: "This island of 2 is complete. The cells around it are sea.",
+      set: [[15,1]] },
     // 23
     { hint: "This part of the sea must connect to the rest, and this is its only way out.",
-      set: [[29,1]] },
+      set: [[14,1]] },
+    // 24
+    { hint: "No island can reach these cells. They must be sea.",
+      set: [[0,1]] },
+    // 25
+    { hint: "Five sea cells in a row are not allowed. The last cell must be island.",
+      set: [[7,2]] },
+    // 26
+    { hint: "This island of 3 is complete. The cells around it are sea.",
+      set: [[1,1],[2,1]] },
   ],
 });
 

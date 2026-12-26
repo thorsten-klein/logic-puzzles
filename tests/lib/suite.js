@@ -218,7 +218,8 @@ function uiTests(slug) {
         if (x.slice) return x.slice();
         return Array.from(x);
       };
-      const empty = cfg.newState(p);
+      // Without the steps that are done at the start.
+      const empty = cfg.newState({ ...p, preset: undefined });
       const pieces = typeof s[0] === 'object';
       const half = halfOf(s, empty);
       const out = { solvedState: bad(s) ? JSON.stringify(Array.from(s)) + ' answer ' + JSON.stringify(p.solution) : '', solved: bad(s), half: bad(half), missing: miss(half), halfDone: !!cfg.check(p, half), wrongAt: -1, wrong: 0 };

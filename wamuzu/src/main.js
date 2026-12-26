@@ -84,7 +84,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const paths = randomCover(n, Math.min(deadline, Date.now() + 500));
       if (!paths) continue;

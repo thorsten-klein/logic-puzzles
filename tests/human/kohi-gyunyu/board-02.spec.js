@@ -9,29 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kohi-gyunyu', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjYsImciOiIyMDMwMTIwMDAwMDAwMDIwMDAzMTAwMDMwMDAwMDAxMDAwMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjYsImciOiIxMDAwMzAwMDAwMDAzMDIxMDAwMDAwMjAwMjAzMDAxMDAwMDAifX0',
   steps: [
     // 1
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[2,1]] },
+      set: [[3,1]] },
     // 2
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[4,1]] },
+      set: [[5,1]] },
     // 3
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[3,1]] },
+      set: [[2,1]] },
     // 4
     { hint: "A white or black circle must join a group with a grey circle.",
       set: [[6,1]] },
     // 5
-    { hint: "Suppose A1–A4 is a cross.\nThen A1–C1 is a line, since a white or black circle must join a group with a grey circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1–A4 must be a line.",
-      set: [[1,1]] },
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[4,1]] },
     // 6
-    { hint: "Suppose A1–C1 is a line.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1–C1 must be a cross.",
-      set: [[0,2]] },
-    // 7
-    { hint: "Suppose B4–F4 is a cross.\nThen A4–B4 is a line, since a white or black circle must join a group with a grey circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4–F4 must be a line.",
-      set: [[7,1]] },
+    { hint: "Suppose A1–E1 is a cross.\nNow the group at A3–A6 is closed, but its white and black circles are not equal in number. So A1–E1 is a line.",
+      set: [[0,1]] },
   ],
 });
 

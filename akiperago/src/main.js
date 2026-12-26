@@ -44,10 +44,11 @@
     // the right size once closed.
     function islandOk(s, cells, b, list, done) {
       const nums = numsOf([b], list);
-      if (nums.length > 1) return false;
+      if (nums.length > 1) return Binary.fail('the island at @ has two different numbers', cells[0]);
       if (!nums.length) return true;
       const closed = done || cells.every((k) => nb(k).every((j) => s[j] !== UNKNOWN));
-      return cells.length <= nums[0] && !(closed && cells.length !== nums[0]);
+      return cells.length <= nums[0] && !(closed && cells.length !== nums[0]) ||
+        Binary.fail(cells.length > nums[0] ? `the island of ${nums[0]} at @ is too big` : `the island of ${nums[0]} at @ is closed too early`, cells[0]);
     }
     function check(s, done) {
       const all = blocks(s);
@@ -118,7 +119,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const N = n * n;
       const { id, blocks } = makeAnswer(n);

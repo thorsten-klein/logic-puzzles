@@ -9,68 +9,77 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('arukone', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoiYXJ1a29uZSIsImQiOnsibiI6NCwiZyI6IjE0Li4uLjI0Li4zMzEyLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoiYXJ1a29uZSIsImQiOnsibiI6NCwiZyI6Ii4uMTQuNC4uMTMuLjIuMjMifX0',
   steps: [
     // 1
     { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[2,1],[15,1]] },
+      set: [[0,1],[12,1]] },
     // 2
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[5,2],[19,2]] },
+    { hint: "A line here would join two different numbers.",
+      set: [[2,2]] },
     // 3
-    { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[11,1],[23,1]] },
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[15,1]] },
     // 4
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[8,2]] },
-    // 5
-    { hint: "A line here would join two different numbers.",
-      set: [[0,2]] },
-    // 6
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[12,1]] },
-    // 7
-    { hint: "A line here would join two different numbers.",
-      set: [[9,2]] },
-    // 8
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[20,1]] },
-    // 9
-    { hint: "A line here would join two different numbers.",
-      set: [[10,2]] },
-    // 10
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[21,1]] },
-    // 11
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[22,1]] },
-    // 12
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[7,2],[18,2]] },
-    // 13
     { hint: "A line here would join two different numbers.",
       set: [[6,2]] },
-    // 14
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[16,1]] },
-    // 15
-    { hint: "This cell already has two lines.",
-      set: [[3,2]] },
-    // 16
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[17,1]] },
-    // 17
+    // 5
     { hint: "A line here would join two different numbers.",
-      set: [[13,2]] },
-    // 18
+      set: [[11,2]] },
+    // 6
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[23,1]] },
+    // 7
+    { hint: "A line here would join two different numbers.",
+      set: [[17,2]] },
+    // 8
+    { hint: "A line here would join two different numbers.",
+      set: [[19,2]] },
+    // 9
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[5,1]] },
+    // 10
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[8,1]] },
+    // 11
+    { hint: "A line here would join two different numbers.",
+      set: [[14,2]] },
+    // 12
     { hint: "An end cell needs one line, and only this side is open.",
       set: [[1,1]] },
-    // 19
+    // 13
     { hint: "This cell already has two lines.",
-      set: [[14,2]] },
-    // 20
+      set: [[13,2]] },
+    // 14
+    { hint: "A line here would join two different numbers.",
+      set: [[3,2]] },
+    // 15
     { hint: "The line must go on, and this is its only way out.",
+      set: [[16,1]] },
+    // 16
+    { hint: "An end cell needs one line, and only this side is open.",
       set: [[4,1]] },
+    // 17
+    { hint: "This cell already has two lines.",
+      set: [[18,2]] },
+    // 18
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[20,2]] },
+    // 19
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[9,1]] },
+    // 20
+    { hint: "A line here would join two different numbers.",
+      set: [[21,2]] },
+    // 21
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[7,1]] },
+    // 22
+    { hint: "This cell already has two lines.",
+      set: [[22,2]] },
+    // 23
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[10,1]] },
   ],
 });
 

@@ -70,7 +70,7 @@
   const startCand = (p, given) => Int32Array.from({ length: p.R * p.C }, (_, k) => (given[k] ? 1 << given[k] : ALL));
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n;
       const pieces = Pieces.randomTiling(R, C, () => 3);

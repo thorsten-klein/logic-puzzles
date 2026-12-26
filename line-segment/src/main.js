@@ -59,7 +59,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const N = n * n;
       // Random cover.
@@ -80,10 +80,11 @@
       const p = { n, clue };
       const unique = () => { const r = solve(p, 2); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
+      p.solution = solve(p, 1).solutions[0];
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
         const keep = clue[k];
         clue[k] = 0;
-        if (!unique()) clue[k] = keep;
+        if (!unique() || !PuzzleShell.staysEasy(p)) clue[k] = keep;
         if (Date.now() > deadline + 3000) break;
       }
       p.solution = solve(p, 1).solutions[0];

@@ -9,50 +9,50 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('summandum', 5, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoic3VtbWFuZHVtIiwiZCI6eyJuIjo3LCJnIjoiMCwwLDYsMCw0LDAsMCwwLDEwLDAsMCwwLDAsMCwwLDAsMCw3LDAsMCwwLDAsMCwwLDAsMCw5LDAsMCwwLDAsMCwwLDAsMCw1LDAsMCwwLDAsMCwwLDAsMCwwLDksMCw2LDAifX0',
+  id: 'eyJ2IjoxLCJnIjoic3VtbWFuZHVtIiwiZCI6eyJuIjo3LCJnIjoiMTEsMCw1LDAsMCwwLDAsMCwwLDAsOCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCw2LDAsMCwwLDAsMCwxMSwwLDAsOSwwLDAsMCwwLDAsMCwwLDYsMCwxMywxMCwwLDAsMCwxMSwwIn19',
   steps: [
     // 1
-    { hint: "The top numbers (each once) can not follow the rules with 5 at E1. So E1 is 6.",
-      set: [[3,6]] },
+    { hint: "The sum 11 at B2 can not follow the rules with 1, 2 or 3 at B1. B1 is 4, 5, 6 or 7.\nThe sum 11 at B2 can not follow the rules with 1, 2 or 3 at A2. A2 is 4, 5, 6 or 7.\nThe sum 5 at D2 can not follow the rules with 2, 3, 4, 5, 6 or 7 at D1. So D1 is 1.",
+      set: [[2,1]] },
     // 2
-    { hint: "7 = 6 + 1, so A4 (left of the 7) is 1.",
-      set: [[9,1]] },
+    { hint: "5 = 1 + 4, so A2 (left of the 5) is 4.",
+      set: [[7,4]] },
     // 3
-    { hint: "9 = 6 + 3, so A8 (left of the 9) is 3.",
-      set: [[13,3]] },
+    { hint: "11 = 4 + 7, so B1 (above the 11) is 7.",
+      set: [[0,7]] },
     // 4
-    { hint: "6 = 3 + 3, so G1 (above the 6) is 3.",
-      set: [[5,3]] },
+    { hint: "6 = 1 + 5, so A5 (left of the 6) is 5.",
+      set: [[10,5]] },
     // 5
-    { hint: "9 = 3 + 6, so A5 (left of the 9) is 6.",
-      set: [[10,6]] },
+    { hint: "13 = 7 + 6, so A8 (left of the 13) is 6.",
+      set: [[13,6]] },
     // 6
-    { hint: "The left numbers (each once) can not follow the rules with 1 or 3 at A2. So A2 is 2.",
-      set: [[7,2]] },
+    { hint: "10 = 6 + 4, so C1 (above the 10) is 4.",
+      set: [[1,4]] },
     // 7
-    { hint: "6 = 2 + 4, so D1 (above the 6) is 4.",
-      set: [[2,4]] },
+    { hint: "11 = 4 + 7, so A6 (left of the 11) is 7.",
+      set: [[11,7]] },
     // 8
-    { hint: "4 = 2 + 2, so F1 (above the 4) is 2.",
+    { hint: "9 = 7 + 2, so F1 (above the 9) is 2.",
       set: [[4,2]] },
     // 9
-    { hint: "The top numbers (each once) can not follow the rules with 2, 3 or 4 at B1. So B1 is 1.",
-      set: [[0,1]] },
+    { hint: "11 = 6 + 5, so G1 (above the 11) is 5.",
+      set: [[5,5]] },
     // 10
-    { hint: "5 = 1 + 4, so A7 (left of the 5) is 4.",
-      set: [[12,4]] },
+    { hint: "6 = 5 + 1, so A7 (left of the 6) is 1.",
+      set: [[12,1]] },
     // 11
-    { hint: "The sum 10 at C3 can not follow the rules with 7 at C1. So C1 is 5.",
-      set: [[1,5]] },
+    { hint: "The top numbers (each once) can not follow the rules with 1, 2, 4, 5 or 7 at E1. E1 is 3 or 6.\nThe left numbers (each once) can not follow the rules with 1, 4, 5, 6 or 7 at A3. A3 is 2 or 3.\nThe sum 8 at E3 can not follow the rules with 3 at E1. So E1 is 6.",
+      set: [[3,6]] },
     // 12
-    { hint: "10 = 5 + 5, so A3 (left of the 10) is 5.",
-      set: [[8,5]] },
+    { hint: "8 = 6 + 2, so A3 (left of the 8) is 2.",
+      set: [[8,2]] },
     // 13
-    { hint: "The top numbers (each once) can not follow the rules with 1, 2, 3, 4, 5 or 6 at H1. So H1 is 7.",
-      set: [[6,7]] },
+    { hint: "The top numbers (each once) can not follow the rules with 1, 2, 4, 5, 6 or 7 at H1. So H1 is 3.",
+      set: [[6,3]] },
     // 14
-    { hint: "The left numbers (each once) can not follow the rules with 1, 2, 3, 4, 5 or 6 at A6. So A6 is 7.",
-      set: [[11,7]] },
+    { hint: "The left numbers (each once) can not follow the rules with 1, 2, 4, 5, 6 or 7 at A4. So A4 is 3.",
+      set: [[9,3]] },
   ],
 });
 

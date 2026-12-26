@@ -11,7 +11,7 @@
   function boxShaded(cells, s, C) {
     const rs = cells.map((x) => Math.floor(x / C)), cs = cells.map((x) => x % C);
     const r0 = Math.min(...rs), r1 = Math.max(...rs), c0 = Math.min(...cs), c1 = Math.max(...cs);
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (s[r * C + c] === NO) return false;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (s[r * C + c] === NO) return Binary.fail('the shaded area at @ can not become a rectangle', cells[0]);
     return true;
   }
 
@@ -54,7 +54,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const sol = placeRectangles(R, C);

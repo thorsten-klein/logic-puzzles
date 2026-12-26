@@ -9,44 +9,50 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('peintoeria', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoicGVpbnRvZXJpYSIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjAxMDMwMzA2MDYwMTA3MDcwNzA2MDIwMjA3MDQwNDAwMDUwNTA0MDUwMDAwMDUwNTA1IiwibiI6Ii4xLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoicGVpbnRvZXJpYSIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjA1MDAwNTAyMDIwNTA1MDUwMzA0MDYwMTA3MDMwNDA2MDEwMTAxMDQwNjA2MDYwMTA0IiwibiI6Ii4uLi4uLi4uLi4uLi4uLi4uLjEuLi4uLi4ifX0',
   steps: [
     // 1
-    { hint: "Suppose A1 is a shaded cell.\nThen B2 and C1 are white cells, since this 1 already has its shaded neighbours.\nThen A2 is a shaded cell, since all cells of a room have the same colour.\nThen B1 is a white cell, since all cells of a room have the same colour.\nThen C2 is a shaded cell, since no 2×2 block may be all white.\nNow a rule is broken.\nThat is not possible, so A1 must be a white cell.",
-      set: [[0,2]] },
+    { hint: "Suppose B3 is a shaded cell.\nThen B4, C4, D4 and D5 are shaded cells, since all cells of a room have the same colour.\nNow a rule is broken at D4: This 1 already has its shaded neighbours. So B3 is a white cell.",
+      set: [[11,2]] },
     // 2
     { hint: "All cells of a room have the same colour.",
-      set: [[5,2]] },
+      set: [[16,2],[17,2],[18,2],[23,2]] },
     // 3
-    { hint: "Suppose B1 is a shaded cell.\n(4 steps before)\nThen A3, E3 and D4 are shaded cells, since all cells of a room have the same colour.\nThen E4 is a white cell, since no 2×2 block may be all shaded.\nThen B4, C4, C5, D5 and E5 are white cells, since all cells of a room have the same colour.\nThen B5 is a shaded cell, since no 2×2 block may be all white.\nThen A4 and A5 are shaded cells, since all cells of a room have the same colour.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
-      set: [[1,2]] },
+    { hint: "No 2×2 block may be all white.",
+      set: [[12,1]] },
     // 4
     { hint: "No 2×2 block may be all white.",
-      set: [[6,1]] },
+      set: [[22,1]] },
     // 5
-    { hint: "This 1 already has its shaded neighbours.",
-      set: [[2,2]] },
-    // 6
     { hint: "All cells of a room have the same colour.",
-      set: [[7,1],[8,1],[12,1]] },
+      set: [[10,1],[15,1],[20,1],[21,1]] },
+    // 6
+    { hint: "Suppose A2 is a white cell.\nNow A3 and C3 can no longer connect. So A2 is a shaded cell.",
+      set: [[5,1]] },
     // 7
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[11,2]] },
+    { hint: "All cells of a room have the same colour.",
+      set: [[0,1],[2,1],[6,1],[7,1]] },
     // 8
     { hint: "No 2×2 block may be all shaded.",
-      set: [[13,2]] },
+      set: [[1,2]] },
     // 9
-    { hint: "All cells of a room have the same colour.",
-      set: [[10,2]] },
+    { hint: "Suppose D2 is a shaded cell.\nThen D3 is a white cell, since no 2×2 block may be all shaded.\nNow the room at D2 has two colours. So D2 is a white cell.",
+      set: [[8,2]] },
     // 10
     { hint: "All cells of a room have the same colour.",
-      set: [[14,2],[18,2]] },
+      set: [[13,2]] },
     // 11
-    { hint: "No 2×2 block may be all white.",
+    { hint: "This 1 needs more shaded neighbours.",
       set: [[19,1]] },
     // 12
     { hint: "All cells of a room have the same colour.",
-      set: [[16,1],[17,1],[22,1],[23,1],[24,1]] },
+      set: [[9,1],[14,1],[24,1]] },
+    // 13
+    { hint: "Suppose D1 is a white cell.\nNow A1 and E2 can no longer connect. So D1 is a shaded cell.",
+      set: [[3,1]] },
+    // 14
+    { hint: "All cells of a room have the same colour.",
+      set: [[4,1]] },
   ],
 });
 

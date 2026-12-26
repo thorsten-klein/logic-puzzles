@@ -28,22 +28,24 @@ const LegLoop = (() => {
         if (r !== 0) return r;
       }
       for (let k = 0; k < R * C; k++) {
-        if (kind[k] && !clueFits(cfg, kind[k], num[k], Loop.legs(g, s, k), k, g, s)) return -1;
+        const bad = kind[k] && clueBroken(cfg, kind[k], num[k], Loop.legs(g, s, k), k, g, s);
+        if (bad) return Loop.broken(log, bad, k);
       }
       return 0;
     }
     return { g, must, rule };
   }
 
-  // A clue at cell k still fits: its kind, and its number against the
-  // leg lengths so far (exact once both legs are final).
-  function clueFits(cfg, kind, v, info, k, g, s) {
-    if (!cfg.fits(kind, info, k, g, s)) return false;
+  // What is wrong with the clue at cell k, or '': its kind (cfg.broke says
+  // it in words), or its number against the leg lengths so far (exact once
+  // both legs are final).
+  function clueBroken(cfg, kind, v, info, k, g, s) {
+    if (!cfg.fits(kind, info, k, g, s)) return cfg.broke[kind];
     const { legs, dirs } = info;
-    if (!(v > 0 && legs.length)) return true;
+    if (!(v > 0 && legs.length)) return '';
     const low = legs.reduce((t, l) => t + l.len, 0) + (2 - legs.length);
-    if (low > v) return false;
-    return !(dirs.length === 2 && legs.every((l) => l.final) && low !== v);
+    if (low > v) return `the lines from this circle are longer than ${v}`;
+    return dirs.length === 2 && legs.every((l) => l.final) && low !== v ? `the lines from this circle add up to ${low}, not ${v}` : '';
   }
 
   // Leg lengths at loop cell k of a full loop.
@@ -53,7 +55,7 @@ const LegLoop = (() => {
   }
 
   function generate(cfg, n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     const full = Boolean(cfg.full && opts.full);
     const [R, C] = full ? Loop.fullSize(n) : [n, n];
     while (Date.now() < deadline) {

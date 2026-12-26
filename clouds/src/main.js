@@ -9,8 +9,7 @@
     const v = cells.map((k) => s[k]);
     const yes = v.filter((x) => x === YES).length, no = v.filter((x) => x === NO).length;
     if ((v[0] === YES && v[3] === YES && (v[1] === NO || v[2] === NO)) ||
-        (v[1] === YES && v[2] === YES && (v[0] === NO || v[3] === NO))) return -1;
-    if (yes === 3 && no === 1) return -1;
+        (v[1] === YES && v[2] === YES && (v[0] === NO || v[3] === NO)) || (yes === 3 && no === 1)) return Binary.failStep('the cloud cells in the 2×2 block at @ can not be part of a rectangle', cells[0]);
     const open = cells.filter((k) => s[k] === UNKNOWN);
     if (yes === 3 && open.length === 1) {
       s[open[0]] = YES;
@@ -38,7 +37,7 @@
     const vals = pair.map(([a, b]) => at(s, a, b));
     if (vals.includes(YES)) return 0;
     const open = pair.filter(([a, b], i) => vals[i] === UNKNOWN).map(([a, b]) => a * C + b);
-    if (!open.length) return -1;
+    if (!open.length) return Binary.failStep('a cloud can not be two cells wide and high');
     if (open.length === 1) {
       s[open[0]] = YES;
       if (log) log.push({ cells: open, v: YES, reason: 'A cloud is at least two cells wide and high. This cloud can only grow here.' });
@@ -123,7 +122,7 @@
     size: { min: 5, max: 10, def: 7 },
     solvedText: 'Clear forecast — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 6000;
+      const deadline = PuzzleShell.makeUntil(6000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

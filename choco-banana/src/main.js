@@ -49,10 +49,10 @@
     const r1 = Math.min(...rows), r2 = Math.max(...rows), c1 = Math.min(...cols), c2 = Math.max(...cols);
     const rect = cells.length === (r2 - r1 + 1) * (c2 - c1 + 1);
     if (v === YES) {
-      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (s[r * C + c] === NO) return false;
-      return !closed || rect;
+      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (s[r * C + c] === NO) return Binary.fail('the shaded area at @ can not become a rectangle', cells[0]);
+      return !closed || rect || Binary.fail('the shaded area at @ is closed, but it is not a rectangle', cells[0]);
     }
-    return !closed || !rect;
+    return !closed || !rect || Binary.fail('the white area at @ is closed, but it is a rectangle', cells[0]);
   }
 
   // Checks one area (cells): rectangle rule and number bounds.
@@ -63,7 +63,7 @@
     const high = reach.list[reach.id[cells[0]]].length;
     for (const k of cells) {
       const n = clues[k];
-      if (n >= 0 && (cells.length > n || high < n || (closed && cells.length !== n))) return false;
+      if (n >= 0 && (cells.length > n || high < n || (closed && cells.length !== n))) return Binary.fail(cells.length > n ? `the area of the ${n} at @ has too many cells` : `the area of the ${n} at @ can not get enough cells`, k);
     }
     return true;
   }
@@ -138,7 +138,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const N = n * n;
       const shade = makeAnswer(n);

@@ -33,25 +33,25 @@ const board = boardSpec('fobidoshi', 2, {
     { hint: "Four circles in a line are not allowed. This cell stays empty.",
       set: [[33,2]] },
     // 8
-    { hint: "Suppose E5 is a circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be an empty cell.",
+    { hint: "Suppose E5 is a circle.\nNow E1 and E5 can no longer connect. So E5 is an empty cell.",
       set: [[28,2]] },
     // 9
-    { hint: "Suppose F5 is a circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F5 must be an empty cell.",
+    { hint: "Suppose F5 is a circle.\nNow E1 and F5 can no longer connect. So F5 is an empty cell.",
       set: [[29,2]] },
     // 10
-    { hint: "Suppose E6 is a circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be an empty cell.",
+    { hint: "Suppose E6 is a circle.\nNow E1 and E6 can no longer connect. So E6 is an empty cell.",
       set: [[34,2]] },
     // 11
-    { hint: "Suppose F6 is a circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F6 must be an empty cell.",
+    { hint: "Suppose F6 is a circle.\nNow E1 and F6 can no longer connect. So F6 is an empty cell.",
       set: [[35,2]] },
     // 12
-    { hint: "Suppose A4 is a circle.\nThen A3 and D4 are empty cells, since four circles in a line are not allowed. This cell stays empty.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be an empty cell.",
+    { hint: "Suppose A4 is a circle.\nThen A3 and D4 are empty cells, since four circles in a line are not allowed. This cell stays empty.\nNow E1 and A4 can no longer connect. So A4 is an empty cell.",
       set: [[18,2]] },
     // 13
-    { hint: "Suppose D3 is an empty cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a circle.",
+    { hint: "Suppose D3 is an empty cell.\nNow E1 and B4 can no longer connect. So D3 is a circle.",
       set: [[15,1]] },
     // 14
-    { hint: "Suppose D4 is an empty cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a circle.",
+    { hint: "Suppose D4 is an empty cell.\nNow E1 and B4 can no longer connect. So D4 is a circle.",
       set: [[21,1]] },
   ],
 });

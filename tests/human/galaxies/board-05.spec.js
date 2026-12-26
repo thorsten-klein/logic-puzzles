@@ -9,317 +9,350 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('galaxies', 5, {
   size: 10,
-  id: 'eyJ2IjoxLCJnIjoiZ2FsYXhpZXMiLCJkIjp7InIiOjEwLCJjIjoxMCwiZCI6IjE0LjIsOC4xMywxNC4xNSwxOS4xNCwzLjksMTkuNCwxOC43LDEyLjcsMTcuNSw5LjEsOS43LDEuMTUsMTMuMTksMy4zLDQuMTksMTUuNSwxMS41LDExLjksNS45LDMuMTUsMTYuMTEsOS4zLDE1LjksOS4xNyw3LjQsNy4xOSw3LjksMTUuNywxLjksNS4xNyw1LjEzLDE3LjE3LDExLjEzLDEzLjExLDEuNywxOS4xIn19',
+  id: 'eyJ2IjoxLCJnIjoiZ2FsYXhpZXMiLCJkIjp7InIiOjEwLCJjIjoxMCwiZCI6IjEyLjE3LDE2LjEyLDE5LjMsOC4xNSwxMy42LDEwLjEsMy40LDEwLjksMTMuMTksMS4xNiwxNi4zLDIuMTAsMTkuMTUsMTkuMTksMTAuMTMsMTEuMTUsNS4xOSwxNi4xNiw2LjcsMTkuMTAsMy4xNiw5LjMsMTYuMTksOS4xOSwxOS43LDEuMSwxNy41LDMuNywxLjUsNS4xNiwxMy4xMyw3LjE3LDEzLjMsMTcuOSwxNy43LDE1LjUsMTkuMTcsNS4xMyw5LjUifX0',
   steps: [
     // 1
-    { hint: "C1 belongs to the dot in B2 and D1 to the dot in D1, so a wall goes between them.",
-      set: [[2,1]] },
+    { hint: "A1 belongs to the dot in A1, but B1 can not: its mirror cell around the dot in A1 is off the board. So a wall goes between them.",
+      set: [[0,1]] },
     // 2
-    { hint: "D1 belongs to the dot in D1 and E1 to the dot in E1, so a wall goes between them.",
-      set: [[3,1]] },
+    { hint: "F1 belongs to the dot between E1 and F2 and G1 to the dot between H1 and I1, so a wall goes between them.",
+      set: [[5,1]] },
     // 3
-    { hint: "E1 belongs to the dot in E1, but F1 can not: its mirror cell D1 can not belong to the dot in E1. So a wall goes between them.",
-      set: [[4,1]] },
+    { hint: "A2 belongs to the dot between A5 and A6 and B2 to the dot between B2 and C2, so a wall goes between them.",
+      set: [[9,1]] },
     // 4
-    { hint: "J2 belongs to the dot between J2 and J3, but I2 can not: its mirror cell around the dot between J2 and J3 is off the board. So a wall goes between them.",
-      set: [[17,1]] },
+    { hint: "C2 belongs to the dot between B2 and C2 and D2 to the dot in D2, so a wall goes between them.",
+      set: [[11,1]] },
     // 5
-    { hint: "I3 belongs to the dot in I3, but H3 can not: its mirror cell J3 can not belong to the dot in I3. So a wall goes between them.",
-      set: [[25,1]] },
+    { hint: "D2 belongs to the dot in D2 and E2 to the dot between E1 and F2, so a wall goes between them.",
+      set: [[12,1]] },
     // 6
-    { hint: "I3 belongs to the dot in I3 and J3 to the dot between J2 and J3, so a wall goes between them.",
-      set: [[26,1]] },
+    { hint: "G3 belongs to the dot in G3, but F3 can not: its mirror cell H3 can not belong to the dot in G3. So a wall goes between them.",
+      set: [[23,1]] },
     // 7
-    { hint: "J4 belongs to the dot in J4, but I4 can not: its mirror cell around the dot in J4 is off the board. So a wall goes between them.",
-      set: [[35,1]] },
+    { hint: "G3 belongs to the dot in G3 and H3 to the dot between H3 and I3, so a wall goes between them.",
+      set: [[24,1]] },
     // 8
-    { hint: "A5 belongs to the dot in A5 and B5 to the dot in B5, so a wall goes between them.",
-      set: [[36,1]] },
+    { hint: "I3 belongs to the dot between H3 and I3 and J3 to the dot in J3, so a wall goes between them.",
+      set: [[26,1]] },
     // 9
-    { hint: "B5 belongs to the dot in B5, but C5 can not: its mirror cell A5 can not belong to the dot in B5. So a wall goes between them.",
-      set: [[37,1]] },
+    { hint: "H4 belongs to the dot between H4 and H5 and I4 to the dot in I4, so a wall goes between them.",
+      set: [[34,1]] },
     // 10
-    { hint: "B6 belongs to the dot between A7 and B8 and C6 to the dot in C6, so a wall goes between them.",
-      set: [[46,1]] },
+    { hint: "I4 belongs to the dot in I4, but J4 can not: its mirror cell H4 can not belong to the dot in I4. So a wall goes between them.",
+      set: [[35,1]] },
     // 11
-    { hint: "C6 belongs to the dot in C6 and D6 to the dot between D6 and D7, so a wall goes between them.",
-      set: [[47,1]] },
+    { hint: "A5 belongs to the dot between A5 and A6 and B5 to the dot in B5, so a wall goes between them.",
+      set: [[36,1]] },
     // 12
-    { hint: "D6 belongs to the dot between D6 and D7 and E6 to the dot in E6, so a wall goes between them.",
-      set: [[48,1]] },
+    { hint: "B5 belongs to the dot in B5 and C5 to the dot in C5, so a wall goes between them.",
+      set: [[37,1]] },
     // 13
-    { hint: "E6 belongs to the dot in E6, but F6 can not: its mirror cell D6 can not belong to the dot in E6. So a wall goes between them.",
-      set: [[49,1]] },
+    { hint: "C5 belongs to the dot in C5 and D5 to the dot between E5 and E6, so a wall goes between them.",
+      set: [[38,1]] },
     // 14
-    { hint: "B7 belongs to the dot between A7 and B8 and C7 to the dot in C6, so a wall goes between them.",
-      set: [[55,1]] },
+    { hint: "F5 belongs to the dot between E5 and E6 and G5 to the dot between G5 and G6, so a wall goes between them.",
+      set: [[41,1]] },
     // 15
-    { hint: "C7 belongs to the dot in C6 and D7 to the dot between D6 and D7, so a wall goes between them.",
-      set: [[56,1]] },
+    { hint: "G5 belongs to the dot between G5 and G6 and H5 to the dot between H4 and H5, so a wall goes between them.",
+      set: [[42,1]] },
     // 16
-    { hint: "D7 belongs to the dot between D6 and D7, but E7 can not: its mirror cell C6 can not belong to the dot between D6 and D7. So a wall goes between them.",
-      set: [[57,1]] },
+    { hint: "I5 belongs to the dot between H4 and H5 and J5 to the dot in J5, so a wall goes between them.",
+      set: [[44,1]] },
     // 17
-    { hint: "I7 belongs to the dot between H7 and H8 and J7 to the dot in J7, so a wall goes between them.",
-      set: [[62,1]] },
+    { hint: "A6 belongs to the dot between A5 and A6, but B6 can not: its mirror cell around the dot between A5 and A6 is off the board. So a wall goes between them.",
+      set: [[45,1]] },
     // 18
-    { hint: "B8 belongs to the dot between A7 and B8 and C8 to the dot in C8, so a wall goes between them.",
-      set: [[64,1]] },
+    { hint: "F6 belongs to the dot between E5 and E6 and G6 to the dot between G5 and G6, so a wall goes between them.",
+      set: [[50,1]] },
     // 19
-    { hint: "C8 belongs to the dot in C8 and D8 to the dot in D8, so a wall goes between them.",
-      set: [[65,1]] },
+    { hint: "G6 belongs to the dot between G5 and G6 and H6 to the dot in H6, so a wall goes between them.",
+      set: [[51,1]] },
     // 20
-    { hint: "D8 belongs to the dot in D8 and E8 to the dot in E8, so a wall goes between them.",
-      set: [[66,1]] },
+    { hint: "H6 belongs to the dot in H6 and I6 to the dot between I6 and I7, so a wall goes between them.",
+      set: [[52,1]] },
     // 21
-    { hint: "E8 belongs to the dot in E8 and F8 to the dot between F8 and F9, so a wall goes between them.",
-      set: [[67,1]] },
+    { hint: "A7 belongs to the dot between A5 and A6 and B7 to the dot in B7, so a wall goes between them.",
+      set: [[54,1]] },
     // 22
-    { hint: "J8 belongs to the dot in J7, but I8 can not: its mirror cell around the dot in J7 is off the board. So a wall goes between them.",
-      set: [[71,1]] },
+    { hint: "B7 belongs to the dot in B7 and C7 to the dot between C7 and D7, so a wall goes between them.",
+      set: [[55,1]] },
     // 23
-    { hint: "B9 belongs to the dot between A7 and B8 and C9 to the dot in C9, so a wall goes between them.",
-      set: [[73,1]] },
+    { hint: "D7 belongs to the dot between C7 and D7 and E7 to the dot between E5 and E6, so a wall goes between them.",
+      set: [[57,1]] },
     // 24
-    { hint: "C9 belongs to the dot in C9 and D9 to the dot between D9 and D10, so a wall goes between them.",
-      set: [[74,1]] },
+    { hint: "E7 belongs to the dot between E5 and E6, but F7 can not: its mirror cell D4 can not belong to the dot between E5 and E6. So a wall goes between them.",
+      set: [[58,1]] },
     // 25
-    { hint: "D9 belongs to the dot between D9 and D10, but E9 can not: its mirror cell C10 can not belong to the dot between D9 and D10. So a wall goes between them.",
-      set: [[75,1]] },
+    { hint: "I7 belongs to the dot between I6 and I7 and J7 to the dot in J7, so a wall goes between them.",
+      set: [[62,1]] },
     // 26
-    { hint: "F9 belongs to the dot between F8 and F9 and G9 to the dot between H7 and H8, so a wall goes between them.",
-      set: [[77,1]] },
+    { hint: "A8 belongs to the dot between A5 and A6 and B8 to the dot between B8 and B9, so a wall goes between them.",
+      set: [[63,1]] },
     // 27
-    { hint: "A10 belongs to the dot in A10 and B10 to the dot between B10 and C10, so a wall goes between them.",
-      set: [[81,1]] },
+    { hint: "B8 belongs to the dot between B8 and B9 and C8 to the dot in C8, so a wall goes between them.",
+      set: [[64,1]] },
     // 28
-    { hint: "C10 belongs to the dot between B10 and C10 and D10 to the dot between D9 and D10, so a wall goes between them.",
-      set: [[83,1]] },
+    { hint: "C8 belongs to the dot in C8, but D8 can not: its mirror cell B8 can not belong to the dot in C8. So a wall goes between them.",
+      set: [[65,1]] },
     // 29
-    { hint: "D10 belongs to the dot between D9 and D10, but E10 can not: its mirror cell C9 can not belong to the dot between D9 and D10. So a wall goes between them.",
-      set: [[84,1]] },
+    { hint: "F8 belongs to the dot between F8 and G9, but E8 can not: its mirror cell H9 can not belong to the dot between F8 and G9. So a wall goes between them.",
+      set: [[67,1]] },
     // 30
-    { hint: "D1 belongs to the dot in D1, but D2 can not: its mirror cell around the dot in D1 is off the board. So a wall goes between them.",
-      set: [[93,1]] },
+    { hint: "G8 belongs to the dot between F8 and G9 and H8 to the dot between H8 and I9, so a wall goes between them.",
+      set: [[69,1]] },
     // 31
-    { hint: "E1 belongs to the dot in E1 and E2 to the dot in E2, so a wall goes between them.",
-      set: [[94,1]] },
+    { hint: "I8 belongs to the dot between H8 and I9 and J8 to the dot between J8 and J9, so a wall goes between them.",
+      set: [[71,1]] },
     // 32
-    { hint: "H1 belongs to the dot in H1 and H2 to the dot in H2, so a wall goes between them.",
-      set: [[97,1]] },
+    { hint: "A9 belongs to the dot between A5 and A6 and B9 to the dot between B8 and B9, so a wall goes between them.",
+      set: [[72,1]] },
     // 33
-    { hint: "I1 belongs to the dot in H1, but I2 can not: its mirror cell around the dot in H1 is off the board. So a wall goes between them.",
-      set: [[98,1]] },
+    { hint: "B9 belongs to the dot between B8 and B9 and C9 to the dot in C9, so a wall goes between them.",
+      set: [[73,1]] },
     // 34
-    { hint: "J1 belongs to the dot in H1 and J2 to the dot between J2 and J3, so a wall goes between them.",
-      set: [[99,1]] },
+    { hint: "C9 belongs to the dot in C9 and D9 to the dot in D9, so a wall goes between them.",
+      set: [[74,1]] },
     // 35
-    { hint: "E2 belongs to the dot in E2 and E3 to the dot in E3, so a wall goes between them.",
-      set: [[104,1]] },
+    { hint: "D9 belongs to the dot in D9 and E9 to the dot in E9, so a wall goes between them.",
+      set: [[75,1]] },
     // 36
-    { hint: "G3 belongs to the dot in G3, but G2 can not: its mirror cell G4 can not belong to the dot in G3. So a wall goes between them.",
-      set: [[106,1]] },
+    { hint: "E9 belongs to the dot in E9 and F9 to the dot between F8 and G9, so a wall goes between them.",
+      set: [[76,1]] },
     // 37
-    { hint: "H2 belongs to the dot in H2, but H3 can not: its mirror cell H1 can not belong to the dot in H2. So a wall goes between them.",
-      set: [[107,1]] },
+    { hint: "G9 belongs to the dot between F8 and G9 and H9 to the dot between H8 and I9, so a wall goes between them.",
+      set: [[78,1]] },
     // 38
-    { hint: "A3 belongs to the dot in B2, but A4 can not: its mirror cell around the dot in B2 is off the board. So a wall goes between them.",
-      set: [[110,1]] },
+    { hint: "I9 belongs to the dot between H8 and I9 and J9 to the dot between J8 and J9, so a wall goes between them.",
+      set: [[80,1]] },
     // 39
-    { hint: "C4 belongs to the dot between B4 and C4, but C3 can not: its mirror cell B5 can not belong to the dot between B4 and C4. So a wall goes between them.",
-      set: [[112,1]] },
+    { hint: "C10 belongs to the dot in B10 and D10 to the dot in D10, so a wall goes between them.",
+      set: [[83,1]] },
     // 40
-    { hint: "E3 belongs to the dot in E3 and E4 to the dot in E4, so a wall goes between them.",
-      set: [[114,1]] },
+    { hint: "D10 belongs to the dot in D10 and E10 to the dot between E10 and F10, so a wall goes between them.",
+      set: [[84,1]] },
     // 41
-    { hint: "G3 belongs to the dot in G3 and G4 to the dot between G4 and G5, so a wall goes between them.",
-      set: [[116,1]] },
+    { hint: "F10 belongs to the dot between E10 and F10 and G10 to the dot between F8 and G9, so a wall goes between them.",
+      set: [[86,1]] },
     // 42
-    { hint: "J3 belongs to the dot between J2 and J3 and J4 to the dot in J4, so a wall goes between them.",
-      set: [[119,1]] },
+    { hint: "G10 belongs to the dot between F8 and G9 and H10 to the dot in H10, so a wall goes between them.",
+      set: [[87,1]] },
     // 43
-    { hint: "B4 belongs to the dot between B4 and C4 and B5 to the dot in B5, so a wall goes between them.",
-      set: [[121,1]] },
+    { hint: "H10 belongs to the dot in H10 and I10 to the dot in I10, so a wall goes between them.",
+      set: [[88,1]] },
     // 44
-    { hint: "D5 belongs to the dot in D5, but D4 can not: its mirror cell D6 can not belong to the dot in D5. So a wall goes between them.",
-      set: [[123,1]] },
+    { hint: "I10 belongs to the dot in I10 and J10 to the dot in J10, so a wall goes between them.",
+      set: [[89,1]] },
     // 45
-    { hint: "E4 belongs to the dot in E4, but E5 can not: its mirror cell E3 can not belong to the dot in E4. So a wall goes between them.",
-      set: [[124,1]] },
+    { hint: "A1 belongs to the dot in A1 and A2 to the dot between A5 and A6, so a wall goes between them.",
+      set: [[90,1]] },
     // 46
-    { hint: "J4 belongs to the dot in J4, but J5 can not: its mirror cell J3 can not belong to the dot in J4. So a wall goes between them.",
-      set: [[129,1]] },
+    { hint: "C1 belongs to the dot in C1 and C2 to the dot between B2 and C2, so a wall goes between them.",
+      set: [[92,1]] },
     // 47
-    { hint: "B5 belongs to the dot in B5 and B6 to the dot between A7 and B8, so a wall goes between them.",
-      set: [[131,1]] },
+    { hint: "D2 belongs to the dot in D2, but D1 can not: its mirror cell D3 can not belong to the dot in D2. So a wall goes between them.",
+      set: [[93,1]] },
     // 48
-    { hint: "D5 belongs to the dot in D5 and D6 to the dot between D6 and D7, so a wall goes between them.",
-      set: [[133,1]] },
+    { hint: "G1 belongs to the dot between H1 and I1, but G2 can not: its mirror cell around the dot between H1 and I1 is off the board. So a wall goes between them.",
+      set: [[96,1]] },
     // 49
-    { hint: "G5 belongs to the dot between G4 and G5 and G6 to the dot in G6, so a wall goes between them.",
-      set: [[136,1]] },
+    { hint: "H1 belongs to the dot between H1 and I1 and H2 to the dot between H2 and I2, so a wall goes between them.",
+      set: [[97,1]] },
     // 50
-    { hint: "F7 belongs to the dot in F7, but F6 can not: its mirror cell F8 can not belong to the dot in F7. So a wall goes between them.",
-      set: [[145,1]] },
+    { hint: "I1 belongs to the dot between H1 and I1 and I2 to the dot between H2 and I2, so a wall goes between them.",
+      set: [[98,1]] },
     // 51
-    { hint: "G6 belongs to the dot in G6, but G7 can not: its mirror cell G5 can not belong to the dot in G6. So a wall goes between them.",
-      set: [[146,1]] },
+    { hint: "J1 belongs to the dot between H1 and I1, but J2 can not: its mirror cell around the dot between H1 and I1 is off the board. So a wall goes between them.",
+      set: [[99,1]] },
     // 52
-    { hint: "C7 belongs to the dot in C6 and C8 to the dot in C8, so a wall goes between them.",
-      set: [[152,1]] },
+    { hint: "B2 belongs to the dot between B2 and C2 and B3 to the dot between D3 and D4, so a wall goes between them.",
+      set: [[101,1]] },
     // 53
-    { hint: "D7 belongs to the dot between D6 and D7 and D8 to the dot in D8, so a wall goes between them.",
-      set: [[153,1]] },
+    { hint: "D2 belongs to the dot in D2 and D3 to the dot between D3 and D4, so a wall goes between them.",
+      set: [[103,1]] },
     // 54
-    { hint: "F7 belongs to the dot in F7 and F8 to the dot between F8 and F9, so a wall goes between them.",
-      set: [[155,1]] },
+    { hint: "E2 belongs to the dot between E1 and F2, but E3 can not: its mirror cell around the dot between E1 and F2 is off the board. So a wall goes between them.",
+      set: [[104,1]] },
     // 55
+    { hint: "F2 belongs to the dot between E1 and F2, but F3 can not: its mirror cell around the dot between E1 and F2 is off the board. So a wall goes between them.",
+      set: [[105,1]] },
+    // 56
+    { hint: "H2 belongs to the dot between H2 and I2 and H3 to the dot between H3 and I3, so a wall goes between them.",
+      set: [[107,1]] },
+    // 57
+    { hint: "I2 belongs to the dot between H2 and I2 and I3 to the dot between H3 and I3, so a wall goes between them.",
+      set: [[108,1]] },
+    // 58
+    { hint: "H3 belongs to the dot between H3 and I3 and H4 to the dot between H4 and H5, so a wall goes between them.",
+      set: [[117,1]] },
+    // 59
+    { hint: "I3 belongs to the dot between H3 and I3 and I4 to the dot in I4, so a wall goes between them.",
+      set: [[118,1]] },
+    // 60
+    { hint: "D4 belongs to the dot between D3 and D4 and D5 to the dot between E5 and E6, so a wall goes between them.",
+      set: [[123,1]] },
+    // 61
+    { hint: "F4 belongs to the dot between D3 and D4 and F5 to the dot between E5 and E6, so a wall goes between them.",
+      set: [[125,1]] },
+    // 62
+    { hint: "G5 belongs to the dot between G5 and G6, but G4 can not: its mirror cell G7 can not belong to the dot between G5 and G6. So a wall goes between them.",
+      set: [[126,1]] },
+    // 63
+    { hint: "I4 belongs to the dot in I4 and I5 to the dot between H4 and H5, so a wall goes between them.",
+      set: [[128,1]] },
+    // 64
+    { hint: "H5 belongs to the dot between H4 and H5 and H6 to the dot in H6, so a wall goes between them.",
+      set: [[137,1]] },
+    // 65
+    { hint: "I5 belongs to the dot between H4 and H5 and I6 to the dot between I6 and I7, so a wall goes between them.",
+      set: [[138,1]] },
+    // 66
+    { hint: "B7 belongs to the dot in B7, but B6 can not: its mirror cell B8 can not belong to the dot in B7. So a wall goes between them.",
+      set: [[141,1]] },
+    // 67
+    { hint: "D7 belongs to the dot between C7 and D7, but D6 can not: its mirror cell C8 can not belong to the dot between C7 and D7. So a wall goes between them.",
+      set: [[143,1]] },
+    // 68
+    { hint: "F6 belongs to the dot between E5 and E6, but F7 can not: its mirror cell D4 can not belong to the dot between E5 and E6. So a wall goes between them.",
+      set: [[145,1]] },
+    // 69
+    { hint: "G6 belongs to the dot between G5 and G6 and G7 to the dot in G7, so a wall goes between them.",
+      set: [[146,1]] },
+    // 70
+    { hint: "H6 belongs to the dot in H6, but H7 can not: its mirror cell H5 can not belong to the dot in H6. So a wall goes between them.",
+      set: [[147,1]] },
+    // 71
+    { hint: "J7 belongs to the dot in J7, but J6 can not: its mirror cell J8 can not belong to the dot in J7. So a wall goes between them.",
+      set: [[149,1]] },
+    // 72
+    { hint: "B7 belongs to the dot in B7 and B8 to the dot between B8 and B9, so a wall goes between them.",
+      set: [[151,1]] },
+    // 73
+    { hint: "C7 belongs to the dot between C7 and D7 and C8 to the dot in C8, so a wall goes between them.",
+      set: [[152,1]] },
+    // 74
+    { hint: "G7 belongs to the dot in G7 and G8 to the dot between F8 and G9, so a wall goes between them.",
+      set: [[156,1]] },
+    // 75
+    { hint: "H8 belongs to the dot between H8 and I9, but H7 can not: its mirror cell I10 can not belong to the dot between H8 and I9. So a wall goes between them.",
+      set: [[157,1]] },
+    // 76
+    { hint: "I7 belongs to the dot between I6 and I7 and I8 to the dot between H8 and I9, so a wall goes between them.",
+      set: [[158,1]] },
+    // 77
+    { hint: "J7 belongs to the dot in J7 and J8 to the dot between J8 and J9, so a wall goes between them.",
+      set: [[159,1]] },
+    // 78
     { hint: "C8 belongs to the dot in C8 and C9 to the dot in C9, so a wall goes between them.",
       set: [[162,1]] },
-    // 56
-    { hint: "D8 belongs to the dot in D8 and D9 to the dot between D9 and D10, so a wall goes between them.",
-      set: [[163,1]] },
-    // 57
-    { hint: "A9 belongs to the dot between A7 and B8 and A10 to the dot in A10, so a wall goes between them.",
-      set: [[170,1]] },
-    // 58
-    { hint: "B9 belongs to the dot between A7 and B8 and B10 to the dot between B10 and C10, so a wall goes between them.",
-      set: [[171,1]] },
-    // 59
-    { hint: "C9 belongs to the dot in C9 and C10 to the dot between B10 and C10, so a wall goes between them.",
-      set: [[172,1]] },
-    // 60
-    { hint: "F9 belongs to the dot between F8 and F9 and F10 to the dot between G10 and H10, so a wall goes between them.",
-      set: [[175,1]] },
-    // 61
-    { hint: "G9 belongs to the dot between H7 and H8 and G10 to the dot between G10 and H10, so a wall goes between them.",
-      set: [[176,1]] },
-    // 62
-    { hint: "H10 belongs to the dot between G10 and H10, but H9 can not: its mirror cell around the dot between G10 and H10 is off the board. So a wall goes between them.",
-      set: [[177,1]] },
-    // 63
-    { hint: "J10 belongs to the dot between G10 and H10, but J9 can not: its mirror cell around the dot between G10 and H10 is off the board. So a wall goes between them.",
-      set: [[179,1]] },
-    // 64
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nC3 belongs to the dot in B2, but D3 can not: its mirror cell around the dot in B2 is off the board. So a wall goes between them.",
-      set: [[20,1]] },
-    // 65
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nG1 belongs to the dot in H1, but G2 can not: its mirror cell around the dot in H1 is off the board. So a wall goes between them.",
-      set: [[96,1]] },
-    // 66
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nC2 belongs to the dot in B2, but D2 can not: its mirror cell around the dot in B2 is off the board. So a wall goes between them.",
-      set: [[11,1]] },
-    // 67
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nG2 belongs to the dot in H2, but F2 can not: its mirror cell J2 can not belong to the dot in H2. So a wall goes between them.",
-      set: [[14,1]] },
-    // 68
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose I2 belongs to the dot in I3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nI2 belongs to the dot in H2 and I3 to the dot in I3, so a wall goes between them.",
-      set: [[108,1]] },
-    // 69
-    { hint: "I3 belongs to the dot in I3, but I4 can not: its mirror cell I2 can not belong to the dot in I3. So a wall goes between them.",
-      set: [[118,1]] },
-    // 70
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose B3 belongs to the dot between B4 and C4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nB3 belongs to the dot in B2 and B4 to the dot between B4 and C4, so a wall goes between them.",
-      set: [[111,1]] },
-    // 71
-    { hint: "C4 belongs to the dot between B4 and C4, but C5 can not: its mirror cell B3 can not belong to the dot between B4 and C4. So a wall goes between them.",
-      set: [[122,1]] },
-    // 72
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C5 belongs to the dot in D5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nC5 belongs to the dot in C6 and D5 to the dot in D5, so a wall goes between them.",
-      set: [[38,1]] },
-    // 73
-    { hint: "D5 belongs to the dot in D5, but E5 can not: its mirror cell C5 can not belong to the dot in D5. So a wall goes between them.",
-      set: [[39,1]] },
-    // 74
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose A6 belongs to the dot in A5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nA4 belongs to the dot between B4 and C4 and A5 to the dot in A5, so a wall goes between them.",
-      set: [[120,1]] },
-    // 75
-    { hint: "A5 belongs to the dot in A5 and A6 to the dot between A7 and B8, so a wall goes between them.",
-      set: [[130,1]] },
-    // 76
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose I6 belongs to the dot in I5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nI6 belongs to the dot between H7 and H8, but J6 can not: its mirror cell F9 can not belong to the dot between H7 and H8. So a wall goes between them.",
-      set: [[53,1]] },
-    // 77
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose I6 belongs to the dot in I5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nI4 belongs to the dot between G4 and G5 and I5 to the dot in I5, so a wall goes between them.",
-      set: [[128,1]] },
-    // 78
-    { hint: "I5 belongs to the dot in I5 and I6 to the dot between H7 and H8, so a wall goes between them.",
-      set: [[138,1]] },
     // 79
-    { hint: "Suppose G1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose E5 belongs to the dot in E6. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nE5 belongs to the dot between G4 and G5 and E6 to the dot in E6, so a wall goes between them.",
-      set: [[134,1]] },
+    { hint: "D9 belongs to the dot in D9, but D8 can not: its mirror cell D10 can not belong to the dot in D9. So a wall goes between them.",
+      set: [[163,1]] },
     // 80
-    { hint: "E6 belongs to the dot in E6, but E7 can not: its mirror cell E5 can not belong to the dot in E6. So a wall goes between them.",
-      set: [[144,1]] },
+    { hint: "E9 belongs to the dot in E9, but E8 can not: its mirror cell E10 can not belong to the dot in E9. So a wall goes between them.",
+      set: [[164,1]] },
     // 81
-    { hint: "Suppose J6 belongs to the dot in I5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose H4 belongs to the dot in G3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nF1 belongs to the dot in H1, but F2 can not: its mirror cell around the dot in H1 is off the board. So a wall goes between them.",
-      set: [[95,1]] },
+    { hint: "A9 belongs to the dot between A5 and A6 and A10 to the dot in B10, so a wall goes between them.",
+      set: [[170,1]] },
     // 82
-    { hint: "Suppose H4 belongs to the dot in G3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose G8 belongs to the dot between F8 and F9. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nF8 belongs to the dot between F8 and F9 and G8 to the dot between H7 and H8, so a wall goes between them.",
-      set: [[68,1]] },
+    { hint: "B9 belongs to the dot between B8 and B9 and B10 to the dot in B10, so a wall goes between them.",
+      set: [[171,1]] },
     // 83
-    { hint: "E9 belongs to the dot in E8 and F9 to the dot between F8 and F9, so a wall goes between them.",
-      set: [[76,1]] },
+    { hint: "C9 belongs to the dot in C9 and C10 to the dot in B10, so a wall goes between them.",
+      set: [[172,1]] },
     // 84
-    { hint: "E9 belongs to the dot in E8 and E10 to the dot between G10 and H10, so a wall goes between them.",
-      set: [[174,1]] },
+    { hint: "D9 belongs to the dot in D9 and D10 to the dot in D10, so a wall goes between them.",
+      set: [[173,1]] },
     // 85
-    { hint: "Suppose H4 belongs to the dot in G3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose E7 belongs to the dot in F7. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nE7 belongs to the dot in E8 and F7 to the dot in F7, so a wall goes between them.",
-      set: [[58,1]] },
+    { hint: "E9 belongs to the dot in E9 and E10 to the dot between E10 and F10, so a wall goes between them.",
+      set: [[174,1]] },
     // 86
-    { hint: "F7 belongs to the dot in F7 and G7 to the dot between H7 and H8, so a wall goes between them.",
-      set: [[59,1]] },
+    { hint: "F9 belongs to the dot between F8 and G9 and F10 to the dot between E10 and F10, so a wall goes between them.",
+      set: [[175,1]] },
     // 87
-    { hint: "Suppose H4 belongs to the dot in G3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose I8 belongs to the dot in I9. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nI8 belongs to the dot between H7 and H8 and I9 to the dot in I9, so a wall goes between them.",
-      set: [[168,1]] },
+    { hint: "H9 belongs to the dot between H8 and I9 and H10 to the dot in H10, so a wall goes between them.",
+      set: [[177,1]] },
     // 88
-    { hint: "I9 belongs to the dot in I9 and I10 to the dot between G10 and H10, so a wall goes between them.",
+    { hint: "I9 belongs to the dot between H8 and I9 and I10 to the dot in I10, so a wall goes between them.",
       set: [[178,1]] },
     // 89
-    { hint: "Suppose H4 belongs to the dot in G3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F3 belongs to the dot between G4 and G5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nNo galaxy can hold both H5 and H6, so a wall goes between them.",
-      set: [[137,1]] },
+    { hint: "J9 belongs to the dot between J8 and J9 and J10 to the dot in J10, so a wall goes between them.",
+      set: [[179,1]] },
     // 90
-    { hint: "Suppose F1 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F3 belongs to the dot between G4 and G5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F3 belongs to the dot in G3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nF3 belongs to the dot in E3 and G3 to the dot in G3, so a wall goes between them.",
-      set: [[23,1]] },
+    { hint: "Suppose A3 belongs to the dot between D3 and D4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nA3 belongs to the dot between A5 and A6 and B3 to the dot between D3 and D4, so a wall goes between them.",
+      set: [[18,1]] },
     // 91
-    { hint: "G3 belongs to the dot in G3 and H3 to the dot between G4 and G5, so a wall goes between them.",
-      set: [[24,1]] },
+    { hint: "F4 belongs to the dot between D3 and D4, but G4 can not: its mirror cell A3 can not belong to the dot between D3 and D4. So a wall goes between them.",
+      set: [[32,1]] },
     // 92
-    { hint: "Suppose F5 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F3 belongs to the dot between G4 and G5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F6 belongs to the dot in G6. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nF6 belongs to the dot between G4 and G5 and G6 to the dot in G6, so a wall goes between them.",
-      set: [[50,1]] },
+    { hint: "Suppose A4 belongs to the dot in B5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nA4 belongs to the dot between A5 and A6, but B4 can not: its mirror cell around the dot between A5 and A6 is off the board. So a wall goes between them.",
+      set: [[27,1]] },
     // 93
-    { hint: "G6 belongs to the dot in G6, but H6 can not: its mirror cell F6 can not belong to the dot in G6. So a wall goes between them.",
-      set: [[51,1]] },
+    { hint: "Suppose A4 belongs to the dot in B5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose E4 belongs to the dot between D3 and D4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nB3 belongs to the dot between D3 and D4 and C3 to the dot between B2 and C2, so a wall goes between them.",
+      set: [[19,1]] },
     // 94
-    { hint: "Suppose F5 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F3 belongs to the dot between G4 and G5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose H9 belongs to the dot in I9. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nH9 belongs to the dot between H7 and H8 and I9 to the dot in I9, so a wall goes between them.",
-      set: [[79,1]] },
+    { hint: "C3 belongs to the dot between B2 and C2 and D3 to the dot between D3 and D4, so a wall goes between them.",
+      set: [[20,1]] },
     // 95
-    { hint: "I9 belongs to the dot in I9 and J9 to the dot in J7, so a wall goes between them.",
-      set: [[80,1]] },
-    // 96
-    { hint: "Suppose F5 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose F3 belongs to the dot between G4 and G5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose J5 belongs to the dot in I5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nH5 belongs to the dot between G4 and G5 and I5 to the dot in I5, so a wall goes between them.",
-      set: [[43,1]] },
-    // 97
-    { hint: "I5 belongs to the dot in I5 and J5 to the dot in J7, so a wall goes between them.",
-      set: [[44,1]] },
-    // 98
-    { hint: "Suppose C2 belongs to the dot in E2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose D3 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose D4 belongs to the dot in E3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nF2 belongs to the dot in E2 and F3 to the dot in E3, so a wall goes between them.",
-      set: [[105,1]] },
-    // 99
-    { hint: "Suppose D3 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nD3 belongs to the dot in E3, but D4 can not: its mirror cell F2 can not belong to the dot in E3. So a wall goes between them.",
-      set: [[113,1]] },
-    // 100
-    { hint: "Suppose D3 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose D2 belongs to the dot in E3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nD2 belongs to the dot in E2 and D3 to the dot in E3, so a wall goes between them.",
-      set: [[103,1]] },
-    // 101
-    { hint: "Suppose D3 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nF3 belongs to the dot in E3, but F4 can not: its mirror cell D2 can not belong to the dot in E3. So a wall goes between them.",
-      set: [[115,1]] },
-    // 102
-    { hint: "Suppose D2 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose D3 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose D4 belongs to the dot in E4. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nD4 belongs to the dot between B4 and C4 and E4 to the dot in E4, so a wall goes between them.",
+    { hint: "D4 belongs to the dot between D3 and D4 and E4 to the dot between E5 and E6, so a wall goes between them.",
       set: [[30,1]] },
-    // 103
-    { hint: "E4 belongs to the dot in E4 and F4 to the dot between G4 and G5, so a wall goes between them.",
+    // 96
+    { hint: "E4 belongs to the dot between E5 and E6 and F4 to the dot between D3 and D4, so a wall goes between them.",
       set: [[31,1]] },
+    // 97
+    { hint: "C3 belongs to the dot between B2 and C2, but C4 can not: its mirror cell around the dot between B2 and C2 is off the board. So a wall goes between them.",
+      set: [[112,1]] },
+    // 98
+    { hint: "Suppose B1 belongs to the dot in C1. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nB1 belongs to the dot between B2 and C2 and C1 to the dot in C1, so a wall goes between them.",
+      set: [[1,1]] },
+    // 99
+    { hint: "C1 belongs to the dot in C1 and D1 to the dot between E1 and F2, so a wall goes between them.",
+      set: [[2,1]] },
+    // 100
+    { hint: "Suppose E3 belongs to the dot between E5 and E6. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nE3 belongs to the dot between D3 and D4 and E4 to the dot between E5 and E6, so a wall goes between them.",
+      set: [[114,1]] },
+    // 101
+    { hint: "E7 belongs to the dot between E5 and E6 and E8 to the dot between C7 and D7, so a wall goes between them.",
+      set: [[154,1]] },
+    // 102
+    { hint: "Suppose A4 belongs to the dot in B5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C4 belongs to the dot in C5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nC6 belongs to the dot between C7 and D7 and D6 to the dot between E5 and E6, so a wall goes between them.",
+      set: [[47,1]] },
+    // 103
+    { hint: "Suppose A4 belongs to the dot in B5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose C4 belongs to the dot in C5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nC4 belongs to the dot between D3 and D4 and C5 to the dot in C5, so a wall goes between them.",
+      set: [[122,1]] },
+    // 104
+    { hint: "C5 belongs to the dot in C5, but C6 can not: its mirror cell C4 can not belong to the dot in C5. So a wall goes between them.",
+      set: [[132,1]] },
+    // 105
+    { hint: "Suppose A4 belongs to the dot in B5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nSuppose B4 belongs to the dot in B5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nB4 belongs to the dot between D3 and D4 and B5 to the dot in B5, so a wall goes between them.",
+      set: [[121,1]] },
+    // 106
+    { hint: "B5 belongs to the dot in B5 and B6 to the dot between C7 and D7, so a wall goes between them.",
+      set: [[131,1]] },
+    // 107
+    { hint: "Suppose G4 belongs to the dot in G3. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nG3 belongs to the dot in G3, but G2 can not: its mirror cell G4 can not belong to the dot in G3. So a wall goes between them.",
+      set: [[106,1]] },
+    // 108
+    { hint: "G3 belongs to the dot in G3 and G4 to the dot between H4 and H5, so a wall goes between them.",
+      set: [[116,1]] },
+    // 109
+    { hint: "Suppose G2 belongs to the dot between H2 and I2. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nG2 belongs to the dot between E1 and F2 and H2 to the dot between H2 and I2, so a wall goes between them.",
+      set: [[15,1]] },
+    // 110
+    { hint: "I2 belongs to the dot between H2 and I2 and J2 to the dot in J3, so a wall goes between them.",
+      set: [[17,1]] },
+    // 111
+    { hint: "Suppose J4 belongs to the dot in J5. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nJ4 belongs to the dot in J3 and J5 to the dot in J5, so a wall goes between them.",
+      set: [[129,1]] },
+    // 112
+    { hint: "J5 belongs to the dot in J5 and J6 to the dot between I6 and I7, so a wall goes between them.",
+      set: [[139,1]] },
+    // 113
+    { hint: "Suppose F7 belongs to the dot in G7. Then its mirror cells and paths clash, and some cell has no galaxy left. So it does not.\nF7 belongs to the dot between F8 and G9 and G7 to the dot in G7, so a wall goes between them.",
+      set: [[59,1]] },
+    // 114
+    { hint: "G7 belongs to the dot in G7 and H7 to the dot between I6 and I7, so a wall goes between them.",
+      set: [[60,1]] },
   ],
 });
 

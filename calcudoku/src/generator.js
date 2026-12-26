@@ -52,7 +52,7 @@ const Generator = (() => {
 
   // opts.hidden: the special rule "operations are hidden".
   function generate(n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const sol = Latin.randomSquare(n);
       const { cage, count } = makeCages(n);

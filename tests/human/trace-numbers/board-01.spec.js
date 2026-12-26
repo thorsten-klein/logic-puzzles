@@ -9,62 +9,59 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('trace-numbers', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoidHJhY2UtbnVtYmVycyIsImQiOnsibiI6NCwiZyI6Ii4zNC40LjEuMS4yLi4uMjMifX0',
+  id: 'eyJ2IjoxLCJnIjoidHJhY2UtbnVtYmVycyIsImQiOnsibiI6NCwiZyI6Ii4xMy4yLi4uLjEyMi4zMzEifX0',
   steps: [
     // 1
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[0,1],[12,1]] },
     // 2
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[1,2],[13,2]] },
+    // 3
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[2,1],[15,1]] },
-    // 3
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[1,2],[14,2]] },
     // 4
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[13,1]] },
-    // 5
     { hint: "An end cell has exactly one line, and it has it.",
-      set: [[3,2],[16,2]] },
-    // 6
+      set: [[14,2]] },
+    // 5
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[9,1],[20,1]] },
-    // 7
+    // 6
     { hint: "An end cell has exactly one line, and it has it.",
+      set: [[10,2],[21,2]] },
+    // 7
+    { hint: "Suppose A3–B3 gets a line.\nNow the line from the cell at B3 meets the numbers in the wrong order. So A3–B3 gets a cross.",
       set: [[6,2]] },
     // 8
-    { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[11,1],[23,1]] },
-    // 9
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[4,2]] },
-    // 10
     { hint: "The line must go on, and this is its only way out.",
-      set: [[17,1]] },
+      set: [[16,1]] },
+    // 9
+    { hint: "This cell already has two lines.",
+      set: [[3,2]] },
+    // 10
+    { hint: "Every cell is used, and this cell has only these two sides open.",
+      set: [[4,1],[17,1]] },
     // 11
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[7,2]] },
     // 12
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[18,1]] },
+    { hint: "Suppose C2–D2 gets a line.\nNow the line from the cell at B3 meets the numbers in the wrong order. So C2–D2 gets a cross.",
+      set: [[5,2]] },
     // 13
     { hint: "The line must go on, and this is its only way out.",
-      set: [[19,1]] },
+      set: [[18,1]] },
     // 14
-    { hint: "This cell already has two lines.",
-      set: [[8,2]] },
-    // 15
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[7,1]] },
-    // 16
-    { hint: "This cell already has two lines.",
-      set: [[21,2]] },
-    // 17
-    { hint: "This cell already has two lines.",
-      set: [[22,2]] },
-    // 18
     { hint: "The line must go on, and this is its only way out.",
-      set: [[10,1]] },
+      set: [[19,1]] },
+    // 15
+    { hint: "Suppose C3–D3 gets a line.\nNow the line from the cell at B3 meets the numbers in the wrong order. So C3–D3 gets a cross.",
+      set: [[8,2]] },
+    // 16
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[22,1]] },
+    // 17
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[23,1]] },
   ],
 });
 

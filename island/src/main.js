@@ -46,7 +46,7 @@
         const v = nums[k];
         const low = flood(nb, nb[k], (j) => s[j] === NO && nums[j] === -1).size;
         const high = flood(nb, nb[k], (j) => s[j] !== YES && nums[j] === -1).size;
-        if (low > v || high < v) return false;
+        if (low > v || high < v) return Binary.fail(low > v ? `the ${v} at @ reaches more white cells than that` : `the ${v} at @ can not reach that many white cells`, k);
       }
       return true;
     }

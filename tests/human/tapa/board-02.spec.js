@@ -9,53 +9,59 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('tapa', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoidGFwYSIsImQiOnsiciI6NiwiYyI6NiwiZyI6Ii4sLiw0LDMsLiwyLDMsLiwuLC4sLiwuLC4sLiwuLC4sMTMsLiwuLDYsLiwuLC4sLiwuLC4sLiwuLDUsLiwuLDUsLiwuLC4sLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoidGFwYSIsImQiOnsiciI6NiwiYyI6NiwiZyI6Ii4sLiwuLC4sNCwuLC4sNiwuLC4sLiwuLC4sLiwuLC4sLiw0LDQsLiwuLC4sLiwuLC4sLiwuLDIzLC4sMywyLC4sLiwuLC4sLiJ9fQ',
   steps: [
     // 1
     { hint: "Every way to fit the blocks \"4\" around this clue shades these cells.",
-      set: [[9,1],[8,1],[7,1],[1,1]] },
+      set: [[11,1],[10,1],[9,1]] },
     // 2
-    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[10,1]] },
+    { hint: "Every way to fit the blocks \"4\" around this clue shades these cells.",
+      set: [[22,1],[16,1]] },
     // 3
-    { hint: "No way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[4,2]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[15,2]] },
     // 4
-    { hint: "Every way to fit the blocks \"2\" around this clue shades these cells.",
-      set: [[11,1]] },
+    { hint: "No way to fit the blocks \"4\" around this clue shades these cells.",
+      set: [[23,2]] },
     // 5
-    { hint: "No way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[12,2]] },
+    { hint: "Every way to fit the blocks \"4\" around this clue shades these cells.",
+      set: [[13,1],[19,1],[25,1]] },
     // 6
-    { hint: "No way to fit the blocks \"1 3\" around this clue shades these cells.",
-      set: [[17,2],[15,2]] },
+    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
+      set: [[34,1],[28,1]] },
     // 7
-    { hint: "Every way to fit the blocks \"6\" around this clue shades these cells.",
-      set: [[14,1],[20,1],[26,1],[25,1],[24,1]] },
+    { hint: "Every way to fit the blocks \"2 3\" around this clue shades these cells.",
+      set: [[26,1]] },
     // 8
     { hint: "No 2×2 block may be all shaded.",
-      set: [[13,2]] },
+      set: [[20,2]] },
     // 9
-    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[0,1]] },
+    { hint: "Every way to fit the blocks \"2 3\" around this clue shades these cells.",
+      set: [[32,1]] },
     // 10
-    { hint: "Every way to fit the blocks \"6\" around this clue shades these cells.",
-      set: [[18,1]] },
-    // 11
-    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[32,1],[30,1]] },
-    // 12
-    { hint: "Suppose E4 is a shaded cell.\nThen F4 and D4 are white cells, since no way to fit the blocks \"1 3\" around this clue shades these cells.\nNow a rule is broken.\nThat is not possible, so E4 must be a white cell.",
-      set: [[22,2]] },
-    // 13
-    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[35,1],[34,1],[33,1]] },
-    // 14
     { hint: "No 2×2 block may be all shaded.",
-      set: [[27,2]] },
+      set: [[31,2]] },
+    // 11
+    { hint: "No way to fit the blocks \"2 3\" around this clue shades these cells.",
+      set: [[21,2],[33,2]] },
+    // 12
+    { hint: "No way to fit the blocks \"3\" around this clue shades these cells.",
+      set: [[35,2]] },
+    // 13
+    { hint: "Every way to fit the blocks \"2\" around this clue shades these cells.",
+      set: [[24,1]] },
+    // 14
+    { hint: "No way to fit the blocks \"4\" around this clue shades these cells.",
+      set: [[12,2]] },
     // 15
-    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[23,1],[29,1]] },
+    { hint: "Every way to fit the blocks \"6\" around this clue shades these cells.",
+      set: [[0,1],[1,1],[2,1],[8,1],[14,1]] },
+    // 16
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[3,2]] },
+    // 17
+    { hint: "Every way to fit the blocks \"4\" around this clue shades these cells.",
+      set: [[5,1]] },
   ],
 });
 

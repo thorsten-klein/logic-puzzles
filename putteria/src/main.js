@@ -53,7 +53,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 6000;
+    const deadline = PuzzleShell.makeUntil(6000);
     while (Date.now() < deadline) {
       const R = n, C = n;
       const seeds = PuzzleShell.shuffle([...new Array(R * C).keys()]).slice(0, Math.round((R * C) / 3.5));

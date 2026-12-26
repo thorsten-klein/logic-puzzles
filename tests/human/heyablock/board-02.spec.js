@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('heyablock', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiaGV5YWJsb2NrIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDAwMTAxMDEwMjAwMDEwMTAxMDIwMzAxMDEwMTA0MDMwNTA1MDUwNDA2MDUwNTA1MDciLCJuIjoiLTEsMSwtMSwtMSwtMSwxLC0xLC0xIn19',
+  id: 'eyJ2IjoxLCJnIjoiaGV5YWJsb2NrIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDAwMTAxMDEwMTAwMDIwMjAyMDMwNDAyMDIwMjAzMDQwMjAyMDIwMzA1MDIwMjAyMDYiLCJuIjoiLTEsLTEsMywyLC0xLC0xLC0xIn19',
   steps: [
     // 1
     { hint: "Every room has at least one shaded cell.",
@@ -39,47 +39,44 @@ const board = boardSpec('heyablock', 2, {
     { hint: "Shaded cells of different rooms may not touch by a side.",
       set: [[19,2]] },
     // 10
-    { hint: "Every room has at least one shaded cell.",
-      set: [[14,1]] },
+    { hint: "This room needs 2 shaded cells, and only these cells are left.",
+      set: [[9,1],[14,1]] },
     // 11
     { hint: "Shaded cells of different rooms may not touch by a side.",
-      set: [[9,2]] },
+      set: [[4,2]] },
     // 12
-    { hint: "Every room has at least one shaded cell.",
-      set: [[4,1]] },
+    { hint: "Shaded cells of different rooms may not touch by a side.",
+      set: [[8,2]] },
     // 13
     { hint: "Shaded cells of different rooms may not touch by a side.",
-      set: [[3,2]] },
+      set: [[13,2]] },
     // 14
     { hint: "Shaded cells of different rooms may not touch by a side.",
-      set: [[13,2]] },
+      set: [[21,2]] },
     // 15
     { hint: "Shaded cells of different rooms may not touch by a side.",
-      set: [[21,2]] },
-    // 16
-    { hint: "Shaded cells of different rooms may not touch by a side.",
       set: [[23,2]] },
+    // 16
+    { hint: "Suppose D1 is a shaded cell.\nNow B1 and E1 can no longer connect. So D1 is a white cell.",
+      set: [[3,2]] },
     // 17
-    { hint: "Suppose B4 is a shaded cell.\nThen C4, D4 and C5 are white cells, since this room already has its 1 shaded cell. The rest stay white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a white cell.",
-      set: [[16,2]] },
+    { hint: "Every room has at least one shaded cell.",
+      set: [[2,1]] },
     // 18
-    { hint: "Suppose C4 is a white cell.\nThen D4 is a shaded cell, since a straight white line may not cross two room borders. This cell must be shaded to break it.\nThen C5 is a white cell, since this room already has its 1 shaded cell. The rest stay white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
-      set: [[17,1]] },
-    // 19
-    { hint: "This room already has its 1 shaded cell. The rest stay white.",
-      set: [[18,2],[22,2]] },
-    // 20
     { hint: "Shaded cells of different rooms may not touch by a side.",
-      set: [[12,2]] },
-    // 21
-    { hint: "Suppose C1 is a shaded cell.\nThen B2, C2 and D2 are white cells, since this room already has its 1 shaded cell. The rest stay white.\nNow a rule is broken at A2, B2, C2, D2 and E2: A straight white line may not cross two room borders. This cell must be shaded to break it.\nThat is not possible, so C1 must be a white cell.",
-      set: [[2,2]] },
-    // 22
-    { hint: "Suppose B2 is a shaded cell.\nThen C2 and D2 are white cells, since this room already has its 1 shaded cell. The rest stay white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a white cell.",
+      set: [[7,2]] },
+    // 19
+    { hint: "Suppose B2 is a shaded cell.\nNow B1 and D1 can no longer connect. So B2 is a white cell.",
       set: [[6,2]] },
-    // 23
-    { hint: "Suppose C2 is a white cell.\nThen D2 is a shaded cell, since this room needs 1 shaded cell, and only these cells are left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
-      set: [[7,1]] },
+    // 20
+    { hint: "Suppose B4 is a shaded cell.\nNow B1 and A4 can no longer connect. So B4 is a white cell.",
+      set: [[16,2]] },
+    // 21
+    { hint: "Suppose D4 is a shaded cell.\nNow B1 and E4 can no longer connect. So D4 is a white cell.",
+      set: [[18,2]] },
+    // 22
+    { hint: "This room needs 3 shaded cells, and only these cells are left.",
+      set: [[12,1],[17,1],[22,1]] },
   ],
 });
 

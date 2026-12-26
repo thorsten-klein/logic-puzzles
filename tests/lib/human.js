@@ -17,7 +17,7 @@
 
 const { test, expect, devices } = require('@playwright/test');
 const path = require('node:path');
-const { HONEST, root } = require('./games');
+const { isHard, isIndirect, root } = require('./games');
 const { kindOf } = require('./kinds');
 
 // Runs in the page before its scripts: notes the event types each element
@@ -451,7 +451,7 @@ async function playLikeAPerson(page, slug, kind, touch, steps) {
   for (const [i, step] of steps.entries()) {
     await test.step(`step ${i + 1}: ${step.hint.split('\n')[0].slice(0, 80)}`, async () => {
       expect(await p.ev(() => window.__human.solved()), 'the board is not solved yet').toBe(false);
-      if (HONEST.test(step.hint)) reveals.push(`step ${i + 1}: ${step.hint}`);
+      if (isHard(step.hint)) reveals.push(`step ${i + 1}: ${step.hint}`);
       // The hint proposes and explains exactly this step.
       let t0 = Date.now();
       await checkHint(p, step.hint);
@@ -495,6 +495,8 @@ function boardRuns(slug, kind, url, board, nr) {
     expect(errors, 'page errors').toEqual([]);
     // A person can not make a step the hint only reveals.
     expect(r.reveals, 'steps a person can not deduce from the board').toEqual([]);
+    // Games that promise easy steps.
+    if (board.direct) expect(board.steps.map((s) => s.hint).filter(isIndirect), 'steps that need a try').toEqual([]);
   };
   const both = !!process.env.HUMAN_BOTH;
   const { defaultBrowserType, ...phone } = devices['Pixel 7'];

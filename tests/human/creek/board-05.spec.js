@@ -9,176 +9,191 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('creek', 5, {
   size: 10,
-  id: 'eyJ2IjoxLCJnIjoiY3JlZWsiLCJkIjp7InIiOjEwLCJjIjoxMCwiZyI6Ii4uLi4uMC4xLi4xMC4yNDIuLi4wLi4uLjMuLi4xMS4xMC4uLjEuMC4xLjEuLi4uLi4uMS4uLi4xMy4xMC4yLjIuLi4yLjIuLjMyMi4xMS4uLjAwLi4uLi4uLjEuLi4uMTEyMjAuLjAuMC4xLi4uLjEuLi4uLi4xLjAifX0',
+  id: 'eyJ2IjoxLCJnIjoiY3JlZWsiLCJkIjp7InIiOjEwLCJjIjoxMCwiZyI6Ii4xLi4uMS4uLi4xLjIuMC4uMS4uMS4xLjAxMjIuLjIuLi4uLjEyMS4zLi4yLjAuLjEwMi4wLi4wLi4uLi4uLjEyLi4yLi4uMi4wLi4xMTExMi4xMC4xLi4uMTIuMTAuMi4yMDAuLjExLjIuLi4uLi4wLi4yLi4uLi4ifX0',
   steps: [
     // 1
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[4,2],[5,2]] },
-    // 2
     { hint: "This 1 needs every open cell around it shaded.",
       set: [[9,1]] },
-    // 3
+    // 2
     { hint: "A 0 means no shaded cells around this corner.",
-      set: [[0,2],[10,2]] },
+      set: [[2,2],[3,2],[12,2],[13,2]] },
+    // 3
+    { hint: "This 1 already has 1 shaded cell around it.",
+      set: [[8,2],[18,2],[19,2]] },
     // 4
-    { hint: "This 4 needs every open cell around it shaded.",
-      set: [[2,1],[3,1],[12,1],[13,1]] },
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[11,2],[21,2],[22,2]] },
     // 5
-    { hint: "This 2 already has 2 shaded cells around it.",
-      set: [[1,2],[11,2]] },
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[23,1]] },
     // 6
+    { hint: "This 1 already has 1 shaded cell around it.",
+      set: [[32,2],[33,2]] },
+    // 7
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[29,1],[39,1]] },
+    // 8
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[30,2],[31,2],[40,2],[41,2]] },
+    // 9
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[34,2],[35,2],[44,2],[45,2]] },
+    // 10
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[24,1]] },
+    // 11
     { hint: "This 2 already has 2 shaded cells around it.",
       set: [[14,2]] },
-    // 7
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[7,2],[8,2],[17,2],[18,2]] },
-    // 8
-    { hint: "This 1 needs every open cell around it shaded.",
-      set: [[6,1]] },
-    // 9
-    { hint: "This 3 needs every open cell around it shaded.",
-      set: [[21,1],[22,1]] },
-    // 10
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[19,2],[29,2]] },
-    // 11
-    { hint: "This 1 needs every open cell around it shaded.",
-      set: [[28,1]] },
     // 12
     { hint: "This 1 already has 1 shaded cell around it.",
-      set: [[23,2],[32,2],[33,2]] },
+      set: [[25,2]] },
     // 13
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[24,2],[25,2],[34,2],[35,2]] },
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[15,1]] },
     // 14
     { hint: "This 1 already has 1 shaded cell around it.",
-      set: [[38,2],[39,2]] },
+      set: [[5,2],[6,2],[16,2]] },
     // 15
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[43,2],[44,2],[53,2],[54,2]] },
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[4,1]] },
     // 16
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[63,2],[64,2],[73,2],[74,2]] },
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[43,1]] },
     // 17
     { hint: "This 2 needs every open cell around it shaded.",
-      set: [[52,1],[62,1]] },
+      set: [[36,1],[46,1]] },
     // 18
-    { hint: "This 1 already has 1 shaded cell around it.",
-      set: [[42,2]] },
-    // 19
     { hint: "A 0 means no shaded cells around this corner.",
-      set: [[65,2],[75,2]] },
-    // 20
+      set: [[37,2],[38,2],[47,2],[48,2]] },
+    // 19
     { hint: "This 3 needs every open cell around it shaded.",
-      set: [[55,1],[56,1],[66,1]] },
+      set: [[26,1],[27,1]] },
+    // 20
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[50,2]] },
     // 21
-    { hint: "This 2 already has 2 shaded cells around it.",
-      set: [[45,2],[46,2]] },
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[56,2],[57,2],[66,2],[67,2]] },
     // 22
     { hint: "This 1 needs every open cell around it shaded.",
-      set: [[36,1]] },
+      set: [[58,1]] },
     // 23
-    { hint: "This 1 already has 1 shaded cell around it.",
-      set: [[26,2],[27,2],[37,2]] },
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[65,2],[75,2],[76,2]] },
     // 24
-    { hint: "This 1 needs every open cell around it shaded.",
-      set: [[16,1]] },
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[74,2],[84,2],[85,2]] },
     // 25
-    { hint: "This 1 already has 1 shaded cell around it.",
-      set: [[15,2]] },
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[64,1]] },
     // 26
-    { hint: "This 2 already has 2 shaded cells around it.",
-      set: [[57,2],[67,2]] },
+    { hint: "A 0 means no shaded cells around this corner.",
+      set: [[79,2],[89,2]] },
     // 27
     { hint: "This 2 needs every open cell around it shaded.",
-      set: [[58,1],[68,1]] },
+      set: [[78,1],[88,1]] },
     // 28
-    { hint: "This 2 needs every open cell around it shaded.",
-      set: [[79,1],[89,1]] },
+    { hint: "This 1 already has 1 shaded cell around it.",
+      set: [[68,2],[77,2]] },
     // 29
-    { hint: "This 2 already has 2 shaded cells around it.",
-      set: [[78,2],[88,2]] },
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[86,1],[87,1]] },
     // 30
     { hint: "A 0 means no shaded cells around this corner.",
       set: [[80,2],[90,2]] },
     // 31
     { hint: "A 0 means no shaded cells around this corner.",
-      set: [[82,2],[83,2],[92,2],[93,2]] },
+      set: [[91,2],[92,2]] },
     // 32
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[84,2],[85,2],[94,2],[95,2]] },
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[94,1],[95,1]] },
     // 33
-    { hint: "This 1 needs every open cell around it shaded.",
-      set: [[91,1]] },
+    { hint: "This 1 already has 1 shaded cell around it.",
+      set: [[83,2],[93,2]] },
     // 34
-    { hint: "A 0 means no shaded cells around this corner.",
-      set: [[99,2]] },
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[73,1]] },
     // 35
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[20,2]] },
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[82,1]] },
     // 36
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[30,2]] },
+    { hint: "This 2 already has 2 shaded cells around it.",
+      set: [[96,2]] },
     // 37
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[59,2]] },
+    { hint: "Suppose I3 is a shaded cell.\nNow C1 and F1 can no longer connect. So I3 is a white cell.",
+      set: [[28,2]] },
     // 38
-    { hint: "This 1 needs every open cell around it shaded.",
-      set: [[69,1]] },
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[17,1]] },
     // 39
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[49,2]] },
+    { hint: "Suppose H1 is a shaded cell.\nNow C1 and F1 can no longer connect. So H1 is a white cell.",
+      set: [[7,2]] },
     // 40
-    { hint: "A white cell here leads to a dead end, so it needs a shaded cell.",
-      set: [[97,1]] },
+    { hint: "Suppose J7 is a shaded cell.\nNow C1 and J8 can no longer connect. So J7 is a white cell.",
+      set: [[69,2]] },
     // 41
-    { hint: "This 1 already has 1 shaded cell around it.",
-      set: [[86,2],[87,2],[96,2]] },
-    // 42
     { hint: "This 1 needs every open cell around it shaded.",
-      set: [[77,1]] },
+      set: [[59,1]] },
+    // 42
+    { hint: "This 2 already has 2 shaded cells around it.",
+      set: [[49,2]] },
     // 43
-    { hint: "This 1 already has 1 shaded cell around it.",
-      set: [[76,2]] },
+    { hint: "Suppose H10 is a shaded cell.\nNow C1 and G10 can no longer connect. So H10 is a white cell.",
+      set: [[97,2]] },
     // 44
-    { hint: "This 1 already has 1 shaded cell around it.",
+    { hint: "Suppose I10 is a shaded cell.\nNow C1 and G10 can no longer connect. So I10 is a white cell.",
       set: [[98,2]] },
     // 45
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[47,2]] },
+    { hint: "Suppose J10 is a shaded cell.\nNow C1 and G10 can no longer connect. So J10 is a white cell.",
+      set: [[99,2]] },
     // 46
-    { hint: "This 2 needs every open cell around it shaded.",
-      set: [[48,1]] },
+    { hint: "Suppose A1 is a white cell.\nThen B1 and A2 are shaded cells, since this 2 needs every open cell around it shaded.\nNow A1 and C1 can no longer connect. So A1 is a shaded cell.",
+      set: [[0,1]] },
     // 47
-    { hint: "A white cell here leads to a dead end, so it needs a shaded cell.",
-      set: [[51,1]] },
+    { hint: "This 1 already has 1 shaded cell around it.",
+      set: [[1,2]] },
     // 48
-    { hint: "A white cell here leads to a dead end, so it needs a shaded cell.",
-      set: [[41,1]] },
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[10,1]] },
     // 49
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[60,2]] },
+    { hint: "This 1 already has 1 shaded cell around it.",
+      set: [[20,2]] },
     // 50
-    { hint: "This 1 needs every open cell around it shaded.",
-      set: [[70,1]] },
+    { hint: "Suppose B6 is a white cell.\nThen A7 and B7 are shaded cells, since this 2 needs every open cell around it shaded.\nNow a rule is broken at I8: This 1 already has 1 shaded cell around it. So B6 is a shaded cell.",
+      set: [[51,1]] },
     // 51
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[40,2]] },
-    // 52
-    { hint: "This 1 needs every open cell around it shaded.",
-      set: [[50,1]] },
-    // 53
-    { hint: "This 2 already has 2 shaded cells around it.",
+    { hint: "Suppose B7 is a shaded cell.\nThen A7, A8 and B8 are white cells, since this 1 already has 1 shaded cell around it.\nNow a rule is broken at H8: This 1 needs every open cell around it shaded. So B7 is a white cell.",
       set: [[61,2]] },
+    // 52
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[60,1]] },
+    // 53
+    { hint: "This 1 already has 1 shaded cell around it.",
+      set: [[70,2]] },
     // 54
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
-      set: [[31,2]] },
-    // 55
-    { hint: "A shaded cell here leads to a dead end, so this cell is a white cell.",
+    { hint: "This 1 already has 1 shaded cell around it.",
       set: [[71,2]] },
+    // 55
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[81,1]] },
     // 56
-    { hint: "A white cell here leads to a dead end, so it needs a shaded cell.",
-      set: [[72,1]] },
+    { hint: "This 2 already has 2 shaded cells around it.",
+      set: [[72,2]] },
+    // 57
+    { hint: "This 1 needs every open cell around it shaded.",
+      set: [[62,1]] },
+    // 58
+    { hint: "This 2 already has 2 shaded cells around it.",
+      set: [[63,2]] },
+    // 59
+    { hint: "Suppose D6 is a shaded cell.\nNow B1 and D7 can no longer connect. So D6 is a white cell.",
+      set: [[53,2]] },
+    // 60
+    { hint: "Suppose F6 is a shaded cell.\nNow B1 and F1 can no longer connect. So F6 is a white cell.",
+      set: [[55,2]] },
+    // 61
+    { hint: "This 2 needs every open cell around it shaded.",
+      set: [[54,1]] },
   ],
 });
 

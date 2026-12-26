@@ -32,7 +32,7 @@
   function checkSquareSight(list, size, id, s, R, C) {
     const ctx = { R, C, s, id, size };
     for (let a = 0; a < list.length; a++) {
-      if (size[a] && squareSeesSameSize(list[a], a, ctx)) return false;
+      if (size[a] && squareSeesSameSize(list[a], a, ctx)) return Binary.fail('the square at @ sees another square of the same size', list[a][0]);
     }
     return true;
   }
@@ -42,7 +42,7 @@
   function blockStep(s, log, cells) {
     const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
     const open = cells.filter((k) => s[k] === UNKNOWN);
-    if (yes === 3 && no === 1) return -1;
+    if (yes === 3 && no === 1) return Binary.failStep('the shaded cells at @, @ and @ can not become a square', ...cells.filter((k) => s[k] === YES));
     if (open.length !== 1) return 0;
     if (yes === 3) {
       s[open[0]] = YES;
@@ -92,7 +92,8 @@
         if (!closed) return 0;
         return r2 - r1 === c2 - c1 && cells.length === (r2 - r1 + 1) * (c2 - c1 + 1) ? r2 - r1 + 1 : -2;
       });
-      if (size.includes(-2)) return false;
+      const odd = size.indexOf(-2);
+      if (odd >= 0) return Binary.fail('the shaded area at @ can not become a square', list[odd][0]);
       return checkSquareSight(list, size, id, s, R, C);
     }
     return { N, cons, propagate, check };
@@ -123,7 +124,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const N = n * n;
       const sol = makeAnswer(n);

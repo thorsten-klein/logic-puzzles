@@ -9,17 +9,17 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('rectslider', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoicmVjdHNsaWRlciIsImQiOnsiciI6NiwiYyI6NiwicCI6W1syMiwtMSwwXSxbMjAsMCwwXSxbMzIsLTEsMF0sWzE5LC0xLDBdLFszNCwtMSwwXSxbMjcsMCwwXSxbMjMsLTEsMF0sWzM1LC0xLDBdXX19',
+  id: 'eyJ2IjoxLCJnIjoicmVjdHNsaWRlciIsImQiOnsiciI6NiwiYyI6NiwicCI6W1sxOSwtMSwwXSxbMjEsMCwwXSxbMjQsMCwwXSxbMCwxLDBdLFsyNSwtMSwwXSxbMjIsLTEsMF0sWzI2LDMsMF0sWzIzLDEsMF0sWzExLC0xLDBdXSwicHJlc2V0IjoiMTksMjEsMjQsMCwyNSwyMiw4LDIzLDExIn19',
   steps: [
     // 1
-    { hint: "(5 steps before)\nSo it can not.\nSuppose the black cell at B4 goes to B6. Then:\nThe black cell at C6 can not go to A6: it would cross the track of the black cell at B4.\nThe black cell at C6 can not go to C5 or D6: the black cell at B6 needs a black neighbour, and only C6 is left for it.\nThe black cell at E4 can not stay or go to E3, E2, E1 or E5: the black cell at C4 needs a black neighbour, and only D4 is left for it.\nNow C4, D5 and D4 make an L shape, and C5 can not be black to make it a block.\nSo it can not.\nSuppose the black cell at C6 stays. Then:\nThe black cell at E6 can not stay or go to E5: the black cell at C6 needs a black neighbour, and only D6 is left for it.\nNow D5, C6 and D6 make an L shape, and C5 can not be black to make it a block.\nSo it can not.\nThe black cell at C6 can not go to C5: it would make an L shape with two black cells that can not become a block.\nSo the black cell at C6 goes to D6.",
-      set: [[2,33]] },
+    { hint: "The black cell at B4 can not stay or go to A4: it would make an L shape with two black cells that can not become a block.\nSo the black cell at B4 goes to B2.",
+      set: [[0,7]] },
     // 2
-    { hint: "(1 steps before)\nThe black cell at F4 can not go to F2, F1 or F5: the black cell at E3 needs a black neighbour, and only F3 is left for it.\nNow D5, E6 and D6 make an L shape, and E5 can not be black to make it a block.\nSo it can not.\nSuppose the black cell at E4 goes to E2. Then:\nThe black cell at F4 can not go to F1 or F5: the black cell at E2 needs a black neighbour, and only F2 is left for it.\nNow D5, E6 and D6 make an L shape, and E5 can not be black to make it a block.\nSo it can not.\nSuppose the black cell at E4 goes to E1. Then:\nThe black cell at F4 can not go to F5: the black cell at E1 needs a black neighbour, and only F1 is left for it.\nNow D5, E6 and D6 make an L shape, and E5 can not be black to make it a block.\nSo it can not.\nThe black cell at E4 can not go to D4: it would make an L shape with two black cells that can not become a block.\nSo the black cell at E4 goes to E5.",
-      set: [[0,28]] },
+    { hint: "The black cell at A1 can not go to B1: it would make an L shape with two black cells that can not become a block.\nSo the black cell at A1 goes to A2.",
+      set: [[3,6]] },
     // 3
-    { hint: "The black cell at F4 can not stay: a black cell there would stay alone.\nSo the black cell at F4 goes to F5.",
-      set: [[6,29]] },
+    { hint: "The black cell at F4 can not go to F5: a black cell there would stay alone.\nSo the black cell at F4 goes to F3.",
+      set: [[7,17]] },
   ],
 });
 

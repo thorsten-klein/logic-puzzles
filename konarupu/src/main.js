@@ -23,13 +23,13 @@
       const r = Math.floor(k / n), c = k % n;
       return [r * D + c, r * D + c + 1, (r + 1) * D + c, (r + 1) * D + c + 1];
     };
-    function rule(s) {
+    function rule(s, log) {
       for (let k = 0; k < n * n; k++) {
         const v = clues[k];
         if (v < 0) continue;
         let turns = 0, open = 0;
         for (const d of corners(k)) { const t = turnOf(s, d); if (t === 1) turns++; else if (t < 0) open++; }
-        if (turns > v || turns + open < v) return -1;
+        if (turns > v || turns + open < v) return Loop.broken(log, turns > v ? `the ${v} in row ${Math.floor(k / n) + 1}, column ${(k % n) + 1} has too many turns at its corners` : `the ${v} in row ${Math.floor(k / n) + 1}, column ${(k % n) + 1} can not get enough turns at its corners`);
       }
       return 0;
     }
@@ -37,7 +37,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const D = n + 1;
       const loop = Loop.randomLoop(D, D, 0.5, Math.random() < 0.5);

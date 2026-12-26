@@ -9,32 +9,32 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('summandum', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic3VtbWFuZHVtIiwiZCI6eyJuIjo0LCJnIjoiMCwwLDYsNCwwLDAsMCwwLDAsMCwwLDYsNiwwLDAsMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoic3VtbWFuZHVtIiwiZCI6eyJuIjo0LCJnIjoiMCwwLDAsNSwwLDAsMCwwLDAsMCw0LDAsMCw1LDIsMCJ9fQ',
   steps: [
     // 1
-    { hint: "The sum 6 at E4 can not follow the rules with 1 at E1. So E1 is 2.",
-      set: [[3,2]] },
+    { hint: "The sum 2 at D5 can not follow the rules with 2, 3 or 4 at D1. So D1 is 1.",
+      set: [[2,1]] },
     // 2
-    { hint: "4 = 2 + 2, so A2 (left of the 4) is 2.",
-      set: [[4,2]] },
+    { hint: "4 = 1 + 3, so A4 (left of the 4) is 3.",
+      set: [[6,3]] },
     // 3
-    { hint: "6 = 2 + 4, so D1 (above the 6) is 4.",
-      set: [[2,4]] },
+    { hint: "2 = 1 + 1, so A5 (left of the 2) is 1.",
+      set: [[7,1]] },
     // 4
-    { hint: "6 = 2 + 4, so A4 (left of the 6) is 4.",
-      set: [[6,4]] },
+    { hint: "5 = 1 + 4, so C1 (above the 5) is 4.",
+      set: [[1,4]] },
     // 5
-    { hint: "The top numbers (each once) can not follow the rules with 2 or 4 at B1. So B1 is 3.",
-      set: [[0,3]] },
+    { hint: "The left numbers (each once) can not follow the rules with 1 or 3 at A2. A2 is 2 or 4.\nThe sum 5 at E2 can not follow the rules with 2 or 4 at E1. E1 is 1 or 3.\nThe top numbers (each once) can not follow the rules with 1, 3 or 4 at B1. So B1 is 2.",
+      set: [[0,2]] },
     // 6
-    { hint: "6 = 3 + 3, so A5 (left of the 6) is 3.",
-      set: [[7,3]] },
+    { hint: "The top numbers (each once) can not follow the rules with 1, 2 or 4 at E1. So E1 is 3.",
+      set: [[3,3]] },
     // 7
-    { hint: "The top numbers (each once) can not follow the rules with 2, 3 or 4 at C1. So C1 is 1.",
-      set: [[1,1]] },
+    { hint: "5 = 3 + 2, so A2 (left of the 5) is 2.",
+      set: [[4,2]] },
     // 8
-    { hint: "The left numbers (each once) can not follow the rules with 2, 3 or 4 at A3. So A3 is 1.",
-      set: [[5,1]] },
+    { hint: "The left numbers (each once) can not follow the rules with 1, 2 or 3 at A3. So A3 is 4.",
+      set: [[5,4]] },
   ],
 });
 

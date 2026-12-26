@@ -9,44 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('tapa', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoidGFwYSIsImQiOnsiciI6NSwiYyI6NSwiZyI6Ii4sLiw1LC4sLiwuLC4sLiwuLDMsLiw2LC4sLiwuLC4sLiwuLC4sLiwuLDMsMTEsMywuIn19',
+  id: 'eyJ2IjoxLCJnIjoidGFwYSIsImQiOnsiciI6NSwiYyI6NSwiZyI6Ii4sLiwuLC4sLiwyLC4sLiw3LC4sMSwuLDEyLC4sLiwuLC4sLiwuLDQsLiwuLC4sLiwuIn19',
   steps: [
     // 1
-    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[3,1],[8,1],[7,1],[6,1],[1,1]] },
+    { hint: "Every way to fit the blocks \"7\" around this clue shades these cells.",
+      set: [[2,1],[3,1],[4,1],[9,1],[14,1],[13,1],[7,1]] },
     // 2
-    { hint: "No way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[14,2]] },
+    { hint: "No way to fit the blocks \"1 2\" around this clue shades these cells.",
+      set: [[17,2],[16,2],[11,2]] },
     // 3
-    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[15,1],[16,1]] },
+    { hint: "Every way to fit the blocks \"2\" around this clue shades these cells.",
+      set: [[1,1]] },
     // 4
-    { hint: "Every way to fit the blocks \"1 1\" around this clue shades these cells.",
-      set: [[18,1]] },
-    // 5
-    { hint: "No way to fit the blocks \"1 1\" around this clue shades these cells.",
-      set: [[17,2]] },
-    // 6
-    { hint: "Every way to fit the blocks \"6\" around this clue shades these cells.",
-      set: [[5,1],[10,1]] },
-    // 7
     { hint: "No 2×2 block may be all shaded.",
-      set: [[0,2]] },
+      set: [[6,2]] },
+    // 5
+    { hint: "Every way to fit the blocks \"2\" around this clue shades these cells.",
+      set: [[0,1]] },
+    // 6
+    { hint: "Every way to fit the blocks \"1\" around this clue shades these cells.",
+      set: [[15,1]] },
+    // 7
+    { hint: "Every way to fit the blocks \"1 2\" around this clue shades these cells.",
+      set: [[18,1]] },
     // 8
-    { hint: "No way to fit the blocks \"6\" around this clue shades these cells.",
-      set: [[12,2]] },
+    { hint: "Every way to fit the blocks \"4\" around this clue shades these cells.",
+      set: [[23,1]] },
     // 9
-    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[20,1]] },
+    { hint: "No way to fit the blocks \"4\" around this clue shades these cells.",
+      set: [[24,2]] },
     // 10
-    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[19,1],[24,1]] },
+    { hint: "Suppose A5 is a white cell.\nNow A1 and A4 can no longer connect. So A5 is a shaded cell.",
+      set: [[20,1]] },
     // 11
-    { hint: "Suppose E1 is a shaded cell.\nThen D3 is a white cell, since no way to fit the blocks \"3\" around this clue shades these cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a white cell.",
-      set: [[4,2]] },
+    { hint: "Suppose B5 is a white cell.\nNow A1 and A4 can no longer connect. So B5 is a shaded cell.",
+      set: [[21,1]] },
     // 12
-    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
-      set: [[13,1]] },
+    { hint: "Suppose C5 is a white cell.\nNow A1 and A4 can no longer connect. So C5 is a shaded cell.",
+      set: [[22,1]] },
   ],
 });
 

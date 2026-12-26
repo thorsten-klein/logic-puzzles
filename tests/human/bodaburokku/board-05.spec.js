@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('bodaburokku', 5, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiYm9kYWJ1cm9ra3UiLCJkIjp7Im4iOjYsIm0iOiIwLDAsNSwwLDAsMCwwLDAsMCwyLDYsMCwwLDAsMCwwLDAsMCwxLDAsMCw3LDAsMCwwLDMsMCwwLDQsMCwwLDAsMCwwLDAsMCIsImQiOiIwMDAxMDEwMDAwMDAwMDAxMDExMDAxMDAwMTAxMTAwMTAwMDAwMDAwMDAwMDAwMTAwIn19',
+  id: 'eyJ2IjoxLCJnIjoiYm9kYWJ1cm9ra3UiLCJkIjp7Im4iOjYsIm0iOiIwLDEsMCwwLDAsMCw2LDAsMCwzLDAsMCwwLDAsMiwwLDAsMCwwLDAsMCw0LDQsMCwwLDUsMCw3LDAsMCwwLDAsMCwwLDAsMCIsImQiOiIwMDAxMDAwMTExMDAwMDAwMDAwMDAwMDEwMTAwMDAxMDAwMTEwMTAwMDEwMDEwMDAwIn19',
   steps: [
     // 1
     { hint: "Without a dot, at most two lines meet here.",
@@ -24,146 +24,134 @@ const board = boardSpec('bodaburokku', 5, {
     { hint: "Without a dot, at most two lines meet here.",
       set: [[6,2]] },
     // 5
-    { hint: "Three or four lines meet at a dot.",
-      set: [[8,1]] },
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[8,2]] },
     // 6
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[1,2]] },
+    { hint: "Three or four lines meet at a dot.",
+      set: [[1,1]] },
     // 7
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[10,2]] },
+    { hint: "Three or four lines meet at a dot.",
+      set: [[11,1],[3,1]] },
     // 8
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[12,2]] },
+    { hint: "Three or four lines meet at a dot.",
+      set: [[13,1],[5,1]] },
     // 9
-    { hint: "Three or four lines meet at a dot.",
-      set: [[11,1],[22,1],[14,1]] },
-    // 10
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[21,2]] },
-    // 11
-    { hint: "Three or four lines meet at a dot.",
-      set: [[23,1]] },
-    // 12
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[33,2],[25,2]] },
-    // 13
-    { hint: "Three or four lines meet at a dot.",
-      set: [[32,1]] },
-    // 14
-    { hint: "Three or four lines meet at a dot.",
-      set: [[34,1]] },
-    // 15
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[43,2]] },
-    // 16
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[45,2]] },
-    // 17
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[54,2]] },
-    // 18
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[55,2]] },
-    // 19
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[56,2]] },
-    // 20
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[57,2]] },
-    // 21
-    { hint: "Three or four lines meet at a dot.",
-      set: [[58,1]] },
-    // 22
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[59,2]] },
-    // 23
-    { hint: "Different numbers are in different regions.",
-      set: [[17,1]] },
-    // 24
-    { hint: "Suppose B1–B2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1–B2 must be a wall.",
-      set: [[3,1]] },
-    // 25
-    { hint: "Suppose B4–B5 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4–B5 must be a wall.",
-      set: [[36,1]] },
-    // 26
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[44,2]] },
-    // 27
-    { hint: "Suppose B5–B6 is a wall.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5–B6 must be a cross.",
-      set: [[47,2]] },
-    // 28
-    { hint: "Suppose E5–E6 is a wall.\nThen D5–E5 and D5–D6 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5–E6 must be a cross.",
-      set: [[53,2]] },
-    // 29
-    { hint: "Suppose E5–F5 is a wall.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5–F5 must be a cross.",
-      set: [[52,2]] },
-    // 30
-    { hint: "Suppose C4–D4 is a cross.\nThen C5–D5, C4–C5 and D4–D5 are walls, since three or four lines meet at a dot.\nThen B4–C4 and B5–C5 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4–D4 must be a wall.",
-      set: [[37,1]] },
-    // 31
-    { hint: "Suppose C3–D3 is a cross.\nThen C2–D2, C2–C3 and D2–D3 are walls, since three or four lines meet at a dot.\nThen C1–C2, D1–D2, B2–C2 and B3–C3 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3–D3 must be a wall.",
-      set: [[26,1]] },
-    // 32
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[27,2],[29,2]] },
-    // 33
-    { hint: "Three or four lines meet at a dot.",
-      set: [[28,1],[39,1],[31,1]] },
-    // 34
-    { hint: "Without a dot, at most two lines meet here.",
-      set: [[30,2],[41,2]] },
-    // 35
-    { hint: "Suppose B2–C2 is a wall.\nThen C1–C2, B3–C3 and C2–C3 are crosses, since without a dot, at most two lines meet here.\nThen C2–D2 and D2–D3 are walls, since three or four lines meet at a dot.\nThen D1–D2 is a cross, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2–C2 must be a cross.",
-      set: [[13,2]] },
-    // 36
-    { hint: "Suppose C1–C2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1–C2 must be a wall.",
-      set: [[5,1]] },
-    // 37
     { hint: "Without a dot, at most two lines meet here.",
       set: [[15,2],[7,2]] },
-    // 38
+    // 10
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[10,2]] },
+    // 11
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[12,2]] },
+    // 12
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[21,2]] },
+    // 13
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[23,2]] },
+    // 14
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[32,2]] },
+    // 15
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[34,2]] },
+    // 16
     { hint: "Three or four lines meet at a dot.",
-      set: [[16,1],[18,1]] },
-    // 39
+      set: [[43,1]] },
+    // 17
+    { hint: "Three or four lines meet at a dot.",
+      set: [[45,1]] },
+    // 18
+    { hint: "Three or four lines meet at a dot.",
+      set: [[54,1]] },
+    // 19
     { hint: "Without a dot, at most two lines meet here.",
-      set: [[24,2]] },
-    // 40
-    { hint: "Suppose E1–E2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1–E2 must be a wall.",
-      set: [[9,1]] },
-    // 41
+      set: [[55,2]] },
+    // 20
+    { hint: "Three or four lines meet at a dot.",
+      set: [[56,1]] },
+    // 21
     { hint: "Without a dot, at most two lines meet here.",
-      set: [[19,2]] },
-    // 42
-    { hint: "Suppose E2–E3 is a wall.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2–E3 must be a cross.",
-      set: [[20,2]] },
-    // 43
-    { hint: "Suppose B4–C4 is a wall.\nThen B5–C5 and C4–C5 are crosses, since without a dot, at most two lines meet here.\nThen C5–D5 and D4–D5 are walls, since three or four lines meet at a dot.\nThen D5–E5 and E4–E5 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4–C4 must be a cross.",
-      set: [[35,2]] },
-    // 44
-    { hint: "Suppose E4–E5 is a wall.\nThen D5–E5 and D4–D5 are crosses, since without a dot, at most two lines meet here.\nThen C5–D5 and C4–C5 are walls, since three or four lines meet at a dot.\nThen B5–C5 is a cross, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4–E5 must be a cross.",
-      set: [[42,2]] },
-    // 45
-    { hint: "Suppose C5–D5 is a cross.\nThen C4–C5 and D4–D5 are walls, since three or four lines meet at a dot.\nThen D5–E5 and B5–C5 are crosses, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5–D5 must be a wall.",
-      set: [[48,1]] },
-    // 46
-    { hint: "Suppose D5–E5 is a wall.\nThen D4–D5 and D5–D6 are crosses, since without a dot, at most two lines meet here.\nThen C4–C5 is a wall, since three or four lines meet at a dot.\nThen B5–C5 is a cross, since without a dot, at most two lines meet here.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5–E5 must be a cross.",
-      set: [[50,2]] },
-    // 47
-    { hint: "Suppose D5–D6 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5–D6 must be a wall.",
-      set: [[51,1]] },
-    // 48
+      set: [[57,2]] },
+    // 22
     { hint: "Without a dot, at most two lines meet here.",
-      set: [[49,2]] },
-    // 49
-    { hint: "Suppose C4–C5 is a cross.\nThen D4–D5 is a wall, since three or four lines meet at a dot.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4–C5 must be a wall.",
-      set: [[38,1]] },
-    // 50
+      set: [[58,2]] },
+    // 23
     { hint: "Without a dot, at most two lines meet here.",
-      set: [[46,2]] },
-    // 51
-    { hint: "Suppose D4–D5 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4–D5 must be a wall.",
+      set: [[59,2]] },
+    // 24
+    { hint: "Same numbers are in one region.",
+      set: [[39,2]] },
+    // 25
+    { hint: "Three or four lines meet at a dot.",
+      set: [[28,1],[29,1],[31,1]] },
+    // 26
+    { hint: "Different numbers are in different regions.",
       set: [[40,1]] },
+    // 27
+    { hint: "Suppose C2–C3 is a cross.\nNow the numbers 3 and 2 are in one region. So C2–C3 is a wall.",
+      set: [[16,1]] },
+    // 28
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[24,2],[14,2]] },
+    // 29
+    { hint: "Three or four lines meet at a dot.",
+      set: [[35,1],[25,1],[27,1]] },
+    // 30
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[26,2],[37,2]] },
+    // 31
+    { hint: "Suppose D2–D3 is a cross.\nNow a wall ends in the middle of the grid without a dot. So D2–D3 is a wall.",
+      set: [[18,1]] },
+    // 32
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[17,2],[20,2]] },
+    // 33
+    { hint: "Suppose E1–E2 is a wall.\nNow a wall ends in the middle of the grid without a dot. So E1–E2 is a cross.",
+      set: [[9,2]] },
+    // 34
+    { hint: "Suppose E2–F2 is a wall.\nNow a wall ends in the middle of the grid without a dot. So E2–F2 is a cross.",
+      set: [[19,2]] },
+    // 35
+    { hint: "Suppose A3–B3 is a cross.\nNow a wall ends in the middle of the grid without a dot. So A3–B3 is a wall.",
+      set: [[22,1]] },
+    // 36
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[33,2]] },
+    // 37
+    { hint: "Suppose E3–F3 is a wall.\nNow a wall ends in the middle of the grid without a dot. So E3–F3 is a cross.",
+      set: [[30,2]] },
+    // 38
+    { hint: "Suppose B4–B5 is a cross.\nNow the numbers 6 and 5 are in one region. So B4–B5 is a wall.",
+      set: [[36,1]] },
+    // 39
+    { hint: "Suppose E4–F4 is a cross.\nNow a wall ends in the middle of the grid without a dot. So E4–F4 is a wall.",
+      set: [[41,1]] },
+    // 40
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[52,2],[42,2]] },
+    // 41
+    { hint: "Suppose A5–B5 is a cross.\nNow a wall ends in the middle of the grid without a dot. So A5–B5 is a wall.",
+      set: [[44,1]] },
+    // 42
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[47,2]] },
+    // 43
+    { hint: "Three or four lines meet at a dot.",
+      set: [[46,1],[49,1]] },
+    // 44
+    { hint: "Suppose D5–E5 is a cross.\nNow a wall ends in the middle of the grid without a dot. So D5–E5 is a wall.",
+      set: [[50,1]] },
+    // 45
+    { hint: "Suppose E5–E6 is a cross.\nNow a wall ends in the middle of the grid without a dot. So E5–E6 is a wall.",
+      set: [[53,1]] },
+    // 46
+    { hint: "Without a dot, at most two lines meet here.",
+      set: [[51,2]] },
+    // 47
+    { hint: "Suppose C5–D5 is a cross.\nNow a wall ends in the middle of the grid without a dot. So C5–D5 is a wall.",
+      set: [[48,1]] },
   ],
 });
 

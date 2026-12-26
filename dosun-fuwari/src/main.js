@@ -97,7 +97,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     // A unique board kept in case none a person can solve comes in time.
     let spare = null;
     while (Date.now() < deadline) {

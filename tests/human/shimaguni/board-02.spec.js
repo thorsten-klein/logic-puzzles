@@ -9,44 +9,38 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('shimaguni', 2, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDEwMTAwMDAwMTAxMDEwMDAyMDIwMTAwMDIwMTAxMDEiLCJuIjoiNCwzLDAifX0',
+  id: 'eyJ2IjoxLCJnIjoic2hpbWFndW5pIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiMDAwMjAyMDIwMDAyMDIwMjAwMDAwMjAxMDIwMjAyMDEiLCJuIjoiNCwyLDMifX0',
   steps: [
     // 1
     { hint: "This room needs 4 shaded cells.",
-      set: [[2,1],[3,1],[7,1],[11,1]] },
+      set: [[0,1],[4,1],[8,1],[9,1]] },
     // 2
-    { hint: "Shaded cells in different rooms never share a side.",
-      set: [[1,2]] },
+    { hint: "This room needs 2 shaded cells.",
+      set: [[11,1],[15,1]] },
     // 3
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[6,2]] },
+      set: [[1,2]] },
     // 4
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[10,2]] },
+      set: [[5,2]] },
     // 5
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[15,2]] },
+      set: [[7,2]] },
     // 6
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[0,1]] },
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[12,2]] },
     // 7
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[4,1]] },
+    { hint: "Shaded cells in different rooms never share a side.",
+      set: [[13,2]] },
     // 8
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[8,2]] },
+      set: [[10,2]] },
     // 9
-    { hint: "Every block that still fits this room covers this cell.",
-      set: [[5,1]] },
-    // 10
-    { hint: "This room already has its 3 shaded cells.",
-      set: [[13,2],[14,2]] },
-    // 11
     { hint: "Shaded cells in different rooms never share a side.",
-      set: [[9,2]] },
-    // 12
-    { hint: "Every room has at least one shaded cell.",
-      set: [[12,1]] },
+      set: [[14,2]] },
+    // 10
+    { hint: "This room needs 3 shaded cells.",
+      set: [[2,1],[3,1],[6,1]] },
   ],
 });
 

@@ -96,7 +96,7 @@ const Fillo = (() => {
   }
 
   function generate(cfg, n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const p = emptyBoard(cfg, n, opts);
       const fill = solve(p, 1, 3000, true);
@@ -107,13 +107,13 @@ const Fillo = (() => {
       p.given = Int8Array.from(sol);
       const unique = () => { const r = solve(p, 2, 4000); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
+      p.solution = sol;
       for (const k of PuzzleShell.shuffle([...sol.keys()])) {
         const keep = p.given[k];
         p.given[k] = 0;
-        if (!unique()) p.given[k] = keep;
+        if (!unique() || !PuzzleShell.staysEasy(p)) p.given[k] = keep;
         if (Date.now() > deadline + 4000) break;
       }
-      p.solution = sol;
       addGivensForLogic(p);
       return p;
     }

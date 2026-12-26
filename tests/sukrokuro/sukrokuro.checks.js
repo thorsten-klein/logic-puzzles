@@ -15,23 +15,37 @@ function lineProblems(p) {
   return out;
 }
 
-// Sum of the white cells after black cell k (step 1: right, S: down).
-function runSum(p, k, step) {
+// Steps (row, column) of the sums of a black cell. With the special rule:
+// up right, down right, down left, up left.
+const STRAIGHT = [[0, 1], [1, 0]], DIAGONAL = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+
+// Sum of the white cells from black cell k, up to a black cell or the edge.
+function runSum(p, k, [dr, dc]) {
   const { S, black, solution: s } = p;
-  const end = step === S ? S * S : (Math.floor(k / S) + 1) * S;
   let t = 0;
-  for (let j = k + step; j < end && !black[j]; j += step) t += s[j];
+  for (let r = Math.floor(k / S) + dr, c = (k % S) + dc; r >= 0 && c >= 0 && r < S && c < S && !black[r * S + c]; r += dr, c += dc) t += s[r * S + c];
   return t;
 }
 
+// The sums add up. With the special rule a black cell gives at most two,
+// in opposite corners.
+function sumProblems(p) {
+  const { S, black, sum } = p, out = [], dirs = p.diag ? DIAGONAL : STRAIGHT;
+  for (let k = 0; k < S * S; k++) {
+    const mine = dirs.map((_, d) => sum[dirs.length * k + d]);
+    if (!black[k] && mine.some(Boolean)) out.push(`sum in white cell ${k}`);
+    if (mine.filter(Boolean).length > 2) out.push(`more than two sums in cell ${k}`);
+    if (p.diag && (mine[0] || mine[2]) && (mine[1] || mine[3])) out.push(`sums of cell ${k} are not in opposite corners`);
+    dirs.forEach((step, d) => { if (mine[d] && mine[d] !== runSum(p, k, step)) out.push(`sum ${d} of cell ${k}`); });
+  }
+  return out;
+}
+
 function cellProblems(p) {
-  const { S, black, dots, sum, solution: s } = p, out = [];
+  const { S, black, dots, solution: s } = p, out = [];
   const dotOk = (a, b, i) => black[b] || (Math.abs(s[a] - s[b]) === 1) === Boolean(dots[i]);
-  const sumOk = (k, i, step) => !sum[i] || sum[i] === runSum(p, k, step);
   for (let k = 0; k < S * S; k++) {
     const right = k % S < S - 1, down = k < S * (S - 1);
-    if (black[k] && !sumOk(k, 2 * k, 1)) out.push(`sum right of ${k}`);
-    if (black[k] && !sumOk(k, 2 * k + 1, S)) out.push(`sum below ${k}`);
     if (!black[k] && right && !dotOk(k, k + 1, 2 * k)) out.push(`dot right of ${k}`);
     if (!black[k] && down && !dotOk(k, k + S, 2 * k + 1)) out.push(`dot below ${k}`);
   }
@@ -39,5 +53,5 @@ function cellProblems(p) {
 }
 
 module.exports = {
-  answer: (p) => [...lineProblems(p), ...cellProblems(p)],
+  answer: (p) => [...lineProblems(p), ...cellProblems(p), ...sumProblems(p)],
 };

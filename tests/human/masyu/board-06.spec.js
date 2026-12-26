@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('masyu', 6, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoibWFzeXUiLCJkIjp7InIiOjcsImMiOjgsImsiOiIuLi5iLncuLi4uLi4uLi4uLi53Yi4udy4uLi53Li53Li4uLncuLi4uLi53Li4uLi4uLi4uLi4uLiIsIm4iOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsImYiOjF9fQ',
+  id: 'eyJ2IjoxLCJnIjoibWFzeXUiLCJkIjp7InIiOjcsImMiOjgsImsiOiIuLi4udy4uLi5iLi4udy4uLi4udy4uLi4uLi4uLi4uLi5iLi5iLi4uLi4uLi4uLi4uLi4uLi4uLiIsIm4iOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsImYiOjF9fQ',
   steps: [
     // 1
     { hint: "The loop must pass through this cell, and only these sides are open.",
@@ -24,215 +24,209 @@ const board = boardSpec('masyu', 6, {
     { hint: "The loop must pass through this cell, and only these sides are open.",
       set: [[48,1],[96,1]] },
     // 5
-    { hint: "A black pearl goes straight for two cells on one side of each pair, and this side is blocked.",
-      set: [[52,1],[60,1]] },
+    { hint: "A white pearl goes straight through, and this way is blocked.",
+      set: [[3,1],[4,1]] },
     // 6
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[9,2],[10,2]] },
+      set: [[53,2]] },
     // 7
-    { hint: "A white pearl goes straight through, and this way is blocked.",
-      set: [[4,1],[5,1]] },
+    { hint: "A black pearl goes straight for two cells on one side of each pair, and this side is blocked.",
+      set: [[58,1],[66,1]] },
     // 8
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[54,2]] },
+      set: [[14,2],[15,2]] },
     // 9
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[55,2]] },
-    // 10
-    { hint: "A black pearl turns, so it can not go straight on.",
-      set: [[68,2]] },
-    // 11
-    { hint: "A white pearl goes straight through, and this way is blocked.",
-      set: [[23,1],[24,1]] },
-    // 12
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[76,2]] },
-    // 13
-    { hint: "A white pearl goes straight through, and this way is blocked.",
-      set: [[30,1],[31,1]] },
-    // 14
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[84,2]] },
-    // 15
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[1,1]] },
-    // 16
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[50,2]] },
-    // 17
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[2,1]] },
-    // 18
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[51,2]] },
-    // 19
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[3,2]] },
-    // 20
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[53,1]] },
-    // 21
     { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[8,1],[59,1]] },
-    // 22
+      set: [[57,1],[65,1]] },
+    // 10
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[7,2]] },
+    // 11
+    { hint: "The black pearl leaves the other way.",
+      set: [[50,2]] },
+    // 12
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[1,1]] },
+    // 13
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[8,1]] },
+    // 14
+    { hint: "A black pearl goes straight for two cells on one side of each pair, and this side is blocked.",
+      set: [[9,1]] },
+    // 15
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[51,2],[59,2]] },
+    // 16
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[2,1]] },
+    // 17
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[52,2]] },
+    // 18
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[16,1],[67,1]] },
+    // 19
     { hint: "A white pearl goes straight through.",
-      set: [[67,1]] },
+      set: [[17,1]] },
+    // 20
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[60,2],[68,2]] },
+    // 21
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[10,1]] },
+    // 22
+    { hint: "A black pearl goes straight for two cells on one side of each pair, and this side is blocked.",
+      set: [[29,1],[30,1]] },
     // 23
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[15,2],[16,2]] },
+      set: [[75,2],[83,2]] },
     // 24
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[17,1]] },
+    { hint: "The black pearl leaves the other way.",
+      set: [[28,2]] },
     // 25
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[22,2],[75,2]] },
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[73,1],[81,1]] },
     // 26
-    { hint: "A black pearl goes straight for two cells on one side of each pair, and this side is blocked.",
-      set: [[18,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[21,2]] },
     // 27
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[61,2],[69,2]] },
+      set: [[35,2]] },
     // 28
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[11,1]] },
+    { hint: "Suppose F1–G1 gets a line.\nNow the loop does not turn before or after the white pearl at E1. So F1–G1 gets a cross.",
+      set: [[5,2]] },
     // 29
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[12,1]] },
-    // 30
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[62,2]] },
-    // 31
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[13,2]] },
-    // 32
     { hint: "The line must go on, and this is its only way out.",
-      set: [[63,1]] },
+      set: [[54,1]] },
+    // 30
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[55,1]] },
+    // 31
+    { hint: "A white pearl goes straight through.",
+      set: [[62,1]] },
+    // 32
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[11,2],[12,2]] },
     // 33
     { hint: "The line must go on, and this is its only way out.",
-      set: [[64,1]] },
+      set: [[61,1]] },
     // 34
-    { hint: "A white pearl goes straight through.",
-      set: [[71,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[18,2],[69,2]] },
     // 35
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[19,2],[20,2]] },
+    { hint: "A black pearl goes straight for two cells on one side of each pair, and this side is blocked.",
+      set: [[85,1],[93,1]] },
     // 36
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[70,1]] },
-    // 37
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[72,1]] },
-    // 38
-    { hint: "A white pearl goes straight through.",
-      set: [[79,1]] },
-    // 39
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[26,2],[27,2]] },
+      set: [[38,2],[39,2]] },
+    // 37
+    { hint: "The black pearl leaves the other way.",
+      set: [[77,2]] },
+    // 38
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[24,1],[25,1]] },
+    // 39
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[13,2]] },
     // 40
     { hint: "The line must go on, and this is its only way out.",
-      set: [[80,1]] },
+      set: [[63,1]] },
     // 41
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[34,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[64,1]] },
     // 42
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[88,1]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[20,2]] },
     // 43
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[41,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[72,1]] },
     // 44
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[33,1]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[22,2]] },
     // 45
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[87,2]] },
-    // 46
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[40,1],[95,1]] },
-    // 47
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[47,2]] },
-    // 48
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[46,1],[94,1]] },
-    // 49
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[39,2],[86,2]] },
-    // 50
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[7,2]] },
-    // 51
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[57,1]] },
-    // 52
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[58,1]] },
-    // 53
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[14,2]] },
-    // 54
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[65,1]] },
-    // 55
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[66,1]] },
-    // 56
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[21,2]] },
-    // 57
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[73,1]] },
-    // 58
     { hint: "The line must go on, and this is its only way out.",
       set: [[74,1]] },
-    // 59
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[25,2]] },
-    // 60
+    // 46
     { hint: "The line must go on, and this is its only way out.",
-      set: [[77,1]] },
-    // 61
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[78,1]] },
-    // 62
+      set: [[23,1]] },
+    // 47
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[32,2],[85,2]] },
-    // 63
+      set: [[76,2]] },
+    // 48
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[82,2]] },
+    // 49
     { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[38,1],[93,1]] },
-    // 64
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[45,2]] },
-    // 65
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[44,1],[92,1]] },
-    // 66
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[37,2]] },
-    // 67
-    { hint: "A white pearl goes straight through, and this way is blocked.",
-      set: [[83,1],[91,1]] },
-    // 68
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[29,2]] },
-    // 69
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[36,2]] },
-    // 70
+      set: [[36,1],[90,1]] },
+    // 50
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[43,2]] },
-    // 71
+    // 51
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[44,1],[91,1]] },
+    // 52
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[37,2]] },
+    // 53
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[84,1],[92,1]] },
+    // 54
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[31,2]] },
+    // 55
     { hint: "The line must go on, and this is its only way out.",
-      set: [[90,1]] },
-    // 72
+      set: [[32,1]] },
+    // 56
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[45,2]] },
+    // 57
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[46,1]] },
+    // 58
+    { hint: "A black pearl goes straight for two cells on one side of each pair, and this side is blocked.",
+      set: [[33,1]] },
+    // 59
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[78,2],[86,2]] },
+    // 60
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[40,1],[94,1]] },
+    // 61
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[47,2]] },
+    // 62
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[95,1]] },
+    // 63
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[41,2],[87,2]] },
+    // 64
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[88,1]] },
+    // 65
     { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[28,2]] },
-    // 73
+      set: [[34,2]] },
+    // 66
     { hint: "The line must go on, and this is its only way out.",
-      set: [[81,1]] },
-    // 74
+      set: [[79,1]] },
+    // 67
     { hint: "The line must go on, and this is its only way out.",
-      set: [[82,1]] },
+      set: [[80,1]] },
+    // 68
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[27,2]] },
+    // 69
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[70,2]] },
+    // 70
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[19,1]] },
+    // 71
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[71,2]] },
+    // 72
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[26,1]] },
   ],
 });
 

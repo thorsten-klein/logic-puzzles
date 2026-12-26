@@ -88,7 +88,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const trip = randomTrip(n, Math.round(n * 1.6));
       if (!trip) continue;

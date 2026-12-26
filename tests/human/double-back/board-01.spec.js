@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('double-back', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoiZG91YmxlLWJhY2siLCJkIjp7Im4iOjQsImciOiIwMTAyMDIwMDAxMDEwMjAwMDAwMTAyMDAwMDAwMDAwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiZG91YmxlLWJhY2siLCJkIjp7Im4iOjQsImciOiIwMDAwMDAwMTAyMDIwMTAxMDIwMjAxMDEwMjAyMDIwMSJ9fQ',
   steps: [
     // 1
     { hint: "The loop must pass through this cell, and only these sides are open.",
@@ -24,41 +24,50 @@ const board = boardSpec('double-back', 1, {
     { hint: "The loop must pass through this cell, and only these sides are open.",
       set: [[11,1],[23,1]] },
     // 5
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[1,1]] },
+    { hint: "The loop must visit this region twice, and only these border crossings are left.",
+      set: [[13,1],[14,1]] },
     // 6
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[13,2]] },
+      set: [[1,2]] },
     // 7
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[14,2]] },
-    // 8
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
       set: [[3,2]] },
-    // 9
+    // 8
     { hint: "The line must go on, and this is its only way out.",
       set: [[16,1]] },
-    // 10
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[4,1],[17,1]] },
-    // 11
+    // 9
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[6,2]] },
-    // 12
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 10
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
       set: [[5,2]] },
-    // 13
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[18,1]] },
-    // 14
+    // 11
     { hint: "The line must go on, and this is its only way out.",
       set: [[19,1]] },
-    // 15
+    // 12
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[8,2]] },
+    // 13
+    { hint: "Suppose B2–C2 gets a line.\nThen B3–C3 and C3–C4 get a cross: this region is already visited twice. The loop crosses no more of its border.\nNow the loop can no longer pass through the cell at C3. So B2–C2 gets a cross.",
+      set: [[4,2]] },
+    // 14
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[17,1]] },
+    // 15
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[18,1]] },
     // 16
-    { hint: "The loop must visit this region twice, and only these border crossings are left.",
-      set: [[21,1],[22,1]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[21,2]] },
+    // 17
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[7,1]] },
+    // 18
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[22,2]] },
+    // 19
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[10,1]] },
   ],
 });
 

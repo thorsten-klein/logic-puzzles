@@ -9,23 +9,23 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('neighbours', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjA0MDAwMDAwMDB6NTAwMDQwMDAwMDA0MDAifX0',
+  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjAwMDAwMDAwMDAwMDQwejA0MDV6MDAwMDAifX0',
   steps: [
     // 1
-    { hint: "Suppose the piece of the clue at A3 is A2, B2, C2, D2, A3. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[0,5,6,7,10]], remove: [] },
-    // 2
-    { hint: "Suppose the piece of the clue at B1 is B1, C1, D1, E1, D2. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[1,2,3,4,9]], remove: [] },
-    // 3
-    { hint: "Suppose the piece of the clue at B3 is D2, B3, C3, D3, E3. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[8,11,12,13,18]], remove: [] },
-    // 4
     { hint: "This clue fits in only one piece.",
-      add: [[15,16,17,20,21]], remove: [] },
+      add: [[2,3,4,9,14]], remove: [] },
+    // 2
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[0,1,6,11,12]], remove: [] },
+    // 3
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[5,10,15,16,20]], remove: [] },
+    // 4
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[19,21,22,23,24]], remove: [] },
     // 5
     { hint: "This clue fits in only one piece.",
-      add: [[14,19,22,23,24]], remove: [] },
+      add: [[7,8,13,17,18]], remove: [] },
   ],
 });
 

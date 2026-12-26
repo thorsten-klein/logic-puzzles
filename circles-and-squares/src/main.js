@@ -11,9 +11,9 @@
   function squareOk(cells, s, done, R, C) {
     const rows = cells.map((x) => Math.floor(x / C)), cols = cells.map((x) => x % C);
     const r1 = Math.min(...rows), r2 = Math.max(...rows), c1 = Math.min(...cols), c2 = Math.max(...cols);
-    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (s[r * C + c] === YES) return false;
+    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (s[r * C + c] === YES) return Binary.fail('the white area at @ can not become a square', cells[0]);
     const closed = done || cells.every((x) => Binary.sideNeighbours(R, C, x).every((j) => s[j] !== UNKNOWN));
-    return !closed || (r2 - r1 === c2 - c1 && cells.length === (r2 - r1 + 1) * (c2 - c1 + 1));
+    return !closed || (r2 - r1 === c2 - c1 && cells.length === (r2 - r1 + 1) * (c2 - c1 + 1)) || Binary.fail('the white area at @ is closed, but it is not a square', cells[0]);
   }
 
   function whiteAreas(R, C, s) {
@@ -108,7 +108,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const sol = makeAnswer(n);
       const p = { R: n, C: n, clues: Uint8Array.from(sol, (v) => (v === YES ? 1 : 2)) };

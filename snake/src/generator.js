@@ -18,7 +18,7 @@ const Generator = (() => {
     const start = [Math.floor(Math.random() * size), Math.floor(Math.random() * size)];
     const path = [start];
     filled[idx(start[0], start[1])] = 1;
-    const deadline = Date.now() + timeMs;
+    const deadline = PuzzleShell.makeUntil(timeMs);
     let best = path.slice();
 
     // True if a filled cell in dirs around (nr, nc) touches it; skip is
@@ -76,7 +76,7 @@ const Generator = (() => {
     const density = steps[step < 0 ? 4 : step];
     const targetLen = Math.floor(size * size * density);
     const minLen = Math.max(Math.floor(targetLen * 0.7), size + 2);
-    const deadline = Date.now() + deadlineMs;
+    const deadline = PuzzleShell.makeUntil(deadlineMs);
     const buildBudgetMs = Math.max(150, size * size);
 
     while (Date.now() < deadline) {

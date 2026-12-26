@@ -37,7 +37,7 @@
         const known = cells.find((k) => s[k] !== UNKNOWN);
         if (known === undefined) continue;
         const v = s[known];
-        if (cells.some((k) => s[k] !== UNKNOWN && s[k] !== v)) return false;
+        if (cells.some((k) => s[k] !== UNKNOWN && s[k] !== v)) return Binary.fail('the room at @ has two colours', cells[0]);
         const open = cells.filter((k) => s[k] === UNKNOWN);
         if (!open.length) continue;
         open.forEach((k) => { s[k] = v; });
@@ -51,7 +51,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 3));

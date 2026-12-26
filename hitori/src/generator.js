@@ -52,7 +52,7 @@ const Generator = (() => {
   }
 
   function generate(n) {
-    const deadline = Date.now() + 4000;
+    const deadline = PuzzleShell.makeUntil(4000);
     while (Date.now() < deadline) {
       const p = tryOnce(n);
       if (p) return p;

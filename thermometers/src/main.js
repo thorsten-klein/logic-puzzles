@@ -12,7 +12,7 @@
     const top = t.findLastIndex((k) => s[k] === YES);
     const lowAt = t.findIndex((k) => s[k] === NO);
     const low = lowAt < 0 ? t.length : lowAt;
-    if (top >= low) return -1;
+    if (top >= low) return Binary.failStep('the thermometer with its bulb at @ has a filled cell above an empty one', t[0]);
     const fill = t.slice(0, Math.max(0, top)).filter((k) => s[k] === UNKNOWN);
     if (fill.length) {
       for (const k of fill) s[k] = YES;
@@ -143,7 +143,7 @@
     size: { min: 4, max: 8, def: 6 },
     solvedText: 'All thermometers read right — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 6000;
+      const deadline = PuzzleShell.makeUntil(6000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

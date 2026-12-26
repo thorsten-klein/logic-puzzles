@@ -9,35 +9,41 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hundred', 4, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6NSwiYiI6IjQxMTMzMTY1NzU0MTIxNzMzNzMwMTMzMjEiLCJmIjoiMTQsMCwwLDAsMCwxNywyNiwxNSwwLDM1LDAsMTIsMjYsMCwwLDM5LDMxLDI3LDAsMCwwLDEzLDAsMCwxNSJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6NSwiYiI6IjExMTY1MTE3MzMxMTEzMzc4ODYxNDE1MjUiLCJmIjoiMTIsMTgsMCwwLDE1LDIxLDAsMCwwLDAsMCwxOCwwLDMyLDAsMjcsMCwwLDAsMTEsMCwwLDM1LDAsMCIsInByZXNldCI6IjAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwyMywwIn19',
   steps: [
     // 1
-    { hint: "B1 is 18. The other cells of column B add up to exactly 82.",
-      set: [[1,18]] },
+    { hint: "A5 is 24. The other cells of column A add up to at least 76 and at most 81.",
+      set: [[20,24]] },
     // 2
-    { hint: "A3 is 14. The other cells of column A add up to at least 80 and at most 91.",
-      set: [[10,14]] },
+    { hint: "A3 is 16. The other cells of column A add up to exactly 84.",
+      set: [[10,16]] },
     // 3
-    { hint: "A5 is 16. The other cells of column A add up to exactly 84.",
-      set: [[20,16]] },
+    { hint: "D1 is 36. The other cells of row 1 add up to at least 64 and at most 66.",
+      set: [[3,36]] },
     // 4
-    { hint: "C5 is 31. The other cells of column C add up to exactly 69.",
-      set: [[22,31]] },
+    { hint: "C1 is 19. The other cells of row 1 add up to exactly 81.",
+      set: [[2,19]] },
     // 5
-    { hint: "D5 is 25. The other cells of row 5 add up to exactly 75.",
-      set: [[23,25]] },
+    { hint: "B5 is 13. The other cells of row 5 add up to exactly 87.",
+      set: [[21,13]] },
     // 6
-    { hint: "D3 is 31. The other cells of column D add up to at least 69 and at most 78.",
-      set: [[13,31]] },
+    { hint: "B4 is 38. The other cells of column B add up to at least 62 and at most 70.",
+      set: [[16,38]] },
     // 7
-    { hint: "E3 is 17. The other cells of row 3 add up to exactly 83.",
-      set: [[14,17]] },
+    { hint: "B2 is 13. The other cells of column B add up to exactly 87.",
+      set: [[6,13]] },
     // 8
-    { hint: "D1 is 34. The other cells of column D add up to exactly 66.",
-      set: [[3,34]] },
+    { hint: "C4 is 18. The other cells of row 4 add up to exactly 82.",
+      set: [[17,18]] },
     // 9
-    { hint: "E1 is 33. The other cells of column E add up to exactly 67.",
-      set: [[4,33]] },
+    { hint: "C2 is 27. The other cells of row 2 add up to at least 73 and at most 80.",
+      set: [[7,27]] },
+    // 10
+    { hint: "E2 is 36. The other cells of column E add up to at least 34 and at most 64.",
+      set: [[9,36]] },
+    // 11
+    { hint: "E3 is 33. The other cells of column E add up to exactly 67.",
+      set: [[14,33]] },
   ],
 });
 

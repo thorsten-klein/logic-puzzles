@@ -9,47 +9,41 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kuroclone', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDIwMjAxMDEwMTAyMDIwMTAxMDEwMjAyMDEwMDAwMDIwMjAwMDAwMDAyMDIwMDAwMDAiLCJuIjoiMTIsMCwyNCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMjEsMCwxMSwwLDEzLDAsMTQsMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDEwMTAxMDEwMDAwMDEwMTAxMDAwMDAwMDAwMDAwMDIwMDAwMDAwMDAyMDIwMjAyMDIiLCJuIjoiMCwwLDAsMCwyMywyNCwwLDAsMCwyMywwLDE0LDAsMCwwLDEyLDAsMCwwLDAsMCwxNCwwLDAsMTEifX0',
   steps: [
     // 1
     { hint: "The arrow points to a shaded cell.",
-      set: [[5,1]] },
+      set: [[3,1]] },
     // 2
     { hint: "The arrow points to a shaded cell.",
-      set: [[3,1]] },
+      set: [[6,1]] },
     // 3
     { hint: "The arrow points to a shaded cell.",
-      set: [[12,1]] },
+      set: [[8,1]] },
     // 4
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[11,2]] },
-    // 5
-    { hint: "Shaded cells in different rooms never touch.",
       set: [[13,2]] },
-    // 6
+    // 5
     { hint: "The arrow points to a shaded cell.",
-      set: [[14,1]] },
-    // 7
+      set: [[12,1]] },
+    // 6
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[9,2]] },
-    // 8
+      set: [[7,2]] },
+    // 7
     { hint: "The arrow points to a shaded cell.",
       set: [[20,1]] },
-    // 9
+    // 8
     { hint: "The arrow points to a shaded cell.",
-      set: [[24,1]] },
-    // 10
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
-      set: [[7,1]] },
-    // 11
+      set: [[22,1]] },
+    // 9
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[6,2]] },
-    // 12
-    { hint: "Suppose D2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a white cell.",
-      set: [[8,2]] },
-    // 13
-    { hint: "Suppose E1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
-      set: [[4,1]] },
+      set: [[17,2]] },
+    // 10
+    { hint: "The arrow points to a shaded cell.",
+      set: [[19,1]] },
+    // 11
+    { hint: "Suppose B1 is a white cell.\nNow the 2 at A2 points to an area that is too small. So B1 is a shaded cell.",
+      set: [[1,1]] },
   ],
 });
 

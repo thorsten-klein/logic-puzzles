@@ -9,131 +9,131 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('binairo', 6, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiYmluYWlybyIsImQiOnsibiI6OCwiZyI6IjAwMDAyMDAwMjAyMDAxMDAwMjAwMTAxMTAwMDAwMDAwMDEwMDAwMTAwMDIwMjAwMDAxMDIyMDAyMDAwMDAwMDAiLCJyIjoxfX0',
+  id: 'eyJ2IjoxLCJnIjoiYmluYWlybyIsImQiOnsibiI6OCwiZyI6IjAwMjAwMjAyMDAxMTAwMDAyMTAwMDAyMDAwMjAwMDIyMDAwMDEwMDAwMTAxMDAwMDAwMDAxMTAxMDEwMDAwMDAiLCJyIjoxfX0',
   steps: [
     // 1
     { hint: "Three 0s next to each other are not allowed.",
-      set: [[9,1]] },
+      set: [[6,1]] },
     // 2
     { hint: "Three 1s next to each other are not allowed.",
-      set: [[41,2]] },
+      set: [[9,2]] },
     // 3
     { hint: "Three 1s next to each other are not allowed.",
-      set: [[21,2]] },
+      set: [[12,2]] },
     // 4
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[36,1]] },
+    { hint: "Three 1s next to each other are not allowed.",
+      set: [[49,2]] },
     // 5
-    { hint: "Three 1s next to each other are not allowed.",
-      set: [[37,2]] },
-    // 6
-    { hint: "Three 1s next to each other are not allowed.",
-      set: [[28,2]] },
-    // 7
-    { hint: "Column 5 already has 4 0s. The rest are 1s.",
-      set: [[12,1],[60,1]] },
-    // 8
-    { hint: "Three 1s next to each other are not allowed.",
-      set: [[11,2]] },
-    // 9
-    { hint: "Three 1s next to each other are not allowed.",
-      set: [[14,2]] },
-    // 10
-    { hint: "Row 2 already has 4 0s. The rest are 1s.",
-      set: [[15,1]] },
-    // 11
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[40,1]] },
-    // 12
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[43,1]] },
-    // 13
     { hint: "Three 0s next to each other are not allowed.",
       set: [[29,1]] },
-    // 14
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[50,1]] },
-    // 15
+    // 6
     { hint: "Three 1s next to each other are not allowed.",
-      set: [[48,2]] },
-    // 16
-    { hint: "Row 7 already has 4 0s. The rest are 1s.",
-      set: [[53,1],[54,1]] },
-    // 17
+      set: [[44,2]] },
+    // 7
     { hint: "Three 1s next to each other are not allowed.",
-      set: [[30,2]] },
-    // 18
-    { hint: "Three 1s next to each other are not allowed.",
-      set: [[46,2]] },
-    // 19
-    { hint: "Row 6 already has 4 0s. The rest are 1s.",
-      set: [[45,1],[47,1]] },
-    // 20
-    { hint: "Column 6 already has 4 1s. The rest are 0s.",
-      set: [[5,2],[61,2]] },
-    // 21
+      set: [[42,2]] },
+    // 8
     { hint: "Three 0s next to each other are not allowed.",
-      set: [[3,1]] },
-    // 22
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[6,1]] },
-    // 23
-    { hint: "Column 7 already has 4 1s. The rest are 0s.",
-      set: [[62,2]] },
-    // 24
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[63,1]] },
-    // 25
-    { hint: "Column 8 already has 4 1s. The rest are 0s.",
-      set: [[7,2],[31,2],[39,2]] },
-    // 26
-    { hint: "Suppose A1 is a 0.\nThen B1 and C1 are 1s, since row 1 already has 4 0s. The rest are 1s.\nNow a rule is broken at B1, C1 and D1: Three 1s next to each other are not allowed.\nThat is not possible, so A1 must be a 1.",
-      set: [[0,1]] },
-    // 27
-    { hint: "Suppose A3 is a 1.\nThen C3 and D3 are 0s, since row 3 already has 4 1s. The rest are 0s.\nNow a rule is broken at B3, C3 and D3: Three 1s next to each other are not allowed.\nThat is not possible, so A3 must be a 0.",
-      set: [[16,2]] },
-    // 28
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[24,1]] },
-    // 29
-    { hint: "Three 1s next to each other are not allowed.",
-      set: [[32,2]] },
-    // 30
-    { hint: "Column 1 already has 4 0s. The rest are 1s.",
-      set: [[56,1]] },
-    // 31
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[18,1]] },
-    // 32
-    { hint: "Row 3 already has 4 1s. The rest are 0s.",
-      set: [[19,2]] },
-    // 33
-    { hint: "Three 0s next to each other are not allowed.",
-      set: [[27,1]] },
-    // 34
+      set: [[34,1]] },
+    // 9
     { hint: "Three 1s next to each other are not allowed.",
       set: [[35,2]] },
-    // 35
-    { hint: "Column 4 already has 4 0s. The rest are 1s.",
-      set: [[59,1]] },
-    // 36
-    { hint: "Row 5 already has 4 0s. The rest are 1s.",
-      set: [[34,1]] },
-    // 37
+    // 10
     { hint: "Three 1s next to each other are not allowed.",
-      set: [[26,2]] },
-    // 38
-    { hint: "Row 4 already has 4 0s. The rest are 1s.",
+      set: [[51,2]] },
+    // 11
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[50,1]] },
+    // 12
+    { hint: "Row 7 already has 4 1s. The rest are 0s.",
+      set: [[48,2],[54,2]] },
+    // 13
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[14,1]] },
+    // 14
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[38,1]] },
+    // 15
+    { hint: "Three 1s next to each other are not allowed.",
+      set: [[37,2]] },
+    // 16
+    { hint: "Suppose A4 is a 0.\nThen B4, D4 and E4 are 1s, since row 4 already has 4 0s. The rest are 1s.\nNow a rule is broken at D4, E4 and F4: Three 1s next to each other are not allowed. So A4 is a 1.",
+      set: [[24,1]] },
+    // 17
+    { hint: "Suppose B4 is a 0.\nThen D4 and E4 are 1s, since row 4 already has 4 0s. The rest are 1s.\nNow a rule is broken at D4, E4 and F4: Three 1s next to each other are not allowed. So B4 is a 1.",
       set: [[25,1]] },
-    // 39
+    // 18
     { hint: "Column 2 already has 4 1s. The rest are 0s.",
-      set: [[1,2],[57,2]] },
-    // 40
+      set: [[1,2],[33,2]] },
+    // 19
     { hint: "Row 1 already has 4 0s. The rest are 1s.",
-      set: [[2,1]] },
-    // 41
+      set: [[0,1],[3,1],[4,1]] },
+    // 20
+    { hint: "Three 1s next to each other are not allowed.",
+      set: [[19,2]] },
+    // 21
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[27,1]] },
+    // 22
+    { hint: "Row 4 already has 4 1s. The rest are 0s.",
+      set: [[28,2]] },
+    // 23
+    { hint: "Column 4 already has 4 1s. The rest are 0s.",
+      set: [[59,2]] },
+    // 24
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[20,1]] },
+    // 25
+    { hint: "Column 5 already has 4 1s. The rest are 0s.",
+      set: [[60,2]] },
+    // 26
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[58,1]] },
+    // 27
     { hint: "Column 3 already has 4 1s. The rest are 0s.",
-      set: [[58,2]] },
+      set: [[18,2]] },
+    // 28
+    { hint: "Row 3 already has 4 0s. The rest are 1s.",
+      set: [[21,1],[23,1]] },
+    // 29
+    { hint: "Three 1s next to each other are not allowed.",
+      set: [[13,2]] },
+    // 30
+    { hint: "Three 1s next to each other are not allowed.",
+      set: [[56,2]] },
+    // 31
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[40,1]] },
+    // 32
+    { hint: "Three 1s next to each other are not allowed.",
+      set: [[32,2]] },
+    // 33
+    { hint: "Column 1 already has 4 0s. The rest are 1s.",
+      set: [[8,1]] },
+    // 34
+    { hint: "Row 2 already has 4 1s. The rest are 0s.",
+      set: [[15,2]] },
+    // 35
+    { hint: "Row 5 already has 4 0s. The rest are 1s.",
+      set: [[39,1]] },
+    // 36
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[61,1]] },
+    // 37
+    { hint: "Column 6 already has 4 1s. The rest are 0s.",
+      set: [[45,2]] },
+    // 38
+    { hint: "Three 0s next to each other are not allowed.",
+      set: [[46,1]] },
+    // 39
+    { hint: "Row 6 already has 4 1s. The rest are 0s.",
+      set: [[47,2]] },
+    // 40
+    { hint: "Column 7 already has 4 1s. The rest are 0s.",
+      set: [[62,2]] },
+    // 41
+    { hint: "Row 8 already has 4 0s. The rest are 1s.",
+      set: [[63,1]] },
   ],
 });
 

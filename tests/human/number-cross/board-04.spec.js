@@ -9,146 +9,128 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('number-cross', 4, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoibnVtYmVyLWNyb3NzIiwiZCI6eyJuIjo4LCJnIjoiNzI5Nzg3MzUzMzUxMzUxNTUyNTQ3NTY2MzQyNjY3NDQ5MjgzODMxNjU4NjM2MjI1Njc1OTYzMjkyNDM0MjUzOCIsInIiOiIzMSw5LDI3LDE2LDE0LDEyLDM5LDIwIiwiYyI6IjYsMTEsMzUsMzcsMjMsMTcsMTIsMjcifX0',
+  id: 'eyJ2IjoxLCJnIjoibnVtYmVyLWNyb3NzIiwiZCI6eyJuIjo4LCJnIjoiMTY3NDcxNjcyODc3NDg3MjY4MTg4NDg0MTcyMjk2NjU5OTczNjg1OTY4OTUyMzU3MjQ2ODgyNTcyMTUyMTU1NiIsInIiOiIyNSwzOSwxMywzMCw0OSwzNiwyMywyMCIsImMiOiIxNywzOSwyOCwzMSwyMywzNywzNiwyNCJ9fQ',
   steps: [
     // 1
-    { hint: "Row 7 can only sum to 39 if these cells stay white.",
-      set: [[51,2],[55,2]] },
+    { hint: "Row 2 can only sum to 39 if these cells stay white.",
+      set: [[9,2],[10,2],[11,2],[13,2],[14,2]] },
     // 2
-    { hint: "Column 1 can only sum to 6 if these cells are shaded.",
-      set: [[0,1],[32,1]] },
+    { hint: "Row 2 can only sum to 39 if these cells are shaded.",
+      set: [[12,1]] },
     // 3
-    { hint: "Column 3 can only sum to 35 if these cells stay white.",
-      set: [[2,2]] },
+    { hint: "Row 4 can only sum to 30 if these cells stay white.",
+      set: [[28,2]] },
     // 4
-    { hint: "Column 4 can only sum to 37 if these cells stay white.",
-      set: [[3,2],[11,2],[19,2],[27,2],[35,2],[43,2],[59,2]] },
+    { hint: "Row 5 can only sum to 49 if these cells stay white.",
+      set: [[32,2],[33,2],[37,2],[39,2]] },
     // 5
-    { hint: "Suppose C6 is a white cell.\nThen A6, B6, E6 and H6 are shaded cells, since row 6 can only sum to 12 if these cells are shaded.\nThen F6 and G6 are white cells, since row 6 can only sum to 12 if these cells stay white.\nNow a rule is broken at A6, B6, C6, D6, E6, F6, G6 and H6: Row 6 can only sum to 12 if these cells stay white.\nThat is not possible, so C6 must be a shaded cell.",
-      set: [[42,1]] },
+    { hint: "Column 6 can only sum to 37 if these cells stay white.",
+      set: [[5,2],[21,2],[29,2],[45,2],[53,2],[61,2]] },
     // 6
-    { hint: "Column 3 can only sum to 35 if these cells stay white.",
-      set: [[10,2],[18,2],[34,2],[50,2],[58,2]] },
+    { hint: "Suppose B1 is a shaded cell.\nThen B3, B4 and B6 are white cells, since column 2 can only sum to 39 if these cells stay white.\nNow a rule is broken at B1, B2, B3, B4, B5, B6, B7 and B8: Column 2 can only sum to 39 if these cells are shaded. So B1 is a white cell.",
+      set: [[1,2]] },
     // 7
-    { hint: "Row 2 can only sum to 9 if these cells are shaded.",
-      set: [[13,1],[15,1]] },
-    // 8
-    { hint: "Row 5 can only sum to 14 if these cells are shaded.",
-      set: [[36,1],[39,1]] },
-    // 9
-    { hint: "Column 3 can only sum to 35 if these cells are shaded.",
-      set: [[26,1]] },
-    // 10
-    { hint: "Suppose G2 is a white cell.\nThen A2, B2 and E2 are shaded cells, since row 2 can only sum to 9 if these cells are shaded.\nNow a rule is broken at A2, B2, C2, D2, E2, F2, G2 and H2: Row 2 can only sum to 9 if these cells stay white.\nThat is not possible, so G2 must be a shaded cell.",
-      set: [[14,1]] },
-    // 11
-    { hint: "Suppose A3 is a white cell.\nThen A2, A4, A6, A7 and A8 are shaded cells, since column 1 can only sum to 6 if these cells are shaded.\nThen B7, E7 and F7 are white cells, since row 7 can only sum to 39 if these cells stay white.\nNow a rule is broken at A1, A2, A3, A4, A5, A6, A7 and A8: Column 1 can only sum to 6 if these cells stay white.\nThat is not possible, so A3 must be a shaded cell.",
+    { hint: "Suppose A3 is a white cell.\nThen B3, D3, E3, G3 and H3 are shaded cells, since row 3 can only sum to 13 if these cells are shaded.\nNow a rule is broken at A3, B3, C3, D3, E3, F3, G3 and H3: Row 3 can only sum to 13 if these cells are shaded. So A3 is a shaded cell.",
       set: [[16,1]] },
+    // 8
+    { hint: "Suppose G3 is a shaded cell.\nThen G1, G4, G5, G6, G7 and G8 are white cells, since column 7 can only sum to 36 if these cells stay white.\nNow a rule is broken at G1, G2, G3, G4, G5, G6, G7 and G8: Column 7 can only sum to 36 if these cells are shaded. So G3 is a white cell.",
+      set: [[22,2]] },
+    // 9
+    { hint: "Row 3 can only sum to 13 if these cells are shaded.",
+      set: [[17,1],[19,1],[20,1],[23,1]] },
+    // 10
+    { hint: "Row 3 can only sum to 13 if these cells stay white.",
+      set: [[18,2]] },
+    // 11
+    { hint: "Column 2 can only sum to 39 if these cells stay white.",
+      set: [[25,2],[41,2]] },
     // 12
-    { hint: "Suppose F3 is a shaded cell.\nThen E3, G3 and H3 are white cells, since row 3 can only sum to 27 if these cells stay white.\nNow a rule is broken at A3, B3, C3, D3, E3, F3, G3 and H3: Row 3 can only sum to 27 if these cells stay white.\nThat is not possible, so F3 must be a white cell.",
-      set: [[21,2]] },
+    { hint: "Column 2 can only sum to 39 if these cells are shaded.",
+      set: [[49,1]] },
     // 13
-    { hint: "Suppose E3 is a shaded cell.\nThen B3, G3 and H3 are white cells, since row 3 can only sum to 27 if these cells stay white.\nNow a rule is broken at A3, B3, C3, D3, E3, F3, G3 and H3: Row 3 can only sum to 27 if these cells stay white.\nThat is not possible, so E3 must be a white cell.",
-      set: [[20,2]] },
+    { hint: "Column 2 can only sum to 39 if these cells stay white.",
+      set: [[57,2]] },
     // 14
-    { hint: "Suppose B3 is a white cell.\nThen G3 and H3 are shaded cells, since row 3 can only sum to 27 if these cells are shaded.\nThen G4 is a white cell, since column 7 can only sum to 12 if these cells stay white.\nThen H1, H6 and H8 are white cells, since column 8 can only sum to 27 if these cells stay white.\nNow a rule is broken at A3, B3, C3, D3, E3, F3, G3 and H3: Row 3 can only sum to 27 if these cells stay white.\nThat is not possible, so B3 must be a shaded cell.",
-      set: [[17,1]] },
+    { hint: "Column 4 can only sum to 31 if these cells stay white.",
+      set: [[3,2],[27,2],[35,2],[43,2],[51,2],[59,2]] },
     // 15
-    { hint: "Suppose B7 is a shaded cell.\nThen A7, E7, F7 and G7 are white cells, since row 7 can only sum to 39 if these cells stay white.\nThen A2, A4, A6 and A8 are shaded cells, since column 1 can only sum to 6 if these cells are shaded.\nNow a rule is broken at A7, B7, C7, D7, E7, F7, G7 and H7: Row 7 can only sum to 39 if these cells stay white.\nThat is not possible, so B7 must be a white cell.",
-      set: [[49,2]] },
+    { hint: "Suppose C4 is a white cell.\nThen G4 and H4 are shaded cells, since row 4 can only sum to 30 if these cells are shaded.\nNow a rule is broken at A4, B4, C4, D4, E4, F4, G4 and H4: Row 4 can only sum to 30 if these cells are shaded. So C4 is a shaded cell.",
+      set: [[26,1]] },
     // 16
-    { hint: "Column 2 can only sum to 11 if these cells are shaded.",
-      set: [[41,1]] },
+    { hint: "Suppose C5 is a white cell.\nThen E5 and G5 are shaded cells, since row 5 can only sum to 49 if these cells are shaded.\nNow a rule is broken at A5, B5, C5, D5, E5, F5, G5 and H5: Row 5 can only sum to 49 if these cells are shaded. So C5 is a shaded cell.",
+      set: [[34,1]] },
     // 17
-    { hint: "Suppose F7 is a shaded cell.\nThen A7 and E7 are white cells, since row 7 can only sum to 39 if these cells stay white.\nThen A2, A4, A6 and A8 are shaded cells, since column 1 can only sum to 6 if these cells are shaded.\nNow a rule is broken at A7, B7, C7, D7, E7, F7, G7 and H7: Row 7 can only sum to 39 if these cells stay white.\nThat is not possible, so F7 must be a white cell.",
-      set: [[53,2]] },
+    { hint: "Row 5 can only sum to 49 if these cells stay white.",
+      set: [[36,2],[38,2]] },
     // 18
-    { hint: "Suppose G7 is a white cell.\nThen A7 and E7 are shaded cells, since row 7 can only sum to 39 if these cells are shaded.\nNow a rule is broken at A7, B7, C7, D7, E7, F7, G7 and H7: Row 7 can only sum to 39 if these cells stay white.\nThat is not possible, so G7 must be a shaded cell.",
-      set: [[54,1]] },
+    { hint: "Column 3 can only sum to 28 if these cells stay white.",
+      set: [[42,2]] },
     // 19
-    { hint: "Suppose A8 is a white cell.\nThen A6 and A7 are shaded cells, since column 1 can only sum to 6 if these cells are shaded.\nThen E7 is a white cell, since row 7 can only sum to 39 if these cells stay white.\nThen A2 and A4 are white cells, since column 1 can only sum to 6 if these cells stay white.\nThen B2 and E2 are shaded cells, since row 2 can only sum to 9 if these cells are shaded.\nNow a rule is broken at A1, A2, A3, A4, A5, A6, A7 and A8: Column 1 can only sum to 6 if these cells stay white.\nThat is not possible, so A8 must be a shaded cell.",
-      set: [[56,1]] },
+    { hint: "Suppose C1 is a white cell.\nThen C7 and C8 are shaded cells, since column 3 can only sum to 28 if these cells are shaded.\nNow a rule is broken at C1, C2, C3, C4, C5, C6, C7 and C8: Column 3 can only sum to 28 if these cells are shaded. So C1 is a shaded cell.",
+      set: [[2,1]] },
     // 20
-    { hint: "Suppose B2 is a white cell.\nThen A2 and E2 are shaded cells, since row 2 can only sum to 9 if these cells are shaded.\nThen B1, B4, B5 and B8 are shaded cells, since column 2 can only sum to 11 if these cells are shaded.\nThen F5 is a white cell, since row 5 can only sum to 14 if these cells stay white.\nThen H8 is a white cell, since row 8 can only sum to 20 if these cells stay white.\nNow a rule is broken at B1, B2, B3, B4, B5, B6, B7 and B8: Column 2 can only sum to 11 if these cells stay white.\nThat is not possible, so B2 must be a shaded cell.",
-      set: [[9,1]] },
+    { hint: "Column 3 can only sum to 28 if these cells stay white.",
+      set: [[50,2],[58,2]] },
     // 21
-    { hint: "Suppose G6 is a shaded cell.\nThen G3 is a white cell, since column 7 can only sum to 12 if these cells stay white.\nThen H3 is a shaded cell, since row 3 can only sum to 27 if these cells are shaded.\nThen H1, H6 and H8 are white cells, since column 8 can only sum to 27 if these cells stay white.\nThen A6 and E6 are shaded cells, since row 6 can only sum to 12 if these cells are shaded.\nThen H4 is a shaded cell, since column 8 can only sum to 27 if these cells are shaded.\nNow a rule is broken at A6, B6, C6, D6, E6, F6, G6 and H6: Row 6 can only sum to 12 if these cells stay white.\nThat is not possible, so G6 must be a white cell.",
-      set: [[46,2]] },
+    { hint: "Row 7 can only sum to 23 if these cells are shaded.",
+      set: [[52,1]] },
     // 22
-    { hint: "Suppose E6 is a white cell.\nThen A6, F6 and H6 are shaded cells, since row 6 can only sum to 12 if these cells are shaded.\nThen H3 and H8 are white cells, since column 8 can only sum to 27 if these cells stay white.\nThen G3 is a shaded cell, since row 3 can only sum to 27 if these cells are shaded.\nNow a rule is broken at A6, B6, C6, D6, E6, F6, G6 and H6: Row 6 can only sum to 12 if these cells stay white.\nThat is not possible, so E6 must be a shaded cell.",
-      set: [[44,1]] },
+    { hint: "Column 5 can only sum to 23 if these cells stay white.",
+      set: [[4,2]] },
     // 23
-    { hint: "Suppose F6 is a shaded cell.\nThen A6 and H6 are white cells, since row 6 can only sum to 12 if these cells stay white.\nThen A2, A4 and A7 are shaded cells, since column 1 can only sum to 6 if these cells are shaded.\nThen E2 is a white cell, since row 2 can only sum to 9 if these cells stay white.\nNow a rule is broken at A6, B6, C6, D6, E6, F6, G6 and H6: Row 6 can only sum to 12 if these cells stay white.\nThat is not possible, so F6 must be a white cell.",
-      set: [[45,2]] },
+    { hint: "Column 5 can only sum to 23 if these cells are shaded.",
+      set: [[44,1]] },
     // 24
-    { hint: "Suppose B5 is a shaded cell.\nThen F5 is a white cell, since row 5 can only sum to 14 if these cells stay white.\nThen F1, F4 and F8 are shaded cells, since column 6 can only sum to 17 if these cells are shaded.\nThen E1 and H1 are white cells, since row 1 can only sum to 31 if these cells stay white.\nThen G5 is a shaded cell, since row 5 can only sum to 14 if these cells are shaded.\nThen H8 is a white cell, since row 8 can only sum to 20 if these cells stay white.\nNow a rule is broken at F1, F2, F3, F4, F5, F6, F7 and F8: Column 6 can only sum to 17 if these cells stay white.\nThat is not possible, so B5 must be a white cell.",
-      set: [[33,2]] },
+    { hint: "Column 5 can only sum to 23 if these cells stay white.",
+      set: [[60,2]] },
     // 25
-    { hint: "Row 5 can only sum to 14 if these cells are shaded.",
-      set: [[37,1]] },
+    { hint: "Suppose A6 is a shaded cell.\nThen G6 and H6 are white cells, since row 6 can only sum to 36 if these cells stay white.\nNow a rule is broken at A6, B6, C6, D6, E6, F6, G6 and H6: Row 6 can only sum to 36 if these cells are shaded. So A6 is a white cell.",
+      set: [[40,2]] },
     // 26
-    { hint: "Row 5 can only sum to 14 if these cells stay white.",
-      set: [[38,2]] },
+    { hint: "Row 6 can only sum to 36 if these cells are shaded.",
+      set: [[47,1]] },
     // 27
-    { hint: "Column 2 can only sum to 11 if these cells are shaded.",
-      set: [[25,1],[57,1]] },
+    { hint: "Row 6 can only sum to 36 if these cells stay white.",
+      set: [[46,2]] },
     // 28
+    { hint: "Suppose A8 is a white cell.\nThen G8 and H8 are shaded cells, since row 8 can only sum to 20 if these cells are shaded.\nNow a rule is broken at A8, B8, C8, D8, E8, F8, G8 and H8: Row 8 can only sum to 20 if these cells are shaded. So A8 is a shaded cell.",
+      set: [[56,1]] },
+    // 29
     { hint: "Row 8 can only sum to 20 if these cells stay white.",
       set: [[63,2]] },
-    // 29
-    { hint: "Column 2 can only sum to 11 if these cells stay white.",
-      set: [[1,2]] },
     // 30
-    { hint: "Suppose H1 is a shaded cell.\nThen E1 and F1 are white cells, since row 1 can only sum to 31 if these cells stay white.\nThen F4 and F8 are shaded cells, since column 6 can only sum to 17 if these cells are shaded.\nThen H3 is a white cell, since column 8 can only sum to 27 if these cells stay white.\nNow a rule is broken at A1, B1, C1, D1, E1, F1, G1 and H1: Row 1 can only sum to 31 if these cells stay white.\nThat is not possible, so H1 must be a white cell.",
-      set: [[7,2]] },
-    // 31
-    { hint: "Column 8 can only sum to 27 if these cells are shaded.",
-      set: [[23,1]] },
-    // 32
-    { hint: "Row 3 can only sum to 27 if these cells stay white.",
-      set: [[22,2]] },
-    // 33
-    { hint: "Column 7 can only sum to 12 if these cells are shaded.",
-      set: [[30,1]] },
-    // 34
-    { hint: "Column 8 can only sum to 27 if these cells stay white.",
-      set: [[47,2]] },
-    // 35
-    { hint: "Row 6 can only sum to 12 if these cells are shaded.",
-      set: [[40,1]] },
-    // 36
-    { hint: "Column 8 can only sum to 27 if these cells are shaded.",
-      set: [[31,1]] },
-    // 37
-    { hint: "Row 4 can only sum to 16 if these cells stay white.",
-      set: [[29,2]] },
-    // 38
-    { hint: "Row 4 can only sum to 16 if these cells are shaded.",
-      set: [[28,1]] },
-    // 39
-    { hint: "Row 4 can only sum to 16 if these cells stay white.",
-      set: [[24,2]] },
-    // 40
-    { hint: "Column 1 can only sum to 6 if these cells are shaded.",
-      set: [[48,1]] },
-    // 41
-    { hint: "Row 7 can only sum to 39 if these cells stay white.",
-      set: [[52,2]] },
-    // 42
-    { hint: "Column 1 can only sum to 6 if these cells stay white.",
-      set: [[8,2]] },
-    // 43
-    { hint: "Row 2 can only sum to 9 if these cells are shaded.",
-      set: [[12,1]] },
-    // 44
-    { hint: "Column 5 can only sum to 23 if these cells stay white.",
-      set: [[4,2],[60,2]] },
-    // 45
-    { hint: "Row 1 can only sum to 31 if these cells are shaded.",
-      set: [[5,1],[6,1]] },
-    // 46
     { hint: "Row 8 can only sum to 20 if these cells are shaded.",
-      set: [[61,1]] },
+      set: [[62,1]] },
+    // 31
+    { hint: "Suppose H4 is a white cell.\nThen H1 and H7 are shaded cells, since column 8 can only sum to 24 if these cells are shaded.\nNow a rule is broken at H1, H2, H3, H4, H5, H6, H7 and H8: Column 8 can only sum to 24 if these cells are shaded. So H4 is a shaded cell.",
+      set: [[31,1]] },
+    // 32
+    { hint: "Row 4 can only sum to 30 if these cells stay white.",
+      set: [[30,2]] },
+    // 33
+    { hint: "Row 4 can only sum to 30 if these cells are shaded.",
+      set: [[24,1]] },
+    // 34
+    { hint: "Column 7 can only sum to 36 if these cells are shaded.",
+      set: [[6,1]] },
+    // 35
+    { hint: "Row 1 can only sum to 25 if these cells stay white.",
+      set: [[7,2]] },
+    // 36
+    { hint: "Row 1 can only sum to 25 if these cells are shaded.",
+      set: [[0,1]] },
+    // 37
+    { hint: "Column 7 can only sum to 36 if these cells stay white.",
+      set: [[54,2]] },
+    // 38
+    { hint: "Row 7 can only sum to 23 if these cells are shaded.",
+      set: [[55,1]] },
+    // 39
+    { hint: "Row 7 can only sum to 23 if these cells stay white.",
+      set: [[48,2]] },
+    // 40
+    { hint: "Column 1 can only sum to 17 if these cells are shaded.",
+      set: [[8,1]] },
   ],
 });
 

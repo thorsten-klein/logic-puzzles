@@ -33,29 +33,35 @@ const board = boardSpec('nanro', 4, {
     { hint: "Both rooms hold 6s. Equal numbers may not touch across a room border.",
       set: [[29,2]] },
     // 8
-    { hint: "Suppose B3 is an empty cell.\nThen B4 is a numbered cell, since every room needs at least one number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a numbered cell.",
+    { hint: "Suppose B3 is an empty cell.\nNow E1 and A3 can no longer connect. So B3 is a numbered cell.",
       set: [[13,1]] },
     // 9
-    { hint: "Suppose B4 is an empty cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a numbered cell.",
+    { hint: "Suppose B4 is an empty cell.\nNow A3 and B3 touch across a room border and have the same number. So B4 is a numbered cell.",
       set: [[19,1]] },
     // 10
-    { hint: "Suppose C1 is a numbered cell.\nThen D1 and D2 are empty cells, since the room at E1 already has its 2 numbered cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be an empty cell.",
-      set: [[2,2]] },
+    { hint: "Suppose C4 is an empty cell.\nNow E1 and A3 can no longer connect. So C4 is a numbered cell.",
+      set: [[20,1]] },
     // 11
-    { hint: "Suppose D1 is a numbered cell.\nThen D2 is an empty cell, since numbered cells never fill a 2×2 block.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be an empty cell.",
-      set: [[3,2]] },
+    { hint: "Suppose D4 is an empty cell.\nNow E1 and A3 can no longer connect. So D4 is a numbered cell.",
+      set: [[21,1]] },
     // 12
-    { hint: "This room needs 2 numbered cells.",
-      set: [[9,1]] },
+    { hint: "Suppose C1 is a numbered cell.\nThen D1 and D2 are empty cells, since the room at E1 already has its 2 numbered cells.\nNow C1 and E1 can no longer connect. So C1 is an empty cell.",
+      set: [[2,2]] },
     // 13
-    { hint: "Suppose D3 is an empty cell.\nThen E3, C4, D4, E4 and F4 are numbered cells, since the room at E2 needs 6 numbered cells.\nNow a rule is broken at E3, F3, E4 and F4: Numbered cells never fill a 2×2 block.\nThat is not possible, so D3 must be a numbered cell.",
-      set: [[15,1]] },
+    { hint: "Suppose D2 is an empty cell.\nNow E1 and C2 can no longer connect. So D2 is a numbered cell.",
+      set: [[9,1]] },
     // 14
     { hint: "Numbered cells never fill a 2×2 block.",
-      set: [[16,2]] },
+      set: [[3,2]] },
     // 15
+    { hint: "Suppose D3 is an empty cell.\nThen E3, E4 and F4 are numbered cells, since the room at E2 needs 6 numbered cells.\nNow a rule is broken at E3, F3, E4 and F4: Numbered cells never fill a 2×2 block. So D3 is a numbered cell.",
+      set: [[15,1]] },
+    // 16
+    { hint: "Numbered cells never fill a 2×2 block.",
+      set: [[16,2]] },
+    // 17
     { hint: "This room needs 6 numbered cells.",
-      set: [[20,1],[21,1],[22,1],[23,1]] },
+      set: [[22,1],[23,1]] },
   ],
 });
 

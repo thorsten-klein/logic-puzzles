@@ -89,7 +89,7 @@
     let set = 0;
     for (let g = 0; g < rooms.length; g++) {
       const fit = findFittingPlacements(rooms[g], place[g], s);
-      if (!fit.length) return -1;
+      if (!fit.length) return Binary.failStep('no L, I, T or S fits into the room at @', rooms[g][0]);
       const r = applyPlacementDeductions(rooms[g], fit, s, log);
       if (r < 0) return -1;
       set += r;
@@ -125,13 +125,13 @@
       const type = new Array(rooms.length).fill(null);
       for (let g = 0; g < rooms.length; g++) {
         const black = rooms[g].filter((k) => s[k] === YES);
-        if (!checkRoomConnectivity(black, rooms[g], s, C)) return false;
+        if (!checkRoomConnectivity(black, rooms[g], s, C)) return Binary.fail('the shaded cells of the room at @ can not connect', rooms[g][0]);
         if (black.length === 4) {
           type[g] = checkTetrominoKind(black, C);
-          if (!type[g]) return false;
+          if (!type[g]) return Binary.fail('the room at @ does not have an L, I, T or S', rooms[g][0]);
         }
       }
-      if (hasAdjacentSameKind(N, C, s, room, type)) return false;
+      if (hasAdjacentSameKind(N, C, s, room, type)) return Binary.fail('two equal shapes touch by a side');
       return Binary.canConnect(R, C, s, YES);
     }
     return { N, cons, check, propagate: (s, log) => propagatePlacements(place, rooms, s, log) };
@@ -239,7 +239,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + (n > 5 ? 14000 : 8000);
+    const deadline = PuzzleShell.makeUntil((n > 5 ? 14000 : 8000));
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const black = new Uint8Array(N);

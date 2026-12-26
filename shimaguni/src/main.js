@@ -39,7 +39,7 @@
       const cells = rooms[g];
       if (!cells) continue;
       const res = validateRoomBlack(cells, s, done, C, N);
-      if (res === -1) return false;
+      if (res === -1) return Binary.fail('the shaded cells of the room at @ can not form one block', cells[0]);
       if (res !== null) count[g] = res;
     }
     for (let g = 0; g < rooms.length; g++) {
@@ -117,7 +117,7 @@
       for (let g = 0; g < rooms.length; g++) {
         if (!blocks[g]) continue;
         const fit = fitting(blocks[g], rooms[g], s);
-        if (!fit.length) return -1;
+        if (!fit.length) return Binary.failStep('no block fits into the room at @', rooms[g][0]);
         const now = forceRoom(rooms[g], fit, s, log);
         set += now;
         if (log && now) return set;
@@ -205,7 +205,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + (n > 5 ? 14000 : 8000);
+    const deadline = PuzzleShell.makeUntil((n > 5 ? 14000 : 8000));
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));

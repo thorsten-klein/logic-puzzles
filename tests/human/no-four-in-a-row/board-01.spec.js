@@ -9,29 +9,50 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('no-four-in-a-row', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoibm8tZm91ci1pbi1hLXJvdyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjEyMTIxMjAwMDAyMDEwMjAxMTAxMTEyMjEifX0',
+  id: 'eyJ2IjoxLCJnIjoibm8tZm91ci1pbi1hLXJvdyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjIwMDAyMDExMDAwMTExMDIyMDAwMjAwMDEifX0',
   steps: [
     // 1
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[7,2]] },
+      set: [[18,2]] },
     // 2
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[8,2]] },
+      set: [[10,2]] },
     // 3
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[6,1]] },
+      set: [[5,1]] },
     // 4
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[18,2]] },
+      set: [[8,2]] },
     // 5
-    { hint: "Four Os may not line up. This cell must be X.",
-      set: [[13,1]] },
-    // 6
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[11,2]] },
-    // 7
+      set: [[14,2]] },
+    // 6
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[15,1]] },
+      set: [[17,1]] },
+    // 7
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[2,2]] },
+    // 8
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[23,2]] },
+    // 9
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[22,2]] },
+    // 10
+    { hint: "Four Os may not line up. This cell must be X.",
+      set: [[21,1]] },
+    // 11
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[9,2]] },
+    // 12
+    { hint: "Four Os may not line up. This cell must be X.",
+      set: [[19,1]] },
+    // 13
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[1,2]] },
+    // 14
+    { hint: "Four Os may not line up. This cell must be X.",
+      set: [[3,1]] },
   ],
 });
 

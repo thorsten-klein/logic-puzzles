@@ -119,7 +119,7 @@
     className: 'pz-board af-board',
     goalCell: (p, k, el) => { el.classList.add('af-num'); el.textContent = p.num[k]; },
     generate(n) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       while (Date.now() < deadline) {
         const p = makeBoard(n, deadline);
         if (p) return p;

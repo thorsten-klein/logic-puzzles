@@ -18,48 +18,51 @@ const board = boardSpec('thermometers', 3, {
     { hint: "Column 1 needs 6 filled cells. The open cells must all be filled.",
       set: [[0,1],[6,1],[12,1],[18,1],[24,1]] },
     // 3
-    { hint: "Suppose B5 is a filled cell.\nThen D5 and C5 are filled cells, since a thermometer fills from its bulb. Everything below a filled cell is filled too.\nNow a rule is broken at A5, B5, C5, D5, E5 and F5: Row 5 already has its 3 filled cells. The rest stay empty.\nThat is not possible, so B5 must be an empty cell.",
-      set: [[25,2]] },
+    { hint: "Suppose C1 is an empty cell.\nThen B1, D1, E1 and F1 are filled cells, since row 1 needs 5 filled cells. The open cells must all be filled.\nNow the thermometer with its bulb at E1 has a filled cell above an empty one. So C1 is a filled cell.",
+      set: [[2,1]] },
     // 4
-    { hint: "Suppose E2 is an empty cell.\nThen E1, E3, E4 and E5 are filled cells, since column 5 needs 5 filled cells. The open cells must all be filled.\nNow a rule is broken.\nThat is not possible, so E2 must be a filled cell.",
-      set: [[10,1]] },
-    // 5
-    { hint: "Row 2 already has its 2 filled cells. The rest stay empty.",
-      set: [[7,2],[8,2],[9,2],[11,2]] },
-    // 6
-    { hint: "Column 3 needs 5 filled cells. The open cells must all be filled.",
-      set: [[2,1],[14,1],[20,1],[26,1]] },
-    // 7
     { hint: "A thermometer fills from its bulb. Everything below a filled cell is filled too.",
       set: [[4,1],[3,1]] },
-    // 8
+    // 5
+    { hint: "Suppose C2 is a filled cell.\nThen B2 is a filled cell, since a thermometer fills from its bulb. Everything below a filled cell is filled too.\nNow a rule is broken at A2, B2 and C2: Row 2 already has its 2 filled cells. The rest stay empty. So C2 is an empty cell.",
+      set: [[8,2]] },
+    // 6
+    { hint: "Column 3 needs 5 filled cells. The open cells must all be filled.",
+      set: [[14,1],[20,1],[26,1]] },
+    // 7
     { hint: "A thermometer fills from its bulb. Everything above an empty cell is empty too.",
-      set: [[17,2]] },
-    // 9
+      set: [[9,2]] },
+    // 8
     { hint: "A thermometer fills from its bulb. Everything below a filled cell is filled too.",
       set: [[27,1]] },
-    // 10
+    // 9
     { hint: "Row 5 already has its 3 filled cells. The rest stay empty.",
-      set: [[28,2],[29,2]] },
-    // 11
+      set: [[25,2],[28,2],[29,2]] },
+    // 10
     { hint: "Column 5 needs 5 filled cells. The open cells must all be filled.",
-      set: [[16,1],[22,1]] },
+      set: [[10,1],[16,1],[22,1]] },
+    // 11
+    { hint: "Row 2 already has its 2 filled cells. The rest stay empty.",
+      set: [[7,2],[11,2]] },
     // 12
-    { hint: "Suppose B3 is a filled cell.\nThen D3 is an empty cell, since row 3 already has its 4 filled cells. The rest stay empty.\nThen D4 is a filled cell, since column 4 needs 4 filled cells. The open cells must all be filled.\nNow a rule is broken.\nThat is not possible, so B3 must be an empty cell.",
-      set: [[13,2]] },
+    { hint: "A thermometer fills from its bulb. Everything above an empty cell is empty too.",
+      set: [[17,2]] },
     // 13
-    { hint: "Row 3 needs 4 filled cells. The open cells must all be filled.",
+    { hint: "Suppose D3 is an empty cell.\nThen D4 is a filled cell, since column 4 needs 4 filled cells. The open cells must all be filled.\nNow the thermometer with its bulb at D3 has a filled cell above an empty one. So D3 is a filled cell.",
       set: [[15,1]] },
     // 14
+    { hint: "Row 3 already has its 4 filled cells. The rest stay empty.",
+      set: [[13,2]] },
+    // 15
     { hint: "Column 2 needs 3 filled cells. The open cells must all be filled.",
       set: [[1,1],[19,1]] },
-    // 15
+    // 16
     { hint: "Row 1 already has its 5 filled cells. The rest stay empty.",
       set: [[5,2]] },
-    // 16
+    // 17
     { hint: "Column 4 already has its 4 filled cells. The rest stay empty.",
       set: [[21,2]] },
-    // 17
+    // 18
     { hint: "Row 4 needs 5 filled cells. The open cells must all be filled.",
       set: [[23,1]] },
   ],

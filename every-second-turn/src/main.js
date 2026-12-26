@@ -67,8 +67,8 @@
       for (let k = 0; k < R * C; k++) {
         if (!circle[k]) continue;
         const dirs = linesAt(s, k);
-        if (checkCircleTurns(k, g, s, dirs) === -1) return -1;
-        if (checkCircleWalk(dirs, walk, s, k) === -1) return -1;
+        if (checkCircleTurns(k, g, s, dirs) === -1) return Loop.broken(log, 'the loop can not turn on this circle', k);
+        if (checkCircleWalk(dirs, walk, s, k) === -1) return Loop.broken(log, 'the loop does not turn exactly once between this circle and the next', k);
       }
       return 0;
     }
@@ -110,7 +110,7 @@
 
   function generate(half) {
     const n = 2 * half;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const loop = Loop.randomTour(n);
       const circle = circlesOf(n, loop);

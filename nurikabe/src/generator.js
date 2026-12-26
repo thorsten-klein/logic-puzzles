@@ -70,7 +70,7 @@ const Generator = (() => {
 
   // opts.line: the special rule "Line Nurikabe".
   function generate(n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const p = tryOnce(n, opts.line);
       if (p) return p;

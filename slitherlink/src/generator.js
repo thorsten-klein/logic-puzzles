@@ -102,7 +102,7 @@ const Generator = (() => {
 
   function generate(n) {
     const R = n, C = n;
-    const deadline = Date.now() + 6000;
+    const deadline = PuzzleShell.makeUntil(6000);
     while (Date.now() < deadline) {
       const color = growBlob(R, C);
       const lines = Rules.edgesFromColors(R, C, color);

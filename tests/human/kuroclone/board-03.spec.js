@@ -9,80 +9,89 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kuroclone', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDMwMzAzMDEwMTA0MDMwMzAxMDEwMTA0MDMwMzAxMDEwMjA0MDMwMzAxMDEwMjAyMDAwMDAyMDIwMjAyMDAwMDAyMDIwMjAyIiwibiI6IjAsMCwwLDAsMjIsMCwwLDAsMTMsMCwwLDAsMCwwLDIyLDAsMCwwLDExLDAsMCwwLDAsMTEsMCwwLDAsMCwwLDAsMCwxMywxNCwwLDExLDAifX0',
+  id: 'eyJ2IjoxLCJnIjoia3Vyb2Nsb25lIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDQwNDA0MDAwMDAwMDQwNDA0MDQwMTAwMDMwMzA0MDEwMTAwMDMwMzAzMDMwMTAyMDMwMzAzMDIwMjAyMDMwMjAyMDIwMjAyIiwibiI6IjEyLDAsMTIsMTQsMCwwLDAsMCwwLDAsMCwwLDE0LDAsMCwwLDAsMTEsMTIsMCwwLDAsMCwwLDAsMCwyMiwwLDExLDIyLDAsMCwwLDAsMCwwIn19',
   steps: [
     // 1
     { hint: "The arrow points to a shaded cell.",
-      set: [[10,1]] },
+      set: [[6,1]] },
     // 2
     { hint: "The arrow points to a shaded cell.",
-      set: [[7,1]] },
+      set: [[8,1]] },
     // 3
-    { hint: "Shaded cells in different rooms never touch.",
-      set: [[11,2]] },
+    { hint: "The arrow points to a shaded cell.",
+      set: [[4,1]] },
     // 4
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[16,2]] },
+      set: [[10,2]] },
     // 5
     { hint: "The arrow points to a shaded cell.",
-      set: [[20,1]] },
+      set: [[13,1]] },
     // 6
-    { hint: "The arrow points to a shaded cell.",
-      set: [[12,1]] },
+    { hint: "Shaded cells in different rooms never touch.",
+      set: [[7,2]] },
     // 7
     { hint: "Shaded cells in different rooms never touch.",
-      set: [[19,2]] },
+      set: [[14,2]] },
     // 8
-    { hint: "Shaded cells in different rooms never touch.",
-      set: [[26,2]] },
+    { hint: "The arrow points to a shaded cell.",
+      set: [[11,1]] },
     // 9
     { hint: "The arrow points to a shaded cell.",
-      set: [[17,1]] },
+      set: [[24,1]] },
     // 10
     { hint: "The arrow points to a shaded cell.",
-      set: [[30,1]] },
+      set: [[32,1]] },
     // 11
     { hint: "The arrow points to a shaded cell.",
-      set: [[33,1]] },
+      set: [[22,1]] },
     // 12
-    { hint: "The arrow points to a shaded cell.",
-      set: [[28,1]] },
+    { hint: "Shaded cells in different rooms never touch.",
+      set: [[21,2]] },
     // 13
-    { hint: "Suppose B1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
-      set: [[1,2]] },
+    { hint: "Shaded cells in different rooms never touch.",
+      set: [[23,2]] },
     // 14
-    { hint: "Suppose F1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a shaded cell.",
-      set: [[5,1]] },
+    { hint: "The arrow points to a shaded cell.",
+      set: [[35,1]] },
     // 15
-    { hint: "Suppose A2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white cell.",
-      set: [[6,2]] },
+    { hint: "Suppose F1 is a shaded cell.\nNow the 1 at D1 points to an area that is too big. So F1 is a white cell.",
+      set: [[5,2]] },
     // 16
-    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
-      set: [[9,1]] },
+    { hint: "Suppose D2 is a shaded cell.\nNow the 1 at C1 points to an area that is too big. So D2 is a white cell.",
+      set: [[9,2]] },
     // 17
-    { hint: "Suppose B3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
-      set: [[13,2]] },
+    { hint: "Suppose B1 is a shaded cell.\nNow the room at A1 has more than two shaded areas. So B1 is a white cell.",
+      set: [[1,2]] },
     // 18
-    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
-      set: [[0,2]] },
+    { hint: "Suppose E3 is a shaded cell.\nNow the 1 at E5 points to an area that is too big. So E3 is a white cell.",
+      set: [[16,2]] },
     // 19
-    { hint: "Suppose D3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a white cell.",
-      set: [[15,2]] },
+    { hint: "Suppose D3 is a white cell.\nNow the room at E2 is full, but it does not have two shaded areas. So D3 is a shaded cell.",
+      set: [[15,1]] },
     // 20
-    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
-      set: [[21,1]] },
+    { hint: "Suppose B4 is a shaded cell.\nNow the 1 at A3 points to an area that is too big. So B4 is a white cell.",
+      set: [[19,2]] },
     // 21
-    { hint: "Shaded cells in different rooms never touch.",
-      set: [[22,2]] },
+    { hint: "Suppose B5 is a shaded cell.\nNow the 1 at A4 points to an area that is too big. So B5 is a white cell.",
+      set: [[25,2]] },
     // 22
-    { hint: "Shaded cells in different rooms never touch.",
-      set: [[27,2]] },
+    { hint: "Suppose A6 is a shaded cell.\nNow the 1 at A4 points to an area that is too big. So A6 is a white cell.",
+      set: [[30,2]] },
     // 23
-    { hint: "Suppose A5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a white cell.",
-      set: [[24,2]] },
+    { hint: "Suppose C4 is a shaded cell.\nNow the room at A3 has more than two shaded areas. So C4 is a white cell.",
+      set: [[20,2]] },
     // 24
-    { hint: "Suppose B5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a shaded cell.",
-      set: [[25,1]] },
+    { hint: "Suppose E6 is a white cell.\nNow the 2 at F5 points to an area that is too small. So E6 is a shaded cell.",
+      set: [[34,1]] },
+    // 25
+    { hint: "Suppose D6 is a shaded cell.\nNow the 2 at C5 points to an area that is too big. So D6 is a white cell.",
+      set: [[33,2]] },
+    // 26
+    { hint: "Suppose D5 is a shaded cell.\nNow the two shaded areas at D5 and E6 have different shapes. So D5 is a white cell.",
+      set: [[27,2]] },
+    // 27
+    { hint: "Suppose B6 is a white cell.\nNow the 2 at C5 points to an area that is too small. So B6 is a shaded cell.",
+      set: [[31,1]] },
   ],
 });
 

@@ -39,7 +39,7 @@ const board = boardSpec('squaro', 1, {
     { hint: "This 3 needs every open corner dot black.",
       set: [[22,1]] },
     // 10
-    { hint: "A black dot here leads to a dead end, so this cell is a white dot.",
+    { hint: "Suppose A3 is a black dot.\nThen A4 and B4 are white dots, since this 1 already has 1 black dot. The other corners are white.\nNow a rule is broken at C3: This 3 needs every open corner dot black. So A3 is a white dot.",
       set: [[10,2]] },
     // 11
     { hint: "This 1 needs every open corner dot black.",
@@ -48,7 +48,7 @@ const board = boardSpec('squaro', 1, {
     { hint: "This 2 already has 2 black dots. The other corners are white.",
       set: [[0,2]] },
     // 13
-    { hint: "A white dot here leads to a dead end, so it needs a black dot.",
+    { hint: "Suppose A4 is a white dot.\nThen B4, A5 and B5 are black dots, since this 3 needs every open corner dot black.\nNow a rule is broken at D3: This 3 already has 3 black dots. The other corners are white. So A4 is a black dot.",
       set: [[15,1]] },
     // 14
     { hint: "This 1 already has 1 black dot. The other corners are white.",

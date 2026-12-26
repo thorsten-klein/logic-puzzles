@@ -9,20 +9,20 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('neighbours', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjB6NDMwMDAwMHowMDAwMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NCwiYyI6NCwiZyI6IjAwMDAwMDMwMHowMDAzNDAifX0',
   steps: [
     // 1
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[3,7,11,15]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[4,8,12,13]], remove: [] },
     // 2
-    { hint: "Suppose the piece of the clue at B1 is A1, B1, A2, B2. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[0,1,4,8]], remove: [] },
+    { hint: "Only one clue can reach the marked cell, and only with this piece.",
+      add: [[0,1,5,9]], remove: [] },
     // 3
-    { hint: "Suppose the piece of the clue at C1 is C1, C2, C3, C4. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[2,5,6,10]], remove: [] },
+    { hint: "Suppose the piece of the clue at C2 is C1, D1, C2, C3. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
+      add: [[2,3,6,7]], remove: [] },
     // 4
     { hint: "This clue fits in only one piece.",
-      add: [[9,12,13,14]], remove: [] },
+      add: [[10,11,14,15]], remove: [] },
   ],
 });
 

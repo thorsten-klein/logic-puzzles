@@ -42,7 +42,8 @@
           if (!seen[j] && ok(k, j)) { seen[j] = 1; stack.push(j); }
         }
       }
-      return want.every((w, k) => !w || seen[k]);
+      const cut = want.findIndex((w, k) => w && !seen[k]);
+      return cut < 0 || Binary.fail(diag ? '@ and @ can no longer connect' : '@ and @ can no longer connect inside their room', start, cut);
     };
     function check(s) {
       // One block per room.
@@ -61,7 +62,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 4));

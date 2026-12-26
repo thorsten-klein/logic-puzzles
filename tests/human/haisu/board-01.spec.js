@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('haisu', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoiaGFpc3UiLCJkIjp7Im4iOjQsInMiOjYsInQiOjcsImciOiIwMjAyMDIwMjAyMDIwMjAyMDEwMTAyMDIwMDAwMDIwMiIsImMiOiItMSwtMSwtMSIsImUiOiIwMDAwMDAwMzAwMDAwMDAwIn19',
+  id: 'eyJ2IjoxLCJnIjoiaGFpc3UiLCJkIjp7Im4iOjQsInMiOjYsInQiOjEwLCJnIjoiMDAwMTAxMDEwMjAxMDEwMTAyMDIwMjAxMDIwMjAyMDIiLCJjIjoiLTEsLTEsLTEiLCJlIjoiMDAwMjAwMDAwMjAwMDAwMCJ9fQ',
   steps: [
     // 1
     { hint: "Every cell is used, and this cell has only these two sides open.",
@@ -18,51 +18,57 @@ const board = boardSpec('haisu', 1, {
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[2,1],[15,1]] },
     // 3
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[5,2],[19,2]] },
-    // 4
-    { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[8,1],[23,1]] },
-    // 5
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[9,1],[20,1]] },
+    // 4
+    { hint: "Every cell is used, and this cell has only these two sides open.",
+      set: [[11,1],[23,1]] },
+    // 5
+    { hint: "Suppose C2–D2 gets a line.\nNow the line comes to the cell at D1 on visit 1 of the room, not on visit 2. So C2–D2 gets a cross.",
+      set: [[5,2]] },
     // 6
     { hint: "The line must go on, and this is its only way out.",
-      set: [[11,1]] },
+      set: [[19,1]] },
     // 7
-    { hint: "A line here would close a loop. Lines run from end to end.",
-      set: [[22,2]] },
-    // 8
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[10,1]] },
-    // 9
     { hint: "This cell already has two lines.",
-      set: [[21,2]] },
-    // 10
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+      set: [[8,2]] },
+    // 8
+    { hint: "Suppose C1–C2 gets a line.\nNow the line comes to the cell at D1 on visit 1 of the room, not on visit 2. So C1–C2 gets a cross.",
+      set: [[14,2]] },
+    // 9
+    { hint: "The line must go on, and this is its only way out.",
       set: [[1,1]] },
-    // 11
+    // 10
     { hint: "This cell already has two lines.",
       set: [[13,2]] },
+    // 11
+    { hint: "Suppose A2–B2 gets a cross.\nThen B2–B3 and B2–C2 get a line: every cell is used, and the cell at B2 has only these two sides open.\nNow the line comes to the cell at B3 on visit 1 of the room, not on visit 2. So A2–B2 gets a line.",
+      set: [[3,1]] },
     // 12
     { hint: "This cell already has two lines.",
-      set: [[14,2]] },
+      set: [[16,2]] },
     // 13
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[3,2]] },
-    // 14
     { hint: "The line must go on, and this is its only way out.",
-      set: [[16,1]] },
+      set: [[6,1]] },
+    // 14
+    { hint: "A line here would close a loop. Lines run from end to end.",
+      set: [[21,2]] },
     // 15
-    { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[4,1],[17,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[10,1]] },
     // 16
+    { hint: "This cell already has two lines.",
+      set: [[22,2]] },
+    // 17
+    { hint: "A line here would close a loop. Lines run from end to end.",
+      set: [[17,2]] },
+    // 18
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[4,1]] },
+    // 19
     { hint: "An end cell has exactly one line, and it has it.",
       set: [[18,2]] },
-    // 17
-    { hint: "This cell already has two lines.",
-      set: [[6,2]] },
-    // 18
+    // 20
     { hint: "The line must go on, and this is its only way out.",
       set: [[7,1]] },
   ],

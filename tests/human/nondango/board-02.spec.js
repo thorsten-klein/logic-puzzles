@@ -9,65 +9,62 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('nondango', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoibm9uZGFuZ28iLCJkIjp7InIiOjYsImMiOjYsImciOiIwNjA2MDgwODAzMDIwNjA2MDUwNTAwMDIwNjA3MDUwMTA0MDQwOTA5MDUwMTA0MDQwOTA5MDUwMTA0MDQwOTA5MDkwMTA0MDQiLCJvIjoiMDEwMTExMTExMTExMTExMTEwMTAwMTAxMTAxMTAwMTEwMDExIn19',
+  id: 'eyJ2IjoxLCJnIjoibm9uZGFuZ28iLCJkIjp7InIiOjYsImMiOjYsImciOiIwNjA2MDcwNzAxMDEwMjAyMDEwMTAxMDEwMjAwMDEwODA5MDQwMDAwMDAwODAzMDQwMDAwMDAwODA1MDQwMDAwMDAwMDA1MDQiLCJvIjoiMTAxMTExMTExMDAwMDExMTExMDAwMTExMTAwMTExMTAxMTExIn19',
   steps: [
     // 1
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[10,1]] },
+      set: [[22,1]] },
     // 2
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[4,1]] },
+      set: [[0,1]] },
     // 3
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[13,1]] },
+      set: [[16,1]] },
     // 4
-    { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[3,1]] },
+    { hint: "Three black circles in a row are not allowed. This one is white.",
+      set: [[28,2]] },
     // 5
-    { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[5,2]] },
-    // 6
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[11,1]] },
+      set: [[34,1]] },
+    // 6
+    { hint: "Suppose F3 is a black circle.\nThen F4, F5 and F6 are white circles, since this region already has its black circle.\nNow a rule is broken at F4, F5 and F6: Three white circles in a row are not allowed. This one is black. So F3 is a white circle.",
+      set: [[17,2]] },
     // 7
-    { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[8,2]] },
+    { hint: "Suppose F6 is a black circle.\nThen F4 and F5 are white circles, since this region already has its black circle.\nNow a rule is broken at F3, F4 and F5: Three white circles in a row are not allowed. This one is black. So F6 is a white circle.",
+      set: [[35,2]] },
     // 8
-    { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[16,2]] },
-    // 9
-    { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[9,2]] },
-    // 10
     { hint: "Three white circles in a row are not allowed. This one is black.",
-      set: [[7,1]] },
-    // 11
+      set: [[21,1]] },
+    // 9
     { hint: "This region already has its black circle.",
-      set: [[1,2],[6,2],[12,2]] },
+      set: [[15,2],[27,2]] },
+    // 10
+    { hint: "Three black circles in a row are not allowed. This one is white.",
+      set: [[23,2]] },
+    // 11
+    { hint: "This region needs one black circle, and only this circle is left.",
+      set: [[29,1]] },
     // 12
     { hint: "Three white circles in a row are not allowed. This one is black.",
-      set: [[15,1]] },
+      set: [[33,1]] },
     // 13
     { hint: "This region already has its black circle.",
-      set: [[21,2],[27,2]] },
+      set: [[13,2],[24,2],[30,2],[32,2]] },
     // 14
     { hint: "Three white circles in a row are not allowed. This one is black.",
-      set: [[18,1]] },
+      set: [[14,1]] },
     // 15
     { hint: "This region already has its black circle.",
-      set: [[24,2],[30,2],[31,2]] },
+      set: [[4,2],[5,2],[8,2]] },
     // 16
-    { hint: "Three white circles in a row are not allowed. This one is black.",
-      set: [[23,1]] },
-    // 17
-    { hint: "This region already has its black circle.",
-      set: [[34,2],[35,2]] },
-    // 18
     { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[14,2]] },
-    // 19
+      set: [[7,2]] },
+    // 17
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[26,1]] },
+      set: [[6,1]] },
+    // 18
+    { hint: "Three white circles in a row are not allowed. This one is black.",
+      set: [[3,1]] },
   ],
 });
 

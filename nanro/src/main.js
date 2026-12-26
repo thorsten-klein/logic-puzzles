@@ -44,7 +44,7 @@
     for (const [a, b] of pairs) {
       if (s[a] !== YES || s[b] !== YES) continue;
       const ca = countOf(s, room[a]), cb = countOf(s, room[b]);
-      if (ca >= 0 && ca === cb) return false;
+      if (ca >= 0 && ca === cb) return Binary.fail('@ and @ touch across a room border and have the same number', a, b);
     }
     return true;
   }
@@ -76,7 +76,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 4.5));

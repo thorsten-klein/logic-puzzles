@@ -108,7 +108,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const N = n * n;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));
@@ -126,7 +126,7 @@
       };
       const unique = (l) => { const r = solve(make(l), 2, 20000); return r.solutions.length === 1 && !r.capped; };
       if (!unique(pairs)) continue;
-      const list = dropBeams(pairs, (t) => allHit(n, mir, rooms, t) && unique(t), deadline);
+      const list = dropBeams(pairs, (t) => allHit(n, mir, rooms, t) && unique(t) && PuzzleShell.staysEasy(Object.assign(make(t), { solution: mir })), deadline);
       // Letters in reading order around the board.
       list.sort((a, b) => a[0] - b[0]);
       const p = make(list);

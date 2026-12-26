@@ -88,7 +88,7 @@ const Generator = (() => {
 
   function generate(n) {
     const k = n >= 8 ? 2 : 1;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const star = placeStars(n, k);
       if (!star) continue;

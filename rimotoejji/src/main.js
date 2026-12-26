@@ -71,7 +71,10 @@
     const clues = [...p.clue.keys()].filter((f) => p.clue[f]);
     const M = N - 1;
     // Only contradictions: the search and the look-ahead find the rest.
-    const rule = (s) => (clues.every((f) => clueOk(N, s, Math.floor(f / M), f % M, p.clue[f])) ? 0 : -1);
+    const rule = (s, log) => {
+      const bad = clues.find((f) => !clueOk(N, s, Math.floor(f / M), f % M, p.clue[f]));
+      return bad === undefined ? 0 : Loop.broken(log, `the clue in row ${Math.floor(bad / M) + 1}, column ${(bad % M) + 1} can no longer be right`);
+    };
     return { g, must, rule };
   }
 

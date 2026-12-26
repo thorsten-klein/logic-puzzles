@@ -9,29 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('buraitoraito', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiYnVyYWl0b3JhaXRvIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDIuLi4uLjAuLjAuLi4uMS4uLi4uLi4uMS4uLi4xMDAyLi4uIn19',
+  id: 'eyJ2IjoxLCJnIjoiYnVyYWl0b3JhaXRvIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiLi4uLi4wMi4uLi4wLi4uLjEwLi4uMS4xLi4wLi4uLi4xMi4uIn19',
   steps: [
     // 1
     { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[6,2],[12,2],[18,2]] },
+      set: [[4,2],[3,2],[2,2],[1,2],[0,2]] },
     // 2
     { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[13,2],[19,2],[25,2],[8,2],[9,2]] },
+      set: [[10,2],[9,2],[8,2],[7,2]] },
     // 3
     { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[4,2],[16,2],[22,2],[28,2],[34,2],[11,2]] },
+      set: [[20,2],[14,2],[25,2],[24,2],[27,2],[28,2],[29,2]] },
     // 4
-    { hint: "Suppose F1 is a star.\nThen F4, F3, F6, D5 and C5 are empty cells, since this 1 already sees 1 star. The other cells it sees are empty.\nNow a rule is broken at A5: This 1 already sees 1 star. The other cells it sees are empty.\nThat is not possible, so F1 must be an empty cell.",
-      set: [[5,2]] },
-    // 5
     { hint: "This 2 needs a star in every open cell it sees.",
-      set: [[2,1],[3,1]] },
-    // 6
+      set: [[34,1],[35,1]] },
+    // 5
     { hint: "This 1 already sees 1 star. The other cells it sees are empty.",
-      set: [[21,2],[27,2],[33,2],[14,2],[17,2]] },
-    // 7
-    { hint: "This 1 needs a star in every open cell it sees.",
-      set: [[26,1]] },
+      set: [[22,2],[15,2],[13,2],[12,2]] },
+    // 6
+    { hint: "This 2 needs a star in every open cell it sees.",
+      set: [[18,1],[30,1]] },
   ],
 });
 

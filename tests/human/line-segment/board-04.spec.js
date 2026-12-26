@@ -9,155 +9,155 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('line-segment', 4, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoibGluZS1zZWdtZW50IiwiZCI6eyJuIjo3LCJnIjoiMDAwMDAwMDMwMzAwMDAwMDAwMDIwMDAwMDAwMDAwMDAzMDAwMDEwMDAwMDIwMDAwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibGluZS1zZWdtZW50IiwiZCI6eyJuIjo3LCJnIjoiMDAwMTIwMDEwMDIwMjAwMDIyMDIwMDAyMDAyMDAwMjAyMjIwMDIwMjAwMTAwMjAwMiJ9fQ',
   steps: [
     // 1
-    { hint: "Every segment that can still cover A2 runs diagonal (\\).",
-      set: [[7,3]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover A1 runs across.",
+      set: [[0,1]] },
     // 2
-    { hint: "Every segment that can still cover F3 runs down.",
-      set: [[19,2]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover B1 runs across.",
+      set: [[1,1]] },
     // 3
-    { hint: "Every segment that can still cover C6 runs across.",
-      set: [[37,1]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover C1 runs across.",
+      set: [[2,1]] },
     // 4
-    { hint: "Every segment that can still cover B7 runs down.",
-      set: [[43,2]] },
-    // 5
-    { hint: "Suppose D1–D4 is one segment, down. Then:\nOnly one segment can cover B1: A1–C1, across.\nOnly one segment can cover C2: C2–A4, diagonal (/).\nNow no segment can cover A2.\nSo it is not.\nSuppose D1–B3 is one segment, diagonal (/). Then:\nOnly one segment can cover B1: A1–C1, across.\nNow no segment can cover A2.\nSo it is not.\nSuppose D1–A4 is one segment, diagonal (/). Then:\nOnly one segment can cover B1: A1–C1, across.\nNow no segment can cover A2.\nSo it is not.\nSo every segment that can still cover D1 runs across.",
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover D1 runs across.",
       set: [[3,1]] },
+    // 5
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover E1 runs down.",
+      set: [[4,2]] },
     // 6
-    { hint: "Suppose B2–B4 is one segment, down. Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose E1–C3 is one segment, diagonal (/). Then:\nOnly one segment can cover B2: B2–B5, down.\nNow no segment can cover B7.\nSo it is not.\nSuppose B2–B5 is one segment, down. Then:\nNow no segment can cover A2.\nSo it is not.\nSo every segment that can still cover B2 runs diagonal (\\).",
-      set: [[8,3]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover F1 runs down.",
+      set: [[5,2]] },
     // 7
-    { hint: "Suppose F1–C4 is one segment, diagonal (/). Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose G1–D4 is one segment, diagonal (/). Then:\nOnly one segment can cover B2: A1–C3, diagonal (\\).\nNow no segment can cover D2.\nSo it is not.\nSuppose C2–A4 is one segment, diagonal (/). Then:\nNow no segment can cover A2.\nSo it is not.\nSo every segment that can still cover C2 runs diagonal (\\).",
-      set: [[9,3]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover G1 runs down.",
+      set: [[6,2]] },
     // 8
-    { hint: "Suppose D2–D5 is one segment, down. Then:\nOnly one segment can cover A2: A2–C4, diagonal (\\).\nOnly one segment can cover B2: A1–C3, diagonal (\\).\nNow no segment can cover C2.\nSo it is not.\nSuppose D2–B4 is one segment, diagonal (/). Then:\nNow no segment can cover B2.\nSo it is not.\nSuppose E1–E3 is one segment, down. Then:\nOnly one segment can cover D2: D2–A5, diagonal (/).\nNow no segment can cover A3.\nSo it is not.\nSo every segment that can still cover E1 runs across.",
-      set: [[4,1]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover A2 runs across.",
+      set: [[7,1]] },
     // 9
-    { hint: "Suppose B1–E1 is one segment, across. Then:\nOnly one segment can cover F1: F1–F3, down.\nOnly one segment can cover E2: E2–B5, diagonal (/).\nOnly one segment can cover B3: A3–C3, across.\nNow no segment can cover B7.\nSo it is not.\nSuppose C1–E1 is one segment, across. Then:\nOnly one segment can cover F1: F1–F3, down.\nOnly one segment can cover E2: E2–B5, diagonal (/).\nOnly one segment can cover B3: A3–C3, across.\nNow no segment can cover B7.\nSo it is not.\nSuppose F1–F3 is one segment, down. Then:\nNow no segment can cover E1.\nSo it is not.\nSo every segment that can still cover F1 runs across.",
-      set: [[5,1]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover B2 runs across.",
+      set: [[8,1]] },
     // 10
-    { hint: "Suppose E2–E4 is one segment, down. Then:\nOnly one segment can cover C2: B1–D3, diagonal (\\).\nNow no segment can cover D2.\nSo it is not.\nSuppose E2–C4 is one segment, diagonal (/). Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose E2–B5 is one segment, diagonal (/). Then:\nNow no segment can cover A2.\nSo it is not.\nSo every segment that can still cover E2 runs across.",
-      set: [[11,1]] },
+    { hint: "Only one segment can cover A2: A2–C2, across.\nSo every segment that can still cover C2 runs across.",
+      set: [[9,1]] },
     // 11
-    { hint: "Suppose F2–F5 is one segment, down. Then:\nOnly one segment can cover D2: C1–E3, diagonal (\\).\nNow no segment can cover E2.\nSo it is not.\nSuppose F2–D4 is one segment, diagonal (/). Then:\nOnly one segment can cover B2: A1–C3, diagonal (\\).\nNow no segment can cover D2.\nSo it is not.\nSuppose F2–C5 is one segment, diagonal (/). Then:\nOnly one segment can cover B2: A1–C3, diagonal (\\).\nNow no segment can cover D2.\nSo it is not.\nSo every segment that can still cover F2 runs across.",
-      set: [[12,1]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover D2 runs down.",
+      set: [[10,2]] },
     // 12
-    { hint: "Suppose B3–E3 is one segment, across. Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose B3–B5 is one segment, down. Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose B3–B6 is one segment, down. Then:\nNow no segment can cover A2.\nSo it is not.\nSo every segment that can still cover B3 runs diagonal (\\).",
-      set: [[15,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover E2 runs down.",
+      set: [[11,2]] },
     // 13
-    { hint: "Suppose C3–E5 is one segment, diagonal (\\). Then:\nNow no segment can cover B2.\nSo it is not.\nSuppose C3–F6 is one segment, diagonal (\\). Then:\nNow no segment can cover B2.\nSo it is not.\nSuppose C3–A5 is one segment, diagonal (/). Then:\nNow no segment can cover B2.\nSo it is not.\nSo every segment that can still cover C3 runs diagonal (\\).",
-      set: [[16,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover F2 runs down.",
+      set: [[12,2]] },
     // 14
-    { hint: "Suppose D3–G6 is one segment, diagonal (\\). Then:\nNow no segment can cover C2.\nSo it is not.\nSuppose D3–B5 is one segment, diagonal (/). Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose D3–A6 is one segment, diagonal (/). Then:\nNow no segment can cover A2.\nSo it is not.\nSo every segment that can still cover D3 runs diagonal (\\).",
-      set: [[17,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover G2 runs down.",
+      set: [[13,2]] },
     // 15
-    { hint: "Suppose B2–D4 is one segment, diagonal (\\). Then:\nOnly one segment can cover E3: C1–E3, diagonal (\\).\nNow no segment can cover A1.\nSo it is not.\nSuppose A1–C1 is one segment, across. Then:\nOnly one segment can cover B2: B2–E5, diagonal (\\).\nOnly one segment can cover C2: C2–E4, diagonal (\\).\nNow no segment can cover E3.\nSo it is not.\nSuppose A1–D1 is one segment, across. Then:\nOnly one segment can cover E1: E1–G1, across.\nOnly one segment can cover B2: B2–E5, diagonal (\\).\nOnly one segment can cover C2: C2–E4, diagonal (\\).\nNow no segment can cover E3.\nSo it is not.\nSo every segment that can still cover A1 runs diagonal (\\).",
-      set: [[0,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover A3 runs down.",
+      set: [[14,2]] },
     // 16
-    { hint: "Suppose E3–G5 is one segment, diagonal (\\). Then:\nNow no segment can cover F3.\nSo it is not.\nSuppose E3–B6 is one segment, diagonal (/). Then:\nOnly one segment can cover B4: A4–C4, across.\nNow no segment can cover B5.\nSo it is not.\nSuppose F3–F6 is one segment, down. Then:\nOnly one segment can cover E5: E5–C7, diagonal (/).\nOnly one segment can cover C6: A6–C6, across.\nNow no segment can cover A7.\nSo it is not.\nOnly one segment can cover F3: F3–F5, down.\nSo every segment that can still cover G3 runs down.",
-      set: [[20,2]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover B3 runs down.",
+      set: [[15,2]] },
     // 17
-    { hint: "Suppose E3–G5 is one segment, diagonal (\\). Then:\nNow no segment can cover F3.\nSo it is not.\nSuppose E3–B6 is one segment, diagonal (/). Then:\nOnly one segment can cover B4: A4–C4, across.\nNow no segment can cover B5.\nSo it is not.\nSuppose F3–F6 is one segment, down. Then:\nOnly one segment can cover E5: E5–C7, diagonal (/).\nOnly one segment can cover C6: A6–C6, across.\nNow no segment can cover A7.\nSo it is not.\nOnly one segment can cover F3: F3–F5, down.\nSo every segment that can still cover F4 runs down.",
-      set: [[26,2]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover C3 runs down.",
+      set: [[16,2]] },
     // 18
-    { hint: "Suppose D3–G6 is one segment, diagonal (\\). Then:\nOnly one segment can cover B1: B1–D1, across.\nOnly one segment can cover E1: E1–G1, across.\nNow no segment can cover C2.\nSo it is not.\nSuppose E3–B6 is one segment, diagonal (/). Then:\nOnly one segment can cover B4: A4–C4, across.\nNow no segment can cover B5.\nSo it is not.\nSuppose F3–F6 is one segment, down. Then:\nOnly one segment can cover E5: E5–C7, diagonal (/).\nOnly one segment can cover C6: A6–C6, across.\nNow no segment can cover A7.\nSo it is not.\nOnly one segment can cover F3: F3–F5, down.\nSo every segment that can still cover G4 runs down.",
-      set: [[27,2]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover D3 runs down.",
+      set: [[17,2]] },
     // 19
-    { hint: "Suppose D3–G6 is one segment, diagonal (\\). Then:\nOnly one segment can cover B1: B1–D1, across.\nOnly one segment can cover E1: E1–G1, across.\nNow no segment can cover C2.\nSo it is not.\nSuppose E3–B6 is one segment, diagonal (/). Then:\nOnly one segment can cover B4: A4–C4, across.\nNow no segment can cover B5.\nSo it is not.\nSuppose F3–F6 is one segment, down. Then:\nOnly one segment can cover E5: E5–C7, diagonal (/).\nOnly one segment can cover C6: A6–C6, across.\nNow no segment can cover A7.\nSo it is not.\nOnly one segment can cover F3: F3–F5, down.\nSo every segment that can still cover F5 runs down.",
-      set: [[33,2]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover E3 runs down.",
+      set: [[18,2]] },
     // 20
-    { hint: "Suppose F3–F6 is one segment, down. Then:\nOnly one segment can cover E5: E5–C7, diagonal (/).\nOnly one segment can cover C6: A6–C6, across.\nNow no segment can cover A7.\nSo it is not.\nSuppose A4–C4 is one segment, across. Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose A4–D4 is one segment, across. Then:\nNow no segment can cover A2.\nSo it is not.\nSo every segment that can still cover A4 runs down.",
-      set: [[21,2]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover F3 runs down.",
+      set: [[19,2]] },
     // 21
-    { hint: "Suppose B4–E7 is one segment, diagonal (\\). Then:\nOnly one segment can cover E3: C1–E3, diagonal (\\).\nOnly one segment can cover C6: A6–C6, across.\nNow no segment can cover A7.\nSo it is not.\nSuppose A3–A5 is one segment, down. Then:\nOnly one segment can cover B4: B4–B7, down.\nNow no segment can cover A6.\nSo it is not.\nSuppose B1–D1 is one segment, across. Then:\nOnly one segment can cover E1: E1–G1, across.\nOnly one segment can cover C2: C2–E4, diagonal (\\).\nOnly one segment can cover E3: E3–C5, diagonal (/).\nOnly one segment can cover B4: B4–B7, down.\nOnly one segment can cover A3: A3–A6, down.\nNow no segment can cover A7.\nSo it is not.\nOnly one segment can cover B1: B1–E4, diagonal (\\).\nSo every segment that can still cover B1 runs diagonal (\\).",
-      set: [[1,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover G3 runs down.",
+      set: [[20,2]] },
     // 22
-    { hint: "Suppose B4–D4 is one segment, across. Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose B4–E4 is one segment, across. Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose B1–D3 is one segment, diagonal (\\). Then:\nOnly one segment can cover E4: C4–E4, across.\nNow no segment can cover A2.\nSo it is not.\nOnly one segment can cover B1: B1–E4, diagonal (\\).\nSo every segment that can still cover E4 runs diagonal (\\).",
-      set: [[25,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover A4 runs down.",
+      set: [[21,2]] },
     // 23
-    { hint: "Suppose B4–E7 is one segment, diagonal (\\). Then:\nOnly one segment can cover E3: C1–E3, diagonal (\\).\nOnly one segment can cover C6: A6–C6, across.\nNow no segment can cover A7.\nSo it is not.\nSuppose A3–A5 is one segment, down. Then:\nOnly one segment can cover B4: B4–B7, down.\nNow no segment can cover A6.\nSo it is not.\nSuppose C1–F1 is one segment, across. Then:\nOnly one segment can cover D2: D2–F2, across.\nOnly one segment can cover E3: E3–C5, diagonal (/).\nOnly one segment can cover B4: B4–B7, down.\nOnly one segment can cover A3: A3–A6, down.\nNow no segment can cover A7.\nSo it is not.\nOnly one segment can cover C1: C1–E3, diagonal (\\).\nSo every segment that can still cover C1 runs diagonal (\\).",
-      set: [[2,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover B4 runs down.",
+      set: [[22,2]] },
     // 24
-    { hint: "Only one segment can cover C1: C1–E3, diagonal (\\).\nSo every segment that can still cover D2 runs diagonal (\\).",
-      set: [[10,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover C4 runs down.",
+      set: [[23,2]] },
     // 25
-    { hint: "Only one segment can cover C1: C1–E3, diagonal (\\).\nSo every segment that can still cover E3 runs diagonal (\\).",
-      set: [[18,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover D4 runs down.",
+      set: [[24,2]] },
     // 26
-    { hint: "Only one segment can cover E2: E2–G2, across.\nSo every segment that can still cover G1 runs across.",
-      set: [[6,1]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover E4 runs down.",
+      set: [[25,2]] },
     // 27
-    { hint: "Only one segment can cover E2: E2–G2, across.\nSo every segment that can still cover G2 runs across.",
-      set: [[13,1]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover F4 runs down.",
+      set: [[26,2]] },
     // 28
-    { hint: "Suppose B4–D4 is one segment, across. Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose B4–B6 is one segment, down. Then:\nOnly one segment can cover C5: C5–E7, diagonal (\\).\nNow no segment can cover C6.\nSo it is not.\nSuppose B4–B7 is one segment, down. Then:\nOnly one segment can cover C5: C5–E7, diagonal (\\).\nNow no segment can cover C6.\nSo it is not.\nOnly one segment can cover B7: B5–B7, down.\nSo every segment that can still cover B4 runs diagonal (\\).",
-      set: [[22,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover G4 runs down.",
+      set: [[27,2]] },
     // 29
-    { hint: "Only one segment can cover B7: B5–B7, down.\nSo every segment that can still cover C4 runs diagonal (\\).",
-      set: [[23,3]] },
-    // 30
-    { hint: "Only one segment can cover B7: B5–B7, down.\nSo every segment that can still cover A5 runs down.",
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover A5 runs down.",
       set: [[28,2]] },
-    // 31
-    { hint: "Only one segment can cover B7: B5–B7, down.\nSo every segment that can still cover B5 runs down.",
+    // 30
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover B5 runs down.",
       set: [[29,2]] },
+    // 31
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover C5 runs down.",
+      set: [[30,2]] },
     // 32
-    { hint: "Only one segment can cover B5: B5–B7, down.\nSo every segment that can still cover C5 runs diagonal (\\).",
-      set: [[30,3]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover D5 runs down.",
+      set: [[31,2]] },
     // 33
-    { hint: "Only one segment can cover B5: B5–B7, down.\nSo every segment that can still cover A6 runs down.",
-      set: [[35,2]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover E5 runs down.",
+      set: [[32,2]] },
     // 34
-    { hint: "Only one segment can cover B5: B5–B7, down.\nSo every segment that can still cover B6 runs down.",
-      set: [[36,2]] },
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover F5 runs down.",
+      set: [[33,2]] },
     // 35
-    { hint: "Every segment that can still cover A7 runs down.",
-      set: [[42,2]] },
-    // 36
-    { hint: "Suppose B2–E5 is one segment, diagonal (\\). Then:\nNow no segment can cover A1.\nSo it is not.\nSuppose A3–A5 is one segment, down. Then:\nNow no segment can cover A6.\nSo it is not.\nSuppose A3–A6 is one segment, down. Then:\nNow no segment can cover A7.\nSo it is not.\nSo every segment that can still cover A3 runs diagonal (\\).",
-      set: [[14,3]] },
-    // 37
-    { hint: "Suppose C4–F7 is one segment, diagonal (\\). Then:\nNow no segment can cover A2.\nSo it is not.\nSuppose D4–D6 is one segment, down. Then:\nOnly one segment can cover E5: E5–G7, diagonal (\\).\nNow no segment can cover C6.\nSo it is not.\nSuppose D4–D7 is one segment, down. Then:\nOnly one segment can cover E5: E5–G7, diagonal (\\).\nNow no segment can cover C6.\nSo it is not.\nSo every segment that can still cover D4 runs diagonal (\\).",
-      set: [[24,3]] },
-    // 38
-    { hint: "Suppose G4–G6 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose G4–G7 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose D5–D7 is one segment, down. Then:\nNow no segment can cover C6.\nSo it is not.\nSo every segment that can still cover D5 runs diagonal (\\).",
-      set: [[31,3]] },
-    // 39
-    { hint: "Every segment that can still cover D7 runs across.",
-      set: [[45,1]] },
-    // 40
-    { hint: "Suppose B1–D3 is one segment, diagonal (\\). Then:\nNow no segment can cover E4.\nSo it is not.\nSuppose D1–F1 is one segment, across. Then:\nNow no segment can cover G1.\nSo it is not.\nSuppose A2–C4 is one segment, diagonal (\\). Then:\nOnly one segment can cover D5: D5–F7, diagonal (\\).\nNow no segment can cover C6.\nSo it is not.\nOnly one segment can cover A2: A2–D5, diagonal (\\).\nSo every segment that can still cover E6 runs across.",
-      set: [[39,1]] },
-    // 41
-    { hint: "Suppose C3–E5 is one segment, diagonal (\\). Then:\nNow no segment can cover A1.\nSo it is not.\nSuppose C3–F6 is one segment, diagonal (\\). Then:\nNow no segment can cover A1.\nSo it is not.\nSuppose F3–F6 is one segment, down. Then:\nOnly one segment can cover D4: A1–D4, diagonal (\\).\nOnly one segment can cover E5: E5–C7, diagonal (/).\nNow no segment can cover C6.\nSo it is not.\nOnly one segment can cover F3: F3–F5, down.\nSo every segment that can still cover F7 runs across.",
-      set: [[47,1]] },
-    // 42
-    { hint: "Suppose G4–G6 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose G4–G7 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose E5–C7 is one segment, diagonal (/). Then:\nOnly one segment can cover D4: A1–D4, diagonal (\\).\nNow no segment can cover C6.\nSo it is not.\nSo every segment that can still cover E5 runs diagonal (\\).",
-      set: [[32,3]] },
-    // 43
-    { hint: "Every segment that can still cover C7 runs across.",
-      set: [[44,1]] },
-    // 44
-    { hint: "Suppose B2–D4 is one segment, diagonal (\\). Then:\nNow no segment can cover A1.\nSo it is not.\nSuppose B2–E5 is one segment, diagonal (\\). Then:\nNow no segment can cover A1.\nSo it is not.\nSuppose A3–D6 is one segment, diagonal (\\). Then:\nNow no segment can cover C6.\nSo it is not.\nOnly one segment can cover A3: A3–C5, diagonal (\\).\nSo every segment that can still cover D6 runs across.",
-      set: [[38,1]] },
-    // 45
-    { hint: "Suppose G4–G7 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose G5–G7 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose G5–E7 is one segment, diagonal (/). Then:\nNow no segment can cover G3.\nSo it is not.\nSo every segment that can still cover G5 runs down.",
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover G5 runs down.",
       set: [[34,2]] },
-    // 46
-    { hint: "Every segment that can still cover E7 runs across.",
-      set: [[46,1]] },
-    // 47
-    { hint: "Suppose G4–G7 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose G5–G7 is one segment, down. Then:\nNow no segment can cover G3.\nSo it is not.\nSuppose C6–F6 is one segment, across. Then:\nOnly one segment can cover D4: A1–D4, diagonal (\\).\nNow no segment can cover E5.\nSo it is not.\nOnly one segment can cover C6: C6–E6, across.\nSo every segment that can still cover F6 runs diagonal (\\).",
-      set: [[40,3]] },
-    // 48
-    { hint: "Every segment that can still cover G6 runs down.",
+    // 36
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover A6 runs down.",
+      set: [[35,2]] },
+    // 37
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover B6 runs down.",
+      set: [[36,2]] },
+    // 38
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover C6 runs down.",
+      set: [[37,2]] },
+    // 39
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover D6 runs down.",
+      set: [[38,2]] },
+    // 40
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover E6 runs down.",
+      set: [[39,2]] },
+    // 41
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover F6 runs down.",
+      set: [[40,2]] },
+    // 42
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover G6 runs down.",
       set: [[41,2]] },
+    // 43
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover A7 runs across.",
+      set: [[42,1]] },
+    // 44
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover B7 runs across.",
+      set: [[43,1]] },
+    // 45
+    { hint: "Only one segment can cover A7: A7–C7, across.\nSo every segment that can still cover C7 runs across.",
+      set: [[44,1]] },
+    // 46
+    { hint: "Every segment that can still cover D7 runs down.",
+      set: [[45,2]] },
+    // 47
+    { hint: "Every segment that can still cover E7 runs down.",
+      set: [[46,2]] },
+    // 48
+    { hint: "Every segment that can still cover F7 runs down.",
+      set: [[47,2]] },
     // 49
-    { hint: "Suppose G3–G5 is one segment, down. Then:\nNow no segment can cover G6.\nSo it is not.\nSuppose A4–A6 is one segment, down. Then:\nNow no segment can cover A7.\nSo it is not.\nSuppose C7–E7 is one segment, across. Then:\nNow no segment can cover F7.\nSo it is not.\nOnly one segment can cover C7: C7–F7, across.\nSo every segment that can still cover G7 runs diagonal (\\).",
-      set: [[48,3]] },
+    { hint: "Every segment that can still cover G7 runs down.",
+      set: [[48,2]] },
   ],
 });
 

@@ -36,8 +36,8 @@
     for (let k = 0; k < N; k++) {
       const v = nums[k];
       if (v < 0) continue;
-      if (reachableCircles(k, nums, s, nb) > v) return false;
-      if (reached(k, (j) => s[j] !== YES) < v) return false;
+      if (reachableCircles(k, nums, s, nb) > v) return Binary.fail(`the ${v} at @ reaches more circles than that`, k);
+      if (reached(k, (j) => s[j] !== YES) < v) return Binary.fail(`the ${v} at @ can not reach that many circles`, k);
     }
     return true;
   }
@@ -106,7 +106,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const blank = { R, C, nums: new Int8Array(N).fill(-1) };

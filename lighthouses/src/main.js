@@ -83,7 +83,7 @@
     size: { min: 5, max: 10, def: 8 },
     solvedText: 'All ships in the light — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       // A board without ships has nothing to do: try again.
       while (Date.now() < deadline) { const p = tryOnce(n); if (p?.solution.includes(YES)) return p; }
       return null;

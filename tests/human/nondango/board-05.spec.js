@@ -9,71 +9,89 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('nondango', 5, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoibm9uZGFuZ28iLCJkIjp7InIiOjcsImMiOjcsImciOiIwNDA0MDQwNDAxMDEwMzA0MDQwNDA0MDEwMTAzMGMwYzA0MDgwODA3MDMwYzBkMDIwMjAyMDcwMzBkMGQwZDBhMDIwYjBiMGQwZDBkMGEwNjA2MGIwNTAwMDAwMDA5MDYwNiIsIm8iOiIwMDEwMDAxMDAwMTExMTAwMDAxMTAxMDAwMTEwMTAwMDEwMTAwMTExMDExMDAxMTAwIn19',
+  id: 'eyJ2IjoxLCJnIjoibm9uZGFuZ28iLCJkIjp7InIiOjcsImMiOjcsImciOiIwNDA0MDEwMTA4MDgwYjA0MDQwYTAxMDgwODBiMDQwNDBhMGQwMzAwMGIwNDA0MDQwMzAzMDMwOTA0MDQwNTA2MDIwMjA5MGMwNTA1MDYwNjAyMDkwYzA1MDUwNTA3MDcwNyIsIm8iOiIwMTEwMDAxMTAxMTExMDAxMDEwMTAxMTExMDExMTAxMTExMDAxMDExMDAxMTEwMTExIn19',
   steps: [
     // 1
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[45,1]] },
+      set: [[19,1]] },
     // 2
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[42,1]] },
+      set: [[27,1]] },
     // 3
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[39,1]] },
+      set: [[9,1]] },
     // 4
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[18,1]] },
+      set: [[6,1]] },
     // 5
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[46,1]] },
+      set: [[42,1]] },
     // 6
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[38,1]] },
+      set: [[17,1]] },
     // 7
-    { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[21,1]] },
+    { hint: "Three black circles in a row are not allowed. This one is white.",
+      set: [[1,2]] },
     // 8
     { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[32,2]] },
+      set: [[11,2]] },
     // 9
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[25,1]] },
+      set: [[12,1]] },
     // 10
     { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[11,2]] },
+      set: [[26,2]] },
     // 11
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[12,1]] },
+      set: [[24,1]] },
     // 12
     { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[6,2]] },
+      set: [[10,2]] },
     // 13
     { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[13,1]] },
+      set: [[2,1]] },
     // 14
     { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[19,2]] },
+      set: [[31,2]] },
     // 15
-    { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[26,1]] },
+    { hint: "Suppose A2 is a black circle.\nThen B3, A4, B4, C4 and A5 are white circles, since this region already has its black circle.\nNow a rule is broken at B3, C4 and D5: Three white circles in a row are not allowed. This one is black. So A2 is a white circle.",
+      set: [[7,2]] },
     // 16
-    { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[10,2]] },
+    { hint: "Suppose B3 is a black circle.\nThen A4, B4, C4 and A5 are white circles, since this region already has its black circle.\nNow a rule is broken at A4, B4 and C4: Three white circles in a row are not allowed. This one is black. So B3 is a white circle.",
+      set: [[15,2]] },
     // 17
-    { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[2,1]] },
+    { hint: "Three white circles in a row are not allowed. This one is black.",
+      set: [[23,1]] },
     // 18
-    { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[34,2]] },
+    { hint: "This region already has its black circle.",
+      set: [[21,2],[22,2],[28,2]] },
     // 19
-    { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[41,1]] },
+    { hint: "Suppose C5 is a black circle.\nThen B6, B7 and C7 are white circles, since this region already has its black circle.\nNow a rule is broken at A5, B6 and C7: Three white circles in a row are not allowed. This one is black. So C5 is a white circle.",
+      set: [[30,2]] },
     // 20
-    { hint: "Three black circles in a row are not allowed. This one is white.",
-      set: [[37,2]] },
+    { hint: "Three white circles in a row are not allowed. This one is black.",
+      set: [[38,1]] },
     // 21
-    { hint: "This region needs one black circle, and only this circle is left.",
-      set: [[28,1]] },
+    { hint: "This region already has its black circle.",
+      set: [[39,2]] },
+    // 22
+    { hint: "Three white circles in a row are not allowed. This one is black.",
+      set: [[32,1]] },
+    // 23
+    { hint: "This region already has its black circle.",
+      set: [[33,2]] },
+    // 24
+    { hint: "Three white circles in a row are not allowed. This one is black.",
+      set: [[47,1]] },
+    // 25
+    { hint: "This region already has its black circle.",
+      set: [[46,2],[48,2]] },
+    // 26
+    { hint: "Three black circles in a row are not allowed. This one is white.",
+      set: [[44,2]] },
+    // 27
+    { hint: "Three white circles in a row are not allowed. This one is black.",
+      set: [[36,1]] },
   ],
 });
 

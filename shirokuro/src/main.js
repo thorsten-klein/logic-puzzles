@@ -139,7 +139,7 @@
 
   function generate(n) {
     const R = n, C = n;
-    const deadline = Date.now() + 6000;
+    const deadline = PuzzleShell.makeUntil(6000);
     while (Date.now() < deadline) {
       const p = prepare({ R, C, col: randomPairs(R, C) });
       const sols = solve(p);

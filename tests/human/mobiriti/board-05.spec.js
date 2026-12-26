@@ -12,49 +12,49 @@ const board = boardSpec('mobiriti', 5, {
   id: 'eyJ2IjoxLCJnIjoibW9iaXJpdGkiLCJkIjp7InIiOjUsImMiOjUsImciOiIwLi4xLi4xLi4wLi4uMC4wLi4uMC4uMy4uIn19',
   steps: [
     // 1
-    { hint: "Suppose B1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a shaded cell.",
+    { hint: "Suppose B1 is a white cell.\nNow the 0 at A1 reaches more empty white cells than that. So B1 is a shaded cell.",
       set: [[1,1]] },
     // 2
-    { hint: "Suppose E1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
+    { hint: "Suppose E1 is a white cell.\nNow the 0 at E2 reaches more empty white cells than that. So E1 is a shaded cell.",
       set: [[4,1]] },
     // 3
-    { hint: "Suppose A2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a shaded cell.",
+    { hint: "Suppose A2 is a white cell.\nNow the 0 at A1 reaches more empty white cells than that. So A2 is a shaded cell.",
       set: [[5,1]] },
     // 4
-    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
+    { hint: "Suppose D2 is a white cell.\nNow the 0 at E2 reaches more empty white cells than that. So D2 is a shaded cell.",
       set: [[8,1]] },
     // 5
-    { hint: "Suppose C1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white cell.",
+    { hint: "Suppose C1 is a shaded cell.\nNow the 1 at D1 can not reach that many empty cells. So C1 is a white cell.",
       set: [[2,2]] },
     // 6
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
+    { hint: "Suppose C2 is a white cell.\nNow the 1 at D1 reaches more empty white cells than that. So C2 is a shaded cell.",
       set: [[7,1]] },
     // 7
-    { hint: "Suppose A3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
+    { hint: "Suppose A3 is a white cell.\nNow the 0 at A4 reaches more empty white cells than that. So A3 is a shaded cell.",
       set: [[10,1]] },
     // 8
-    { hint: "Suppose B3 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
+    { hint: "Suppose B3 is a shaded cell.\nNow the 1 at B2 can not reach that many empty cells. So B3 is a white cell.",
       set: [[11,2]] },
     // 9
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
+    { hint: "Suppose C3 is a white cell.\nNow the 1 at B2 reaches more empty white cells than that. So C3 is a shaded cell.",
       set: [[12,1]] },
     // 10
-    { hint: "Suppose E3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a shaded cell.",
+    { hint: "Suppose E3 is a white cell.\nNow the 0 at E2 reaches more empty white cells than that. So E3 is a shaded cell.",
       set: [[14,1]] },
     // 11
-    { hint: "Suppose B4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a shaded cell.",
+    { hint: "Suppose B4 is a white cell.\nNow the 1 at B2 reaches more empty white cells than that. So B4 is a shaded cell.",
       set: [[16,1]] },
     // 12
-    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
+    { hint: "Suppose D4 is a white cell.\nNow the 0 at D3 reaches more empty white cells than that. So D4 is a shaded cell.",
       set: [[18,1]] },
     // 13
-    { hint: "Suppose A5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
+    { hint: "Suppose A5 is a white cell.\nNow the 0 at A4 reaches more empty white cells than that. So A5 is a shaded cell.",
       set: [[20,1]] },
     // 14
-    { hint: "Suppose D5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a white cell.",
+    { hint: "Suppose D5 is a shaded cell.\nNow the 3 at C5 can not reach that many empty cells. So D5 is a white cell.",
       set: [[23,2]] },
     // 15
-    { hint: "Suppose E5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a shaded cell.",
+    { hint: "Suppose E5 is a white cell.\nNow the 0 at E4 reaches more empty white cells than that. So E5 is a shaded cell.",
       set: [[24,1]] },
   ],
 });

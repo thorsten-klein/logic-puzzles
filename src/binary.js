@@ -7,7 +7,8 @@
 //          of `cells` are YES. `why` is a hint text (optional).
 //          With `w` (weights per cell) the YES weights are summed instead.
 //   check  optional (state, done) -> false if the state is broken.
-//          `done` is true when no cell is unknown.
+//          `done` is true when no cell is unknown. It says what broke with
+//          Binary.fail(text, ...cells).
 //   propagate  optional (state, log) -> -1 on contradiction, else the
 //          number of cells it set. For game rules that are not counts.
 //          Log entries are { cells, v, reason }.
@@ -99,46 +100,96 @@ const Binary = (() => {
 
   // Tries both values of each open cell. If one fails, the other is
   // forced. Sets the first such cell and returns { k, v }, else null.
+  // PuzzleShell.level.easy: only tries that a person can follow.
   function lookahead(model, s) {
+    const x = PuzzleShell.level.easy ? easyTry(model, s, true) : longTry(model, s);
+    if (!x) return null;
+    s[x.k] = x.v;
+    return { k: x.k, v: x.v, tried: x.tried };
+  }
+
+  function longTry(model, s) {
     for (let k = 0; k < model.N; k++) {
       if (s[k] !== UNKNOWN) continue;
       for (const v of [YES, NO]) {
         const t = Uint8Array.from(s);
         t[k] = v;
-        if (!settle(model, t)) {
-          s[k] = v === YES ? NO : YES;
-          return { k, v: s[k], tried: v };
-        }
+        if (!settle(model, t)) return { k, v: v === YES ? NO : YES, tried: v };
       }
     }
     return null;
   }
 
-  // Like lookahead, but for hints: finds the try that fails after the
-  // fewest forced cells, so the player can follow it. `area` holds the
-  // cells the try forced before it failed.
-  function easiestDeadEnd(model, s) {
+  // For hints: what broke last, in words. A check or propagate that finds
+  // a broken rule says so with `return fail('the ring at @ is open', k)`:
+  // each @ stands for the name of a cell. Returns false.
+  let broke = null;
+  const fail = (text, ...cells) => { broke = { text, cells }; return false; };
+
+  // The same for a propagate step: returns -1.
+  const failStep = (text, ...cells) => { fail(text, ...cells); return -1; };
+
+  // The count rules of each cell, kept per model.
+  const rulesAt = new WeakMap();
+  function consOf(model) {
+    if (!rulesAt.has(model)) {
+      const at = Array.from({ length: model.N }, () => []);
+      for (const con of model.cons) for (const k of con.cells) at[k].push(con);
+      rulesAt.set(model, at);
+    }
+    return rulesAt.get(model);
+  }
+  const consAt = (model, cells) => [...new Set(cells.flatMap((k) => consOf(model)[k]))];
+
+  // A try that a person can follow: cell k gets value v, and a rule breaks
+  // at once, or after one step that follows. Returns { k, tried, v (the
+  // other value), chain: { steps, end } }, or null.
+  function easyTryAt(model, s, k, v) {
+    const found = (steps, end) => ({ k, tried: v, v: v === YES ? NO : YES, chain: { steps, end } });
+    const t = Uint8Array.from(s);
+    t[k] = v;
+    const end = breaks(model, t, consAt(model, [k]));
+    if (end) return named(end) ? found([], end) : null;
+    for (const f of [...consAt(model, [k]).map((con) => (u, log) => conStep(con, u, log)), (u, log) => model.propagate?.(u, log) ?? 0]) {
+      const u = Uint8Array.from(t), log = [];
+      if (failed(f(u, log)) || log.length !== 1) continue;
+      const after = breaks(model, u, consAt(model, [k, ...log[0].cells]));
+      if (after && named(after)) return found(log, after);
+    }
+    return null;
+  }
+  const conStep = (con, s, log) => (con.w ? weightedStep(con, s, log) : countStep(con, s, log));
+  // Does the model say what broke?
+  const named = (end) => Boolean(end.con || end.failText || end.reason || end.text);
+
+  // The shortest such try, or with `first` just the first one.
+  function easyTry(model, s, first = false) {
     let best = null;
     for (let k = 0; k < model.N; k++) {
       if (s[k] !== UNKNOWN) continue;
       for (const v of [YES, NO]) {
-        const d = deadEndAt(model, s, k, v);
-        if (d && (!best || d.area.length < best.area.length)) best = d;
+        const x = easyTryAt(model, s, k, v);
+        if (!x) continue;
+        if (first || !x.chain.steps.length) return x;
+        best ||= x;
       }
-      if (best && !best.area.length) break;
     }
     return best;
   }
 
-  // Trying value v in cell k: a dead end { k, v (the other value),
-  // tried, area } if the rules break, else null.
-  function deadEndAt(model, s, k, v) {
-    const t = Uint8Array.from(s);
-    t[k] = v;
-    if (settle(model, t)) return null;
-    const area = [];
-    for (let j = 0; j < model.N; j++) if (j !== k && t[j] !== s[j]) area.push(j);
-    return { k, v: v === YES ? NO : YES, tried: v, area };
+  // All tries that fail, the ones that force the fewest cells first.
+  function deadEnds(model, s) {
+    const out = [];
+    for (let k = 0; k < model.N; k++) {
+      if (s[k] !== UNKNOWN) continue;
+      for (const v of [YES, NO]) {
+        const t = Uint8Array.from(s);
+        t[k] = v;
+        if (settle(model, t)) continue;
+        out.push({ k, tried: v, v: v === YES ? NO : YES, size: t.reduce((n, x, i) => n + (x !== s[i] ? 1 : 0), 0) });
+      }
+    }
+    return out.sort((a, b) => a.size - b.size);
   }
 
   function solve(model, stopAt = 2, maxNodes = 50000, start = null) {
@@ -171,8 +222,7 @@ const Binary = (() => {
   // Hints: wrong marks, then count-rule steps, then look-ahead steps.
   // `noun` names a YES cell, like "tent" or "star". `noNoun` names a NO
   // cell when it is a real value (like "0"); by default NO means empty.
-  // `name(k)` names a cell like the board labels ("D2"). Without it, a
-  // dead-end hint is one short line instead of the step-by-step list.
+  // `name(k)` names a cell like the board labels ("D2").
   function hints(model, state, solution, noun, noNoun = null, name = null) {
     const w = hintWords(noun, noNoun, name);
     const wrong = wrongMarks(model, state, solution, w);
@@ -236,53 +286,107 @@ const Binary = (() => {
     });
   }
 
-  // The easiest "try it and it fails" step, or null.
+  // The easiest "try it and it fails" step, told step by step, or null.
+  const MAX_TRIES = 24;
   function deadEndHint(model, state, w) {
-    const la = easiestDeadEnd(model, state);
-    if (!la) return null;
-    const { a, noun, noNoun, name } = w;
-    if (!name) {
-      const ifNo = noNoun ? `${a(noNoun)} here` : 'Leaving this cell empty';
-      const stays = noNoun ? `is ${a(noNoun)}` : 'stays empty';
-      const reason = la.tried === YES
-        ? `${a(noun)} here leads to a dead end, so this cell ${stays}.`
-        : `${ifNo} leads to a dead end, so it needs ${a(noun)}.`;
-      return { cells: [la.k], v: la.v, area: la.area, reason: reason.replace(/^a/, 'A') };
+    const easy = easyTry(model, state);
+    let best = easy && { d: easy, chain: easy.chain };
+    if (!best) for (const d of deadEnds(model, state).slice(0, MAX_TRIES)) {
+      const chain = shortest(model, state, d);
+      if (!best || chain.steps.length < best.chain.steps.length) best = { d, chain };
+      if (!best.chain.steps.length) break;
     }
-    const beNo = noNoun ? `be ${a(noNoun)}` : 'stay empty';
-    const end = la.tried === YES
-      ? `That is not possible, so ${name(la.k)} must ${beNo}.`
-      : `That is not possible, so ${name(la.k)} must be ${a(noun)}.`;
-    return { cells: [la.k], v: la.v, area: la.area, reason: [...shortChain(chainLines(model, state, w, la.k, la.tried)), end].join('\n') };
-  }
-
-  // A long chain shows only its last steps, like PuzzleShell.unitHint:
-  // "Suppose …", "(12 steps before)", the last 6 lines.
-  function shortChain(lines) {
-    if (lines.length <= 8) return lines;
-    return [lines[0], `(${lines.length - 7} steps before)`, ...lines.slice(-6)];
-  }
-
-  // Replays a try step by step: what it forces, then the broken rule.
-  function chainLines(model, state, w, k, v) {
-    const t = Uint8Array.from(state);
-    t[k] = v;
-    const lines = [`Suppose ${w.becomes([k], v)}.`];
+    if (!best) return null;
+    const { d, chain } = best;
+    const lines = [`Suppose ${w.becomes([d.k], d.tried)}.`];
     const merge = { last: null };  // last step, to merge steps with the same reason
-    for (let i = 0; i < 200; i++) {
+    for (const st of chain.steps) chainStepLines(st, lines, merge, w);
+    lines.push(`Now ${brokenText(chain.end, w)}. So ${w.becomes([d.k], d.v)}.`);
+    return { cells: [d.k], v: d.v, area: chain.steps.flatMap((st) => st.cells), reason: lines.join('\n') };
+  }
+
+  // The steps of try d up to the broken rule, without the ones it does not
+  // need. Returns { steps, end }: `end` tells what broke.
+  function shortest(model, state, d) {
+    const start = Uint8Array.from(state);
+    start[d.k] = d.tried;
+    let steps = [], end = null;
+    const t = Uint8Array.from(start);
+    while (!end) {
       const log = [];
-      let r = step(model, t, log);
-      if (r === 0 && model.propagate) r = model.propagate(t, log);
-      for (const st of log) chainStepLines(st, lines, merge, w);
-      if (failed(r)) {
-        if (!log.some((st) => st.fail)) lines.push('Now a rule is broken.');
-        return lines;
-      }
-      if (r === 0) break;
+      const r = nextSteps(model, t, log);
+      steps.push(...log.filter((st) => !st.fail));
+      if (failed(r) || !r) end = breaks(model, t) || { text: '' };
     }
-    // A model may name the broken rule: whyBroken(s) gives a sentence.
-    if (model.check?.(t, !t.includes(UNKNOWN)) === false) lines.push(model.whyBroken?.(t) || 'Now the rules can no longer all be met (for example, the cells can no longer connect).');
-    return lines;
+    for (let i = steps.length - 1; i >= 0 && steps.length < 60; i--) {
+      const fewer = steps.filter((_, x) => x !== i);
+      const s = Uint8Array.from(start);
+      if (!fewer.every((st) => follows(model, s, st))) continue;
+      const broken = breaks(model, s);
+      if (broken) { steps = fewer; end = broken; }
+    }
+    return { steps, end };
+  }
+
+  // One pass of the count rules, else of the game's own rule.
+  function nextSteps(model, s, log) {
+    const r = step(model, s, log);
+    return r === 0 && model.propagate ? model.propagate(s, log) : r;
+  }
+
+  // Does step st follow on state s? If so, s gets its cells.
+  function follows(model, s, st) {
+    const t = Uint8Array.from(s);
+    if (st.con) {
+      if (failed(st.con.w ? weightedStep(st.con, t) : countStep(st.con, t))) return false;
+    } else {
+      // The game's own rule may do one change at a time.
+      for (let i = 0; i < 40 && st.cells.some((k) => t[k] === UNKNOWN); i++) {
+        const r = model.propagate(t, []);
+        if (failed(r) || !r) break;
+      }
+    }
+    if (!st.cells.every((k) => t[k] === st.v)) return false;
+    for (const k of st.cells) s[k] = st.v;
+    return true;
+  }
+
+  // The rule that state s breaks right now, or null. cons: the count rules
+  // to look at.
+  function breaks(model, s, cons = model.cons) {
+    for (const con of cons) {
+      if (failed(con.w ? weightedStep(con, Uint8Array.from(s)) : countStep(con, Uint8Array.from(s)))) return { con, s: Uint8Array.from(s) };
+    }
+    broke = null;
+    const log = [];
+    const bad = failed(model.propagate?.(Uint8Array.from(s), log) ?? 0) || model.check?.(s, !s.includes(UNKNOWN)) === false;
+    if (!bad) return null;
+    const named = log.find((st) => st.fail);
+    if (named) return named;
+    return broke || { text: model.whyBroken?.(s)?.replace(/^Now /, '').replace(/\.$/, '') || model.why || '' };
+  }
+
+  // What broke, as the end of "Now …".
+  function brokenText(end, w) {
+    if (end.failText) return end.failText;
+    if (end.con) return end.con.failWhy?.() || brokenCount(end.con, end.s, w);
+    if (end.reason) return ruleText(end.reason, end.at == null ? '' : ` at ${w.name(end.at)}`);
+    let i = 0;
+    return (end.text || 'the rules can no longer all be met').replaceAll('@', () => w.name(end.cells[i++]));
+  }
+
+  const ruleText = (rule, where) => `a rule is broken${where}: ${rule.replace(/\.$/, '')}`;
+
+  // A broken count rule: too many or too few cells, and the rule itself.
+  function brokenCount(con, s, w) {
+    const yes = con.cells.filter((k) => s[k] === YES);
+    const tooMany = !con.w && yes.length > con.max;
+    const rule = con.why?.(tooMany ? NO : YES);
+    const clue = clueAt({ con });
+    if (rule && clue != null) return ruleText(rule, ` at ${w.name(clue)}`);
+    if (rule) return ruleText(rule, ` at ${w.names(tooMany ? yes : con.cells)}`);
+    if (con.w) return `the count at ${w.names(con.cells)} can not be right`;
+    return tooMany ? `${w.names(yes)} are too many` : `${w.names(con.cells)} have too few`;
   }
 
   // The clue cell behind a step, if there is one.
@@ -291,30 +395,11 @@ const Binary = (() => {
     return st.con?.at ?? null;
   };
 
-  // " at G1", " at E1 and F1", or nothing.
-  function brokenWhere(st, at, w) {
-    if (at != null) return ` at ${w.name(at)}`;
-    return st.con ? ` at ${w.names(st.con.cells)}` : '';
-  }
-
   // Adds the text line for one step of a try; merges steps that share
   // their reason into one line.
   function chainStepLines(st, lines, merge, w) {
-    const own = st.fail && (st.failText || st.con?.failWhy?.());
-    if (own) {
-      // The rule says itself how it broke.
-      lines.push(`Now ${own}.`);
-      merge.last = null;
-      return;
-    }
     const at = clueAt(st);
     const text = w.why(st);
-    if (st.fail) {
-      const tail = text ? `: ${text}` : '.';
-      lines.push(`Now a rule is broken${brokenWhere(st, at, w)}${tail}`);
-      merge.last = null;
-      return;
-    }
     const last = merge.last;
     if (last && at == null && last.at == null && last.v === st.v && last.text === text) {
       last.cells.push(...st.cells);
@@ -639,7 +724,8 @@ const Binary = (() => {
     const start = s.findIndex((x) => x !== YES);
     if (start < 0) return true;
     const seen = flood(R, C, start, (j) => s[j] !== YES);
-    return s.every((x, k) => x === YES || seen[k]);
+    const cut = s.findIndex((x, k) => x !== YES && !seen[k]);
+    return cut < 0 || fail('@ and @ can no longer connect', start, cut);
   }
 
   // True if all cells with value v can still join into one area,
@@ -648,7 +734,8 @@ const Binary = (() => {
     const start = s.indexOf(v);
     if (start < 0) return true;
     const seen = flood(R, C, start, (j) => s[j] === v || s[j] === UNKNOWN);
-    return s.every((x, k) => x !== v || seen[k]);
+    const cut = s.findIndex((x, k) => x === v && !seen[k]);
+    return cut < 0 || fail('@ and @ can no longer connect', start, cut);
   }
 
   // Generator helper: a random full state that the model accepts.
@@ -729,7 +816,7 @@ const Binary = (() => {
     const t = logicSolve(model);
     if (!t) return false;
     if (!t.includes(UNKNOWN)) return model.check?.(t, true) !== false;
-    if (!searchNodes) return false;
+    if (!searchNodes || PuzzleShell.level.easy) return false;
     const r = solve(model, 2, searchNodes, t);
     return r.solutions.length === 1 && !r.capped;
   }
@@ -989,7 +1076,7 @@ const Binary = (() => {
   }
 
   function generateWalls(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const p = tryBuildWallCandidate(n);
       if (p) return p;
@@ -1037,7 +1124,7 @@ const Binary = (() => {
   }
 
   return {
-    UNKNOWN, YES, NO, step, settle, lookahead, solve, solveFull, logicSolve, isUnique, lastResort,
+    UNKNOWN, YES, NO, fail, failStep, step, settle, lookahead, solve, solveFull, logicSolve, isUnique, lastResort,
     hints, startGame, thinClues, randomFill, openConnected, canConnect, sideNeighbours,
     cornerNeighbours, whiteBorders, areas, cornerGroups, cornerBuilder,
     encodeRoomClues, decodeRoomClues, drawRoomClues, generateRoomClues,

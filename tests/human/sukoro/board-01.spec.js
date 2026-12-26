@@ -21,13 +21,13 @@ const board = boardSpec('sukoro', 1, {
     { hint: "This 4 needs a number in every open cell next to it.",
       set: [[13,1],[9,1]] },
     // 4
-    { hint: "Suppose E1 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be an empty cell.",
+    { hint: "Suppose E1 is a number.\nNow C1 and D1 are neighbours with the same number. So E1 is an empty cell.",
       set: [[4,2]] },
     // 5
-    { hint: "Suppose C3 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be an empty cell.",
+    { hint: "Suppose C3 is a number.\nNow C1 and C2 are neighbours with the same number. So C3 is an empty cell.",
       set: [[12,2]] },
     // 6
-    { hint: "Suppose D4 is a number.\nThen E5 is an empty cell, since this 2 already has 2 numbered neighbours. The other neighbours stay empty.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be an empty cell.",
+    { hint: "Suppose D4 is a number.\nNow D3 and E3 are neighbours with the same number. So D4 is an empty cell.",
       set: [[18,2]] },
     // 7
     { hint: "This 2 needs a number in every open cell next to it.",

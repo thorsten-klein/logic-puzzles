@@ -14,8 +14,8 @@
       if (!yes.length) continue;
       const rows = yes.map((k) => Math.floor(k / C)), cols = yes.map((k) => k % C);
       const r1 = Math.min(...rows), r2 = Math.max(...rows), c1 = Math.min(...cols), c2 = Math.max(...cols);
-      if (r1 !== r2 && c1 !== c2) return false;
-      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (s[r * C + c] === NO) return false;
+      if (r1 !== r2 && c1 !== c2) return Binary.fail('the shaded cells of the room at @ are not in one straight line', cells[0]);
+      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (s[r * C + c] === NO) return Binary.fail('the shaded cells of the room at @ can not form one piece', cells[0]);
     }
     return true;
   }
@@ -46,7 +46,7 @@
     function twoNeighbours(s, log, k) {
       const n = nb(k);
       const yes = n.filter((j) => s[j] === YES), open = n.filter((j) => s[j] === UNKNOWN);
-      if (yes.length > 2 || yes.length + open.length < 2) return -1;
+      if (yes.length > 2 || yes.length + open.length < 2) return Binary.failStep(yes.length > 2 ? '@ has more than two ring neighbours' : '@ can not get two ring neighbours', k);
       if (!open.length) return 0;
       let v = 0;
       if (yes.length === 2) v = NO;
@@ -128,7 +128,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const N = n * n;
       const loop = Loop.randomLoop(n, n, 0.4);

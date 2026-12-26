@@ -36,7 +36,8 @@
         const start = cells.find((k) => s[k] === YES);
         if (start === undefined) continue;
         const seen = reachInRoom(s, new Set(cells), start);
-        if (cells.some((k) => s[k] === YES && !seen.has(k))) return false;
+        const cut = cells.find((k) => s[k] === YES && !seen.has(k));
+        if (cut !== undefined) return Binary.fail('the shaded cells at @ and @ can no longer connect inside their room', start, cut);
       }
       return true;
     }
@@ -57,7 +58,7 @@
     size: { min: 4, max: 6, def: 6 },
     solvedText: 'Every block in place — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

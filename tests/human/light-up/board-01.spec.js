@@ -9,47 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('light-up', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoibGlnaHQtdXAiLCJkIjp7InIiOjUsImMiOjUsImciOiIwLi4uMC4uIy4uLiMuMi4uLjIuLjAuLi4jIn19',
+  id: 'eyJ2IjoxLCJnIjoibGlnaHQtdXAiLCJkIjp7InIiOjUsImMiOjUsImciOiIuLi4yIyMuLi4uMC4uLiMuLi4uIyMjLi4uIn19',
   steps: [
     // 1
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[5,2],[1,2]] },
+    { hint: "This 2 needs a bulb on every open side.",
+      set: [[8,1],[2,1]] },
     // 2
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[9,2],[3,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[7,2],[12,2],[17,2],[22,2],[1,2],[0,2]] },
     // 3
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[15,2],[21,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[13,2],[18,2],[23,2],[6,2],[9,2]] },
     // 4
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[2,1]] },
+    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
+      set: [[15,2],[11,2]] },
     // 5
     { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[6,1]] },
+      set: [[16,1]] },
     // 6
     { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[8,1]] },
-    // 7
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[10,1]] },
-    // 8
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[12,1]] },
-    // 9
-    { hint: "This 2 already has 2 bulbs next to it. The other sides get no bulb.",
-      set: [[18,2],[14,2]] },
-    // 10
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[19,1]] },
-    // 11
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[16,1]] },
-    // 12
-    { hint: "This 2 already has 2 bulbs next to it. The other sides get no bulb.",
-      set: [[22,2]] },
-    // 13
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[23,1]] },
+      set: [[24,1]] },
   ],
 });
 

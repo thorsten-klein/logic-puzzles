@@ -24,8 +24,8 @@ const Rules = (() => {
     for (let i = 0; i < n; i++) {
       let row = '', col = '';
       for (let j = 0; j < n; j++) { row += s[i * n + j]; col += s[j * n + i]; }
-      if (!row.includes(String(UNKNOWN))) { if (seenR.has(row)) { return false; } seenR.add(row); }
-      if (!col.includes(String(UNKNOWN))) { if (seenC.has(col)) { return false; } seenC.add(col); }
+      if (!row.includes(String(UNKNOWN))) { if (seenR.has(row)) { return Binary.fail(`row ${i + 1} is the same as another row`); } seenR.add(row); }
+      if (!col.includes(String(UNKNOWN))) { if (seenC.has(col)) { return Binary.fail(`column ${i + 1} is the same as another column`); } seenC.add(col); }
     }
     return true;
   }

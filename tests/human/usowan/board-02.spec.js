@@ -12,41 +12,38 @@ const board = boardSpec('usowan', 2, {
   id: 'eyJ2IjoxLCJnIjoidXNvd2FuIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMDAwMDAwMDEwMTAwMDAwMDAyMDIwMzAzMDQwMjAyMDMwMzA0MDIwMjAzMDMwNDA1MDUiLCJuIjoiLjAxMDMuLi4uMTAuMy4uLjQuMy4wLjQxMSJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose A4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
-      set: [[15,2]] },
+    { hint: "Suppose D2 is a shaded cell.\nNow the region with the number at D1 has two wrong numbers. So D2 is a white cell.",
+      set: [[8,2]] },
     // 2
-    { hint: "Suppose E4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a shaded cell.",
-      set: [[19,1]] },
+    { hint: "Suppose A4 is a shaded cell.\nNow the region with the number at A3 has two wrong numbers. So A4 is a white cell.",
+      set: [[15,2]] },
     // 3
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[14,2]] },
+    { hint: "Suppose A2 is a shaded cell.\nNow the region with the number at A3 has two wrong numbers. So A2 is a white cell.",
+      set: [[5,2]] },
     // 4
-    { hint: "Suppose B5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a white cell.",
-      set: [[21,2]] },
-    // 5
-    { hint: "Suppose B3 is a shaded cell.\nThen B2 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a white cell.",
+    { hint: "Suppose B3 is a shaded cell.\nNow the region with the number at A3 has two wrong numbers. So B3 is a white cell.",
       set: [[11,2]] },
-    // 6
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
+    // 5
+    { hint: "Suppose C2 is a white cell.\nNow the region with the number at C3 has two wrong numbers. So C2 is a shaded cell.",
       set: [[7,1]] },
-    // 7
+    // 6
     { hint: "Shaded cells must never touch by a side.",
       set: [[6,2]] },
-    // 8
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[8,2]] },
-    // 9
-    { hint: "Suppose A1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a shaded cell.",
+    // 7
+    { hint: "Suppose A1 is a white cell.\nNow the region with the number at B1 has no wrong number. So A1 is a shaded cell.",
       set: [[0,1]] },
-    // 10
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[5,2]] },
-    // 11
-    { hint: "Suppose D3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a shaded cell.",
+    // 8
+    { hint: "Suppose D3 is a white cell.\nNow the region with the number at C3 has two wrong numbers. So D3 is a shaded cell.",
       set: [[13,1]] },
-    // 12
-    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
+    // 9
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[14,2]] },
+    // 10
+    { hint: "Suppose C4 is a white cell.\nNow the region with the number at E2 has two wrong numbers. So C4 is a shaded cell.",
       set: [[17,1]] },
+    // 11
+    { hint: "Suppose E4 is a white cell.\nNow the region with the number at E2 has two wrong numbers. So E4 is a shaded cell.",
+      set: [[19,1]] },
   ],
 });
 

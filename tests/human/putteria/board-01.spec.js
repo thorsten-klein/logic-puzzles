@@ -9,44 +9,44 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('putteria', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoicHV0dGVyaWEiLCJkIjp7InIiOjUsImMiOjUsImciOiIwMzAyMDAwMDAxMDIwMjAwMDAwMTAyMDIwMDAxMDEwNDA0MDQwNjA2MDQwNDA1MDUwNSIsIngiOiIwMDAwMDAxMDExMDEwMDAwMTAwMDAxMDAwIn19',
+  id: 'eyJ2IjoxLCJnIjoicHV0dGVyaWEiLCJkIjp7InIiOjUsImMiOjUsImciOiIwNTA1MDUwNTAzMDIwMjAyMDIwMzAyMDYwNDA0MDMwNjA2MDAwNDAzMDYwNjAwMDEwMSIsIngiOiIxMDAxMDAxMDAxMDEwMDAwMDAwMDExMDAwIn19',
   steps: [
     // 1
-    { hint: "This region needs its number, and only this cell is left.",
-      set: [[0,1]] },
+    { hint: "Suppose E1 is a number.\nThen B1 and C1 are empty cells, since row 1 already has a 4.\nNow a rule is broken at A1, B1, C1 and D1: This region needs its number, and only this cell is left. So E1 is an empty cell.",
+      set: [[4,2]] },
     // 2
-    { hint: "Numbers never touch by a side.",
-      set: [[1,2]] },
+    { hint: "Suppose C5 is a number.\nThen D5 and E5 are empty cells, since row 5 already has a 2.\nNow a rule is broken at D5 and E5: This region needs its number, and only this cell is left. So C5 is an empty cell.",
+      set: [[22,2]] },
     // 3
-    { hint: "Numbers never touch by a side.",
-      set: [[5,2]] },
-    // 4
-    { hint: "This region needs its number, and only this cell is left.",
-      set: [[10,1]] },
-    // 5
-    { hint: "Numbers never touch by a side.",
-      set: [[15,2]] },
-    // 6
-    { hint: "Row 3 already has a 5.",
-      set: [[12,2]] },
-    // 7
-    { hint: "Column 1 already has a 5.",
-      set: [[20,2]] },
-    // 8
     { hint: "This region needs its number, and only this cell is left.",
       set: [[17,1]] },
-    // 9
+    // 4
+    { hint: "Numbers never touch by a side.",
+      set: [[12,2]] },
+    // 5
+    { hint: "Numbers never touch by a side.",
+      set: [[16,2]] },
+    // 6
+    { hint: "This region needs its number, and only this cell is left.",
+      set: [[15,1]] },
+    // 7
+    { hint: "Numbers never touch by a side.",
+      set: [[10,2]] },
+    // 8
     { hint: "Numbers never touch by a side.",
       set: [[18,2]] },
-    // 10
+    // 9
     { hint: "This region needs its number, and only this cell is left.",
-      set: [[19,1]] },
+      set: [[13,1]] },
+    // 10
+    { hint: "Numbers never touch by a side.",
+      set: [[8,2]] },
     // 11
     { hint: "Numbers never touch by a side.",
       set: [[14,2]] },
     // 12
-    { hint: "Numbers never touch by a side.",
-      set: [[22,2]] },
+    { hint: "This region needs its number, and only this cell is left.",
+      set: [[19,1]] },
     // 13
     { hint: "Numbers never touch by a side.",
       set: [[24,2]] },
@@ -54,17 +54,17 @@ const board = boardSpec('putteria', 1, {
     { hint: "This region needs its number, and only this cell is left.",
       set: [[23,1]] },
     // 15
-    { hint: "Column 3 already has a 5.",
-      set: [[2,2],[7,2]] },
+    { hint: "Column 1 already has a 5.",
+      set: [[5,2]] },
     // 16
     { hint: "This region needs its number, and only this cell is left.",
-      set: [[3,1]] },
+      set: [[7,1]] },
     // 17
     { hint: "Numbers never touch by a side.",
-      set: [[4,2]] },
+      set: [[2,2]] },
     // 18
     { hint: "This region needs its number, and only this cell is left.",
-      set: [[13,1]] },
+      set: [[1,1]] },
   ],
 });
 

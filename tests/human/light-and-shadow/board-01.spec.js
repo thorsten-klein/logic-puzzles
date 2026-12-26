@@ -9,35 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('light-and-shadow', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibGlnaHQtYW5kLXNoYWRvdyIsImQiOnsiciI6NCwiYyI6NCwiZyI6ImkxbzExMDAwMDAxMDAyaTEifX0',
+  id: 'eyJ2IjoxLCJnIjoibGlnaHQtYW5kLXNoYWRvdyIsImQiOnsiciI6NCwiYyI6NCwiZyI6ImkwMDIwMDAwaTQwMDEwMG8ifX0',
   steps: [
     // 1
     { hint: "This clue fits in only one piece.",
       add: [[0]], remove: [] },
     // 2
     { hint: "This clue fits in only one piece.",
-      add: [[1]], remove: [] },
+      add: [[8]], remove: [] },
     // 3
     { hint: "This clue fits in only one piece.",
-      add: [[3]], remove: [] },
+      add: [[12]], remove: [] },
     // 4
-    { hint: "This clue fits in only one piece.",
-      add: [[4]], remove: [] },
+    { hint: "Suppose A2 belongs to the clue at D4. Then two pieces of one colour would touch. So it does not.\nSuppose the piece of the clue at D1 is C1, D1. Then two pieces of one colour would touch. So it is not.\nThis clue fits in only one piece.",
+      add: [[3,7]], remove: [] },
     // 5
-    { hint: "This clue fits in only one piece.",
-      add: [[10]], remove: [] },
+    { hint: "Suppose the piece of the clue at B3 is A2, B2, B3, B4. Then two pieces of one colour would touch. So it is not.\nThis clue fits in only one piece.",
+      add: [[1,4,5,9]], remove: [] },
     // 6
     { hint: "This clue fits in only one piece.",
-      add: [[14]], remove: [] },
-    // 7
-    { hint: "This clue fits in only one piece.",
-      add: [[15]], remove: [] },
-    // 8
-    { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[2,5,6,7,8,9,11]], remove: [] },
-    // 9
-    { hint: "This clue fits in only one piece.",
-      add: [[12,13]], remove: [] },
+      add: [[2,6,10,11,13,14,15]], remove: [] },
   ],
 });
 

@@ -104,6 +104,7 @@
       }
       return 0;
     },
+    broke: { w: 'the loop does not turn before or after this white pearl', b: 'the loop can not turn on this black pearl and go straight on both sides' },
     fits(kind, info, k, g, s) {
       const { dirs, legs, turn } = info;
       if (kind === 'w') return whiteFits(info, k, g, s);

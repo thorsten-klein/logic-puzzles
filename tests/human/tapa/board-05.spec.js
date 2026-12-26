@@ -9,131 +9,140 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('tapa', 5, {
   size: 9,
-  id: 'eyJ2IjoxLCJnIjoidGFwYSIsImQiOnsiciI6OSwiYyI6OSwiZyI6Ii4sLiwuLC4sMTMsLiwuLDEyLC4sMTIsLiwuLC4sLiwuLDE0LC4sLiwuLC4sLiwuLDQsLiw2LC4sLiw1LC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sMjQsLiwuLC4sMTQsLiwxLC4sLiwuLC4sLiwuLC4sLiwuLDUsLiwuLDExMywuLDgsLiw1LC4sLiwuLC4sLiwuLC4sLiwuLC4ifX0',
+  id: 'eyJ2IjoxLCJnIjoidGFwYSIsImQiOnsiciI6OSwiYyI6OSwiZyI6Ii4sLiwuLC4sLiwuLC4sMSwuLDEsLiwuLDIzLC4sLiwxMTEsLiwuLC4sLiwuLDI0LC4sLiwxMywuLC4sLiwuLDE0LC4sLiwuLC4sLiwuLDMsLiwuLC4sLiwuLDE1LC4sLiwuLC4sLiwuLC4sLiwuLC4sMywuLDcsLiwzMywuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiw1LC4sLiwuLDIyLC4sNSwuIn19',
   steps: [
     // 1
-    { hint: "Every way to fit the blocks \"1 3\" around this clue shades these cells.",
-      set: [[5,1],[13,1],[3,1]] },
+    { hint: "Every way to fit the blocks \"2 3\" around this clue shades these cells.",
+      set: [[13,1],[11,1]] },
     // 2
-    { hint: "Every way to fit the blocks \"1 2\" around this clue shades these cells.",
-      set: [[17,1],[6,1]] },
+    { hint: "Every way to fit the blocks \"2 4\" around this clue shades these cells.",
+      set: [[22,1],[31,1],[30,1],[20,1]] },
     // 3
-    { hint: "Every way to fit the blocks \"1 4\" around this clue shades these cells.",
-      set: [[23,1],[14,1]] },
+    { hint: "No way to fit the blocks \"2 3\" around this clue shades these cells.",
+      set: [[3,2]] },
     // 4
-    { hint: "No way to fit the blocks \"1 3\" around this clue shades these cells.",
-      set: [[12,2]] },
+    { hint: "Every way to fit the blocks \"1 4\" around this clue shades these cells.",
+      set: [[37,1]] },
     // 5
-    { hint: "Every way to fit the blocks \"4\" around this clue shades these cells.",
-      set: [[32,1]] },
+    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
+      set: [[52,1]] },
     // 6
-    { hint: "No way to fit the blocks \"4\" around this clue shades these cells.",
-      set: [[31,2],[30,2],[21,2]] },
+    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
+      set: [[63,1],[64,1],[65,1],[74,1],[72,1]] },
     // 7
-    { hint: "Every way to fit the blocks \"6\" around this clue shades these cells.",
-      set: [[25,1],[34,1],[33,1]] },
+    { hint: "Every way to fit the blocks \"3 3\" around this clue shades these cells.",
+      set: [[49,1]] },
     // 8
-    { hint: "No way to fit the blocks \"1 4\" around this clue shades these cells.",
-      set: [[16,2]] },
+    { hint: "Every way to fit the blocks \"2 2\" around this clue shades these cells.",
+      set: [[67,1],[69,1],[78,1],[76,1]] },
     // 9
-    { hint: "Every way to fit the blocks \"1 2\" around this clue shades these cells.",
-      set: [[8,1]] },
+    { hint: "Every way to fit the blocks \"3 3\" around this clue shades these cells.",
+      set: [[47,1]] },
     // 10
-    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[18,1],[19,1],[28,1],[37,1],[36,1]] },
+    { hint: "No way to fit the blocks \"2 2\" around this clue shades these cells.",
+      set: [[68,2]] },
     // 11
-    { hint: "No way to fit the blocks \"1 2\" around this clue shades these cells.",
-      set: [[10,2]] },
-    // 12
     { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[54,1],[55,1],[64,1],[73,1],[72,1]] },
+      set: [[70,1],[71,1],[80,1]] },
+    // 12
+    { hint: "Suppose B3 is a white cell.\nNow C2 and E2 can no longer connect. So B3 is a shaded cell.",
+      set: [[19,1]] },
     // 13
-    { hint: "Every way to fit the blocks \"2 4\" around this clue shades these cells.",
-      set: [[48,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[10,2]] },
     // 14
-    { hint: "Every way to fit the blocks \"8\" around this clue shades these cells.",
-      set: [[58,1],[59,1],[60,1],[69,1],[78,1],[77,1],[76,1],[67,1]] },
+    { hint: "No way to fit the blocks \"1\" around this clue shades these cells.",
+      set: [[0,2],[1,2],[18,2]] },
     // 15
-    { hint: "Every way to fit the blocks \"1 1 3\" around this clue shades these cells.",
-      set: [[56,1],[74,1]] },
+    { hint: "Every way to fit the blocks \"1 4\" around this clue shades these cells.",
+      set: [[28,1]] },
     // 16
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[65,2]] },
+    { hint: "No way to fit the blocks \"1 4\" around this clue shades these cells.",
+      set: [[39,2],[38,2]] },
     // 17
-    { hint: "No way to fit the blocks \"1 1 3\" around this clue shades these cells.",
-      set: [[57,2],[75,2]] },
+    { hint: "No way to fit the blocks \"3\" around this clue shades these cells.",
+      set: [[45,2]] },
     // 18
-    { hint: "Every way to fit the blocks \"2 4\" around this clue shades these cells.",
-      set: [[39,1]] },
+    { hint: "Every way to fit the blocks \"7\" around this clue shades these cells.",
+      set: [[46,1],[56,1],[54,1]] },
     // 19
-    { hint: "No way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[71,2]] },
+    { hint: "No way to fit the blocks \"3\" around this clue shades these cells.",
+      set: [[27,2]] },
     // 20
-    { hint: "Suppose C1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
-      set: [[2,1]] },
+    { hint: "Every way to fit the blocks \"3 3\" around this clue shades these cells.",
+      set: [[58,1]] },
     // 21
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
-      set: [[11,1]] },
+    { hint: "No way to fit the blocks \"3 3\" around this clue shades these cells.",
+      set: [[48,2],[66,2]] },
     // 22
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
-      set: [[20,1]] },
+    { hint: "Suppose D9 is a white cell.\nNow C2 and E2 can no longer connect. So D9 is a shaded cell.",
+      set: [[75,1]] },
     // 23
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[29,2]] },
+    { hint: "Suppose F1 is a white cell.\nThen G1 is a shaded cell, since every way to fit the blocks \"1 1 1\" around this clue shades these cells.\nNow G1 and C2 can no longer connect. So F1 is a shaded cell.",
+      set: [[5,1]] },
     // 24
-    { hint: "Suppose I3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so I3 must be a shaded cell.",
-      set: [[26,1]] },
+    { hint: "Every way to fit the blocks \"1 1 1\" around this clue shades these cells.",
+      set: [[23,1]] },
     // 25
     { hint: "No 2×2 block may be all shaded.",
-      set: [[35,2]] },
+      set: [[14,2]] },
     // 26
-    { hint: "Suppose A1 is a shaded cell.\nThen B1 is a white cell, since no way to fit the blocks \"1 2\" around this clue shades these cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
-      set: [[0,2]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[32,2]] },
     // 27
-    { hint: "Every way to fit the blocks \"1 2\" around this clue shades these cells.",
-      set: [[1,1]] },
+    { hint: "No way to fit the blocks \"1 1 1\" around this clue shades these cells.",
+      set: [[6,2]] },
     // 28
-    { hint: "Suppose C5 is a white cell.\nThen B6 is a shaded cell, since every way to fit the blocks \"2 4\" around this clue shades these cells.\nThen A6 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a shaded cell.",
-      set: [[38,1]] },
+    { hint: "Every way to fit the blocks \"1 3\" around this clue shades these cells.",
+      set: [[25,1],[34,1]] },
     // 29
-    { hint: "No way to fit the blocks \"2 4\" around this clue shades these cells.",
-      set: [[46,2]] },
+    { hint: "No way to fit the blocks \"1 1 1\" around this clue shades these cells.",
+      set: [[16,2]] },
     // 30
-    { hint: "Suppose A6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A6 must be a shaded cell.",
-      set: [[45,1]] },
+    { hint: "Every way to fit the blocks \"1 3\" around this clue shades these cells.",
+      set: [[33,1]] },
     // 31
-    { hint: "Suppose F6 is a white cell.\nThen H6 and H7 are shaded cells, since every way to fit the blocks \"1 4\" around this clue shades these cells.\nNow a rule is broken.\nThat is not possible, so F6 must be a shaded cell.",
-      set: [[50,1]] },
+    { hint: "Every way to fit the blocks \"1 5\" around this clue shades these cells.",
+      set: [[43,1],[51,1],[41,1]] },
     // 32
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[49,2]] },
+    { hint: "No way to fit the blocks \"1 5\" around this clue shades these cells.",
+      set: [[50,2]] },
     // 33
-    { hint: "Suppose E5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a shaded cell.",
-      set: [[40,1]] },
-    // 34
-    { hint: "Suppose I7 is a shaded cell.\nThen H5, I5, H7 and H6 are white cells, since no way to fit the blocks \"1\" around this clue shades these cells.\nNow a rule is broken.\nThat is not possible, so I7 must be a white cell.",
+    { hint: "No way to fit the blocks \"3\" around this clue shades these cells.",
       set: [[62,2]] },
+    // 34
+    { hint: "Suppose E1 is a white cell.\nNow F1 and C2 can no longer connect. So E1 is a shaded cell.",
+      set: [[4,1]] },
     // 35
-    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[79,1]] },
+    { hint: "No way to fit the blocks \"2 3\" around this clue shades these cells.",
+      set: [[2,2]] },
     // 36
-    { hint: "Suppose I5 is a shaded cell.\nThen H5, H7 and H6 are white cells, since no way to fit the blocks \"1\" around this clue shades these cells.\nNow a rule is broken.\nThat is not possible, so I5 must be a white cell.",
-      set: [[44,2]] },
+    { hint: "Suppose E5 is a white cell.\nNow E1 and C2 can no longer connect. So E5 is a shaded cell.",
+      set: [[40,1]] },
     // 37
-    { hint: "Suppose F5 is a white cell.\nThen H7 is a shaded cell, since every way to fit the blocks \"1 4\" around this clue shades these cells.\nThen H5 is a white cell, since no way to fit the blocks \"1\" around this clue shades these cells.\nThen G5 is a shaded cell, since every way to fit the blocks \"1 4\" around this clue shades these cells.\nThen I9 is a white cell, since no way to fit the blocks \"5\" around this clue shades these cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F5 must be a shaded cell.",
-      set: [[41,1]] },
+    { hint: "Suppose F7 is a white cell.\nNow E1 and H3 can no longer connect. So F7 is a shaded cell.",
+      set: [[59,1]] },
     // 38
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[42,2]] },
+    { hint: "Suppose G7 is a white cell.\nNow E1 and H3 can no longer connect. So G7 is a shaded cell.",
+      set: [[60,1]] },
     // 39
-    { hint: "No way to fit the blocks \"1 4\" around this clue shades these cells.",
+    { hint: "No 2×2 block may be all shaded.",
       set: [[61,2]] },
     // 40
-    { hint: "Every way to fit the blocks \"5\" around this clue shades these cells.",
-      set: [[80,1]] },
+    { hint: "Every way to fit the blocks \"3\" around this clue shades these cells.",
+      set: [[44,1]] },
     // 41
-    { hint: "Suppose H5 is a white cell.\nThen H6 is a shaded cell, since every way to fit the blocks \"1 4\" around this clue shades these cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so H5 must be a shaded cell.",
-      set: [[43,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[35,2]] },
+    // 42
+    { hint: "Suppose I1 is a shaded cell.\nThen I2 is a white cell, since no way to fit the blocks \"1\" around this clue shades these cells.\nNow E1 and I1 can no longer connect. So I1 is a white cell.",
+      set: [[8,2]] },
+    // 43
+    { hint: "Every way to fit the blocks \"1\" around this clue shades these cells.",
+      set: [[17,1]] },
+    // 44
+    { hint: "Suppose I3 is a white cell.\nNow E1 and I2 can no longer connect. So I3 is a shaded cell.",
+      set: [[26,1]] },
   ],
 });
 

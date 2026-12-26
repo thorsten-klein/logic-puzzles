@@ -34,19 +34,19 @@ const Links = (() => {
     const lines = es.filter((e) => s[e] === LINE).length;
     const open = es.filter((e) => s[e] === UNKNOWN);
     const f = m.label[k] >= 0 ? endCellRule(lines, open.length) : pathCellRule(lines, open.length, m.fill);
-    if (f === FAIL) return -1;
+    if (f?.fail) return Loop.broken(log, f.fail, k);
     if (!f || !open.length) return 0;
     for (const e of open) s[e] = f.v;
     if (log) log.push({ edges: open, v: f.v, reason: f.why, at: k });
     return open.length;
   }
 
-  // Rule results: FAIL (broken), null (nothing forced), or { v, why }.
-  const FAIL = { fail: true };
+  // Rule results: { fail } (what broke), null (nothing forced), or { v, why }.
 
   // An end cell has exactly one line.
   function endCellRule(lines, nOpen) {
-    if (lines > 1 || (!lines && !nOpen)) return FAIL;
+    if (lines > 1) return { fail: 'the end at this cell has more than one line' };
+    if (!lines && !nOpen) return { fail: 'the end at this cell can not get a line' };
     if (!nOpen) return null;
     if (lines === 1) return { v: CROSS, why: 'An end cell has exactly one line, and it has it.' };
     if (nOpen === 1) return { v: LINE, why: 'An end cell needs one line, and only this side is open.' };
@@ -55,8 +55,9 @@ const Links = (() => {
 
   // Other cells have 0 or 2 lines (2 when every cell is used: `fill`).
   function pathCellRule(lines, nOpen, fill) {
-    if (lines > 2 || (lines === 1 && !nOpen)) return FAIL;
-    if (fill && lines + nOpen < 2) return FAIL;
+    if (lines > 2) return { fail: 'this cell has more than two lines' };
+    if (lines === 1 && !nOpen) return { fail: 'the line can not go on from this cell' };
+    if (fill && lines + nOpen < 2) return { fail: 'no line can pass through this cell any more' };
     if (!nOpen) return null;
     if (lines === 2) return { v: CROSS, why: 'This cell already has two lines.' };
     if (lines === 1 && nOpen === 1) return { v: LINE, why: 'The line must go on, and this is its only way out.' };
@@ -108,7 +109,8 @@ const Links = (() => {
   function pathStep(m, s, log) {
     const { g } = m;
     const { id, list } = pieces(m, s);
-    if (list.some((pc) => pc.loop || !labelsFit(m, pc.ends))) return -1;
+    const bad = list.find((pc) => pc.loop || !labelsFit(m, pc.ends));
+    if (bad) return Loop.broken(log, bad.loop ? 'a line runs in a closed loop' : 'a line joins ends that do not belong together', bad.cells[0]);
     for (let e = 0; e < g.E; e++) {
       if (s[e] !== UNKNOWN) continue;
       const why = blockReason(m, list, id, g.ends[e]);
@@ -133,7 +135,7 @@ const Links = (() => {
 
   // Steps in order: cells, the game's own rule, paths (see Loop.settle).
   function settle(m, s, log) {
-    const steps = [(t, l) => cellStep(m, t, l), m.rule && ((t, l) => m.rule(t, l)), (t, l) => pathStep(m, t, l)].filter(Boolean);
+    const steps = [(t, l) => cellStep(m, t, l), m.rule && ((t, l) => Loop.gameRule(m, t, l)), (t, l) => pathStep(m, t, l)].filter(Boolean);
     for (let guard = 0; guard < 10000; guard++) {
       const r = Loop.firstChange(steps, s, log);
       if (r < 0) return false;
@@ -157,20 +159,14 @@ const Links = (() => {
     return true;
   }
 
-  function lookahead(m, s) {
-    for (let e = 0; e < m.g.E; e++) {
-      if (s[e] !== UNKNOWN) continue;
-      for (const v of [LINE, CROSS]) {
-        const t = Uint8Array.from(s);
-        t[e] = v;
-        if (!settle(m, t)) {
-          s[e] = v === LINE ? CROSS : LINE;
-          return { e, v: s[e], tried: v };
-        }
-      }
-    }
-    return null;
-  }
+  // The rules for short tries (see shortTryAt).
+  const rulesOf = (m) => ({
+    cell: (s, k, log) => cellStepAt(m, s, k, log),
+    others: [m.rule && ((s, log) => Loop.gameRule(m, s, log)), (s, log) => pathStep(m, s, log)].filter(Boolean),
+  });
+
+  // Tries both values of each open edge (see Loop.tryEdges).
+  const lookahead = (m, s) => Loop.tryEdges(m, s, rulesOf(m), settle);
 
   function solve(m, stopAt = 2, maxNodes = 20000, start = null) {
     const solutions = [];
@@ -254,26 +250,18 @@ const Links = (() => {
   }
 
   function hints(m, state, solution) {
-    const out = [];
-    for (let e = 0; e < m.g.E; e++) {
-      if (state[e] === LINE && solution[e] !== LINE) out.push({ edges: [e], v: CROSS, reason: 'This line is wrong.' });
-      if (state[e] === CROSS && solution[e] === LINE) out.push({ edges: [e], v: LINE, reason: 'This cross is wrong. A line goes here.' });
-    }
-    if (out.length) return out;
+    const wrong = Loop.wrongEdges(m.g, state, solution);
+    if (wrong.length) return wrong;
     const s = Uint8Array.from(state);
     const log = [];
     settle(m, s, log);
-    if (log.length) return log.slice(0, 1);
-    const t = Uint8Array.from(state);
-    const la = lookahead(m, t);
-    if (la) {
-      return [{ edges: [la.e], v: la.v, reason: la.tried === LINE
-        ? 'A line here leads to a dead end, so this edge gets a cross.'
-        : 'Leaving this edge empty leads to a dead end, so a line goes here.' }];
-    }
+    if (log.length && !log[0].fail) return log.slice(0, 1);
+    const easy = Loop.shortTry(m.g, rulesOf(m), state);
+    if (easy) return [Loop.tryHint(m.g, easy)];
+    const deep = lookahead(m, Uint8Array.from(state));
+    if (deep) return [Loop.deepTry(deep)];
     const e = solution.findIndex((v, i) => v === LINE && state[i] !== LINE);
-    if (e >= 0) out.push({ edges: [e], v: LINE, reason: 'No simple step is left. Here is one line.' });
-    return out;
+    return e < 0 ? [] : [{ edges: [e], v: LINE, reason: 'No simple step is left. Here is one line.' }];
   }
 
   // cfg: id, name, rules, size, solvedText, generate, encode, decode,

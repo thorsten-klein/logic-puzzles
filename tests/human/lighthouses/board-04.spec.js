@@ -51,13 +51,13 @@ const board = boardSpec('lighthouses', 4, {
     { hint: "Ships never touch, not even at a corner.",
       set: [[5,2],[14,2]] },
     // 14
-    { hint: "Suppose A2 is a water cell.\nThen G2, I4 and I5 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at I9: This lighthouse already sees its 2 ships. No more ships in its row and column.\nThat is not possible, so A2 must be a ship.",
+    { hint: "Suppose A2 is a water cell.\nThen G2, I4 and I5 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at I9: This lighthouse already sees its 2 ships. No more ships in its row and column. So A2 is a ship.",
       set: [[9,1]] },
     // 15
     { hint: "Ships never touch, not even at a corner.",
       set: [[18,2]] },
     // 16
-    { hint: "Suppose G2 is a water cell.\nThen I4 and I5 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at I9: This lighthouse already sees its 2 ships. No more ships in its row and column.\nThat is not possible, so G2 must be a ship.",
+    { hint: "Suppose G2 is a water cell.\nThen I4 and I5 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at I9: This lighthouse already sees its 2 ships. No more ships in its row and column. So G2 is a ship.",
       set: [[15,1]] },
     // 17
     { hint: "Ships never touch, not even at a corner.",

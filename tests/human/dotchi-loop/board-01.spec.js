@@ -9,92 +9,77 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('dotchi-loop', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiZG90Y2hpLWxvb3AiLCJkIjp7Im4iOjUsImciOiIwMjAyMDEwMTAxMDIwMjAxMDEwMTAyMDIwMTAxMDEwMjAyMDAwMDAzMDIwMjAwMDQwMyIsIm0iOiIyMDEyMDAwMTAwMTAxMDAxMDAwMDAyMDEwIn19',
+  id: 'eyJ2IjoxLCJnIjoiZG90Y2hpLWxvb3AiLCJkIjp7Im4iOjUsImciOiIwMzAzMDMwMzAzMDMwMDAzMDMwMjAwMDAwMDAxMDQwMDAwMDAwMTA0MDAwMDAwMDQwNCIsIm0iOiIwMjAwMDIwMTIyMDAwMDAwMTIyMDEwMDAwIn19',
   steps: [
     // 1
-    { hint: "The loop never enters a black circle.",
-      set: [[0,2],[20,2]] },
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[16,1],[35,1]] },
     // 2
     { hint: "The loop never enters a black circle.",
-      set: [[2,2],[3,2],[23,2]] },
+      set: [[0,2],[1,2],[21,2]] },
     // 3
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[1,1],[22,1]] },
-    // 4
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[21,1]] },
-    // 5
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[24,2]] },
+      set: [[20,2]] },
+    // 4
+    { hint: "The loop never enters a black circle.",
+      set: [[4,2],[25,2]] },
+    // 5
+    { hint: "The loop never enters a black circle.",
+      set: [[6,2],[7,2],[23,2],[28,2]] },
     // 6
     { hint: "The loop never enters a black circle.",
-      set: [[16,2],[17,2],[36,2]] },
+      set: [[24,2],[29,2]] },
     // 7
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[35,2]] },
+      set: [[3,2]] },
     // 8
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[12,1],[30,1]] },
-    // 9
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[5,2]] },
-    // 10
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[4,2]] },
-    // 11
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[25,2]] },
-    // 12
+      set: [[2,2]] },
+    // 9
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[22,2]] },
+    // 10
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[5,1],[27,1]] },
+    // 11
     { hint: "The line must go on, and this is its only way out.",
       set: [[26,1]] },
+    // 12
+    { hint: "The loop never enters a black circle.",
+      set: [[13,2],[14,2],[32,2],[37,2]] },
     // 13
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[8,1]] },
+    { hint: "The loop never enters a black circle.",
+      set: [[15,2],[33,2],[38,2]] },
     // 14
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[9,2],[31,2]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[9,2]] },
     // 15
     { hint: "The line must go on, and this is its only way out.",
-      set: [[13,1]] },
+      set: [[10,1]] },
     // 16
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[6,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[11,1]] },
     // 17
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[27,2]] },
-    // 18
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[10,1],[32,1]] },
-    // 19
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[14,2],[37,2]] },
-    // 20
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[18,2]] },
-    // 21
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[19,1],[38,1]] },
-    // 22
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[39,1]] },
-    // 23
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[15,2]] },
-    // 24
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[33,1]] },
-    // 25
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[11,2],[28,2]] },
-    // 26
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[7,1]] },
-    // 27
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[29,1]] },
-    // 28
     { hint: "The line must go on, and this is its only way out.",
       set: [[34,1]] },
+    // 18
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[39,1]] },
+    // 19
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[19,1]] },
+    // 20
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[18,1]] },
+    // 21
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[17,1]] },
+    // 22
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[36,2]] },
+    // 23
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[12,1],[31,1]] },
   ],
 });
 

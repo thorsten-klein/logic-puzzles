@@ -45,7 +45,7 @@
       for (let k = 0; k < N; k++) {
         if (num[k] < 0) continue;
         const [low, high] = view(s, k);
-        if (low > num[k] || high < num[k]) return false;
+        if (low > num[k] || high < num[k]) return Binary.fail(low > num[k] ? `the ${num[k]} at @ sees too many cells` : `the ${num[k]} at @ can not see enough cells`, k);
       }
       return true;
     }
@@ -84,7 +84,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const sol = Uint8Array.from({ length: N }, () => (Math.random() < 0.5 ? YES : NO));

@@ -24,7 +24,7 @@
 
   function stepLine(cells, gap, n, s, name, log) {
     const fits = findGapFits(cells, gap, n, s);
-    if (!fits.length) return -1;
+    if (!fits.length) return Binary.failStep(`the gap of ${gap} does not fit into ${name}`);
     const yes = [], no = [];
     cells.forEach((k, j) => {
       if (s[k] !== UNKNOWN) return;

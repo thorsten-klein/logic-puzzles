@@ -38,8 +38,12 @@
 //                            off by default. When on, p[id] is true (also
 //                            in the share code); split(R, C, p) sees it.
 // Walls: edge e between cells like Loop.grid (horizontal edges first).
+// The player's marks per edge: 0 open, 1 wall, 2 link (both cells are in
+// one room). Links are notes: the answer needs only the walls.
 
 const Parts = (() => {
+  const WALL = 1, LINK = 2;
+
   function nbs(R, C, k) {
     const r = Math.floor(k / C), c = k % C, out = [];
     if (r > 0) out.push(k - C);
@@ -163,7 +167,7 @@ const Parts = (() => {
   }
 
   function generate(cfg, n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     const flags = (cfg.options || []).filter((o) => opts[o.id]).map((o) => o.id);
     while (Date.now() < deadline) {
       const p = generateOnce(cfg, n, deadline, flags);
@@ -289,11 +293,12 @@ const Parts = (() => {
     return e;
   }
 
-  // Result marks of a wall edge: right, wrong, or not drawn yet.
-  function resultEdgeClass(cls, wall, mine, isFixed) {
-    if (!wall && mine) return 'gx-wall bad';
+  // Result marks of an edge with the player's mark: right, wrong (a wall
+  // or a link in the wrong place), or not drawn yet.
+  function resultEdgeClass(cls, wall, mark, isFixed) {
+    if (mark === (wall ? LINK : WALL)) return 'gx-wall bad';
     if (isFixed) return cls;
-    if (mine) return cls + ' ok';
+    if (mark === WALL) return cls + ' ok';
     return wall ? cls + ' miss' : cls;
   }
 
@@ -316,7 +321,7 @@ const Parts = (() => {
     const fixed = new Set(fixedEdges(cfg, p)), given = new Set(cfg.givenWalls ? cfg.givenWalls(p) : []);
     // Class of edge e: wall or grid, with the result marks.
     const edgeClass = (e) => {
-      const wall = result ? walls[e] : state[e];
+      const wall = result ? walls[e] : state[e] === WALL;
       let cls = wall ? 'gx-wall' : 'gx-grid';
       if (given.has(e)) cls += ' given';
       if (result) cls = resultEdgeClass(cls, walls[e], state[e], fixed.has(e));
@@ -324,15 +329,23 @@ const Parts = (() => {
     };
     for (const [e, x1, y1, x2, y2] of edgeLines(R, C, s)) {
       el('line', { x1, y1, x2, y2, class: edgeClass(e) }, g);
+      if (!result && state[e] === LINK) drawLink(g, s, (x1 + x2) / 2, (y1 + y2) / 2, x1 === x2, hintSet.has(e));
       if (!readonly && !shading && !fixed.has(e)) {
         const hit = el('line', { x1, y1, x2, y2, class: 'gx-hit', 'stroke-width': s * 0.35 }, g);
-        hit.addEventListener('click', () => { state[e] = state[e] ? 0 : 1; onChange(); });
+        hit.addEventListener('click', () => { state[e] = (state[e] + 1) % 3; onChange(); });
       }
     }
     if (shading && !readonly) addCells(cfg, p, state, g, s, onChange);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-frame', 'pointer-events': 'none' }, g);
     drawClues(cfg, p, g, s);
     return svg;
+  }
+
+  // A link: a short line across the grid line at (x, y), from cell to cell.
+  function drawLink(g, s, x, y, upright, hinted) {
+    const d = s * 0.16;
+    const line = upright ? { x1: x - d, y1: y, x2: x + d, y2: y } : { x1: x, y1: y - d, x2: x, y2: y + d };
+    el('line', { ...line, class: hinted ? 'pt-link hint' : 'pt-link', 'pointer-events': 'none' }, g);
   }
 
   // Every edge with its line: [e, x1, y1, x2, y2] for cell size s.
@@ -347,7 +360,7 @@ const Parts = (() => {
   const canSkip = (cfg, p, k) => Boolean(cfg.skip?.(p, k)) && !cfg.blocked?.(p, k);
   const sidesOf = (p, k) => nbs(p.R, p.C, k).map((j) => edgeOf(p.C, p.R, Math.min(j, k), Math.max(j, k)));
   // Is cell k walled in on its own, so outside all regions?
-  const walledIn = (cfg, p, state, k) => canSkip(cfg, p, k) && sidesOf(p, k).every((e) => state[e]);
+  const walledIn = (cfg, p, state, k) => canSkip(cfg, p, k) && sidesOf(p, k).every((e) => state[e] === WALL);
 
   // Walls cell k in, or clears its walls again. Clearing keeps the walls
   // of black cells and of other cells walled in on their own.
@@ -575,30 +588,28 @@ const Parts = (() => {
     return v;
   }
 
-  // Applies the facts until nothing changes. Returns { log, bad }: log
-  // lists new facts in order ([edge, fact]); bad names a cell with no
-  // room left (or -1 for a broken whole-board rule).
-  // opts: stopAtWall (stop at the first wall), alive (rooms still
-  // possible, changed in place), maxLog (give up after that many facts).
-  function settleRooms(m, facts, opts = {}) {
-    const { stopAtWall = false, maxLog = Infinity } = opts;
-    const alive = opts.alive || new Uint8Array(m.rooms.length).fill(1);
+  // Applies the facts and stops at the first round with new facts.
+  // Returns { log, bad, round }: log lists the new facts ([edge, fact]);
+  // bad names a cell with no room left (or -1 for a broken whole-board
+  // rule). alive: rooms still possible, changed in place. Round 0 looks
+  // only at the marks on the board. Later rounds also drop rooms that
+  // leave a cell next to them without a room.
+  function settleRooms(m, facts, alive, maxRounds) {
     const log = [];
-    for (let round = 0; round < 50; round++) {
-      if (log.length > maxLog) return { log, bad: null };
+    for (let round = 0; round < maxRounds; round++) {
       let changed = dropByFacts(m, facts, alive);
       const masks = cellMasks(m, alive);
-      if (masks.bad !== null) return { log, bad: masks.bad };
-      const edges = edgeFacts(m, facts, masks, log, stopAtWall);
-      if (edges.stop) return { log, bad: null };
-      changed = edges.changed || changed;
+      if (masks.bad !== null) return { log, bad: masks.bad, round };
+      edgeFacts(m, facts, masks, log);
+      if (log.length) return { log, bad: null, round };
+      if (round + 1 === maxRounds) break;
       changed = dropByOwners(m, alive, masks) || changed;
       // Rooms that are the only one left for a cell are fixed.
       setBase(m, alive);
       changed = dropByNeighbours(m, alive) || changed;
       if (!changed) break;
     }
-    return { log, bad: finalBroken(m, facts) ? -1 : null };
+    return { log, bad: finalBroken(m, facts) ? -1 : null, round: 0 };
   }
 
   // Kill rooms that cross a wall fact or leave out a same-room fact.
@@ -631,9 +642,8 @@ const Parts = (() => {
   }
 
   // New edge facts: a wall where no room joins the two cells, same room
-  // where every room does. { changed, stop }.
-  function edgeFacts(m, facts, masks, log, stopAtWall) {
-    let changed = false;
+  // where every room does.
+  function edgeFacts(m, facts, masks, log) {
     for (let e = 0; e < facts.length; e++) {
       if (facts[e] || !m.ends[e]) continue;
       const [a, b] = m.ends[e];
@@ -644,10 +654,7 @@ const Parts = (() => {
       if (!f) continue;
       facts[e] = f;
       log.push([e, f]);
-      changed = true;
-      if (f === 1 && stopAtWall) return { changed, stop: true };
     }
-    return { changed, stop: false };
   }
 
   // Owners of each cell c (bit masks): the cells y whose room surely
@@ -728,107 +735,94 @@ const Parts = (() => {
   // Can cell k be a room of one cell (else, alone, it stays outside)?
   const rooms1 = (m, k) => m.byCell[k].some((i) => !m.rooms[i].out && m.rooms[i].cells.length === 1);
 
-  // One line per fact, for hint texts.
-  function factLine(m, [e, f]) {
-    const [a, b] = m.ends[e].map((k) => PuzzleShell.cellName(k, m.C));
-    return f === 1 ? `No room that follows the rules can hold both ${a} and ${b}: a wall goes between them.`
-      : `Every room that can hold ${a} also holds ${b}: they share a room.`;
-  }
-  const badLine = (m, bad) => (bad >= 0 ? `Now ${PuzzleShell.cellName(bad, m.C)} has no room left that follows the rules.`
-    : 'Now the rooms are all fixed, but they break the rules.');
+  const cellNames = (m, cells) => cells.map((k) => PuzzleShell.cellName(k, m.C));
 
-  // A step from the drawn walls only. First: facts that follow straight
-  // from the possible rooms, up to the first wall. Else: suppose two
-  // cells share a room and show the shortest way it fails.
+  // Why fact f holds at edge e. If one of the two cells has few rooms
+  // left, the rooms are named. swept: rooms were dropped because of their
+  // neighbours; the hint says so.
+  const FEW = 3;
+  const SWEPT = 'Leave out rooms that leave no room for a cell next to them.';
+  function factText(m, alive, [e, f], swept) {
+    const [a, b] = cellNames(m, m.ends[e]);
+    const what = f === WALL ? `No room that follows the rules can hold both ${a} and ${b}: a wall goes between them.`
+      : `Every room that can hold ${a} also holds ${b}: they share a room.`;
+    const lists = m.ends[e].slice(0, f === WALL ? 2 : 1).map((k) => ({ k, left: m.byCell[k].filter((i) => alive[i]) }));
+    const { k, left } = lists.sort((x, y) => x.left.length - y.left.length)[0];
+    const lines = [swept ? SWEPT : '', left.length > FEW ? '' : roomsText(m, k, left), what];
+    return { few: left.length <= FEW, text: lines.filter(Boolean).join('\n') };
+  }
+
+  // "A1 has only these rooms left: A1–A2, or A1–B1–B2."
+  function roomsText(m, k, left) {
+    const name = PuzzleShell.cellName(k, m.C);
+    const rooms = left.map((i) => (m.rooms[i].out ? 'none (it stays outside)' : cellNames(m, m.rooms[i].cells).join(' ')));
+    return rooms.length === 1 ? `${name} has only this room left: ${rooms[0]}.` : `${name} has only these rooms left: ${rooms.join(', or ')}.`;
+  }
+
+  // One step from the marks on the board: a wall or a link that follows
+  // from the rooms still possible. Else: suppose a link or a wall, and a
+  // cell has no room left at once.
   function roomStep(cfg, p, state) {
     const m = roomModel(cfg, p, state);
     if (!m) return null;
-    const facts = Uint8Array.from(state, (v) => (v ? 1 : 0));
+    const facts = Uint8Array.from(state);
     const alive = new Uint8Array(m.rooms.length).fill(1);
-    const lines = [];
-    // Up to three rounds: when no wall can be shown, first prove that two
-    // cells share a room ("suppose a wall there ... it fails").
-    for (let round = 0; round < 3; round++) {
-      const known = settleRooms(m, facts, { alive });
-      if (known.bad !== null) return null;
-      const step = wallFromLog(m, known.log, lines) || roomRound(m, facts, alive, known.log, lines, round);
-      if (step !== undefined) return step;
+    const start = settleRooms(m, facts, alive, 1);
+    if (start.bad !== null) return null;
+    if (start.log.length) return factStep(m, alive, start);
+    // A copy: the tries start from the marks on the board.
+    const swept = Uint8Array.from(alive);
+    const known = settleRooms(m, facts, swept, 2);
+    return known.log.length ? factStep(m, swept, known) : tryStep(m, Uint8Array.from(state), alive);
+  }
+
+  // The easiest new fact: with named rooms first, then walls before links.
+  function factStep(m, alive, { log, round }) {
+    const steps = log.map(([e, v]) => ({ e, v, ...factText(m, alive, [e, v], round > 0) }));
+    const { e, v, text } = steps.sort((x, y) => (y.few - x.few) || (x.v - y.v))[0];
+    return { edges: [e], v, reason: text };
+  }
+
+  // Supposes a link or a wall on each open edge, until a cell has no room
+  // left at once. Null when no such try fails.
+  function tryStep(m, facts, alive) {
+    for (const f of [LINK, WALL]) {
+      for (let e = 0; e < facts.length; e++) {
+        if (facts[e] || !m.ends[e]?.every(m.live)) continue;
+        const t = Uint8Array.from(facts);
+        t[e] = f;
+        const { bad } = settleRooms(m, t, Uint8Array.from(alive), 1);
+        if (bad !== null) return tryText(m, e, f, bad);
+      }
     }
     return null;
   }
 
-  // A wall that follows from what is known, with the steps to it.
-  function wallFromLog(m, log, lines) {
-    const w = log.findIndex(([, f]) => f === 1);
-    if (w < 0) return null;
-    const steps = log.slice(0, w + 1).filter(([, f], i) => f === 2 || i === w);
-    if (steps.length > 10) lines.push(`(${steps.length - 10} steps: pairs that share a room)`);
-    lines.push(...steps.slice(-10).map((x) => factLine(m, x)));
-    return { edges: [log[w][0]], v: 1, reason: lines.join('\n') };
+  function tryText(m, e, f, bad) {
+    const [a, b] = cellNames(m, m.ends[e]);
+    const link = `${a} and ${b} share a room`, wall = `a wall goes between ${a} and ${b}`;
+    const now = bad >= 0 ? `${PuzzleShell.cellName(bad, m.C)} has no room left that follows the rules` : 'the rooms are all fixed, but they break the rules';
+    return { edges: [e], v: f === LINK ? WALL : LINK, reason: `Suppose ${f === LINK ? link : wall}.\nNow ${now}. So ${f === LINK ? wall : link}.` };
   }
-
-  // One round of tries: a wall from "suppose they share a room", or a
-  // same-room fact from "suppose a wall" (then undefined: go on), or
-  // null when no try fails.
-  function roomRound(m, facts, alive, log, lines, round) {
-    if (log.length) {
-      lines.push(round ? 'Then:' : 'From the walls so far:', ...log.slice(0, 6).map((x) => factLine(m, x)));
-      if (log.length > 6) lines.push(`(${log.length - 6} more pairs that share a room)`);
-    }
-    const names = (e) => m.ends[e].map((k) => PuzzleShell.cellName(k, m.C));
-    const join = tryFact(m, facts, alive, 2);
-    if (join) {
-      const [a, b] = names(join.e);
-      lines.push(`Suppose ${a} and ${b} share a room. Then:`, ...chainLines(m, join), `So a wall goes between ${a} and ${b}.`);
-      return { edges: [join.e], v: 1, reason: lines.join('\n') };
-    }
-    const wall = tryFact(m, facts, alive, 1);
-    if (!wall) return null;
-    const [a, b] = names(wall.e);
-    lines.push(`Suppose there is a wall between ${a} and ${b}. Then:`, ...chainLines(m, wall), `So ${a} and ${b} share a room.`);
-    facts[wall.e] = 2;
-    return undefined;
-  }
-
-  // Supposes fact f on each open edge; returns the shortest one that
-  // fails: { e, log, bad }.
-  function tryFact(m, facts, alive, f) {
-    let best = null;
-    for (let e = 0; e < facts.length && !(best && best.log.length <= 1); e++) {
-      if (facts[e] || !m.ends[e] || !m.live(m.ends[e][0]) || !m.live(m.ends[e][1])) continue;
-      const t = Uint8Array.from(facts);
-      t[e] = f;
-      const r = settleRooms(m, t, { alive: Uint8Array.from(alive), maxLog: best ? best.log.length : Infinity });
-      if (r.bad === null) continue;
-      if (!best || r.log.length < best.log.length) best = { e, log: r.log, bad: r.bad };
-    }
-    return best;
-  }
-
-  // The steps of a failed try, ending with what breaks.
-  function chainLines(m, t) {
-    const lines = t.log.slice(0, 12).map((x) => factLine(m, x));
-    if (t.log.length > 12) lines.push(`(${t.log.length - 12} more steps of the same kind)`);
-    lines.push(badLine(m, t.bad));
-    return lines;
-  }
-
 
   function hints(cfg, p, state) {
-    for (let e = 0; e < state.length; e++) if (state[e] && !p.walls[e]) return [{ edges: [e], v: 0, reason: 'This wall is wrong: the cells on both sides belong to the same region.' }];
-    // A deduction from the drawn walls; the answer is read only for an
-    // open reveal when none is found.
+    for (let e = 0; e < state.length; e++) {
+      if (state[e] === WALL && !p.walls[e]) return [{ edges: [e], v: 0, reason: 'This wall is wrong: the cells on both sides belong to the same region.' }];
+      if (state[e] === LINK && p.walls[e]) return [{ edges: [e], v: 0, reason: 'This link is wrong: the cells on both sides belong to different regions.' }];
+    }
+    // A deduction from the marks; the answer is read only for an open
+    // reveal when none is found.
     const step = roomStep(cfg, p, state);
     if (step) return [step];
-    const e = p.walls.findIndex((v, i) => v && !state[i]);
-    return e < 0 ? [] : [{ edges: [e], v: 1, reason: 'No simple step is shown here. A wall of the answer goes here.' }];
+    const e = p.walls.findIndex((v, i) => v && state[i] !== WALL);
+    return e < 0 ? [] : [{ edges: [e], v: WALL, reason: 'No simple step is shown here. A wall of the answer goes here.' }];
   }
 
   // Help text: with cells that may stay outside, there are two modes.
   function controlsOf(cfg) {
-    if (cfg.shades) return 'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again to remove it.';
-    if (cfg.skip) return 'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again to remove it.';
-    return 'Click a grid line between two cells to draw a wall, click again to remove it.';
+    if (cfg.shades) return 'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear.';
+    if (cfg.skip) return 'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear.';
+    return 'Click a grid line for a wall, again for a link (same room), again to clear.';
   }
 
   function startGame(cfg) {
@@ -865,13 +859,14 @@ const Parts = (() => {
       saveState: (s) => Array.from(s).join(''),
       loadState(p, v) {
         const s = new Uint8Array(p.walls.length);
-        if (typeof v === 'string' && v.length === s.length) for (let i = 0; i < s.length; i++) s[i] = v[i] === '1' ? 1 : 0;
+        if (typeof v === 'string' && v.length === s.length) for (let i = 0; i < s.length; i++) s[i] = Number(v[i]) % 3;
         for (const e of fixedEdges(cfg, p)) s[e] = 1;
         return s;
       },
       render: (p, s, opts) => render(cfg, p, s, opts),
-      // Fixed walls (around black cells) can not be clicked: not checked.
-      check: (p, s) => { const f = new Set(fixedEdges(cfg, p)); return s.every((v, e) => f.has(e) || v === p.walls[e]); },
+      // Fixed walls (around black cells) can not be clicked: they may be
+      // missing, but not be links.
+      check: (p, s) => { const f = new Set(fixedEdges(cfg, p)); return s.every((v, e) => (f.has(e) ? v !== LINK : (v === WALL) === Boolean(p.walls[e]))); },
       hints: (p, s) => hints(cfg, p, s),
       applyHint(p, s, h) { for (const e of h.edges) s[e] = h.v; },
     });

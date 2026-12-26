@@ -128,7 +128,7 @@
     },
     render,
     check: (p, s) => s.every((v, d) => (v === YES) === (p.solution[d] === YES)),
-    hints: (p, s) => Binary.hints(model(p), s, p.solution, 'black dot', 'white dot'),
+    hints: (p, s) => Binary.hints(model(p), s, p.solution, 'black dot', 'white dot', (k) => PuzzleShell.cellName(k, p.C + 1)),
     applyHint(p, s, h) { for (const d of h.cells) s[d] = h.v; },
   });
 })();

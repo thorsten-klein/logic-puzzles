@@ -187,7 +187,7 @@
         if (!m || seen[k]) continue;
         const { group, open } = sameNumberGroup(s, k, seen);
         if (open) continue;
-        if (group.length % (2 * m)) return -1;
+        if (group.length % (2 * m)) return Binary.failStep('the area at @ can not be split into two equal parts', group[0]);
         const walls = group.length === 2 * m ? innerWalls(s, group) : [];
         if (!walls.length) continue;
         for (const e of walls) s[e] = NO;
@@ -300,7 +300,7 @@
 
   function generate(half) {
     const n = 2 * half;
-    const deadline = Date.now() + 15000;
+    const deadline = PuzzleShell.makeUntil(15000);
     while (Date.now() < deadline) {
       const N = n * n;
       const til = randomTiling(n, Math.min(deadline, Date.now() + 200));

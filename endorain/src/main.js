@@ -50,11 +50,16 @@
         if (deg(s, k) !== 1) continue;
         ends[room[k]]++;
         const o = other(s, k);
-        if (o >= 0 && room[o] === room[k]) return false;
+        if (o >= 0 && room[o] === room[k]) return Binary.fail('a line has both its ends in the room at @', k);
       }
-      for (let g = 0; g < clues.length; g++) {
-        if (clues[g] < 0) continue;
-        if (ends[g] > clues[g] || ends[g] + maybe[g] < clues[g]) return false;
+      return countsFit(ends, maybe);
+    }
+    // Each clue: not too many line ends, and still enough cells for them.
+    function countsFit(ends, maybe) {
+      for (const [g, clue] of clues.entries()) {
+        if (clue < 0) continue;
+        if (ends[g] > clue) return Binary.fail(`the room at @ has more than ${clue} line ends`, room.indexOf(g));
+        if (ends[g] + maybe[g] < clue) return Binary.fail(`the room at @ can not get ${clue} line ends`, room.indexOf(g));
       }
       return true;
     }
@@ -121,7 +126,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const N = n * n;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 3));

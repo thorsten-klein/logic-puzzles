@@ -72,7 +72,7 @@ const Rules = (() => {
         const open = dirs.map((cells) => runLength(cells, (j) => s[j] !== YES));
         const min = 1 + white.reduce((a, b) => a + b, 0);
         const max = 1 + open.reduce((a, b) => a + b, 0);
-        if (min > v || max < v) return -1;
+        if (min > v || max < v) return Binary.failStep(min > v ? `the ${v} at @ sees too many cells` : `the ${v} at @ can not see enough cells`, k);
         const set = rayStep(s, log, k, v, { dirs, white, open, min, max });
         if (set) return set;
       }

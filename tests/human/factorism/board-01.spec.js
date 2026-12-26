@@ -9,32 +9,32 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('factorism', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiZmFjdG9yaXNtIiwiZCI6eyJuIjo0LCJnIjoiMCwwLDAsMCwwLDAsMCwxMiwwLDEyLDgsMCwwLDAsMiwwIn19',
+  id: 'eyJ2IjoxLCJnIjoiZmFjdG9yaXNtIiwiZCI6eyJuIjo0LCJnIjoiMCwwLDQsMCwwLDAsMCw0LDMsMCwwLDEsMCwwLDAsMCJ9fQ',
   steps: [
     // 1
-    { hint: "The product 8 at D4 can not follow the rules with 1, 3 or 4 at D1. So D1 is 2.",
-      set: [[2,2]] },
+    { hint: "The product 1 at E4 can not follow the rules with 2, 3 or 4 at E1. So E1 is 1.",
+      set: [[3,1]] },
     // 2
-    { hint: "8 = 2 × 4, so A4 (left of the 8) is 4.",
-      set: [[6,4]] },
+    { hint: "4 = 1 × 4, so A3 (left of the 4) is 4.",
+      set: [[5,4]] },
     // 3
-    { hint: "12 = 4 × 3, so C1 (above the 12) is 3.",
-      set: [[1,3]] },
+    { hint: "1 = 1 × 1, so A4 (left of the 1) is 1.",
+      set: [[6,1]] },
     // 4
-    { hint: "2 = 2 × 1, so A5 (left of the 2) is 1.",
-      set: [[7,1]] },
+    { hint: "3 = 1 × 3, so B1 (above the 3) is 3.",
+      set: [[0,3]] },
     // 5
-    { hint: "The top numbers (each once) can not follow the rules with 2, 3 or 4 at B1. So B1 is 1.",
-      set: [[0,1]] },
-    // 6
-    { hint: "The top numbers (each once) can not follow the rules with 3 at E1. So E1 is 4.",
-      set: [[3,4]] },
-    // 7
-    { hint: "12 = 4 × 3, so A3 (left of the 12) is 3.",
-      set: [[5,3]] },
-    // 8
-    { hint: "The left numbers (each once) can not follow the rules with 1, 3 or 4 at A2. So A2 is 2.",
+    { hint: "The product 4 at D2 can not follow the rules with 3 at D1. D1 is 1, 2 or 4.\nThe product 4 at D2 can not follow the rules with 3 at A2. A2 is 1, 2 or 4.\nThe left numbers (each once) can not follow the rules with 1 or 4 at A2. So A2 is 2.",
       set: [[4,2]] },
+    // 6
+    { hint: "4 = 2 × 2, so D1 (above the 4) is 2.",
+      set: [[2,2]] },
+    // 7
+    { hint: "The top numbers (each once) can not follow the rules with 1, 2 or 3 at C1. So C1 is 4.",
+      set: [[1,4]] },
+    // 8
+    { hint: "The left numbers (each once) can not follow the rules with 1, 2 or 4 at A5. So A5 is 3.",
+      set: [[7,3]] },
   ],
 });
 

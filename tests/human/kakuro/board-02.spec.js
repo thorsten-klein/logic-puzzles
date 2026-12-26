@@ -9,68 +9,74 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kakuro', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoia2FrdXJvIiwiZCI6eyJyIjo3LCJjIjo3LCJnIjoiIyMjIyMjIyMjODYyNSMjNDUzODc2IzY3Izk4NyM1OTYxNDgjIyM3MzEjIyMjOTUzIyIsImd2IjpbOSwxMCwxMSwxNSwxOCwyMiwzMV19fQ',
+  id: 'eyJ2IjoxLCJnIjoia2FrdXJvIiwiZCI6eyJyIjo3LCJjIjo3LCJnIjoiIyMjIyMjIyMxOTI0IyMjOTgzNTEyIyMjIzE2MyM3NDgyMyMjMjU0NjkjIzYyMzc1IyIsImd2IjpbOCwxOCwxOSwyOSwzMCwzMV19fQ',
   steps: [
     // 1
-    { hint: "This cell has only one possible digit left: 5.",
-      set: [[12,5]] },
+    { hint: "This cell has only one possible digit left: 9.",
+      set: [[15,9]] },
     // 2
+    { hint: "This cell has only one possible digit left: 8.",
+      set: [[16,8]] },
+    // 3
+    { hint: "This cell has only one possible digit left: 9.",
+      set: [[9,9]] },
+    // 4
+    { hint: "The 5 down in D2–D3 can not follow the rules with 4 at D2. So D2 is 2.",
+      set: [[10,2]] },
+    // 5
+    { hint: "This cell has only one possible digit left: 4.",
+      set: [[11,4]] },
+    // 6
     { hint: "This cell has only one possible digit left: 3.",
       set: [[17,3]] },
-    // 3
-    { hint: "This cell has only one possible digit left: 7.",
-      set: [[23,7]] },
-    // 4
-    { hint: "This cell has only one possible digit left: 5.",
-      set: [[29,5]] },
-    // 5
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[30,9]] },
-    // 6
-    { hint: "This cell has only one possible digit left: 5.",
-      set: [[16,5]] },
     // 7
-    { hint: "This cell has only one possible digit left: 7.",
-      set: [[38,7]] },
+    { hint: "This cell has only one possible digit left: 2.",
+      set: [[20,2]] },
     // 8
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[45,9]] },
+    { hint: "This cell has only one possible digit left: 3.",
+      set: [[27,3]] },
     // 9
-    { hint: "The 28 down in F2–F7 can not follow the rules with 1, 2 or 8 at F5. So F5 is 4.",
-      set: [[33,4]] },
+    { hint: "The 24 across in B5–F5 can not follow the rules with 1 at E5. E5 is 2 or 3.\nThe 25 down in E2–E7 can not follow the rules with 2 at E4. E4 is 1 or 6.\nThe 25 down in E2–E7 can not follow the rules with 3 at E5. So E5 is 2.",
+      set: [[32,2]] },
     // 10
-    { hint: "The 33 across in B5–G5 can not follow the rules with 3 or 7 at E5. So E5 is 1.",
-      set: [[32,1]] },
+    { hint: "This cell has only one possible digit left: 3.",
+      set: [[33,3]] },
     // 11
-    { hint: "This cell has only one possible digit left: 8.",
-      set: [[34,8]] },
+    { hint: "The 10 across in E4–G4 can not follow the rules with 6 at E4. So E4 is 1.",
+      set: [[25,1]] },
     // 12
-    { hint: "This cell has only one possible digit left: 3.",
-      set: [[39,3]] },
-    // 13
-    { hint: "This cell has only one possible digit left: 9.",
-      set: [[25,9]] },
-    // 14
-    { hint: "This cell has only one possible digit left: 1.",
-      set: [[40,1]] },
-    // 15
-    { hint: "This cell has only one possible digit left: 5.",
-      set: [[46,5]] },
-    // 16
-    { hint: "This cell has only one possible digit left: 3.",
-      set: [[47,3]] },
-    // 17
-    { hint: "Digit 8 has only one possible cell left in this run.",
-      set: [[26,8]] },
-    // 18
-    { hint: "This cell has only one possible digit left: 7.",
-      set: [[19,7]] },
-    // 19
     { hint: "This cell has only one possible digit left: 6.",
-      set: [[20,6]] },
-    // 20
+      set: [[26,6]] },
+    // 13
+    { hint: "The 25 down in E2–E7 can not follow the rules with 8 or 9 at E6. E6 is 6 or 7.\nThe 24 down in F3–F7 can not follow the rules with 8 at F6. F6 is 5 or 9.\nThe 26 across in B6–F6 can not follow the rules with 5 at F6. So F6 is 9.",
+      set: [[40,9]] },
+    // 14
+    { hint: "This cell has only one possible digit left: 5.",
+      set: [[47,5]] },
+    // 15
+    { hint: "The 23 across in B7–F7 can not follow the rules with 6 at E7. E7 is 7, 8 or 9.\nThe 25 down in E2–E7 can not follow the rules with 7 or 8 at E6. So E6 is 6.",
+      set: [[39,6]] },
+    // 16
     { hint: "This cell has only one possible digit left: 7.",
-      set: [[27,7]] },
+      set: [[46,7]] },
+    // 17
+    { hint: "The 26 across in B6–F6 can not follow the rules with 1 or 3 at B6. B6 is 2 or 5.\nThe 26 across in B6–F6 can not follow the rules with 1 or 3 at C6. C6 is 2 or 5.\nThe 26 across in B6–F6 can not follow the rules with 1, 2, 3 or 5 at D6. So D6 is 4.",
+      set: [[38,4]] },
+    // 18
+    { hint: "This cell has only one possible digit left: 3.",
+      set: [[45,3]] },
+    // 19
+    { hint: "The 15 down in B5–B7 can not follow the rules with 1, 3 or 5 at B6. So B6 is 2.",
+      set: [[36,2]] },
+    // 20
+    { hint: "This cell has only one possible digit left: 5.",
+      set: [[37,5]] },
+    // 21
+    { hint: "This cell has only one possible digit left: 6.",
+      set: [[43,6]] },
+    // 22
+    { hint: "This cell has only one possible digit left: 2.",
+      set: [[44,2]] },
   ],
 });
 

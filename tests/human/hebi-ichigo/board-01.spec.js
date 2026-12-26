@@ -9,32 +9,32 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hebi-ichigo', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiaGViaS1pY2hpZ28iLCJkIjp7Im4iOjUsImciOiIuMS4zLi5sMS4uIy4uIyMuIy4uLmw1Li4uLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoiaGViaS1pY2hpZ28iLCJkIjp7Im4iOjUsImciOiIuLi4uLi4udTIuLi4uLi4uLnUydTMuLi4uIy4uIiwicHJlc2V0IjoiMDEwMDAwMDAwMDAwMDAwMDAwNTAwMDAwMCJ9fQ',
   steps: [
     // 1
-    { hint: "The clue 1←︎ at B2 can not follow the rules with 5 or empty at A2. So A2 is 1.",
-      set: [[5,1]] },
-    // 2
-    { hint: "The cells next to B1 can not follow the rules with 1, 3, 4, 5 or empty at C1. So C1 is 2.",
+    { hint: "The clue 2↑︎ at C2 can not follow the rules with 1, 3, 4, 5 or empty at C1. So C1 is 2.",
       set: [[2,2]] },
+    // 2
+    { hint: "The cells next to C1 can not follow the rules with 1, 2, 4, 5 or empty at D1. So D1 is 3.",
+      set: [[3,3]] },
     // 3
-    { hint: "The cells next to A2 can not follow the rules with 1, 3, 4, 5 or empty at A3. So A3 is 2.",
-      set: [[10,2]] },
+    { hint: "The clue 3↑︎ at C4 can not follow the rules with 1, 2, 4, 5 or empty at C3. So C3 is 3.",
+      set: [[12,3]] },
     // 4
-    { hint: "The cells next to A3 can not follow the rules with 1, 2, 4, 5 or empty at B3. So B3 is 3.",
-      set: [[11,3]] },
+    { hint: "The cells next to B1 can not follow the rules with 1, 2, 3 or 5 at B2. B2 is 4 or empty.\nThe clue 2↑︎ at B4 can not follow the rules with 1, 3, 4, 5 or empty at B3. So B3 is 2.",
+      set: [[11,2]] },
     // 5
-    { hint: "The cells next to B3 can not follow the rules with 1, 2, 3, 5 or empty at B4. So B4 is 4.",
-      set: [[16,4]] },
+    { hint: "The cells next to C3 can not follow the rules with 1, 2, 3, 5 or empty at D3. So D3 is 4.",
+      set: [[13,4]] },
     // 6
-    { hint: "The cells next to D1 can not follow the rules with empty at D2. So D2 is 4.",
-      set: [[8,4]] },
+    { hint: "The cells next to B1 can not follow the rules with 1, 2, 3 or 5 at B2. B2 is 4 or empty.\nThe cells next to B3 can not follow the rules with 4 at B2. So B2 is empty.\nThe cells next to B3 can not follow the rules with 2, 3, 4, 5 or empty at A3. So A3 is 1.",
+      set: [[10,1]] },
     // 7
-    { hint: "The cells next to D2 can not follow the rules with empty at C2. So C2 is 5.",
-      set: [[7,5]] },
+    { hint: "The cells next to D2 can not follow the rules with 1, 2, 3, 4 or 5 at D2. So D2 is empty.\nThe cells next to D1 can not follow the rules with 1, 2, 3, 5 or empty at E1. So E1 is 4.",
+      set: [[4,4]] },
     // 8
-    { hint: "The clue 5←︎ at E4 can not follow the rules with 1 or empty at C4. So C4 is 5.",
-      set: [[17,5]] },
+    { hint: "The cells next to E1 can not follow the rules with 1, 2, 3, 4 or empty at E2. So E2 is 5.",
+      set: [[9,5]] },
   ],
 });
 

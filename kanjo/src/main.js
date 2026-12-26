@@ -186,7 +186,7 @@
         if (!(p.fixed[k] & d)) continue;
         const j = d === R ? k + 1 : k + n, back = d === R ? L : U;
         p.fixed[k] &= ~d; p.fixed[j] &= ~back;
-        if (!logicSolve(p)) { p.fixed[k] |= d; p.fixed[j] |= back; }
+        if (!logicSolve(p) || !PuzzleShell.staysEasy(p)) { p.fixed[k] |= d; p.fixed[j] |= back; }
       }
     }
   }

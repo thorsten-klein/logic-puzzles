@@ -9,41 +9,53 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('stostone', 2, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoic3Rvc3RvbmUiLCJkIjp7InIiOjQsImMiOjQsImciOiIwMTAxMDEwMTAxMDEwMTAxMDAwMTAxMDIwMDAyMDIwMiIsIm4iOiIyLC0xLDMifX0',
+  id: 'eyJ2IjoxLCJnIjoic3Rvc3RvbmUiLCJkIjp7InIiOjQsImMiOjQsImciOiIwMDAwMDAwMDAwMDAwMDAzMDEwMzAzMDMwMTAyMDIwMyIsIm4iOiI0LC0xLDIsLTEifX0',
   steps: [
     // 1
     { hint: "This room needs 2 shaded cells.",
-      set: [[8,1],[12,1]] },
+      set: [[13,1],[14,1]] },
     // 2
     { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[4,2]] },
+      set: [[9,2]] },
     // 3
     { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[9,2]] },
+      set: [[10,2]] },
     // 4
     { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[13,2]] },
+      set: [[12,2]] },
     // 5
-    { hint: "This column already has half its cells shaded.",
-      set: [[0,2]] },
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[15,2]] },
     // 6
-    { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
-      set: [[1,1],[5,1]] },
+    { hint: "Every room needs at least one shaded cell.",
+      set: [[8,1]] },
     // 7
-    { hint: "This room needs 3 shaded cells.",
-      set: [[11,1],[14,1],[15,1]] },
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[4,2]] },
     // 8
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[7,2]] },
+    { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
+      set: [[0,1]] },
     // 9
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[10,2]] },
+    { hint: "Suppose B1 is a white cell.\nThen B2 is a shaded cell, since the stones fill the bottom half, so every column has half its cells shaded.\nNow the shaded cells at A1 and B2 can no longer connect inside their room. So B1 is a shaded cell.",
+      set: [[1,1]] },
     // 10
     { hint: "This column already has half its cells shaded.",
-      set: [[3,2]] },
+      set: [[5,2]] },
     // 11
-    { hint: "Suppose C1 is a white cell.\nThen C2 is a shaded cell, since the stones fill the bottom half, so every column has half its cells shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
+    { hint: "Suppose C1 is a white cell.\nThen C2 is a shaded cell, since the stones fill the bottom half, so every column has half its cells shaded.\nNow the shaded cells at A1 and C2 can no longer connect inside their room. So C1 is a shaded cell.",
       set: [[2,1]] },
+    // 12
+    { hint: "This column already has half its cells shaded.",
+      set: [[6,2]] },
+    // 13
+    { hint: "This room needs 4 shaded cells.",
+      set: [[3,1]] },
+    // 14
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[7,2]] },
+    // 15
+    { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
+      set: [[11,1]] },
   ],
 });
 

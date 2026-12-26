@@ -33,37 +33,37 @@ const board = boardSpec('golem-grad', 2, {
     { hint: "A snake end needs a shaded neighbour.",
       set: [[29,1]] },
     // 8
-    { hint: "Suppose D3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a shaded cell.",
+    { hint: "Suppose D3 is a white cell.\nNow B1 and A2 can no longer connect. So D3 is a shaded cell.",
       set: [[15,1]] },
     // 9
-    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
+    { hint: "Suppose C4 is a white cell.\nNow the white area of the 1 at B4 has too many cells. So C4 is a shaded cell.",
       set: [[20,1]] },
     // 10
-    { hint: "Suppose B5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a shaded cell.",
+    { hint: "Suppose B5 is a white cell.\nNow the white area of the 1 at B4 has too many cells. So B5 is a shaded cell.",
       set: [[25,1]] },
     // 11
-    { hint: "Suppose D4 is a shaded cell.\nThen C3, E4 and C5 are white cells, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a white cell.",
+    { hint: "Suppose D4 is a shaded cell.\nThen C3 and C5 are white cells, since no 2×2 block may be all shaded.\nNow C4 is not a snake end, but it can not have two shaded neighbours. So D4 is a white cell.",
       set: [[21,2]] },
     // 12
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
+    { hint: "Suppose C3 is a white cell.\nNow C4 is not a snake end, but it can not have two shaded neighbours. So C3 is a shaded cell.",
       set: [[14,1]] },
     // 13
-    { hint: "Suppose C5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a shaded cell.",
+    { hint: "Suppose C5 is a white cell.\nNow C4 is not a snake end, but it can not have two shaded neighbours. So C5 is a shaded cell.",
       set: [[26,1]] },
     // 14
-    { hint: "Suppose B6 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B6 must be a white cell.",
+    { hint: "Suppose B6 is a shaded cell.\nNow the white area of the 3 at C6 is closed too early. So B6 is a white cell.",
       set: [[31,2]] },
     // 15
-    { hint: "Suppose A5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
+    { hint: "Suppose A5 is a white cell.\nNow B5 is not a snake end, but it can not have two shaded neighbours. So A5 is a shaded cell.",
       set: [[24,1]] },
     // 16
-    { hint: "Suppose A6 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A6 must be a white cell.",
+    { hint: "Suppose A6 is a shaded cell.\nNow the white area of the 3 at C6 is closed too early. So A6 is a white cell.",
       set: [[30,2]] },
     // 17
-    { hint: "Suppose E4 is a shaded cell.\nThen F4 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a white cell.",
+    { hint: "Suppose E4 is a shaded cell.\nThen F4 is a white cell, since no 2×2 block may be all shaded.\nNow the shaded cells can not be split into snakes. So E4 is a white cell.",
       set: [[22,2]] },
     // 18
-    { hint: "Suppose F4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F4 must be a shaded cell.",
+    { hint: "Suppose F4 is a white cell.\nNow the shaded cells can not be split into snakes. So F4 is a shaded cell.",
       set: [[23,1]] },
   ],
 });

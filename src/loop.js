@@ -50,14 +50,27 @@ const Loop = (() => {
     const es = g.cellEdges[k].filter((e) => e >= 0);
     const lines = es.filter((e) => s[e] === LINE).length;
     const open = es.filter((e) => s[e] === UNKNOWN);
-    if (lines > 2) return -1;
-    if (lines + open.length < (mustK || lines ? 2 : 0)) return -1;
+    const bad = brokenCell(lines, open.length, mustK);
+    if (bad) return broken(log, bad, k);
     if (!open.length) return 0;
     const f = forcedSides(lines, open.length, mustK);
     if (!f) return 0;
     for (const e of open) s[e] = f.v;
     if (log) log.push({ edges: open, v: f.v, reason: f.why, at: k });
     return open.length;
+  }
+
+  // What is wrong at a cell, or ''.
+  function brokenCell(lines, nOpen, mustK) {
+    if (lines > 2) return 'this cell has more than two lines';
+    if (lines && lines + nOpen < 2) return 'the line can not go on from this cell';
+    return mustK && lines + nOpen < 2 ? 'the loop can no longer pass through this cell' : '';
+  }
+
+  // Notes in the log what broke (for hints) and at which cell. Returns -1.
+  function broken(log, text, at = null) {
+    if (log) log.push({ fail: text, at });
+    return -1;
   }
 
   // What the open sides of a cell must be, or null if not forced yet.
@@ -108,8 +121,8 @@ const Loop = (() => {
   // path is crossed, unless that would finish the whole puzzle.
   function loopStep(g, s, must, log) {
     const info = paths(g, s);
-    if (info.loops > 1) return -1;
-    if (info.loops === 1) return closedLoopOk(g, s, must, info) ? 0 : -1;
+    if (info.loops > 1) return broken(log, 'there are two separate loops');
+    if (info.loops === 1) return closedLoopOk(g, s, must, info) ? 0 : broken(log, 'the loop closes too early');
     if (info.open.length < 2) return 0;
     return crossEarlyLoop(g, s, info, log);
   }
@@ -140,13 +153,20 @@ const Loop = (() => {
   // The steps run in order; after any change it starts again from the
   // first. With a log it stops after the first change.
   function settle(m, s, log) {
-    const steps = [(t, l) => cellStep(m.g, t, m.must, l), m.rule && ((t, l) => m.rule(t, l)), (t, l) => loopStep(m.g, t, m.must, l)].filter(Boolean);
+    const steps = [(t, l) => cellStep(m.g, t, m.must, l), m.rule && ((t, l) => gameRule(m, t, l)), (t, l) => loopStep(m.g, t, m.must, l)].filter(Boolean);
     for (let guard = 0; guard < 10000; guard++) {
       const r = firstChange(steps, s, log);
       if (r < 0) return false;
       if (!r || log) return true;
     }
     return true; // safety limit reached
+  }
+
+  // The game's own step. m.why: what to say if it breaks without a reason.
+  function gameRule(m, s, log) {
+    const r = m.rule(s, log);
+    if (failed(r) && log && !log.at(-1)?.fail && m.why) broken(log, m.why);
+    return r;
   }
 
   // Runs the steps until one changes something. Returns -1, 0, or 1.
@@ -164,17 +184,33 @@ const Loop = (() => {
     return info.loops === 1 && !info.open.length;
   }
 
-  // Look-ahead: an edge whose line (or cross) leads to a contradiction.
-  function lookahead(m, s) {
+  // The rules for short tries (see shortTryAt).
+  const rulesOf = (m) => ({
+    cell: (s, k, log) => cellStepAt(m.g, s, Boolean(m.must?.[k]), k, log),
+    others: [m.rule && ((s, log) => gameRule(m, s, log)), (s, log) => loopStep(m.g, s, m.must, log)].filter(Boolean),
+  });
+
+  // Tries both values of each open edge; if one fails, sets the other and
+  // returns { e, v, tried }, else null. PuzzleShell.level.easy: only tries
+  // that a person can follow.
+  const lookahead = (m, s) => tryEdges(m, s, rulesOf(m), settle);
+
+  // The same with other rules (see Links): follow(m, s) is false when a
+  // rule breaks.
+  function tryEdges(m, s, rules, follow) {
+    const x = PuzzleShell.level.easy ? shortTry(m.g, rules, s, true) : longTry(m, s, follow);
+    if (!x) return null;
+    s[x.e] = x.v === LINE ? CROSS : LINE;
+    return { e: x.e, v: s[x.e], tried: x.v };
+  }
+
+  function longTry(m, s, follow) {
     for (let e = 0; e < m.g.E; e++) {
       if (s[e] !== UNKNOWN) continue;
       for (const v of [LINE, CROSS]) {
         const t = Uint8Array.from(s);
         t[e] = v;
-        if (!settle(m, t)) {
-          s[e] = v === LINE ? CROSS : LINE;
-          return { e, v: s[e], tried: v };
-        }
+        if (!follow(m, t)) return { e, v };
       }
     }
     return null;
@@ -406,25 +442,27 @@ const Loop = (() => {
 
   // Hints: wrong marks, forced steps, look-ahead, then a reveal.
   function hints(m, state, solution) {
-    const out = [];
-    for (let e = 0; e < m.g.E; e++) {
-      if (state[e] === LINE && solution[e] !== LINE) out.push({ edges: [e], v: CROSS, reason: 'This line is wrong.' });
-      if (state[e] === CROSS && solution[e] === LINE) out.push({ edges: [e], v: LINE, reason: 'This cross is wrong. A line goes here.' });
-    }
-    if (out.length) return out;
+    const wrong = wrongEdges(m.g, state, solution);
+    if (wrong.length) return wrong;
     const s = Uint8Array.from(state);
     const log = [];
     settle(m, s, log);
-    if (log.length) return log.slice(0, 1);
-    const t = Uint8Array.from(state);
-    const la = lookahead(m, t);
-    if (la) {
-      return [{ edges: [la.e], v: la.v, reason: la.tried === LINE
-        ? 'A line here leads to a dead end, so this edge gets a cross.'
-        : 'Leaving this edge empty leads to a dead end, so a line goes here.' }];
-    }
+    if (log.length && !log[0].fail) return log.slice(0, 1);
+    const easy = shortTry(m.g, rulesOf(m), state);
+    if (easy) return [tryHint(m.g, easy)];
+    const deep = lookahead(m, Uint8Array.from(state));
+    if (deep) return [deepTry(deep)];
     const e = solution.findIndex((v, i) => v === LINE && state[i] !== LINE);
-    if (e >= 0) out.push({ edges: [e], v: LINE, reason: 'No simple step is left. Here is one line of the loop.' });
+    return e < 0 ? [] : [{ edges: [e], v: LINE, reason: 'No simple step is left. Here is one line of the loop.' }];
+  }
+
+  // Lines and crosses that differ from the answer.
+  function wrongEdges(g, state, solution) {
+    const out = [];
+    for (let e = 0; e < g.E; e++) {
+      if (state[e] === LINE && solution[e] !== LINE) out.push({ edges: [e], v: CROSS, reason: 'This line is wrong.' });
+      if (state[e] === CROSS && solution[e] === LINE) out.push({ edges: [e], v: LINE, reason: 'This cross is wrong. A line goes here.' });
+    }
     return out;
   }
 
@@ -440,6 +478,70 @@ const Loop = (() => {
     }
     const clear = sides(k).filter((e) => !g.ends[e].some((j) => j !== k && shaded(j)));
     for (const e of clear) s[e] = UNKNOWN;
+  }
+
+  // A try too long to explain (see PuzzleShell.tooHard).
+  const deepTry = (la) => ({ edges: [la.e], v: la.v, reason: la.tried === LINE
+    ? 'A line here leads to a dead end, so this edge gets a cross.'
+    : 'Leaving this edge empty leads to a dead end, so a line goes here.' });
+
+  // A try that a person can follow: edge e gets value v, and a rule
+  // breaks at once, or after one step that follows. Returns { e, v,
+  // steps, broken }, or null. rules: { cell(t, k, log), others: [f(t, log)] }.
+  function shortTryAt(g, rules, state, e, v) {
+    const t = Uint8Array.from(state);
+    t[e] = v;
+    const broken = whatBreaks(rules, t, g.ends[e]);
+    if (broken) return { e, v, steps: [], broken };
+    for (const step of [...g.ends[e].map((k) => (s, log) => rules.cell(s, k, log)), ...rules.others]) {
+      const s = Uint8Array.from(t), log = [];
+      if (failed(step(s, log)) || log.length !== 1) continue;
+      const cells = new Set([...g.ends[e], ...log[0].edges.flatMap((x) => g.ends[x])]);
+      const after = whatBreaks(rules, s, cells);
+      if (after) return { e, v, steps: log, broken: after };
+    }
+    return null;
+  }
+
+  // The rule that breaks on state t: { fail, at }, or null. cells: the
+  // cells to look at.
+  function whatBreaks(rules, t, cells) {
+    for (const step of [...[...cells].map((k) => (s, log) => rules.cell(s, k, log)), ...rules.others]) {
+      const log = [];
+      if (failed(step(Uint8Array.from(t), log)) && log.at(-1)?.fail) return log.at(-1);
+    }
+    return null;
+  }
+
+  // The best such try (the shortest), or with `first` just the first one.
+  function shortTry(g, rules, state, first = false) {
+    let best = null;
+    for (let e = 0; e < g.E; e++) {
+      if (state[e] !== UNKNOWN) continue;
+      for (const v of [LINE, CROSS]) {
+        const x = shortTryAt(g, rules, state, e, v);
+        if (!x) continue;
+        if (first || !x.steps.length) return x;
+        best ||= x;
+      }
+    }
+    return best;
+  }
+
+  // The hint text of a try: what it forces, what breaks, what follows.
+  function tryHint(g, { e, v, steps, broken }) {
+    const name = (k) => PuzzleShell.cellName(k, g.C);
+    const edge = (x) => `${name(g.ends[x][0])}–${name(g.ends[x][1])}`;
+    const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).map(edge).join(', ')} and ${edge(xs.at(-1))}` : edge(xs[0]));
+    const mark = (x) => (x === LINE ? 'a line' : 'a cross');
+    // "This cell" means the cell of the step: say its name.
+    const told = (text, at) => (at == null ? text : text.replace(/\b([Tt])his (cell|number|circle|pearl|clue|arrow|dot|white circle|black circle|white pearl|black pearl)\b/, `$1he $2 at ${name(at)}`));
+    const lower = (text) => text[0].toLowerCase() + text.slice(1);
+    const lines = [`Suppose ${edge(e)} gets ${mark(v)}.`];
+    for (const st of steps) lines.push(`Then ${list(st.edges)} ${st.edges.length > 1 ? 'get' : 'gets'} ${mark(st.v)}: ${lower(told(st.reason, st.at))}`);
+    const other = v === LINE ? CROSS : LINE;
+    lines.push(`Now ${told(broken.fail, broken.at)}. So ${edge(e)} gets ${mark(other)}.`);
+    return { edges: [e], v: other, reason: lines.join('\n') };
   }
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -628,7 +730,8 @@ const Loop = (() => {
   function stepBorder(edges, limit, s, log, msgCross, msgLine) {
     const lines = edges.filter((e) => s[e] === LINE).length;
     const open = edges.filter((e) => s[e] === UNKNOWN);
-    if (lines > limit || lines + open.length < limit) return -1;
+    if (lines > limit) return broken(log, 'the loop crosses a region border too often');
+    if (lines + open.length < limit) return broken(log, 'the loop can not cross a region border often enough');
     if (!open.length) return 0;
     if (lines === limit) {
       for (const e of open) s[e] = CROSS;
@@ -643,5 +746,5 @@ const Loop = (() => {
     return 0;
   }
 
-  return { UNKNOWN, LINE, CROSS, fullLoop, fullSize, mustOf, grid, randomTour, legs, settle, firstChange, lookahead, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
+  return { UNKNOWN, LINE, CROSS, broken, gameRule, wrongEdges, shortTry, tryHint, deepTry, fullLoop, fullSize, mustOf, grid, randomTour, legs, settle, firstChange, lookahead, tryEdges, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
 })();

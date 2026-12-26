@@ -32,7 +32,7 @@ const Generator = (() => {
 
   function generate(n) {
     const R = n, C = n;
-    const deadline = Date.now() + 5000;
+    const deadline = PuzzleShell.makeUntil(5000);
     while (Date.now() < deadline) {
       const rects = split(R, C);
       if (rects.length < (R * C) / 7) continue;

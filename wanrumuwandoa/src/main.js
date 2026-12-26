@@ -22,7 +22,8 @@
           if (a >= 0 && b >= 0 && a < R && b < C && inRoom.has(j) && !seen.has(j) && s[j] !== YES) { seen.add(j); stack.push(j); }
         }
       }
-      if (cells.some((k) => s[k] === NO && !seen.has(k))) return false;
+      const cut = cells.find((k) => s[k] === NO && !seen.has(k));
+      if (cut !== undefined) return Binary.fail('the white cells at @ and @ can no longer connect inside their room', start, cut);
     }
     return true;
   }
@@ -51,7 +52,7 @@
   function doorStep(walls, s, log) {
     for (const pairs of walls.values()) {
       const doors = pairs.filter(([a, b]) => s[a] === NO && s[b] === NO);
-      if (doors.length > 1) return -1;
+      if (doors.length > 1) return Binary.failStep('two rooms share two doors: at @ and at @', doors[0][0], doors[1][0]);
       if (doors.length !== 1) continue;
       const half = pairs.find(([a, b]) => (s[a] === NO && s[b] === UNKNOWN) || (s[b] === NO && s[a] === UNKNOWN));
       if (!half) continue;
@@ -83,7 +84,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 4));

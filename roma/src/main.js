@@ -76,7 +76,7 @@
     cellStyle: (p, k, el) => PuzzleShell.regionBorders(el, k, p.region, p.R, p.C),
     goalCell: (p, k, el) => el.classList.add('goal'),
     generate(n) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       while (Date.now() < deadline) {
         const circle = Flow.randomGoals(n, n, Math.max(2, Math.round(n * n / 6)));
         const arrow = Flow.arrowForest(n, n, circle);

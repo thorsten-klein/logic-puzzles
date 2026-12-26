@@ -9,452 +9,509 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('slitherlink', 5, {
   size: 10,
-  id: 'eyJ2IjoxLCJnIjoic2xpdGhlcmxpbmsiLCJkIjp7InIiOjEwLCJjIjoxMCwiZyI6Ii4wLi4xLjEuLjAwLjEuMS4wMC4wMDEuMi4uMC4uLjIuMi4uMi4xMTEzLjEuMDAuLi4yMTIzMS4wLjAxLjEuLi4wLi4uLi4wMjIuLjAuMDEyMDEyLjEuMDAwMS4zLi4xMTExLjIiLCJzIjoiMDAwMTExMDAwMDAwMDAwMTAwMDAwMDAxMDAwMDAwMDExMDAxMDAwMDEwMDEwMDExMTExMTEwMDAwMDAwMDExMDAwMDAxMTAxMDAwMDAwMTEwMDExMDAwMDAwMDExMTAwMDAwMDAxMTExMTExMTEwMDAxMDAxMDAwMDAwMDEwMTAwMDAwMDAwMDExMDAwMDAwMTAxMTAxMDAwMDEwMDAwMDAwMDAxMDAwMTAwMDAwMDEwMTAwMDAwMDEwMDAwMTAwMDAwMDAxMDAwMDEwMDAwMDEwMTAwMDAwMDAwMSJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoic2xpdGhlcmxpbmsiLCJkIjp7InIiOjEwLCJjIjoxMCwiZyI6Ii4yMS4yLi4uMTIuMDAuLi4wMC4uLjEuMDEuMC4uMS4yLi4uMDAuMDEuMTEuMi4xMC4xMC4uLjExLi4uLjAuMDAuMTEyMjEuLjAwLjIuLjMuLjAuLjEuLjExMTAuLjAuLjExLjIiLCJzIjoiMDExMTAxMTExMTEwMDAwMDAwMDAxMDAwMTAwMDAwMDAwMDAwMDAwMDAxMTEwMDAwMDAwMDAwMTExMDAwMDAwMDAwMDEwMDAwMDAwMTEwMTAwMDAwMDAwMTEwMDAwMDAwMDAwMDAwMDAwMTExMTEwMTAwMTEwMDAwMTEwMDAxMTAwMDAxMDEwMDAwMDAwMDEwMTAwMDAwMDAwMTAwMDAxMDAwMDAxMDAwMDAwMDEwMDEwMDAwMDAwMDEwMTAwMDAwMTAxMDExMDAwMDAxMDAwMDEwMDAwMDEwMDAwMSJ9fQ',
   steps: [
     // 1
-    { hint: "The 0 at B1 already has 0 lines.",
-      set: [[1,2],[11,2],[111,2],[112,2]] },
+    { hint: "The 0 at B2 already has 0 lines.",
+      set: [[11,2],[21,2],[122,2],[123,2]] },
     // 2
-    { hint: "The 0 at J1 already has 0 lines.",
-      set: [[9,2],[19,2],[119,2],[120,2]] },
+    { hint: "The 0 at C2 already has 0 lines.",
+      set: [[12,2],[22,2],[124,2]] },
     // 3
-    { hint: "The 0 at A2 already has 0 lines.",
-      set: [[10,2],[20,2],[121,2],[122,2]] },
-    // 4
     { hint: "The 0 at G2 already has 0 lines.",
       set: [[16,2],[26,2],[127,2],[128,2]] },
-    // 5
+    // 4
     { hint: "The 0 at H2 already has 0 lines.",
       set: [[17,2],[27,2],[129,2]] },
+    // 5
+    { hint: "The 0 at D3 already has 0 lines.",
+      set: [[23,2],[33,2],[135,2],[136,2]] },
     // 6
-    { hint: "The 0 at J2 already has 0 lines.",
-      set: [[29,2],[130,2],[131,2]] },
-    // 7
-    { hint: "The 0 at A3 already has 0 lines.",
-      set: [[30,2],[132,2],[133,2]] },
-    // 8
     { hint: "The 0 at G3 already has 0 lines.",
       set: [[36,2],[138,2],[139,2]] },
+    // 7
+    { hint: "The 0 at F4 already has 0 lines.",
+      set: [[35,2],[45,2],[148,2],[149,2]] },
+    // 8
+    { hint: "The 0 at G4 already has 0 lines.",
+      set: [[46,2],[150,2]] },
     // 9
-    { hint: "The 0 at E5 already has 0 lines.",
-      set: [[44,2],[54,2],[158,2],[159,2]] },
+    { hint: "The 0 at I4 already has 0 lines.",
+      set: [[38,2],[48,2],[151,2],[152,2]] },
     // 10
-    { hint: "The 0 at F5 already has 0 lines.",
-      set: [[45,2],[55,2],[160,2]] },
+    { hint: "The 0 at H5 already has 0 lines.",
+      set: [[47,2],[57,2],[161,2],[162,2]] },
     // 11
-    { hint: "The 0 at F6 already has 0 lines.",
-      set: [[65,2],[170,2],[171,2]] },
+    { hint: "The 0 at A6 already has 0 lines.",
+      set: [[50,2],[60,2],[165,2],[166,2]] },
     // 12
-    { hint: "The 0 at H6 already has 0 lines.",
-      set: [[57,2],[67,2],[172,2],[173,2]] },
+    { hint: "The 0 at A7 already has 0 lines.",
+      set: [[70,2],[176,2],[177,2]] },
     // 13
-    { hint: "The 0 at E7 already has 0 lines.",
-      set: [[64,2],[74,2],[180,2],[181,2]] },
+    { hint: "The 0 at C7 already has 0 lines.",
+      set: [[62,2],[72,2],[178,2],[179,2]] },
     // 14
-    { hint: "The 0 at A8 already has 0 lines.",
-      set: [[70,2],[80,2],[187,2],[188,2]] },
+    { hint: "The 0 at D7 already has 0 lines.",
+      set: [[63,2],[73,2],[180,2]] },
     // 15
-    { hint: "The 0 at F8 already has 0 lines.",
-      set: [[75,2],[85,2],[192,2],[193,2]] },
+    { hint: "The 0 at C8 already has 0 lines.",
+      set: [[82,2],[189,2],[190,2]] },
     // 16
-    { hint: "The 0 at H8 already has 0 lines.",
-      set: [[77,2],[87,2],[194,2],[195,2]] },
+    { hint: "The 0 at D8 already has 0 lines.",
+      set: [[83,2],[191,2]] },
     // 17
-    { hint: "The 0 at A9 already has 0 lines.",
-      set: [[90,2],[198,2],[199,2]] },
+    { hint: "The 0 at B9 already has 0 lines.",
+      set: [[81,2],[91,2],[199,2],[200,2]] },
     // 18
-    { hint: "The 0 at G9 already has 0 lines.",
-      set: [[86,2],[96,2],[204,2],[205,2]] },
+    { hint: "The 0 at A10 already has 0 lines.",
+      set: [[90,2],[100,2],[209,2],[210,2]] },
     // 19
-    { hint: "The 0 at H9 already has 0 lines.",
-      set: [[97,2],[206,2]] },
+    { hint: "The 0 at D10 already has 0 lines.",
+      set: [[93,2],[103,2],[212,2],[213,2]] },
     // 20
-    { hint: "The 0 at I9 already has 0 lines.",
-      set: [[88,2],[98,2],[207,2]] },
+    { hint: "Only one side of the top-left corner of C2 is open, so no line can pass it.",
+      set: [[112,2]] },
     // 21
-    { hint: "Only one side of the top-left corner of B1 is open, so no line can pass it.",
-      set: [[0,2]] },
+    { hint: "The 2 at B1 needs 2 lines, and only these sides are left.",
+      set: [[1,1],[111,1]] },
     // 22
+    { hint: "Two lines already meet at the top-left corner of B1.",
+      set: [[0,2]] },
+    // 23
     { hint: "Only one side of the top-left corner of A1 is open, so no line can pass it.",
       set: [[110,2]] },
-    // 23
-    { hint: "Only one side of the top-left corner of C1 is open, so no line can pass it.",
-      set: [[2,2]] },
     // 24
-    { hint: "Only one side of the top-left corner of J1 is open, so no line can pass it.",
-      set: [[8,2]] },
+    { hint: "The line at the top-left corner of C1 must go on, and only one way is open.",
+      set: [[2,1]] },
     // 25
+    { hint: "The 1 at C1 already has 1 line.",
+      set: [[113,2]] },
+    // 26
+    { hint: "The line at the top-left corner of D1 must go on, and only one way is open.",
+      set: [[3,1]] },
+    // 27
+    { hint: "The line at the top-left corner of B2 must go on, and only one way is open.",
+      set: [[10,1]] },
+    // 28
+    { hint: "The line at the top-left corner of A2 must go on, and only one way is open.",
+      set: [[121,1]] },
+    // 29
+    { hint: "Only one side of the top-left corner of D2 is open, so no line can pass it.",
+      set: [[13,2]] },
+    // 30
     { hint: "Only one side of the top-left corner of H2 is open, so no line can pass it.",
       set: [[117,2]] },
-    // 26
-    { hint: "Only one side of the top-left corner of J2 is open, so no line can pass it.",
-      set: [[18,2]] },
-    // 27
-    { hint: "Only one side of the top-left corner of I2 is open, so no line can pass it.",
-      set: [[118,2]] },
-    // 28
-    { hint: "Only one side of the top-left corner of I1 is open, so no line can pass it.",
-      set: [[7,2]] },
-    // 29
-    { hint: "Only one side of the top-left corner of H1 is open, so no line can pass it.",
-      set: [[6,2]] },
-    // 30
-    { hint: "The 1 at G1 needs 1 line, and only these sides are left.",
-      set: [[116,1]] },
     // 31
-    { hint: "The line at the top-left corner of G1 must go on, and only one way is open.",
-      set: [[5,1]] },
+    { hint: "Only one side of the top-left corner of C3 is open, so no line can pass it.",
+      set: [[134,2]] },
     // 32
-    { hint: "The line at the top-left corner of G2 must go on, and only one way is open.",
-      set: [[15,1]] },
-    // 33
-    { hint: "Only one side of the top-left corner of B3 is open, so no line can pass it.",
-      set: [[21,2]] },
-    // 34
     { hint: "Only one side of the top-left corner of G3 is open, so no line can pass it.",
       set: [[25,2]] },
-    // 35
-    { hint: "Only one side of the top-right corner of J3 is open, so no line can pass it.",
-      set: [[142,2]] },
-    // 36
-    { hint: "Only one side of the top-left corner of A4 is open, so no line can pass it.",
-      set: [[143,2]] },
-    // 37
-    { hint: "The 2 at A4 needs 2 lines, and only these sides are left.",
-      set: [[40,1],[144,1]] },
-    // 38
-    { hint: "The line at the top-left corner of B4 must go on, and only one way is open.",
-      set: [[31,1]] },
-    // 39
-    { hint: "The 1 at B3 already has 1 line.",
-      set: [[134,2]] },
-    // 40
-    { hint: "The line at the top-left corner of A5 must go on, and only one way is open.",
-      set: [[154,1]] },
-    // 41
-    { hint: "Two lines already meet at the top-left corner of B5.",
-      set: [[41,2],[155,2]] },
-    // 42
-    { hint: "The 3 at A5 needs 3 lines, and only these sides are left.",
-      set: [[50,1]] },
-    // 43
-    { hint: "The 1 at A6 already has 1 line.",
-      set: [[60,2],[165,2],[166,2]] },
-    // 44
-    { hint: "Only one side of the top-left corner of F5 is open, so no line can pass it.",
-      set: [[148,2]] },
-    // 45
-    { hint: "The 2 at F4 needs 2 lines, and only these sides are left.",
-      set: [[35,1],[149,1]] },
-    // 46
-    { hint: "The line at the top-left corner of G5 must go on, and only one way is open.",
-      set: [[46,1]] },
-    // 47
-    { hint: "The line at the top-left corner of B6 must go on, and only one way is open.",
-      set: [[51,1]] },
-    // 48
-    { hint: "Only one side of the top-left corner of G6 is open, so no line can pass it.",
-      set: [[56,2]] },
-    // 49
-    { hint: "Only one side of the top-left corner of H6 is open, so no line can pass it.",
-      set: [[161,2]] },
-    // 50
-    { hint: "Only one side of the top-left corner of A7 is open, so no line can pass it.",
-      set: [[176,2]] },
-    // 51
-    { hint: "The 1 at A7 needs 1 line, and only these sides are left.",
-      set: [[177,1]] },
-    // 52
-    { hint: "The line at the top-left corner of B7 must go on, and only one way is open.",
-      set: [[61,1]] },
-    // 53
-    { hint: "The 2 at B6 already has 2 lines.",
-      set: [[167,2]] },
-    // 54
-    { hint: "The 3 at C6 needs 3 lines, and only these sides are left.",
-      set: [[52,1],[62,1],[168,1]] },
-    // 55
-    { hint: "The 1 at C5 already has 1 line.",
-      set: [[42,2],[156,2],[157,2]] },
-    // 56
-    { hint: "The 1 at D6 already has 1 line.",
-      set: [[53,2],[63,2],[169,2]] },
-    // 57
-    { hint: "Only one side of the top-left corner of C5 is open, so no line can pass it.",
-      set: [[145,2]] },
-    // 58
-    { hint: "The 2 at C4 needs 2 lines, and only these sides are left.",
-      set: [[32,1],[146,1]] },
-    // 59
-    { hint: "Two lines already meet at the top-left corner of D4.",
-      set: [[33,2],[135,2]] },
-    // 60
-    { hint: "The 2 at D3 needs 2 lines, and only these sides are left.",
-      set: [[23,1],[136,1]] },
-    // 61
-    { hint: "Two lines already meet at the top-left corner of E3.",
-      set: [[24,2],[125,2]] },
-    // 62
-    { hint: "The line at the top-left corner of D5 must go on, and only one way is open.",
-      set: [[43,1]] },
-    // 63
-    { hint: "The line at the top-left corner of E5 must go on, and only one way is open.",
-      set: [[147,1]] },
-    // 64
-    { hint: "Two lines already meet at the top-left corner of E4.",
-      set: [[34,2]] },
-    // 65
-    { hint: "The line at the top-left corner of F4 must go on, and only one way is open.",
-      set: [[137,1]] },
-    // 66
-    { hint: "The line at the top-left corner of F3 must go on, and only one way is open.",
-      set: [[126,1]] },
-    // 67
-    { hint: "The 1 at E2 already has 1 line.",
-      set: [[14,2]] },
-    // 68
-    { hint: "Two lines already meet at the top-left corner of F2.",
-      set: [[115,2]] },
-    // 69
-    { hint: "The line at the top-left corner of F1 must go on, and only one way is open.",
-      set: [[4,1]] },
-    // 70
-    { hint: "The 1 at E1 already has 1 line.",
-      set: [[114,2]] },
-    // 71
-    { hint: "The line at the top-left corner of E1 must go on, and only one way is open.",
-      set: [[3,1]] },
-    // 72
-    { hint: "The line at the top-left corner of D1 must go on, and only one way is open.",
-      set: [[113,1]] },
-    // 73
-    { hint: "Only one side of the top-left corner of E2 is open, so no line can pass it.",
-      set: [[13,2]] },
-    // 74
-    { hint: "Two lines already meet at the top-left corner of C7.",
-      set: [[178,2]] },
-    // 75
-    { hint: "Two lines already meet at the top-left corner of D7.",
-      set: [[179,2]] },
-    // 76
-    { hint: "The line at the top-left corner of B8 must go on, and only one way is open.",
-      set: [[71,1]] },
-    // 77
-    { hint: "Only one side of the top-left corner of B9 is open, so no line can pass it.",
-      set: [[81,2]] },
-    // 78
-    { hint: "The 2 at B8 needs 2 lines, and only these sides are left.",
-      set: [[189,1]] },
-    // 79
-    { hint: "Two lines already meet at the top-left corner of C8.",
-      set: [[72,2]] },
-    // 80
-    { hint: "Only one side of the top-left corner of A10 is open, so no line can pass it.",
-      set: [[209,2]] },
-    // 81
-    { hint: "Only one side of the top-left corner of H10 is open, so no line can pass it.",
-      set: [[216,2]] },
-    // 82
-    { hint: "Only one side of the top-left corner of I10 is open, so no line can pass it.",
-      set: [[217,2]] },
-    // 83
-    { hint: "The 1 at H10 needs 1 line, and only these sides are left.",
-      set: [[107,1]] },
-    // 84
-    { hint: "Only one side of the bottom-left corner of A10 is open, so no line can pass it.",
-      set: [[100,2]] },
-    // 85
-    { hint: "The line at the bottom-left corner of H10 must go on, and only one way is open.",
-      set: [[106,1]] },
-    // 86
-    { hint: "The 1 at G10 already has 1 line.",
-      set: [[215,2]] },
-    // 87
-    { hint: "Only one side of the top-left corner of G10 is open, so no line can pass it.",
-      set: [[95,2]] },
-    // 88
-    { hint: "The line at the bottom-left corner of G10 must go on, and only one way is open.",
-      set: [[105,1]] },
-    // 89
-    { hint: "The 1 at F10 already has 1 line.",
-      set: [[214,2]] },
-    // 90
-    { hint: "The line at the bottom-left corner of F10 must go on, and only one way is open.",
-      set: [[104,1]] },
-    // 91
-    { hint: "The 1 at E10 already has 1 line.",
-      set: [[94,2],[213,2]] },
-    // 92
-    { hint: "Only one side of the top-left corner of F10 is open, so no line can pass it.",
-      set: [[203,2]] },
-    // 93
-    { hint: "Only one side of the top-left corner of F9 is open, so no line can pass it.",
-      set: [[84,2]] },
-    // 94
-    { hint: "The 1 at E9 needs 1 line, and only these sides are left.",
-      set: [[202,1]] },
-    // 95
-    { hint: "The line at the top-left corner of E10 must go on, and only one way is open.",
-      set: [[93,1]] },
-    // 96
-    { hint: "The line at the bottom-left corner of E10 must go on, and only one way is open.",
-      set: [[103,1]] },
-    // 97
-    { hint: "The line at the bottom-left corner of I10 must go on, and only one way is open.",
-      set: [[108,1]] },
-    // 98
-    { hint: "Suppose the left of D2 is a cross.\nThen the top of C2 is a line, since the line at the top-left corner of D2 must go on, and only one way is open.\nThen the top of C3 and the left of C2 are crosses, since the 1 at C2 already has 1 line.\nNow the line at the top-left corner of C2 has nowhere to go.\nThat is not possible, so the left of D2 must be a line.",
-      set: [[124,1]] },
-    // 99
-    { hint: "The 1 at C2 already has 1 line.",
-      set: [[12,2],[22,2],[123,2]] },
-    // 100
-    { hint: "Suppose the top of H4 is a line.\nThen the top of H5, the left of H4 and the left of I4 are crosses, since the 1 at H4 already has 1 line.\nNow the line at the top-left corner of H4 has nowhere to go.\nThat is not possible, so the top of H4 must be a cross.",
-      set: [[37,2]] },
-    // 101
+    // 33
     { hint: "Only one side of the top-left corner of H4 is open, so no line can pass it.",
-      set: [[150,2]] },
-    // 102
-    { hint: "The line at the top-left corner of H5 must go on, and only one way is open.",
-      set: [[47,1]] },
-    // 103
-    { hint: "The 1 at H4 already has 1 line.",
-      set: [[151,2]] },
-    // 104
-    { hint: "Suppose the top of J4 is a line.\nThen the top of J5, the left of J4 and the right of J4 are crosses, since the 1 at J4 already has 1 line.\nNow the line at the top-right corner of J4 has nowhere to go.\nThat is not possible, so the top of J4 must be a cross.",
-      set: [[39,2]] },
-    // 105
-    { hint: "Only one side of the top-right corner of J4 is open, so no line can pass it.",
-      set: [[153,2]] },
-    // 106
-    { hint: "Suppose the top of G7 is a line.\nThen the left of G7 is a line, since the line at the top-left corner of G7 must go on, and only one way is open.\nThen the left of H7 is a line, since the line at the top-left corner of H7 must go on, and only one way is open.\nThen the top of G8 is a line, since the line at the top-left corner of G8 must go on, and only one way is open.\nNow the lines can no longer form one loop.\nThat is not possible, so the top of G7 must be a cross.",
-      set: [[66,2]] },
-    // 107
-    { hint: "Only one side of the top-left corner of G7 is open, so no line can pass it.",
-      set: [[182,2]] },
-    // 108
-    { hint: "Only one side of the top-left corner of H7 is open, so no line can pass it.",
-      set: [[183,2]] },
-    // 109
-    { hint: "Only one side of the top-left corner of G8 is open, so no line can pass it.",
-      set: [[76,2]] },
-    // 110
-    { hint: "Suppose the top of B10 is a cross.\n(4 steps before)\nThen the top of D8 is a line, since the line at the top-left corner of D8 must go on, and only one way is open.\nThen the left of E8 is a line, since the line at the top-left corner of E8 must go on, and only one way is open.\nThen the top of D9 is a cross, since two lines already meet at the top-left corner of E9.\nThen the left of D9 is a line, since the line at the top-left corner of D9 must go on, and only one way is open.\nThen the top of C10 is a cross, since the 2 at C9 already has 2 lines.\nNow the line at the top-left corner of B10 has nowhere to go.\nThat is not possible, so the top of B10 must be a line.",
-      set: [[91,1]] },
-    // 111
-    { hint: "The 1 at B9 already has 1 line.",
-      set: [[200,2]] },
-    // 112
-    { hint: "The line at the top-left corner of C9 must go on, and only one way is open.",
-      set: [[82,1]] },
-    // 113
-    { hint: "The 2 at C8 already has 2 lines.",
-      set: [[190,2]] },
-    // 114
-    { hint: "Only one side of the top-left corner of D8 is open, so no line can pass it.",
-      set: [[73,2]] },
-    // 115
-    { hint: "Only one side of the top-left corner of E8 is open, so no line can pass it.",
-      set: [[191,2]] },
-    // 116
-    { hint: "The line at the top-left corner of E9 must go on, and only one way is open.",
-      set: [[83,1]] },
-    // 117
-    { hint: "Two lines already meet at the top-left corner of D9.",
-      set: [[201,2]] },
-    // 118
-    { hint: "The 2 at C9 needs 2 lines, and only these sides are left.",
-      set: [[92,1]] },
-    // 119
-    { hint: "The line at the top-left corner of B10 must go on, and only one way is open.",
-      set: [[210,1]] },
-    // 120
-    { hint: "Two lines already meet at the top-left corner of C10.",
-      set: [[211,2]] },
-    // 121
-    { hint: "The 3 at B10 needs 3 lines, and only these sides are left.",
-      set: [[101,1]] },
-    // 122
-    { hint: "Two lines already meet at the top-left corner of D10.",
-      set: [[212,2]] },
-    // 123
-    { hint: "The line at the bottom-left corner of C10 must go on, and only one way is open.",
-      set: [[102,1]] },
-    // 124
-    { hint: "Suppose the top of J9 is a line.\n(3 steps before)\nThen the top of J8 and the right of J8 are crosses, since the 2 at J8 already has 2 lines.\nThen the left of I7 is a cross, since only one side of the top-left corner of I8 is open, so no line can pass it.\nThen the top of I7 is a cross, since only one side of the top-left corner of I7 is open, so no line can pass it.\nThen the left of J7 is a line, since the line at the top-left corner of J8 must go on, and only one way is open.\nThen the right of J7 is a cross, since only one side of the top-right corner of J8 is open, so no line can pass it.\nNow the line at the top-right corner of J9 has nowhere to go.\nThat is not possible, so the top of J9 must be a cross.",
-      set: [[89,2]] },
-    // 125
-    { hint: "Only one side of the top-left corner of J9 is open, so no line can pass it.",
-      set: [[196,2]] },
-    // 126
-    { hint: "The 1 at I8 needs 1 line, and only these sides are left.",
-      set: [[78,1]] },
-    // 127
-    { hint: "The 2 at J8 needs 2 lines, and only these sides are left.",
-      set: [[79,1],[197,1]] },
-    // 128
-    { hint: "The line at the top-left corner of I8 must go on, and only one way is open.",
-      set: [[184,1]] },
-    // 129
-    { hint: "The line at the top-left corner of I7 must go on, and only one way is open.",
-      set: [[68,1]] },
-    // 130
-    { hint: "The 1 at I6 already has 1 line.",
-      set: [[58,2],[174,2]] },
-    // 131
-    { hint: "Only one side of the top-left corner of I6 is open, so no line can pass it.",
-      set: [[162,2]] },
-    // 132
-    { hint: "The line at the top-left corner of I5 must go on, and only one way is open.",
-      set: [[48,1]] },
-    // 133
-    { hint: "The 1 at I4 already has 1 line.",
-      set: [[38,2],[152,2]] },
-    // 134
-    { hint: "The 1 at J4 needs 1 line, and only these sides are left.",
-      set: [[49,1]] },
-    // 135
+      set: [[37,2]] },
+    // 34
     { hint: "Only one side of the top-left corner of I4 is open, so no line can pass it.",
       set: [[140,2]] },
-    // 136
+    // 35
     { hint: "Only one side of the top-left corner of I3 is open, so no line can pass it.",
       set: [[28,2]] },
-    // 137
-    { hint: "Only one side of the top-left corner of J3 is open, so no line can pass it.",
+    // 36
+    { hint: "Only one side of the top-left corner of G5 is open, so no line can pass it.",
+      set: [[160,2]] },
+    // 37
+    { hint: "The 1 at G5 needs 1 line, and only these sides are left.",
+      set: [[56,1]] },
+    // 38
+    { hint: "Only one side of the top-left corner of A6 is open, so no line can pass it.",
+      set: [[154,2]] },
+    // 39
+    { hint: "The line at the top-left corner of H6 must go on, and only one way is open.",
+      set: [[172,1]] },
+    // 40
+    { hint: "Only one side of the top-left corner of B7 is open, so no line can pass it.",
+      set: [[61,2]] },
+    // 41
+    { hint: "Only one side of the top-left corner of C7 is open, so no line can pass it.",
+      set: [[167,2]] },
+    // 42
+    { hint: "Only one side of the top-left corner of D7 is open, so no line can pass it.",
+      set: [[168,2]] },
+    // 43
+    { hint: "Only one side of the top-left corner of A8 is open, so no line can pass it.",
+      set: [[187,2]] },
+    // 44
+    { hint: "Only one side of the top-left corner of C8 is open, so no line can pass it.",
+      set: [[71,2]] },
+    // 45
+    { hint: "Only one side of the top-left corner of B8 is open, so no line can pass it.",
+      set: [[188,2]] },
+    // 46
+    { hint: "Only one side of the top-left corner of E8 is open, so no line can pass it.",
+      set: [[74,2]] },
+    // 47
+    { hint: "Only one side of the top-left corner of B9 is open, so no line can pass it.",
+      set: [[80,2]] },
+    // 48
+    { hint: "Only one side of the top-left corner of A9 is open, so no line can pass it.",
+      set: [[198,2]] },
+    // 49
+    { hint: "Only one side of the top-left corner of D9 is open, so no line can pass it.",
+      set: [[201,2]] },
+    // 50
+    { hint: "Only one side of the top-left corner of D10 is open, so no line can pass it.",
+      set: [[92,2]] },
+    // 51
+    { hint: "Only one side of the top-left corner of C10 is open, so no line can pass it.",
+      set: [[211,2]] },
+    // 52
+    { hint: "Only one side of the bottom-left corner of B10 is open, so no line can pass it.",
+      set: [[101,2]] },
+    // 53
+    { hint: "Only one side of the bottom-left corner of C10 is open, so no line can pass it.",
+      set: [[102,2]] },
+    // 54
+    { hint: "Only one side of the bottom-left corner of E10 is open, so no line can pass it.",
+      set: [[104,2]] },
+    // 55
+    { hint: "Suppose the top of I2 is a line.\nThen the left of I1 is a line, since the line at the top-left corner of I2 must go on, and only one way is open.\nNow the 1 at I1 can not get 1 line. So the top of I2 is a cross.",
+      set: [[18,2]] },
+    // 56
+    { hint: "Only one side of the top-left corner of I2 is open, so no line can pass it.",
+      set: [[118,2]] },
+    // 57
+    { hint: "Suppose the top of J4 is a line.\nThen the left of J3 is a line, since the line at the top-left corner of J4 must go on, and only one way is open.\nNow the 1 at J3 can not get 1 line. So the top of J4 is a cross.",
+      set: [[39,2]] },
+    // 58
+    { hint: "Only one side of the top-left corner of J4 is open, so no line can pass it.",
       set: [[141,2]] },
-    // 138
-    { hint: "Two lines already meet at the top-left corner of J5.",
+    // 59
+    { hint: "Suppose the top of J5 is a line.\nThen the top of J6, the left of J5 and the right of J5 are crosses, since the 1 at J5 already has 1 line.\nNow the line at the top-left corner of J5 has nowhere to go. So the top of J5 is a cross.",
+      set: [[49,2]] },
+    // 60
+    { hint: "The 1 at J4 needs 1 line, and only these sides are left.",
+      set: [[153,1]] },
+    // 61
+    { hint: "The line at the top-right corner of J4 must go on, and only one way is open.",
+      set: [[142,1]] },
+    // 62
+    { hint: "The 1 at J3 already has 1 line.",
+      set: [[29,2]] },
+    // 63
+    { hint: "Only one side of the top-left corner of J3 is open, so no line can pass it.",
+      set: [[130,2]] },
+    // 64
+    { hint: "The line at the top-right corner of J3 must go on, and only one way is open.",
+      set: [[131,1]] },
+    // 65
+    { hint: "Only one side of the top-left corner of J5 is open, so no line can pass it.",
       set: [[163,2]] },
-    // 139
+    // 66
     { hint: "The line at the top-right corner of J5 must go on, and only one way is open.",
       set: [[164,1]] },
-    // 140
-    { hint: "The 2 at J5 already has 2 lines.",
+    // 67
+    { hint: "The 1 at J5 already has 1 line.",
       set: [[59,2]] },
-    // 141
+    // 68
     { hint: "The line at the top-right corner of J6 must go on, and only one way is open.",
       set: [[175,1]] },
-    // 142
-    { hint: "Two lines already meet at the top-left corner of J8.",
+    // 69
+    { hint: "Suppose the top of B6 is a line.\nThen the top of B5, the left of B5 and the left of C5 are crosses, since the 1 at B5 already has 1 line.\nNow the line at the top-left corner of B6 has nowhere to go. So the top of B6 is a cross.",
+      set: [[51,2]] },
+    // 70
+    { hint: "Only one side of the top-left corner of B6 is open, so no line can pass it.",
+      set: [[155,2]] },
+    // 71
+    { hint: "Suppose the top of C6 is a line.\nThen the top of C5, the left of C5 and the left of D5 are crosses, since the 1 at C5 already has 1 line.\nNow the line at the top-left corner of C6 has nowhere to go. So the top of C6 is a cross.",
+      set: [[52,2]] },
+    // 72
+    { hint: "Only one side of the top-left corner of C6 is open, so no line can pass it.",
+      set: [[156,2]] },
+    // 73
+    { hint: "The 1 at B5 needs 1 line, and only these sides are left.",
+      set: [[41,1]] },
+    // 74
+    { hint: "Suppose the top of E7 is a line.\nThen the top of E6, the left of E6 and the left of F6 are crosses, since the 1 at E6 already has 1 line.\nNow the line at the top-left corner of E7 has nowhere to go. So the top of E7 is a cross.",
+      set: [[64,2]] },
+    // 75
+    { hint: "Only one side of the top-left corner of E7 is open, so no line can pass it.",
+      set: [[169,2]] },
+    // 76
+    { hint: "Suppose the top of F7 is a line.\nThen the top of F6, the left of F6 and the left of G6 are crosses, since the 1 at F6 already has 1 line.\nNow the line at the top-left corner of G6 has nowhere to go. So the top of F7 is a cross.",
+      set: [[65,2]] },
+    // 77
+    { hint: "Suppose the top of J8 is a line.\nThen the top of J7, the left of J7 and the right of J7 are crosses, since the 1 at J7 already has 1 line.\nNow the line at the top-right corner of J7 has nowhere to go. So the top of J8 is a cross.",
+      set: [[79,2]] },
+    // 78
+    { hint: "Suppose the top of E9 is a line.\nThen the top of E10, the left of E9 and the left of F9 are crosses, since the 1 at E9 already has 1 line.\nNow the line at the top-left corner of E9 has nowhere to go. So the top of E9 is a cross.",
+      set: [[84,2]] },
+    // 79
+    { hint: "Only one side of the top-left corner of E9 is open, so no line can pass it.",
+      set: [[202,2]] },
+    // 80
+    { hint: "Only one side of the top-left corner of E10 is open, so no line can pass it.",
+      set: [[94,2]] },
+    // 81
+    { hint: "The 1 at E9 needs 1 line, and only these sides are left.",
+      set: [[203,1]] },
+    // 82
+    { hint: "Suppose the left of F3 is a line.\nThen the top of E4 is a line, since the line at the top-left corner of F4 must go on, and only one way is open.\nNow the 1 at E3 can not get 1 line. So the left of F3 is a cross.",
+      set: [[137,2]] },
+    // 83
+    { hint: "Only one side of the top-left corner of F4 is open, so no line can pass it.",
+      set: [[34,2]] },
+    // 84
+    { hint: "The 1 at E3 needs 1 line, and only these sides are left.",
+      set: [[24,1]] },
+    // 85
+    { hint: "The line at the top-left corner of E3 must go on, and only one way is open.",
+      set: [[125,1]] },
+    // 86
+    { hint: "The line at the top-left corner of F3 must go on, and only one way is open.",
+      set: [[126,1]] },
+    // 87
+    { hint: "Only one side of the top-left corner of E4 is open, so no line can pass it.",
+      set: [[147,2]] },
+    // 88
+    { hint: "A line here would close a small loop, but other lines are left.",
+      set: [[14,2]] },
+    // 89
+    { hint: "The line at the top-left corner of E2 must go on, and only one way is open.",
+      set: [[114,1]] },
+    // 90
+    { hint: "Two lines already meet at the top-left corner of E1.",
+      set: [[4,2]] },
+    // 91
+    { hint: "The 2 at E1 needs 2 lines, and only these sides are left.",
+      set: [[115,1]] },
+    // 92
+    { hint: "The line at the top-left corner of F1 must go on, and only one way is open.",
+      set: [[5,1]] },
+    // 93
+    { hint: "Two lines already meet at the top-left corner of F2.",
+      set: [[15,2]] },
+    // 94
+    { hint: "Only one side of the top-left corner of G2 is open, so no line can pass it.",
+      set: [[116,2]] },
+    // 95
+    { hint: "The line at the top-left corner of G1 must go on, and only one way is open.",
+      set: [[6,1]] },
+    // 96
+    { hint: "The line at the top-left corner of H1 must go on, and only one way is open.",
+      set: [[7,1]] },
+    // 97
+    { hint: "The line at the top-left corner of I1 must go on, and only one way is open.",
+      set: [[8,1]] },
+    // 98
+    { hint: "The 1 at I1 already has 1 line.",
+      set: [[119,2]] },
+    // 99
+    { hint: "The line at the top-left corner of J1 must go on, and only one way is open.",
+      set: [[9,1]] },
+    // 100
+    { hint: "The line at the top-right corner of J1 must go on, and only one way is open.",
+      set: [[120,1]] },
+    // 101
+    { hint: "The 2 at J1 already has 2 lines.",
+      set: [[19,2]] },
+    // 102
+    { hint: "Suppose the left of F6 is a line.\nThen the top of F6 and the left of G6 are crosses, since the 1 at F6 already has 1 line.\nNow the line at the top-left corner of G6 has nowhere to go. So the left of F6 is a cross.",
+      set: [[170,2]] },
+    // 103
+    { hint: "The 1 at E6 needs 1 line, and only these sides are left.",
+      set: [[54,1]] },
+    // 104
+    { hint: "Only one side of the top-left corner of F7 is open, so no line can pass it.",
+      set: [[181,2]] },
+    // 105
+    { hint: "Suppose the top of E5 is a line.\nThen the left of F5 is a line, since the line at the top-left corner of F5 must go on, and only one way is open.\nNow the 2 at E5 can not get 2 lines. So the top of E5 is a cross.",
+      set: [[44,2]] },
+    // 106
+    { hint: "Only one side of the top-left corner of F5 is open, so no line can pass it.",
+      set: [[159,2]] },
+    // 107
+    { hint: "The 2 at E5 needs 2 lines, and only these sides are left.",
+      set: [[158,1]] },
+    // 108
+    { hint: "The line at the top-left corner of E5 must go on, and only one way is open.",
+      set: [[43,1]] },
+    // 109
+    { hint: "Two lines already meet at the top-left corner of E6.",
+      set: [[53,2]] },
+    // 110
+    { hint: "Only one side of the top-left corner of D6 is open, so no line can pass it.",
+      set: [[157,2]] },
+    // 111
+    { hint: "The 1 at C5 needs 1 line, and only these sides are left.",
+      set: [[42,1]] },
+    // 112
+    { hint: "Two lines already meet at the top-left corner of C5.",
+      set: [[145,2]] },
+    // 113
+    { hint: "Two lines already meet at the top-left corner of D5.",
+      set: [[146,2]] },
+    // 114
+    { hint: "Only one side of the top-left corner of D4 is open, so no line can pass it.",
+      set: [[32,2]] },
+    // 115
+    { hint: "Only one side of the top-left corner of C4 is open, so no line can pass it.",
+      set: [[31,2]] },
+    // 116
+    { hint: "The 1 at B3 needs 1 line, and only these sides are left.",
+      set: [[133,1]] },
+    // 117
+    { hint: "The 2 at B4 needs 2 lines, and only these sides are left.",
+      set: [[144,1]] },
+    // 118
+    { hint: "The line at the top-left corner of B3 must go on, and only one way is open.",
+      set: [[20,1]] },
+    // 119
+    { hint: "Two lines already meet at the top-left corner of A3.",
+      set: [[132,2]] },
+    // 120
+    { hint: "Two lines already meet at the top-left corner of B4.",
+      set: [[30,2]] },
+    // 121
+    { hint: "Only one side of the top-left corner of A4 is open, so no line can pass it.",
+      set: [[143,2]] },
+    // 122
+    { hint: "Only one side of the top-left corner of A5 is open, so no line can pass it.",
+      set: [[40,2]] },
+    // 123
+    { hint: "The line at the top-left corner of F6 must go on, and only one way is open.",
+      set: [[55,1]] },
+    // 124
+    { hint: "The 1 at F6 already has 1 line.",
+      set: [[171,2]] },
+    // 125
+    { hint: "Suppose the top of G7 is a line.\nThen the top of G8, the left of G7 and the left of H7 are crosses, since the 1 at G7 already has 1 line.\nNow the line at the top-left corner of G7 has nowhere to go. So the top of G7 is a cross.",
+      set: [[66,2]] },
+    // 126
+    { hint: "Only one side of the top-left corner of G7 is open, so no line can pass it.",
+      set: [[182,2]] },
+    // 127
+    { hint: "The 1 at F7 needs 1 line, and only these sides are left.",
+      set: [[75,1]] },
+    // 128
+    { hint: "The line at the top-left corner of F8 must go on, and only one way is open.",
+      set: [[192,1]] },
+    // 129
+    { hint: "The 2 at F8 already has 2 lines.",
+      set: [[85,2],[193,2]] },
+    // 130
+    { hint: "The line at the top-left corner of G8 must go on, and only one way is open.",
+      set: [[76,1]] },
+    // 131
+    { hint: "The 1 at G7 already has 1 line.",
+      set: [[183,2]] },
+    // 132
+    { hint: "The line at the top-left corner of H7 must go on, and only one way is open.",
+      set: [[67,1]] },
+    // 133
+    { hint: "Suppose the left of J7 is a line.\nThen the top of J7 and the right of J7 are crosses, since the 1 at J7 already has 1 line.\nNow the line at the top-right corner of J7 has nowhere to go. So the left of J7 is a cross.",
       set: [[185,2]] },
+    // 134
+    { hint: "Suppose the top of I8 is a cross.\nThen the top of I7 and the left of I7 are lines, since the 2 at I7 needs 2 lines, and only these sides are left.\nNow three lines meet at the top-left corner of I7. So the top of I8 is a line.",
+      set: [[78,1]] },
+    // 135
+    { hint: "The line at the top-left corner of J8 must go on, and only one way is open.",
+      set: [[196,1]] },
+    // 136
+    { hint: "Suppose the left of I8 is a line.\nThen the top of H8 and the left of I7 are crosses, since two lines already meet at the top-left corner of I8.\nNow the 2 at H7 can not get 2 lines. So the left of I8 is a cross.",
+      set: [[195,2]] },
+    // 137
+    { hint: "The 3 at I8 needs 3 lines, and only these sides are left.",
+      set: [[88,1]] },
+    // 138
+    { hint: "The 1 at I9 already has 1 line.",
+      set: [[98,2],[206,2],[207,2]] },
+    // 139
+    { hint: "The line at the top-left corner of I9 must go on, and only one way is open.",
+      set: [[87,1]] },
+    // 140
+    { hint: "The 1 at H9 already has 1 line.",
+      set: [[97,2],[205,2]] },
+    // 141
+    { hint: "Two lines already meet at the top-left corner of J9.",
+      set: [[89,2]] },
+    // 142
+    { hint: "Only one side of the top-left corner of I10 is open, so no line can pass it.",
+      set: [[217,2]] },
     // 143
-    { hint: "The line at the top-left corner of J7 must go on, and only one way is open.",
-      set: [[69,1]] },
+    { hint: "Suppose the top of G10 is a line.\nThen the bottom of G10, the left of G10 and the left of H10 are crosses, since the 1 at G10 already has 1 line.\nNow the line at the top-left corner of H10 has nowhere to go. So the top of G10 is a cross.",
+      set: [[96,2]] },
     // 144
-    { hint: "Two lines already meet at the top-right corner of J7.",
-      set: [[186,2]] },
+    { hint: "Only one side of the top-left corner of H10 is open, so no line can pass it.",
+      set: [[216,2]] },
     // 145
+    { hint: "The 1 at H10 needs 1 line, and only these sides are left.",
+      set: [[107,1]] },
+    // 146
+    { hint: "The line at the bottom-left corner of H10 must go on, and only one way is open.",
+      set: [[106,1]] },
+    // 147
+    { hint: "The 1 at G10 already has 1 line.",
+      set: [[215,2]] },
+    // 148
+    { hint: "The line at the bottom-left corner of G10 must go on, and only one way is open.",
+      set: [[105,1]] },
+    // 149
+    { hint: "The line at the bottom-left corner of F10 must go on, and only one way is open.",
+      set: [[214,1]] },
+    // 150
+    { hint: "Two lines already meet at the top-left corner of F10.",
+      set: [[95,2]] },
+    // 151
+    { hint: "Only one side of the top-left corner of G10 is open, so no line can pass it.",
+      set: [[204,2]] },
+    // 152
+    { hint: "Only one side of the top-left corner of G9 is open, so no line can pass it.",
+      set: [[86,2]] },
+    // 153
+    { hint: "The line at the top-left corner of H9 must go on, and only one way is open.",
+      set: [[194,1]] },
+    // 154
+    { hint: "Two lines already meet at the top-left corner of H8.",
+      set: [[77,2]] },
+    // 155
+    { hint: "The 2 at H7 needs 2 lines, and only these sides are left.",
+      set: [[184,1]] },
+    // 156
+    { hint: "The 2 at I7 already has 2 lines.",
+      set: [[68,2]] },
+    // 157
+    { hint: "Two lines already meet at the top-left corner of I7.",
+      set: [[173,2]] },
+    // 158
+    { hint: "Only one side of the top-left corner of I6 is open, so no line can pass it.",
+      set: [[58,2]] },
+    // 159
+    { hint: "Only one side of the top-left corner of J6 is open, so no line can pass it.",
+      set: [[174,2]] },
+    // 160
+    { hint: "Only one side of the top-left corner of J7 is open, so no line can pass it.",
+      set: [[69,2]] },
+    // 161
+    { hint: "The 1 at J7 needs 1 line, and only these sides are left.",
+      set: [[186,1]] },
+    // 162
+    { hint: "The line at the top-right corner of J8 must go on, and only one way is open.",
+      set: [[197,1]] },
+    // 163
     { hint: "The line at the top-right corner of J9 must go on, and only one way is open.",
       set: [[208,1]] },
-    // 146
+    // 164
     { hint: "The 1 at J9 already has 1 line.",
       set: [[99,2]] },
-    // 147
+    // 165
     { hint: "Only one side of the top-left corner of J10 is open, so no line can pass it.",
       set: [[218,2]] },
-    // 148
+    // 166
     { hint: "The 2 at J10 needs 2 lines, and only these sides are left.",
       set: [[109,1],[219,1]] },
+    // 167
+    { hint: "The line at the bottom-left corner of I10 must go on, and only one way is open.",
+      set: [[108,1]] },
   ],
 });
 

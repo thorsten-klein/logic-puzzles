@@ -128,7 +128,7 @@
   // The best of a few unique boards: the one with the most dots.
   function generate(half) {
     const n = 2 * half;
-    const deadline = Date.now() + 6000;
+    const deadline = PuzzleShell.makeUntil(6000);
     let best = null;
     for (let t = 0; t < 40 && Date.now() < deadline; t++) {
       const tour = mixTour(n);

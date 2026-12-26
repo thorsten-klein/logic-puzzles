@@ -144,7 +144,7 @@
     return svg;
   }
 
-  const hints = (p, state) => Binary.hints(model(p), state, p.solution, String.raw`"\" line`, '"/" line');
+  const hints = (p, state) => Binary.hints(model(p), state, p.solution, String.raw`"\" line`, '"/" line', (k) => PuzzleShell.cellName(k, p.C));
 
   PuzzleShell.start({
     id: 'gokigen-naname',

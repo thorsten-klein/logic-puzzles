@@ -9,26 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kakurasu', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoia2FrdXJhc3UiLCJkIjp7Im4iOjQsInIiOiIwLDUsMyw3IiwiYyI6IjMsNSw2LDQifX0',
+  id: 'eyJ2IjoxLCJnIjoia2FrdXJhc3UiLCJkIjp7Im4iOjQsInIiOiIwLDksMyw5IiwiYyI6IjMsOSw2LDYifX0',
   steps: [
     // 1
     { hint: "Shading the marked cells would push row 1 past 0.",
       set: [[0,2],[1,2],[2,2],[3,2]] },
     // 2
+    { hint: "Row 2 can only reach 9 with the marked cells shaded.",
+      set: [[5,1],[6,1],[7,1]] },
+    // 3
+    { hint: "Shading the marked cells would push row 2 past 9.",
+      set: [[4,2]] },
+    // 4
     { hint: "Shading the marked cells would push row 3 past 3.",
       set: [[11,2]] },
-    // 3
-    { hint: "Row 4 can only reach 7 with the marked cells shaded.",
-      set: [[15,1]] },
-    // 4
-    { hint: "Shading the marked cells would push column 1 past 3.",
-      set: [[12,2]] },
     // 5
-    { hint: "Row 4 can only reach 7 with the marked cells shaded.",
-      set: [[14,1]] },
+    { hint: "Row 4 can only reach 9 with the marked cells shaded.",
+      set: [[13,1],[14,1],[15,1]] },
     // 6
-    { hint: "Shading the marked cells would push row 4 past 7.",
-      set: [[13,2]] },
+    { hint: "Shading the marked cells would push row 4 past 9.",
+      set: [[12,2]] },
     // 7
     { hint: "Column 1 can only reach 3 with the marked cells shaded.",
       set: [[8,1]] },
@@ -38,18 +38,6 @@ const board = boardSpec('kakurasu', 1, {
     // 9
     { hint: "Row 3 can only reach 3 with the marked cells shaded.",
       set: [[9,1]] },
-    // 10
-    { hint: "Shading the marked cells would push column 1 past 3.",
-      set: [[4,2]] },
-    // 11
-    { hint: "Column 2 can only reach 5 with the marked cells shaded.",
-      set: [[5,1]] },
-    // 12
-    { hint: "Shading the marked cells would push row 2 past 5.",
-      set: [[7,2]] },
-    // 13
-    { hint: "Row 2 can only reach 5 with the marked cells shaded.",
-      set: [[6,1]] },
   ],
 });
 

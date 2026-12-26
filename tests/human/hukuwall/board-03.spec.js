@@ -9,74 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hukuwall', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiaHVrdXdhbGwiLCJkIjp7Im4iOjYsImciOiIuLi4uLi5BLi4uQUFCQkJCLi4uQi4uQkIuLkEuLi4uLkJBLi4iLCJmIjoiMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn19',
+  id: 'eyJ2IjoxLCJnIjoiaHVrdXdhbGwiLCJkIjp7Im4iOjYsImciOiIuLkEuLi5BQUFBQUEuLi5BLi4uLi5CQS4uLi5BLkEuQS4uLi4iLCJmIjoiMDAwMDAwMDAwMDAwMDAwMDAwMTAwMDAwMjAwMDAwMTAwMDIwIn19',
   steps: [
     // 1
-    { hint: "The letters near B2 can not follow the rules with a line across at B2. So B2 is a line down.",
-      set: [[7,2]] },
+    { hint: "The letters near D1 can not follow the rules with a line across at D1. So D1 is a line down.",
+      set: [[3,2]] },
     // 2
+    { hint: "The letters near B1 can not follow the rules with a line down at B1. So B1 is a line across.",
+      set: [[1,1]] },
+    // 3
     { hint: "The letters near A1 can not follow the rules with a line across at A1. So A1 is a line down.",
       set: [[0,2]] },
-    // 3
-    { hint: "The letters near B1 can not follow the rules with a line across at B1. So B1 is a line down.",
-      set: [[1,2]] },
     // 4
-    { hint: "The letters near A4 can not follow the rules with a line across at A4. So A4 is a line down.",
-      set: [[18,2]] },
+    { hint: "The letters near A3 can not follow the rules with a line down at A3. So A3 is a line across.",
+      set: [[12,1]] },
     // 5
-    { hint: "The letters near A5 can not follow the rules with a line across at A5. So A5 is a line down.",
-      set: [[24,2]] },
+    { hint: "The letters near B3 can not follow the rules with a line across at B3. So B3 is a line down.",
+      set: [[13,2]] },
     // 6
-    { hint: "The letters near A6 can not follow the rules with a line down at A6. So A6 is a line across.",
-      set: [[30,1]] },
+    { hint: "The letters near C3 can not follow the rules with a line across at C3. So C3 is a line down.",
+      set: [[14,2]] },
     // 7
-    { hint: "The letters near B6 can not follow the rules with a line down at B6. So B6 is a line across.",
-      set: [[31,1]] },
-    // 8
-    { hint: "Suppose E1 is a line down. Then:\nThe letters near D2 can not follow the rules with a line across at D2. So D2 is a line down.\nThe letters near E3 can not follow the rules with a line down at E3. So E3 is a line across.\nNow the letters near F3 can not be filled by the rules.\nSo E1 is not a line down.\nSo E1 is a line across.",
-      set: [[4,1]] },
-    // 9
-    { hint: "Suppose F1 is a line across. Then:\nThe letters near F3 can not follow the rules with a line across at F3. So F3 is a line down.\nThe letters near F5 can not follow the rules with a line across at F5. So F5 is a line down.\nNow the letters near F6 can not be filled by the rules.\nSo F1 is not a line across.\nSo F1 is a line down.",
-      set: [[5,2]] },
-    // 10
-    { hint: "The letters near F3 can not follow the rules with a line down at F3. So F3 is a line across.",
-      set: [[17,1]] },
-    // 11
-    { hint: "The letters near F5 can not follow the rules with a line across at F5. So F5 is a line down.",
-      set: [[29,2]] },
-    // 12
-    { hint: "The letters near F6 can not follow the rules with a line across at F6. So F6 is a line down.",
-      set: [[35,2]] },
-    // 13
-    { hint: "Suppose C2 is a line across. Then:\nThe letters near D2 can not follow the rules with a line across at D2. So D2 is a line down.\nThe letters near E3 can not follow the rules with a line across at E3. So E3 is a line down.\nNow the letters near C4 can not be filled by the rules.\nSo C2 is not a line across.\nSo C2 is a line down.",
-      set: [[8,2]] },
-    // 14
-    { hint: "Suppose C1 is a line across. Then:\nNow the letters near C4 can not be filled by the rules.\nSo C1 is not a line across.\nSo C1 is a line down.",
-      set: [[2,2]] },
-    // 15
-    { hint: "The letters near C4 can not follow the rules with a line down at C4. So C4 is a line across.",
-      set: [[20,1]] },
-    // 16
-    { hint: "Suppose D2 is a line down. Then:\nThe letters near E3 can not follow the rules with a line across at E3. So E3 is a line down.\nThe letters near D4 can not follow the rules with a line across at D4. So D4 is a line down.\nNow the letters near B5 can not be filled by the rules.\nSo D2 is not a line down.\nSo D2 is a line across.",
-      set: [[9,1]] },
-    // 17
     { hint: "The letters near E3 can not follow the rules with a line down at E3. So E3 is a line across.",
       set: [[16,1]] },
-    // 18
-    { hint: "The letters near D4 can not follow the rules with a line down at D4. So D4 is a line across.",
-      set: [[21,1]] },
-    // 19
+    // 8
+    { hint: "The letters near E1 can not follow the rules with a line across at E1. So E1 is a line down.",
+      set: [[4,2]] },
+    // 9
+    { hint: "The letters near F3 can not follow the rules with a line across at F3. So F3 is a line down.",
+      set: [[17,2]] },
+    // 10
+    { hint: "The letters near F1 can not follow the rules with a line down at F1. So F1 is a line across.",
+      set: [[5,1]] },
+    // 11
+    { hint: "The letters near B4 can not follow the rules with a line down at B4. So B4 is a line across.",
+      set: [[19,1]] },
+    // 12
+    { hint: "The letters near C4 can not follow the rules with a line down at C4. So C4 is a line across.",
+      set: [[20,1]] },
+    // 13
+    { hint: "The letters near F4 can not follow the rules with a line down at F4. So F4 is a line across.",
+      set: [[23,1]] },
+    // 14
     { hint: "The letters near B5 can not follow the rules with a line down at B5. So B5 is a line across.",
       set: [[25,1]] },
-    // 20
-    { hint: "The letters near D5 can not follow the rules with a line across at D5. So D5 is a line down.",
-      set: [[27,2]] },
-    // 21
+    // 15
+    { hint: "The letters near C5 can not follow the rules with a line across at C5. So C5 is a line down.",
+      set: [[26,2]] },
+    // 16
     { hint: "The letters near E5 can not follow the rules with a line down at E5. So E5 is a line across.",
       set: [[28,1]] },
-    // 22
-    { hint: "The letters near E6 can not follow the rules with a line across at E6. So E6 is a line down.",
-      set: [[34,2]] },
+    // 17
+    { hint: "The letters near C6 can not follow the rules with a line across at C6. So C6 is a line down.",
+      set: [[32,2]] },
+    // 18
+    { hint: "The letters near D6 can not follow the rules with a line down at D6. So D6 is a line across.",
+      set: [[33,1]] },
+    // 19
+    { hint: "The letters near F6 can not follow the rules with a line down at F6. So F6 is a line across.",
+      set: [[35,1]] },
   ],
 });
 

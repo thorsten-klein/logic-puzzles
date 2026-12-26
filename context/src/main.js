@@ -20,7 +20,7 @@
   function stepKnown(ctx, k, v, orth, diag) {
     const { s, fit, BROKEN, log } = ctx;
     const f = fit(s, s[k] === NO ? orth : diag, v);
-    if (f === BROKEN) return -1;
+    if (f === BROKEN) return Binary.failStep(`the ${v} at @ can not have ${v} shaded ${s[k] === NO ? 'side' : 'corner'} neighbours`, k);
     if (f) {
       const { cells, v: val } = f;
       for (const j of cells) s[j] = val;
@@ -35,7 +35,7 @@
   function stepUnknown(ctx, k, v, orth, diag) {
     const { s, fit, BROKEN, log } = ctx;
     const asWhite = fit(s, orth, v), asBlack = fit(s, diag, v);
-    if (asWhite === BROKEN && asBlack === BROKEN) return -1;
+    if (asWhite === BROKEN && asBlack === BROKEN) return Binary.failStep(`the ${v} at @ can not be right, white or shaded`, k);
     if (asWhite === BROKEN || asBlack === BROKEN) {
       s[k] = asWhite === BROKEN ? YES : NO;
       if (log) log.push({ cells: [k], v: s[k], at: k, reason: asWhite === BROKEN

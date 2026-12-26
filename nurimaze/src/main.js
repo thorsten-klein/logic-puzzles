@@ -54,7 +54,7 @@
         const known = cells.find((k) => s[k] !== UNKNOWN);
         if (known === undefined) continue;
         const v = s[known];
-        if (cells.some((k) => s[k] !== UNKNOWN && s[k] !== v)) return false;
+        if (cells.some((k) => s[k] !== UNKNOWN && s[k] !== v)) return Binary.fail('the room at @ is partly shaded and partly white', cells[0]);
         const open = cells.filter((k) => s[k] === UNKNOWN);
         if (!open.length) continue;
         open.forEach((k) => { s[k] = v; });
@@ -72,7 +72,7 @@
         for (const j of nb(k)) {
           if (j < k || s[j] !== NO) continue;
           const a = find(k), b = find(j);
-          if (a === b) return false;
+          if (a === b) return Binary.fail('the white cells form a loop at @', k);
           parent[a] = b;
         }
       }
@@ -91,7 +91,7 @@
     }
     function check(s, done) {
       if (!noLoop(s) || !Binary.canConnect(R, C, s, NO)) return false;
-      return !done || wayOk(s);
+      return !done || wayOk(s) || Binary.fail('the way from S to G misses a circle or passes a triangle');
     }
     return { N, cons, propagate, check };
   }
@@ -119,7 +119,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 3));

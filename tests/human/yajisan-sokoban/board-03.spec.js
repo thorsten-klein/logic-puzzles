@@ -9,14 +9,11 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yajisan-sokoban', 3, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoieWFqaXNhbi1zb2tvYmFuIiwiZCI6eyJyIjo1LCJjIjo1LCJwIjpbWzExLC0xLDBdLFs0LC0xLDBdLFsxMiwtMSwwXSxbMTQsLTEsMF1dLCJ4IjoiMCwwLDAsMjMsMCwwLDAsMCw0LDAsMCwwLDAsMCwwLDAsMCwwLDQsMiwwLDAsMCwwLDIxIn19',
+  id: 'eyJ2IjoxLCJnIjoieWFqaXNhbi1zb2tvYmFuIiwiZCI6eyJyIjo1LCJjIjo1LCJwIjpbWzIwLC0xLDBdLFszLC0xLDBdLFswLC0xLDBdLFs3LC0xLDBdXSwieCI6IjAsMTMsMTIsMCwwLDAsMTMsNCwxMSwwLDAsMCwwLDAsMCwwLDEsMCwxMywwLDAsMCwwLDAsMCIsInByZXNldCI6IjIwLDMsMCwxNyJ9fQ',
   steps: [
     // 1
-    { hint: "The square at C3 can not stay or go to C2, C4, C5 or D3: the clue 2← at D1 needs a square on every cell that is left, and only this square can reach C1.\nSo the square at C3 goes to C1.",
-      set: [[2,2]] },
-    // 2
-    { hint: "The square at B3 can not stay or go to B2, B4, B5 or A3: the clue 2← at D1 needs a square on every cell that is left, and only this square can reach B1.\nSo the square at B3 goes to B1.",
-      set: [[0,1]] },
+    { hint: "The square at A5 can not stay or go to A4, A3, B5, D5 or E5: the clue 1← at B2 needs a square on every cell that is left, and only this square can reach A2.\nSo the square at A5 goes to A2.",
+      set: [[0,5]] },
   ],
 });
 

@@ -9,6 +9,13 @@ const root = path.join(__dirname, '..', '..');
 const GEN_LIMIT_MS = 30000;
 // A hint that reads the hidden answer must say so openly with these words.
 const HONEST = /no (simple|single|one-step) (step|deduction)/i;
+// A step that is too hard for a person (for every game): the hint gives
+// the answer away, leaves steps out, does not say what breaks, or has more
+// than three lines: suppose, one step that follows, what breaks.
+const VAGUE = [HONEST, /\(\d+ (more )?steps/, /leads? to a dead end/i, /rules can no longer all be met/, /Now a rule is broken\.$/m, /global combination/];
+const isHard = (hint) => hint.split('\n').length > 3 || VAGUE.some((x) => x.test(hint));
+// Games with `direct` promise more: nothing to try out.
+const isIndirect = (hint) => isHard(hint) || hint.includes('Suppose');
 
 function playableGames() {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'games-manifest.json'), 'utf8'));
@@ -96,6 +103,7 @@ function checkBoard(cfg, n, expect, opts = undefined) {
   const walk = watchedHintWalk(cfg, q, expect);
   expect(cfg.check(q, walk.s), `hints solve the board within ${walk.limit} steps`).toBeTruthy();
   const peeks = peeksOf(walk.seen, walk.s);
+  expect(walk.hard, 'steps that are too hard for a person').toEqual([]);
   return { ms, steps: walk.steps, reveals: walk.reveals, peeks, warnings, q, end: walk.s };
 }
 
@@ -105,6 +113,7 @@ function watchedHintWalk(cfg, q, expect) {
   let s = cfg.newState(q);
   const limit = 4 * (ser(s).length + 20);
   let steps = 0, reveals = 0;
+  const hard = [];
   const seen = []; // per step: { reads, flat, reason }
   for (; steps < limit && !cfg.check(q, s); steps++) {
     const reads = new Set();
@@ -115,13 +124,14 @@ function watchedHintWalk(cfg, q, expect) {
     expect(h, `a hint exists on an unsolved board (step ${steps})`).toBeTruthy();
     expect(typeof h.reason === 'string' && h.reason.length > 0, 'hint has a reason').toBeTruthy();
     const flat = Array.isArray(s) || ArrayBuffer.isView(s) ? Array.from(s) : null;
+    if (isHard(h.reason)) hard.push(h.reason);
     if (HONEST.test(h.reason)) reveals++;
     else seen.push({ reads, flat, reason: h.reason });
     cfg.applyHint(q, s, h);
     // Keep the board in its saved form, as the page does.
     s = cfg.loadState(q, clone(cfg.saveState(s)));
   }
-  return { s, limit, steps, reveals, seen };
+  return { s, limit, steps, reveals, seen, hard };
 }
 
 // A peek: the hint read the answer at a cell that was still open but
@@ -138,4 +148,4 @@ function peeksOf(seen, s) {
   return [...peeks];
 }
 
-module.exports = { root, playableGames, loadGame, sizesOf, checkBoard, HONEST, isEmpty, ser, clone };
+module.exports = { root, playableGames, loadGame, sizesOf, checkBoard, HONEST, isHard, isIndirect, isEmpty, ser, clone };
