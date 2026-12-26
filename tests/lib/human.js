@@ -62,7 +62,8 @@ function pageHelpers() {
     // Board elements that react to a tap, in page order.
     targets() {
       const wrap = document.getElementById('board-wrap');
-      window.__targets = [...wrap.querySelectorAll('*')].filter((e) => e.getClientRects().length &&
+      // (An SVG board itself only listens for drags.)
+      window.__targets = [...wrap.querySelectorAll('*:not(svg)')].filter((e) => e.getClientRects().length &&
         (e.matches('input, select, textarea') || ACTIVE.some((t) => e.__hx?.has(t))));
       return window.__targets.map((e) => e.tagName.toLowerCase());
     },

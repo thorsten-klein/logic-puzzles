@@ -96,7 +96,7 @@ const SKIP = {
     str8ts: 'black cells break rows', sutoreto: 'black cells break rows', makaro: 'numbers per room',
     'dosun-fuwari': 'balloons and weights', gyokuseki: 'stones, not numbers', grades: 'grades, not numbers',
   },
-  loop: { ichimaga: 'lines between islands', marutaringu: 'the answer is cells' },
+  loop: { mirukuti: 'the lines are T shapes', ichimaga: 'lines between islands', marutaringu: 'the answer is cells' },
   regionnum: { 'from-1-to-x': 'regions hold 1..x with repeats' },
   pieces: { stostone: 'the answer is shaded cells', triplets: 'the answer is numbers' },
   words: {},
