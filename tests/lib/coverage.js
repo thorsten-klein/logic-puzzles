@@ -94,6 +94,7 @@ async function fuzzBoard(page) {
 
 // All buttons and popups of the game screen.
 async function buttons(page) {
+  await clickIf(page, '#mode-line');
   await clickIf(page, '#btn-topbar-hint');
   await times(3, () => clickIf(page, '#btn-hint-next'));
   await clickIf(page, '#btn-hint-prev');

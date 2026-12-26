@@ -147,6 +147,7 @@
       'on the loop or black (a cell the loop skips is black). Black cells never touch by a side. ' +
       'An arrow tells how many black cells lie in its direction.',
     size: { min: 5, max: 9, def: 7 },
+    canShade: (p, k) => !p.clues[k],
     solvedText: 'Loop and shadows in place — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: p.clues.map((x) => (x ? x.d + x.n.toString(36) : '..')).join('') }),

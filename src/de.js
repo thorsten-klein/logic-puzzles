@@ -287,11 +287,17 @@ const DE_TEXTS = {
   'Find a {n}-letter word': 'Finde ein englisches Wort mit {n} Buchstaben',
   'Rows: {rows} · Columns: {cols}': 'Zeilen: {rows} · Spalten: {cols}',
 
+  // Buttons below the board: what a click does
+  'Shade': 'Schwärzen',
+  'Empty': 'Leer',
+  'Wall': 'Wand',
+
   // How to enter things
   'Click a white cell and type a digit. Arrow keys move between cells.': 'Klicke auf ein weißes Feld und tippe eine Ziffer. Mit den Pfeiltasten wechselst du das Feld.',
   'Click a cell to shade it, click again to mark it white. Right click cycles the other way.': 'Klicke auf ein Feld, um es zu schwärzen, und noch einmal, um es weiß zu markieren. Rechtsklick geht andersherum.',
   'Click an edge to draw a line, click again for a cross (no line), again to clear. Right click cycles the other way.': 'Klicke auf eine Kante für eine Linie, noch einmal für ein Kreuz (keine Linie) und noch einmal zum Löschen. Rechtsklick geht andersherum.',
   'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.': 'Klicke zwischen zwei Felder für eine Linie, noch einmal für ein Kreuz und noch einmal zum Löschen. Rechtsklick geht andersherum.',
+  'Pick Shade or Loop below the board. Shade: click a cell to shade it, click again to clear it. Loop: click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.': 'Wähle unter dem Brett „Schwärzen“ oder „Schleife“. Schwärzen: Klicke auf ein Feld, um es zu schwärzen, und noch einmal, um es zu leeren. Schleife: Klicke zwischen zwei Felder für eine Linie, noch einmal für ein Kreuz und noch einmal zum Löschen. Rechtsklick geht andersherum.',
   'Click a cell to fill it, click again to mark it empty. Right click cycles the other way.': 'Klicke auf ein Feld, um es zu füllen, und noch einmal, um es leer zu markieren. Rechtsklick geht andersherum.',
   'Click a cell to mark a ship part, click again to mark water. Right click cycles the other way.': 'Klicke auf ein Feld für ein Schiffsteil und noch einmal für Wasser. Rechtsklick geht andersherum.',
   'Click between two islands to add a bridge, again for a double bridge, again to remove. Right click goes back.': 'Klicke zwischen zwei Inseln für eine Brücke, noch einmal für eine doppelte und noch einmal zum Entfernen. Rechtsklick geht zurück.',
@@ -302,6 +308,8 @@ const DE_TEXTS = {
   'Click a cell to place a tent, click again to mark grass. Right click cycles the other way.': 'Klicke auf ein Feld für ein Zelt und noch einmal für Gras. Rechtsklick geht andersherum.',
   'Drag from corner to corner to draw a rectangle. Click or right click a rectangle to remove it.': 'Ziehe von Ecke zu Ecke, um ein Rechteck zu zeichnen. Klick oder Rechtsklick auf ein Rechteck entfernt es.',
   'Click a grid line between two cells to draw a wall, click again to remove it.': 'Klicke auf eine Gitterlinie zwischen zwei Feldern für eine Wand und noch einmal, um sie zu entfernen.',
+  'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again to remove it.': 'Wähle unter dem Brett „Leer“ oder „Wand“. Leer: Klicke auf ein Feld, um es einzeln einzumauern, und noch einmal, um es zu leeren. Wand: Klicke auf eine Gitterlinie zwischen zwei Feldern für eine Wand und noch einmal, um sie zu entfernen.',
+  'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again to remove it.': 'Wähle unter dem Brett „Schwärzen“ oder „Wand“. Schwärzen: Klicke auf ein Feld, um es zu schwärzen, und noch einmal, um es zu leeren. Wand: Klicke auf eine Gitterlinie zwischen zwei Feldern für eine Wand und noch einmal, um sie zu entfernen.',
   'Click a cell and type a height. Arrow keys move between cells.': 'Klicke auf ein Feld und tippe eine Höhe. Mit den Pfeiltasten wechselst du das Feld.',
   'Click a cell to cycle through the letters and a blank mark (×). Right click cycles back.': 'Klicke auf ein Feld, um die Buchstaben und das Zeichen für leer (×) durchzugehen. Rechtsklick geht zurück.',
   'Click a cell to mark cloud, click again to mark sky. Right click cycles the other way.': 'Klicke auf ein Feld für Wolke und noch einmal für Himmel. Rechtsklick geht andersherum.',

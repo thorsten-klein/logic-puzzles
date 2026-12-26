@@ -943,6 +943,8 @@ a.btn:hover {
 .wrong-x .wx-halo { stroke: #fff; stroke-width: 5; }
 .wrong-x .wx-mark { stroke: #c62828; stroke-width: 2.2; }
 .loop-board .lp-line.hint, .loop-board .lp-cross.hint { stroke: #ff9800; }
+.loop-board .lp-cell { fill: transparent; cursor: pointer; }
+.loop-board .lp-cell:hover { fill: rgba(25, 118, 210, 0.12); }
 .loop-board.readonly .lp-hit { cursor: default; }
 .loop-board .pearl { stroke: #333; stroke-width: 2; }
 .loop-board .pearl.white { fill: #fff; }
@@ -1058,6 +1060,7 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .modal-solution .pz-board .cell.show { color: var(--fg); }
 .modal-solution[hidden] { display: none; }
 #game-screen .actions button { font-size: 16px; padding: 10px 20px; }
+#game-screen .mode-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* Result title: big emoji left of the text */
 #modal-title { display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -1099,6 +1102,8 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .pt-board .gx-wall.hint, .pt-board .gx-grid.hint { stroke: #ff9800; stroke-width: 4; }
 .pt-board .gx-hit { stroke: transparent; cursor: pointer; }
 .pt-board .gx-hit:hover { stroke: rgba(25, 118, 210, 0.15); }
+.pt-board .gx-tap { fill: transparent; cursor: pointer; }
+.pt-board .gx-tap:hover { fill: rgba(25, 118, 210, 0.15); }
 .pt-board.readonly .gx-hit { cursor: default; }
 .pt-board .dd-eye { fill: #263238; }
 .pt-board .dd-eye + text, .pt-board text.pt-clue.on-dark { fill: #fff; }

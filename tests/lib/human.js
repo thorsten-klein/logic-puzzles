@@ -445,6 +445,8 @@ async function playLikeAPerson(page, slug, kind, touch, steps) {
   const t0 = Date.now();
   await page.waitForFunction(() => !document.getElementById('game-screen').hidden && document.querySelector('#board-wrap > *'), null, { timeout: 30000 });
   p.ms.load = Date.now() - t0;
+  // The steps set lines and walls one by one: pick that mode, if any.
+  if (await page.locator('#mode-line').count()) await p.tapButton('mode-line');
   const reveals = [];
   for (const [i, step] of steps.entries()) {
     await test.step(`step ${i + 1}: ${step.hint.split('\n')[0].slice(0, 80)}`, async () => {

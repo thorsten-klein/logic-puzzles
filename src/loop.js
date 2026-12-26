@@ -428,6 +428,20 @@ const Loop = (() => {
     return out;
   }
 
+  // Shades cell k (crosses on all its sides) or clears it again.
+  // Lines at the cell go away. Clearing keeps the crosses of shaded
+  // neighbours. canShade(k): can this cell be shaded?
+  function toggleShade(g, s, k, canShade) {
+    const sides = (j) => g.cellEdges[j].filter((e) => e >= 0);
+    const shaded = (j) => canShade(j) && sides(j).every((e) => s[e] === CROSS);
+    if (!shaded(k)) {
+      for (const e of sides(k)) s[e] = CROSS;
+      return;
+    }
+    const clear = sides(k).filter((e) => !g.ends[e].some((j) => j !== k && shaded(j)));
+    for (const e of clear) s[e] = UNKNOWN;
+  }
+
   const NS = 'http://www.w3.org/2000/svg';
   function el(name, attrs, parent) {
     const e = document.createElementNS(NS, name);
@@ -436,12 +450,28 @@ const Loop = (() => {
     return e;
   }
 
+  // Mode "Shade": a click on a cell shades it or clears it. s: cell size.
+  function addCells({ g, state, canShade, onChange }, layer, s) {
+    for (let k = 0; k < g.R * g.C; k++) {
+      if (!canShade(k)) continue;
+      const hit = el('rect', { x: (k % g.C) * s, y: Math.floor(k / g.C) * s, width: s, height: s, class: 'lp-cell', 'data-k': k }, layer);
+      const toggle = (ev) => {
+        ev.preventDefault();
+        toggleShade(g, state, k, canShade);
+        onChange();
+      };
+      hit.addEventListener('click', toggle);
+      hit.addEventListener('contextmenu', toggle);
+    }
+  }
+
   // SVG board. `drawCell(svg, k, x, y, size, state)` adds cell content
   // (pearls...); `state` is the edge state shown (the solution on result).
   // drawOnTop: draw the cell marks above the loop (for numbers in circles).
   function render(m, state, opts = {}, drawCell = null, drawOnTop = false) {
     const { R, C, E, ends } = m.g;
-    const { readonly, result, hint, onChange, solution, fixed } = opts;
+    const { readonly, result, hint, onChange, solution, fixed, canShade, mode } = opts;
+    const shading = mode === 'shade';
     const fixedSet = new Set(fixed || []);
     const s = Math.max(26, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
     const svg = el('svg', { width: C * s + 4, height: R * s + 4, class: 'loop-board' + (readonly ? ' readonly' : '') });
@@ -492,8 +522,9 @@ const Loop = (() => {
     for (let e = 0; e < E; e++) {
       const p1 = center(ends[e][0]), p2 = center(ends[e][1]);
       drawEdge(e, p1, p2);
-      if (!readonly && !fixedSet.has(e)) addHit(e, p1, p2);
+      if (!readonly && !shading && !fixedSet.has(e)) addHit(e, p1, p2);
     }
+    if (shading && !readonly) addCells({ g: m.g, state, canShade, onChange }, gHits, s);
     return svg;
   }
 
@@ -501,6 +532,8 @@ const Loop = (() => {
   //   generate(n) -> p (with R, C, solution), encode, decode (no solution),
   //   model(p) -> { g, must, rule }, drawCell(p) -> fn for render,
   //   fixed(p) -> optional list of edges given as lines.
+  //   canShade(p, k) -> optional: the player may shade cell k (adds the
+  //     buttons Shade and Loop).
   //   full: the game offers the toggle "the loop visits every cell"
   //   (p.full; its generate(n, opts) reads opts.full).
   //   options, ruleNotes(p): more toggles of the game (see shell.js).
@@ -509,7 +542,10 @@ const Loop = (() => {
     const withFixed = (p, s) => { for (const e of fixed(p)) { s[e] = LINE; } return s; };
     PuzzleShell.start({
       id: cfg.id, name: cfg.name, rules: cfg.rules, size: cfg.size, solvedText: cfg.solvedText,
-      controls: 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
+      controls: cfg.canShade
+        ? 'Pick Shade or Loop below the board. Shade: click a cell to shade it, click again to clear it. Loop: click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.'
+        : 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
+      modes: cfg.canShade && [{ id: 'shade', label: 'Shade' }, { id: 'line', label: 'Loop' }],
       options: [...(cfg.full ? [FULL_OPTION] : []), ...(cfg.options || [])],
       ruleNotes: (p) => [...(p.full ? [FULL_NOTE] : []), ...(cfg.ruleNotes ? cfg.ruleNotes(p) : [])],
       generate: cfg.generate,
@@ -535,7 +571,7 @@ const Loop = (() => {
         if (typeof v === 'string' && v.length === s.length) for (let i = 0; i < s.length; i++) s[i] = Number(v[i]) % 3;
         return withFixed(p, s);
       },
-      render: (p, s, opts) => render(cfg.model(p), s, { ...opts, solution: p.solution, fixed: fixed(p) },
+      render: (p, s, opts) => render(cfg.model(p), s, { ...opts, solution: p.solution, fixed: fixed(p), canShade: cfg.canShade && ((k) => cfg.canShade(p, k)) },
         cfg.drawCell ? cfg.drawCell(p) : null, cfg.drawOnTop),
       check(p, s) {
         const m = cfg.model(p);

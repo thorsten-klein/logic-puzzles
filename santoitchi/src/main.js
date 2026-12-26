@@ -18,6 +18,7 @@
       'cells by drawing walls. Each region holds exactly one number, which tells how many shaded cells touch the region ' +
       'by a side. To shade a cell, wall it in on its own.',
     size: { min: 4, max: 8, def: 6 },
+    shades: true,
     solvedText: 'Three and one, all done — nicely done.',
     maxSize: () => 3,
     skip: (p, k) => !p.clues[k],
