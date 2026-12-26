@@ -293,11 +293,12 @@ const Parts = (() => {
     return e;
   }
 
-  // Result marks of a wall edge: right, wrong, or not drawn yet.
-  function resultEdgeClass(cls, wall, mine, isFixed) {
-    if (!wall && mine) return 'gx-wall bad';
+  // Result marks of an edge with the player's mark: right, wrong (a wall
+  // or a link in the wrong place), or not drawn yet.
+  function resultEdgeClass(cls, wall, mark, isFixed) {
+    if (mark === (wall ? LINK : WALL)) return 'gx-wall bad';
     if (isFixed) return cls;
-    if (mine) return cls + ' ok';
+    if (mark === WALL) return cls + ' ok';
     return wall ? cls + ' miss' : cls;
   }
 
@@ -323,7 +324,7 @@ const Parts = (() => {
       const wall = result ? walls[e] : state[e] === WALL;
       let cls = wall ? 'gx-wall' : 'gx-grid';
       if (given.has(e)) cls += ' given';
-      if (result) cls = resultEdgeClass(cls, walls[e], state[e] === WALL, fixed.has(e));
+      if (result) cls = resultEdgeClass(cls, walls[e], state[e], fixed.has(e));
       return hintSet.has(e) ? cls + ' hint' : cls;
     };
     for (const [e, x1, y1, x2, y2] of edgeLines(R, C, s)) {
@@ -819,9 +820,9 @@ const Parts = (() => {
 
   // Help text: with cells that may stay outside, there are two modes.
   function controlsOf(cfg) {
-    if (cfg.shades) return 'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear it.';
-    if (cfg.skip) return 'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear it.';
-    return 'Click a grid line for a wall, again for a link (same room), again to clear it.';
+    if (cfg.shades) return 'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear.';
+    if (cfg.skip) return 'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear.';
+    return 'Click a grid line for a wall, again for a link (same room), again to clear.';
   }
 
   function startGame(cfg) {
@@ -863,8 +864,9 @@ const Parts = (() => {
         return s;
       },
       render: (p, s, opts) => render(cfg, p, s, opts),
-      // Fixed walls (around black cells) can not be clicked: not checked.
-      check: (p, s) => { const f = new Set(fixedEdges(cfg, p)); return s.every((v, e) => f.has(e) || (v === WALL) === Boolean(p.walls[e])); },
+      // Fixed walls (around black cells) can not be clicked: they may be
+      // missing, but not be links.
+      check: (p, s) => { const f = new Set(fixedEdges(cfg, p)); return s.every((v, e) => (f.has(e) ? v !== LINK : (v === WALL) === Boolean(p.walls[e]))); },
       hints: (p, s) => hints(cfg, p, s),
       applyHint(p, s, h) { for (const e of h.edges) s[e] = h.v; },
     });
