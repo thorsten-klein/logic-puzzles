@@ -165,29 +165,8 @@ const Links = (() => {
     others: [m.rule && ((s, log) => Loop.gameRule(m, s, log)), (s, log) => pathStep(m, s, log)].filter(Boolean),
   });
 
-  // Tries both values of each open edge; if one fails, sets the other and
-  // returns { e, v, tried }, else null. Tries that a person can follow
-  // come first; PuzzleShell.level.easy: only those.
-  function lookahead(m, s) {
-    const x = Loop.shortTry(m.g, rulesOf(m), s, true);
-    if (x) {
-      s[x.e] = x.v === LINE ? CROSS : LINE;
-      return { e: x.e, v: s[x.e], tried: x.v };
-    }
-    if (PuzzleShell.level.easy) return null;
-    for (let e = 0; e < m.g.E; e++) {
-      if (s[e] !== UNKNOWN) continue;
-      for (const v of [LINE, CROSS]) {
-        const t = Uint8Array.from(s);
-        t[e] = v;
-        if (!settle(m, t)) {
-          s[e] = v === LINE ? CROSS : LINE;
-          return { e, v: s[e], tried: v };
-        }
-      }
-    }
-    return null;
-  }
+  // Tries both values of each open edge (see Loop.tryEdges).
+  const lookahead = (m, s) => Loop.tryEdges(m, s, rulesOf(m), settle);
 
   function solve(m, stopAt = 2, maxNodes = 20000, start = null) {
     const solutions = [];

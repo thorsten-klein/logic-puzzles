@@ -123,13 +123,14 @@ const Rules = (() => {
       }
       return 0;
     }
+    const closedIsland = (v, k) => Binary.failStep(v ? `the island of ${v} at @ is closed too early` : 'the island at @ is closed without a number', k);
     // An island that still needs cells and has one way out grows there.
     function islandExits(s, log, isl) {
       for (let i = 0; i < isl.list.length; i++) {
         const v = isl.num[i], cells = isl.list[i];
         if (v > 0 && cells.length >= v) continue;
         const exits = openAround(s, cells);
-        if (exits.length === 0) return Binary.failStep(v ? `the island of ${v} at @ is closed too early` : 'the island at @ is closed without a number', cells[0]);
+        if (exits.length === 0) return closedIsland(v, cells[0]);
         if (exits.length > 1) continue;
         s[exits[0]] = NO;
         if (log) log.push({ cells: exits, v: NO, reason: v

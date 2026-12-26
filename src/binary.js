@@ -375,7 +375,7 @@ const Binary = (() => {
     if (end.con) return end.con.failWhy?.() || brokenCount(end.con, end.s, w);
     if (end.reason) return ruleText(end.reason, end.at == null ? '' : ` at ${w.name(end.at)}`);
     let i = 0;
-    return (end.text || 'the rules can no longer all be met').replace(/@/g, () => w.name(end.cells[i++]));
+    return (end.text || 'the rules can no longer all be met').replaceAll('@', () => w.name(end.cells[i++]));
   }
 
   const ruleText = (rule, where) => `a rule is broken${where}: ${rule.replace(/\.$/, '')}`;

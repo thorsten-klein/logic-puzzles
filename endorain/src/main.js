@@ -52,9 +52,14 @@
         const o = other(s, k);
         if (o >= 0 && room[o] === room[k]) return Binary.fail('a line has both its ends in the room at @', k);
       }
-      for (let g = 0; g < clues.length; g++) {
-        if (clues[g] < 0) continue;
-        if (ends[g] > clues[g] || ends[g] + maybe[g] < clues[g]) return Binary.fail(ends[g] > clues[g] ? `the room at @ has more than ${clues[g]} line ends` : `the room at @ can not get ${clues[g]} line ends`, room.indexOf(g));
+      return countsFit(ends, maybe);
+    }
+    // Each clue: not too many line ends, and still enough cells for them.
+    function countsFit(ends, maybe) {
+      for (const [g, clue] of clues.entries()) {
+        if (clue < 0) continue;
+        if (ends[g] > clue) return Binary.fail(`the room at @ has more than ${clue} line ends`, room.indexOf(g));
+        if (ends[g] + maybe[g] < clue) return Binary.fail(`the room at @ can not get ${clue} line ends`, room.indexOf(g));
       }
       return true;
     }

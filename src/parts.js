@@ -787,7 +787,7 @@ const Parts = (() => {
   function tryStep(m, facts, alive) {
     for (const f of [LINK, WALL]) {
       for (let e = 0; e < facts.length; e++) {
-        if (facts[e] || !m.ends[e] || !m.ends[e].every(m.live)) continue;
+        if (facts[e] || !m.ends[e]?.every(m.live)) continue;
         const t = Uint8Array.from(facts);
         t[e] = f;
         const { bad } = settleRooms(m, t, Uint8Array.from(alive), 1);
@@ -819,9 +819,9 @@ const Parts = (() => {
 
   // Help text: with cells that may stay outside, there are two modes.
   function controlsOf(cfg) {
-    if (cfg.shades) return 'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again for a link (both cells are in one room), and again to clear it.';
-    if (cfg.skip) return 'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line between two cells to draw a wall, click again for a link (both cells are in one room), and again to clear it.';
-    return 'Click a grid line between two cells to draw a wall, click again for a link (both cells are in one room), and again to clear it.';
+    if (cfg.shades) return 'Pick Shade or Wall below the board. Shade: click a cell to shade it, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear it.';
+    if (cfg.skip) return 'Pick Empty or Wall below the board. Empty: click a cell to wall it in on its own, click again to clear it. Wall: click a grid line for a wall, again for a link (same room), again to clear it.';
+    return 'Click a grid line for a wall, again for a link (same room), again to clear it.';
   }
 
   function startGame(cfg) {

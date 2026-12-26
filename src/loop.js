@@ -193,22 +193,24 @@ const Loop = (() => {
   // Tries both values of each open edge; if one fails, sets the other and
   // returns { e, v, tried }, else null. Tries that a person can follow
   // come first; PuzzleShell.level.easy: only those.
-  function lookahead(m, s) {
-    const x = shortTry(m.g, rulesOf(m), s, true);
-    if (x) {
-      s[x.e] = x.v === LINE ? CROSS : LINE;
-      return { e: x.e, v: s[x.e], tried: x.v };
-    }
-    if (PuzzleShell.level.easy) return null;
+  const lookahead = (m, s) => tryEdges(m, s, rulesOf(m), settle);
+
+  // The same with other rules (see Links): follow(m, s) is false when a
+  // rule breaks.
+  function tryEdges(m, s, rules, follow) {
+    const x = shortTry(m.g, rules, s, true) || (PuzzleShell.level.easy ? null : longTry(m, s, follow));
+    if (!x) return null;
+    s[x.e] = x.v === LINE ? CROSS : LINE;
+    return { e: x.e, v: s[x.e], tried: x.v };
+  }
+
+  function longTry(m, s, follow) {
     for (let e = 0; e < m.g.E; e++) {
       if (s[e] !== UNKNOWN) continue;
       for (const v of [LINE, CROSS]) {
         const t = Uint8Array.from(s);
         t[e] = v;
-        if (!settle(m, t)) {
-          s[e] = v === LINE ? CROSS : LINE;
-          return { e, v: s[e], tried: v };
-        }
+        if (!follow(m, t)) return { e, v };
       }
     }
     return null;
@@ -744,5 +746,5 @@ const Loop = (() => {
     return 0;
   }
 
-  return { UNKNOWN, LINE, CROSS, broken, gameRule, wrongEdges, shortTry, tryHint, deepTry, fullLoop, fullSize, mustOf, grid, randomTour, legs, settle, firstChange, lookahead, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
+  return { UNKNOWN, LINE, CROSS, broken, gameRule, wrongEdges, shortTry, tryHint, deepTry, fullLoop, fullSize, mustOf, grid, randomTour, legs, settle, firstChange, lookahead, tryEdges, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
 })();

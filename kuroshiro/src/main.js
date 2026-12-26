@@ -71,14 +71,20 @@
       }
       return set;
     }
+    // What is wrong with the turns on the way w from circle k, or ''.
+    function wrongTurns(w, k) {
+      if (w.end < 0) return w.turns > 1 ? 'the loop turns twice after this circle' : '';
+      const need = mark[w.end] === mark[k] ? 0 : 1;
+      return w.turns === need ? '' : `the loop turns ${w.turns} times between this circle and ${name(w.end)}, not ${need}`;
+    }
     // Turns on the way to the next circle: none for the same colour, one
     // for the other. After one turn an open end goes straight on.
     function turns(s, log, k) {
       let set = 0;
       for (const d of linesAt(s, k)) {
         const w = walk(s, k, d);
-        const need = w.end >= 0 && mark[w.end] === mark[k] ? 0 : 1;
-        if (w.turns > need || (w.end >= 0 && w.turns !== need)) return Loop.broken(log, w.end < 0 ? 'the loop turns twice after this circle' : `the loop turns ${w.turns} times between this circle and ${name(w.end)}, not ${need}`, k);
+        const wrong = wrongTurns(w, k);
+        if (wrong) return Loop.broken(log, wrong, k);
         if (w.end >= 0 || w.turns !== 1 || w.at < 0) continue;
         const r = put(s, log, edge(w.at, w.from ^ 1), LINE, w.at, `From the circle at ${name(k)} the loop has turned once already. It can not turn again before the next circle, so it goes straight on.`);
         if (r < 0) return -1;
