@@ -102,7 +102,7 @@
     rules: 'Place stars in empty cells. Each arrow points at exactly one star somewhere along its line, and every star ' +
       'is pointed at by exactly one arrow. The numbers outside tell how many stars each row and column holds.',
     controls: 'Click a cell to place a star, click again to mark it empty. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'Every arrow hit its star — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, a: Array.from(p.arrows, (v) => (v < 0 ? '.' : v)).join(''), r: p.rows.join(','), c: p.cols.join(',') }),

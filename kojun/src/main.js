@@ -6,7 +6,7 @@ RegionNum.startGame({
   name: 'Kojun',
   rules: 'Fill each outlined region with the numbers 1 to its size. Cells that touch by a side hold different numbers. ' +
     'Inside a region, the upper of two stacked cells holds the bigger number.',
-  size: { min: 5, max: 10, def: 6 },
+  size: { min: 5, max: 15, def: 6 },
   maxSize: 5,
   what: 'its neighbours',
   solvedText: 'Every region in order — nicely done.',

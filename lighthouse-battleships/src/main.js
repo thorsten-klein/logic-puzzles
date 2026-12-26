@@ -156,7 +156,7 @@
       'not even at a corner. A lighthouse (orange circle with a number) tells how many ship cells lie in its row and its ' +
       'column together. Ships never touch a lighthouse, not even at a corner. Some cells may be revealed.',
     controls: 'Click a cell to mark a ship part, click again to mark water. Right click cycles the other way.',
-    size: { min: 6, max: 10, def: 8 },
+    size: { min: 6, max: 15, def: 8 },
     solvedText: 'The lighthouses guided you home — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, l: Array.from(p.light).join(','), g: Array.from(p.given).join('') }),

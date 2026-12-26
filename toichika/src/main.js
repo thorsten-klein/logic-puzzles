@@ -203,7 +203,7 @@
     rules: 'Put exactly one arrow in each region. Arrows come in pairs that point at each other along a row or column, ' +
       'with no other arrow between them. Two paired arrows are in regions that do not touch by a side.',
     controls: 'Click a cell to cycle ↑, →, ↓, ←, empty. Right click cycles back.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'Every arrow found its partner — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, g: Array.from(p.region, (v) => v.toString(36).padStart(2, '0')).join(''), v: p.given.map((x) => x.k + x.d).join(',') }),

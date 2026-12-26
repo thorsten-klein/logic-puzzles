@@ -138,7 +138,7 @@
     rules: 'Fill every cell with a square, circle or triangle. Each outlined region of three cells holds three equal ' +
       'figures or three different figures. Two figures next to each other across a region border are different.',
     controls: 'Click a cell to cycle square, circle, triangle, empty. Right click cycles back.',
-    size: { min: 2, max: 4, def: 2, text: (h) => `${3 * h}×${3 * h}` },
+    size: { min: 2, max: 5, def: 2, text: (h) => `${3 * h}×${3 * h}` },
     solvedText: 'All or one, everywhere — nicely done.',
     generate: (h) => generate(3 * h),
     encode: (p) => ({ n: p.R, g: Array.from(p.region, (v) => v.toString(36).padStart(2, '0')).join(''), v: Array.from(p.given).join('') }),

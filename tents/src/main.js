@@ -6,7 +6,7 @@ PuzzleShell.start({
   rules: 'Place tents in the grid. Each tree has exactly one tent of its own, right next to it (not diagonal). ' +
     'Tents never touch each other, not even at a corner. The numbers tell how many tents are in each row and column.',
   controls: 'Click a cell to place a tent, click again to mark grass. Right click cycles the other way.',
-  size: { min: 5, max: 12, def: 8 },
+  size: { min: 5, max: 15, def: 8 },
   generate: (n) => Generator.generate(n),
   encode: (p) => ({ n: p.n, t: Array.from(p.trees).join(''), r: p.rows.join(','), c: p.cols.join(',') }),
   decode(d) {

@@ -34,7 +34,7 @@
     name: 'Square Jam',
     rules: 'Divide the grid into squares by drawing walls; here squares are at most 3×3. A number tells the side length of its square; ' +
       'a square may hold several numbers or none. No grid point may be the corner of four squares.',
-    size: { min: 4, max: 7, def: 5 },
+    size: { min: 4, max: 8, def: 5 },
     solvedText: 'Perfectly squared — nicely done.',
     maxSize: () => MAXS * MAXS,
     grow(p, cells) {

@@ -152,7 +152,7 @@
     rules: 'Draw one diagonal line in every cell. A number on a corner tells how many lines touch that corner. ' +
       'The lines may never form a closed loop.',
     controls: String.raw`Click a cell to draw "\", again for "/", again to clear. Right click cycles the other way.`,
-    size: { min: 4, max: 10, def: 6 },
+    size: { min: 4, max: 15, def: 6 },
     solvedText: 'No loops anywhere — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),

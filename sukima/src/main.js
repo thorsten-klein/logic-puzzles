@@ -24,7 +24,7 @@
     rules: 'Place blocks of exactly three cells by drawing walls. Each block holds exactly one circle, and every circle ' +
       'is in a block. Every 2×2 square keeps at least one cell outside all blocks. Black cells belong to no block. Wall ' +
       'in each empty cell on its own.',
-    size: { min: 4, max: 6, def: 5 },
+    size: { min: 4, max: 7, def: 5 },
     solvedText: 'Room to breathe everywhere — nicely done.',
     maxSize: () => 3,
     blocked: (p, k) => p.black[k] === 1,

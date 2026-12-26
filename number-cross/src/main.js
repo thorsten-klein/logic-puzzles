@@ -55,7 +55,7 @@
     rules: 'Shade some cells. The numbers outside the grid give the sum of the numbers in the white (unshaded) cells ' +
       'of each row and column.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'Every sum adds up — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(8000);

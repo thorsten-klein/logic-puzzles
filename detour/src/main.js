@@ -74,7 +74,7 @@
     name: 'Detour',
     rules: 'Draw one closed loop through the centres of all cells, visiting every cell exactly once. ' +
       'A number in a region tells how many times the loop turns inside that region.',
-    size: { min: 2, max: 3, def: 3, text: (h) => `${2 * h}×${2 * h}` },
+    size: { min: 2, max: 4, def: 3, text: (h) => `${2 * h}×${2 * h}` },
     solvedText: 'Every turn counted — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, g: Array.from(p.region, (v) => v.toString(36).padStart(2, '0')).join(''), c: p.clues.join(',') }),

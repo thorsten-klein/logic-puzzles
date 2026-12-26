@@ -11,7 +11,7 @@
     rules: 'Divide the white cells into regions by drawing walls. Each region holds exactly one circle, and the number ' +
       'in the circle is the size of the region. Black cells belong to no region; a number in a black cell tells how ' +
       'many different regions touch it by a side.',
-    size: { min: 4, max: 7, def: 5 },
+    size: { min: 4, max: 9, def: 5 },
     solvedText: 'Every cat has its home — nicely done.',
     maxSize: (p) => Math.max(...p.clues),
     blocked: (p, k) => p.black[k] >= 0,

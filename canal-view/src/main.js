@@ -90,7 +90,7 @@
       'Numbered cells stay white. A number counts the shaded cells in straight lines from it (up, down, left and right), ' +
       'up to the first white cell or the edge.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'The canals flow — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v.toString(36))).join('') }),

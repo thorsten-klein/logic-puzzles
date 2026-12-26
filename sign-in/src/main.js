@@ -56,7 +56,7 @@
     rules: 'Fill the grid with 1 to N so each row and column holds every number once. Where two neighbouring numbers ' +
       'differ by 1, a sign sits between them: "+" means the left (or upper) number is one lower, "−" means it is one higher. ' +
       'Where there is no sign, the two numbers do not differ by 1.',
-    size: { min: 4, max: 7, def: 5 },
+    size: { min: 4, max: 9, def: 5 },
     solvedText: 'All signs agree — nicely done.',
     what: 'the signs',
     generate,

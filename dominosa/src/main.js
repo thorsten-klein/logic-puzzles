@@ -213,7 +213,7 @@
     rules: 'The grid is covered by a full set of dominoes (every pair of numbers from 0-0 up to the highest number, ' +
       'each exactly once), but the borders are missing. Find where every domino lies.',
     controls: 'Click between two numbers to join them as a domino, click again to undo.',
-    size: { min: 3, max: 7, def: 5, text: (n) => `0–${n}` },
+    size: { min: 3, max: 9, def: 5, text: (n) => `0–${n}` },
     solvedText: 'Every domino found — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(8000);

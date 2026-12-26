@@ -23,6 +23,9 @@
 //   clues(p, regions)        fill p.clues for the answer
 //   thin                     false: keep all clues
 //   reroll(p, cells)         optional: new random clues for one region
+//   climb                    optional: repair the board region by region
+//                            (each region is right or wrong on its own,
+//                            and clues(p, [cells]) works for one region)
 //   moveClues                true: a clue may sit in any cell of its region
 //                            (used to make a board unique)
 //   cellText(p, k)           text for a clue cell
@@ -70,6 +73,90 @@ const Parts = (() => {
 
   // Counts solutions (region number per cell, -2 = outside).
   function solve(cfg, p, stopAt = 2, maxNodes = 30000) {
+    return solveByRooms(cfg, p, stopAt, maxNodes) || solveByCells(cfg, p, stopAt, maxNodes);
+  }
+
+  // Lists every room first, then covers the board with them. Always goes
+  // on at the cell with the fewest rooms left, so big boards work too.
+  // Null when there are too many rooms to list.
+  function solveByRooms(cfg, p, stopAt, maxNodes) {
+    const N = p.R * p.C;
+    const rooms = cfg.manyRooms === N ? null : allRooms(cfg, p, [], 60000);
+    if (!rooms) { cfg.manyRooms = N; return null; }
+    const byCell = Array.from({ length: N }, () => []);
+    rooms.forEach((rm, i) => { for (const x of rm.cells) byCell[x].push(i); });
+    const id = Int32Array.from({ length: N }, (_, k) => (cfg.blocked?.(p, k) ? -2 : -1));
+    const st = { cfg, p, N, rooms, byCell, id, left: Int32Array.from(byCell, (a) => a.length), hits: new Uint8Array(rooms.length), picked: [], out: [], nodes: 0, stopAt, maxNodes };
+    coverNext(st);
+    return { solutions: st.out, capped: st.nodes > maxNodes };
+  }
+
+  function coverNext(st) {
+    if (enough(st) || ++st.nodes > st.maxNodes) return;
+    const k = tightest(st);
+    if (k < 0) {
+      if (allFits(st)) st.out.push(inOrder(st.id));
+      return;
+    }
+    for (const i of st.byCell[k]) {
+      if (st.hits[i]) continue;
+      tryRoom(st, i);
+      if (enough(st)) return;
+    }
+  }
+
+  // The free cell with the fewest rooms left, or -1.
+  function tightest({ N, id, left }) {
+    let k = -1;
+    for (let x = 0; x < N; x++) if (id[x] === -1 && (k < 0 || left[x] < left[k])) k = x;
+    return k;
+  }
+
+  const allFits = (st) => st.picked.every((i) => roomFits(st, i)) && (!st.cfg.final || st.cfg.final(st.p, st.id));
+
+  // Places room i, searches on, and takes it away again.
+  function tryRoom(st, i) {
+    const { cells, out } = st.rooms[i];
+    for (const x of cells) st.id[x] = out ? -2 : i;
+    st.picked.push(i);
+    if (roomFits(st, i)) {
+      countHits(st, cells, 1);
+      coverNext(st);
+      countHits(st, cells, -1);
+    }
+    st.picked.pop();
+    for (const x of cells) st.id[x] = -1;
+  }
+
+  // Does room i follow the rules beside the rooms placed so far?
+  function roomFits({ cfg, p, rooms, id }, i) {
+    const { cells, out } = rooms[i];
+    return out ? !cfg.outside || cfg.outside(p, cells[0], id) : cfg.region(p, cells, id);
+  }
+
+  // hits: how many cells of each room are taken; left: rooms without a
+  // taken cell, per cell. Takes (by = 1) or frees (by = -1) the cells.
+  function countHits({ byCell, rooms, hits, left }, cells, by) {
+    for (const i of cells.flatMap((x) => byCell[x])) {
+      const before = hits[i];
+      hits[i] += by;
+      // Only the change from or to 0 matters.
+      if (before && hits[i]) continue;
+      for (const y of rooms[i].cells) left[y] -= by;
+    }
+  }
+
+  // Region numbers in the order of their first cells.
+  function inOrder(id) {
+    const nr = new Map();
+    return id.map((v) => {
+      if (v < 0) return v;
+      if (!nr.has(v)) nr.set(v, nr.size);
+      return nr.get(v);
+    });
+  }
+
+  function solveByCells(cfg, p, stopAt, maxNodes) {
     const N = p.R * p.C;
     const st = { cfg, p, N, id: new Int32Array(N).fill(-1), max: cfg.maxSize(p), out: [], nodes: 0, count: 0, stopAt, maxNodes };
     searchNext(st);
@@ -167,7 +254,8 @@ const Parts = (() => {
   }
 
   function generate(cfg, n, opts = {}) {
-    const deadline = PuzzleShell.makeUntil(8000);
+    // Boards made by `climb` need logic only: the easy try gets the time.
+    const deadline = cfg.climb ? PuzzleShell.makeUntil(3000, 9000) : PuzzleShell.makeUntil(8000);
     const flags = (cfg.options || []).filter((o) => opts[o.id]).map((o) => o.id);
     while (Date.now() < deadline) {
       const p = generateOnce(cfg, n, deadline, flags);
@@ -184,6 +272,7 @@ const Parts = (() => {
     const regions = cfg.split(R, C, p);
     if (!regions) return null;
     if (cfg.clues(p, regions) === false) return null;
+    if (cfg.climb && !climb(cfg, p, regions, deadline)) return null;
     let r = solve(cfg, p, 2, 30000);
     if (cfg.moveClues) r = fixByMovingClues(cfg, p, regions, r, deadline);
     if (cfg.reroll) r = fixByReroll(cfg, p, regions, r, deadline);
@@ -231,6 +320,84 @@ const Parts = (() => {
       return true;
     }
     return false;
+  }
+
+  // Every connected group of up to maxSize cells, as a model for
+  // openCells. The clues do not matter here, so one list serves for many
+  // changes of the clues. Null when there are too many.
+  function shapeModel(cfg, p) {
+    const N = p.R * p.C, max = cfg.maxSize(p);
+    const rooms = allRooms({ maxSize: () => max, region: () => true }, p, [], 200000);
+    if (!rooms) return null;
+    const W = Math.ceil(N / 32), bits = new Uint32Array(rooms.length * W);
+    const byCell = Array.from({ length: N }, () => []);
+    rooms.forEach((rm, i) => { for (const x of rm.cells) { setBit(bits, W, i, x); byCell[x].push(i); } });
+    return { N, W, max, bits, byCell, rooms, live: () => true, fits: Uint8Array.from(rooms, (rm) => (cfg.region(p, rm.cells) ? 1 : 0)) };
+  }
+
+  // The cells that simple logic leaves open: more than one room fits.
+  function openCells(m) {
+    const alive = m.fits.slice();
+    let masks = cellMasks(m, alive);
+    while (masks.bad === null && dropByOwners(m, alive, masks)) masks = cellMasks(m, alive);
+    return m.byCell.flatMap((list, k) => (list.filter((i) => alive[i]).length > 1 ? [k] : []));
+  }
+
+  // Changes regions at or next to open cells. A change stays only if it
+  // leaves no more open cells than before. So the board gets easier step
+  // by step, until logic alone solves it. False when it gets stuck.
+  function climb(cfg, p, regions, deadline) {
+    const m = shapeModel(cfg, p);
+    if (!m) return false;
+    let open = openCells(m), stuck = 0;
+    while (open.length && stuck < 250 && Date.now() < deadline) {
+      const now = changeRegion(cfg, m, p, regions, open) || open;
+      stuck = now.length < open.length ? 0 : stuck + 1;
+      open = now;
+    }
+    return !open.length;
+  }
+
+  // One change: new clues for a region, or a cell goes to the region next
+  // to it. Returns the open cells after it, or null if it was undone.
+  function changeRegion(cfg, m, p, regions, open) {
+    const near = new Set(open.flatMap((k) => [k, ...nbs(p.R, p.C, k)]));
+    const bad = [...regions.keys()].filter((i) => regions[i].some((x) => near.has(x)));
+    const i = bad[Math.floor(Math.random() * bad.length)];
+    const changed = (Math.random() < 0.4 && moveCell(m, p, regions, i)) || [[i, regions[i]]];
+    const before = changed.map(([a]) => [a, regions[a]]);
+    const cells = before.flatMap(([, list]) => list), old = cells.map((x) => p.clues[x]);
+    const check = () => {
+      for (const x of cells) for (const j of m.byCell[x]) m.fits[j] = cfg.region(p, m.rooms[j].cells) ? 1 : 0;
+    };
+    for (const x of cells) p.clues[x] = 0;
+    for (const [a, list] of changed) { regions[a] = list; cfg.clues(p, [list]); }
+    check();
+    // The new regions must follow the rules, and be in the list of shapes.
+    const ok = cfg.maxSize(p) <= m.max && changed.every(([, list]) => cfg.region(p, list));
+    const now = ok ? openCells(m) : null;
+    if (now && now.length <= open.length) return now;
+    for (const [a, list] of before) regions[a] = list;
+    cells.forEach((x, j) => { p.clues[x] = old[j]; });
+    check();
+    return null;
+  }
+
+  // Region i gives one cell to a region next to it. Returns the two new
+  // regions as [number, cells], or null if this cell can not go.
+  function moveCell(m, p, regions, i) {
+    const from = regions[i], x = from[Math.floor(Math.random() * from.length)];
+    const rest = from.filter((y) => y !== x);
+    const to = regions.findIndex((cells, j) => j !== i && nbs(p.R, p.C, x).some((y) => cells.includes(y)));
+    if (rest.length < 2 || to < 0 || regions[to].length >= m.max || !joined(p, rest)) return null;
+    return [[i, rest], [to, [...regions[to], x]]];
+  }
+
+  // Do these cells hang together by their sides?
+  function joined(p, cells) {
+    const seen = [cells[0]];
+    for (const x of seen) for (const y of nbs(p.R, p.C, x)) if (cells.includes(y) && !seen.includes(y)) seen.push(y);
+    return seen.length === cells.length;
   }
 
   // Or re-roll the clues of one region that the other answer splits.
@@ -469,19 +636,19 @@ const Parts = (() => {
     return growRoom([k]);
   }
 
-  // Room logic from the drawn walls only (boards up to 64 cells). Each
-  // room is a bit mask (lo: cells 0-31, hi: 32-63). Edge facts: 1 wall,
-  // 2 same room (the board can not show this, the hint text says it).
+  // Bit masks over the cells: one row of W words (32 cells each) per room
+  // or cell.
+  const setBit = (a, W, row, x) => { a[row * W + (x >> 5)] |= 1 << (x & 31); };
+  const hasBit = (a, W, row, x) => ((a[row * W + (x >> 5)] >>> (x & 31)) & 1) === 1;
+
+  // Room logic from the marks on the board only. Each room is a bit mask.
+  // Edge facts: 1 wall, 2 same room.
   function roomModel(cfg, p, state) {
     const { R, C } = p, N = R * C;
-    if (N > 64) return null;
     const rooms = allRooms(cfg, p, state);
     if (!rooms) return null;
-    const n = rooms.length;
-    const lo = new Uint32Array(n), hi = new Uint32Array(n);
-    rooms.forEach((rm, i) => {
-      for (const x of rm.cells) { if (x < 32) lo[i] |= 1 << x; else hi[i] |= 1 << (x - 32); }
-    });
+    const W = Math.ceil(N / 32), bits = new Uint32Array(rooms.length * W);
+    rooms.forEach((rm, i) => { for (const x of rm.cells) setBit(bits, W, i, x); });
     const { inner, rim } = roomEdges(R, C, rooms);
     const byCell = Array.from({ length: N }, () => []);
     rooms.forEach((rm, i) => { for (const x of rm.cells) byCell[x].push(i); });
@@ -494,7 +661,7 @@ const Parts = (() => {
       for (const x of rm.cells) for (const j of nbs(R, C, x)) if (!set.has(j) && live(j)) out.add(j);
       return [...out];
     });
-    return { cfg, p, R, C, N, rooms, lo, hi, inner, rim, byCell, ends, live, side, pairs: new Map(), base: new Int32Array(N).fill(-1), baseRoom: new Int32Array(N).fill(-1), baseKey: '' };
+    return { cfg, p, R, C, N, rooms, W, bits, inner, rim, byCell, ends, live, side, pairs: new Map(), base: new Int32Array(N).fill(-1), baseRoom: new Int32Array(N).fill(-1), baseKey: '' };
   }
 
   // Per room: its edges inside (inner) and on its border (rim). A cell
@@ -562,7 +729,10 @@ const Parts = (() => {
   }
 
   // Two rooms without a shared cell.
-  const apart = (m, i, j) => !(m.lo[i] & m.lo[j]) && !(m.hi[i] & m.hi[j]);
+  function apart({ W, bits }, i, j) {
+    for (let w = 0; w < W; w++) if (bits[i * W + w] & bits[j * W + w]) return false;
+    return true;
+  }
 
   // Do rooms i and j fit side by side (the game's region rule, with
   // only these two rooms placed)? Kept per pair.
@@ -625,20 +795,18 @@ const Parts = (() => {
   // Per cell x: cells surely in its room (core) and cells it may reach
   // (reach), as bit masks. bad: a cell with no room left, else null.
   function cellMasks(m, alive) {
-    const { N, lo, hi, byCell, live } = m;
-    const coreLo = new Uint32Array(N).fill(0xffffffff), coreHi = new Uint32Array(N).fill(0xffffffff);
-    const reachLo = new Uint32Array(N), reachHi = new Uint32Array(N);
+    const { N, W, bits, byCell, live } = m;
+    const core = new Uint32Array(N * W).fill(0xffffffff), reach = new Uint32Array(N * W);
     for (let x = 0; x < N; x++) {
       if (!live(x)) continue;
       const left = byCell[x].filter((i) => alive[i]);
       if (!left.length) return { bad: x };
-      for (const i of left) {
-        coreLo[x] &= lo[i]; coreHi[x] &= hi[i];
-        reachLo[x] |= lo[i]; reachHi[x] |= hi[i];
+      for (const i of left) for (let w = 0; w < W; w++) {
+        core[x * W + w] &= bits[i * W + w];
+        reach[x * W + w] |= bits[i * W + w];
       }
     }
-    const bit = (L, H, x, y) => (y < 32 ? (L[x] >>> y) & 1 : (H[x] >>> (y - 32)) & 1) === 1;
-    return { bad: null, core: (x, y) => bit(coreLo, coreHi, x, y), reach: (x, y) => bit(reachLo, reachHi, x, y) };
+    return { bad: null, bits: core, core: (x, y) => hasBit(core, W, x, y), reach: (x, y) => hasBit(reach, W, x, y) };
   }
 
   // New edge facts: a wall where no room joins the two cells, same room
@@ -660,23 +828,26 @@ const Parts = (() => {
   // Owners of each cell c (bit masks): the cells y whose room surely
   // holds c.
   function ownersOf(m, masks) {
-    const ownLo = new Uint32Array(m.N), ownHi = new Uint32Array(m.N);
-    const add = (c, y) => { if (y < 32) ownLo[c] |= 1 << y; else ownHi[c] |= 1 << (y - 32); };
-    for (let y = 0; y < m.N; y++) {
+    const { N, W } = m, own = new Uint32Array(N * W);
+    for (let y = 0; y < N; y++) {
       if (!m.live(y)) continue;
-      for (let c = 0; c < m.N; c++) if (masks.core(y, c)) add(c, y);
+      for (let w = 0; w < W; w++) {
+        for (let left = masks.bits[y * W + w]; left; left &= left - 1) setBit(own, W, w * 32 + 31 - Math.clz32(left & -left), y);
+      }
     }
-    return { ownLo, ownHi };
+    return own;
   }
 
   // Kill a room that takes a cell surely in the room of y, without y.
   function dropByOwners(m, alive, masks) {
-    const { lo, hi, rooms } = m;
-    const { ownLo, ownHi } = ownersOf(m, masks);
+    const { W, bits, rooms } = m, own = ownersOf(m, masks);
+    const misses = (i, c) => {
+      for (let w = 0; w < W; w++) if (own[c * W + w] & ~bits[i * W + w]) return true;
+      return false;
+    };
     let changed = false;
     for (let i = 0; i < rooms.length; i++) {
-      if (!alive[i]) continue;
-      if (rooms[i].cells.some((c) => (ownLo[c] & ~lo[i]) || (ownHi[c] & ~hi[i]))) { alive[i] = 0; changed = true; }
+      if (alive[i] && rooms[i].cells.some((c) => misses(i, c))) { alive[i] = 0; changed = true; }
     }
     return changed;
   }
@@ -943,5 +1114,5 @@ const Parts = (() => {
     return null;
   }
 
-  return { solve, unique, wallsOf, nbs, randomSplit, ellShape, ellsAt, startGame };
+  return { solve, solveByCells, unique, wallsOf, nbs, randomSplit, ellShape, ellsAt, startGame };
 })();

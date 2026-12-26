@@ -209,7 +209,7 @@
       'the sun is closer to the star than the moon is, a black circle means the moon is closer, a star means both are ' +
       'equally far away.',
     controls: 'Click a cell to cycle sun, moon, star, empty mark, blank. Right click cycles back.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 9, def: 6 },
     solvedText: 'A clear starry night — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, r: enc(p.rowClue), c: enc(p.colClue), g: enc(p.given) }),

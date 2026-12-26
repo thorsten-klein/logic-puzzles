@@ -115,7 +115,7 @@
     rules: 'Shade exactly two cells in every row and every column. Shaded cells never touch, not even at a corner. ' +
       'A number outside the grid tells how many white cells lie between the two shaded cells of that row or column.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 9, max: 11, def: 9 },
+    size: { min: 9, max: 14, def: 9 },
     solvedText: 'Every gap measured — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, c: p.clues.join(',') }),

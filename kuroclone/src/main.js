@@ -218,7 +218,7 @@
       'turned or mirrored). Shaded cells in different rooms never touch by a side. Clue cells stay white: the arrow points ' +
       'to a neighbouring shaded cell, and the number is the size of its area.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 9, def: 6 },
     solvedText: 'Perfect clones everywhere — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.room, (v) => v.toString(36).padStart(2, '0')).join(''), n: Array.from(p.clues).join(',') }),

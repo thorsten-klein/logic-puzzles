@@ -187,7 +187,7 @@
       'different. A black cell with an arrow points at the biggest of the numbers around it (up, down, left, right). ' +
       'Some numbers are given.',
     controls: 'Click a cell and type a number. Arrow keys move between cells.',
-    size: { min: 4, max: 10, def: 6 },
+    size: { min: 4, max: 12, def: 6 },
     solvedText: 'Every arrow points true — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, g: Array.from(p.room, (v) => (v < 0 ? '..' : v.toString(36).padStart(2, '0'))).join(''),

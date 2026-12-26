@@ -90,7 +90,7 @@
     rules: 'Fill some tanks with water. A tank fills from the bottom up, and its water has one level everywhere. ' +
       'The numbers outside tell how many cells of each row and column hold water.',
     controls: 'Click a cell to fill it, click again to mark it dry. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 6 },
+    size: { min: 5, max: 12, def: 6 },
     solvedText: 'All tanks at the right level — nicely done.',
     generate(n) {
       const deadline = PuzzleShell.makeUntil(8000);

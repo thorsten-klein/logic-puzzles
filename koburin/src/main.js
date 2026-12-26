@@ -145,7 +145,7 @@
     rules: 'Shade some cells and draw one closed loop through the centres of all other cells. Numbered cells are neither ' +
       'shaded nor on the loop; a number tells how many of its four neighbours are shaded. Shaded cells must never touch by a side. ' +
       'A cell with crosses on all its sides counts as shaded.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 14, def: 7 },
     canShade: (p, k) => p.clues[k] < 0,
     solvedText: 'Loop and shade in harmony — nicely done.',
     options: [{ id: 'diag', label: 'Special rule: numbers also count diagonal neighbours', def: false }],

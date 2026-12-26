@@ -222,7 +222,7 @@
       'row and column until a planet or a cloud stops the light. A yellow half of a planet means a star shines on it from ' +
       'that side; a dark half means no star does.',
     controls: 'Click a cell to cycle star, cloud, empty mark, blank. Right click cycles back.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'The sky is in order — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, g: Array.from(p.lit, (v) => (v < 0 ? '.' : v.toString(16))).join('') }),

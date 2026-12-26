@@ -100,7 +100,7 @@
     name: 'Dotchi-Loop',
     rules: 'Draw one closed loop through the centres of cells. It visits every white circle and never enters a black ' +
       'circle. In each outlined room, the loop either goes straight through all of its white circles or turns at all of them.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'Either way, you found it — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, g: Array.from(p.room, (v) => v.toString(36).padStart(2, '0')).join(''), m: Array.from(p.mark).join('') }),

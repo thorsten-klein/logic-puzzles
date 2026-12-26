@@ -240,7 +240,7 @@
     rules: 'Draw one closed loop through the centres of cells that passes every circle and goes straight through each ' +
       'circle. Between two circles that follow each other on the loop: if both have the same colour, the loop does not ' +
       'turn between them; if their colours differ, it turns exactly once.',
-    size: { min: 5, max: 8, def: 6 },
+    size: { min: 5, max: 9, def: 6 },
     solvedText: 'Black and white in harmony — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, m: Array.from(p.mark).join('') }),

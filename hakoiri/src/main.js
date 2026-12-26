@@ -189,7 +189,7 @@
     rules: 'Put exactly one square, one circle and one triangle into each outlined room. Equal figures never touch, ' +
       'not even at a corner. All figures connect by their sides. Some figures are given.',
     controls: 'Click a cell to cycle square, circle, triangle, empty mark, blank. Right click cycles back.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 9, def: 6 },
     solvedText: 'Everything boxed in — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, g: Array.from(p.room, (v) => v.toString(36).padStart(2, '0')).join(''), v: Array.from(p.given).join('') }),

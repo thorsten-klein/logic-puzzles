@@ -289,7 +289,7 @@
       'at the other spot with the same letter, and the number tells how many mirrors it bounces off on the way. Every ' +
       'mirror bounces at least one of these beams.',
     controls: String.raw`Click a cell to cycle: /, \, empty. Right click cycles back.`,
-    size: { min: 4, max: 6, def: 5 },
+    size: { min: 4, max: 7, def: 5 },
     solvedText: 'Every beam on target — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, g: Array.from(p.room, (v) => v.toString(36).padStart(2, '0')).join(''),

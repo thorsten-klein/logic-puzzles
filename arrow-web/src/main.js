@@ -52,7 +52,7 @@
     rules: 'Every cell holds an arrow. Shade some of the arrows so that each arrow in the grid points at exactly one ' +
       'shaded arrow somewhere along its line.',
     controls: 'Click an arrow to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'The web holds — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, d: Array.from(p.dir).join('') }),

@@ -12,7 +12,7 @@
     name: 'Area Division',
     rules: 'Every cell holds a letter. Divide the grid into pieces so that each piece holds every letter of the range ' +
       '(A to the last letter used) exactly once.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 10, def: 6 },
     solvedText: 'Every set complete — nicely done.',
     prepare(p, pieces) {
       if (pieces) {

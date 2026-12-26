@@ -234,7 +234,7 @@
     rules: 'Number all cells from 1 to N along one path that visits every cell once, starting at 1. From each cell the ' +
       'path jumps to a cell somewhere along that cell\'s arrow (straight or diagonal, any distance). Some numbers are given.',
     controls: 'Click a cell and type its number. Arrow keys move between cells.',
-    size: { min: 3, max: 7, def: 5 },
+    size: { min: 3, max: 10, def: 5 },
     solvedText: 'You followed every arrow — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, d: Array.from(p.dir, (v) => (v < 0 ? '.' : v)).join(''), g: Array.from(p.given).join(',') }),

@@ -8,7 +8,7 @@
     name: 'Renkatsu',
     rules: 'The grid is full of numbers. Divide it into regions by drawing walls, so that each region holds the numbers ' +
       '1 up to its size, each exactly once (a region of three cells holds 1, 2 and 3).',
-    size: { min: 4, max: 6, def: 5 },
+    size: { min: 4, max: 10, def: 5 },
     solvedText: 'Everything counted out — nicely done.',
     // A region of size s holds the numbers 1..s, so s is at most the biggest number.
     maxSize: (p) => Math.max(...p.clues),
@@ -28,10 +28,7 @@
       }
     },
     thin: false,
-    reroll(p, cells) {
-      const vals = PuzzleShell.shuffle(Array.from({ length: cells.length }, (_, i) => i + 1));
-      cells.forEach((k, i) => { p.clues[k] = vals[i]; });
-    },
+    climb: true,
     cellText: (p, k) => String(p.clues[k]),
   });
 })();

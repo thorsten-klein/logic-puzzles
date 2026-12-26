@@ -186,7 +186,7 @@
       'number is shown above the grid. A number at the edge tells how many circles lie between the two squares of that ' +
       'row or column. Some figures are given.',
     controls: 'Click a cell to cycle square, circle, empty mark, blank. Right click cycles back.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 12, def: 6 },
     solvedText: 'A tasty sandwich — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, k: p.k, t: enc(p.top), l: enc(p.left), g: Array.from(p.given).join('') }),

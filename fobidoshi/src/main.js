@@ -84,7 +84,7 @@
     rules: 'Place circles in empty cells. All circles (given and placed) must form one group joined by sides. ' +
       'No row or column may have four or more circles next to each other.',
     controls: 'Click a cell to place a circle, click again to mark it empty. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 13, def: 7 },
     solvedText: 'No forbidden fours — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.given).join('') }),

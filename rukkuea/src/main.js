@@ -150,7 +150,7 @@
       'size may not see each other: a straight line between them along a row or column must pass a square of another size. ' +
       'A number tells how many of five cells — itself and its four neighbours — are shaded. Numbered cells may be shaded.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 9, def: 7 },
+    size: { min: 5, max: 14, def: 7 },
     solvedText: 'Look, fresh air — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join('') }),

@@ -125,7 +125,7 @@
     rules: 'Put one arrow in every cell around the grid. An arrow points straight or diagonally into the grid. ' +
       'A number tells how many arrows point at its cell (anywhere along their line).',
     controls: 'Click a cell around the grid to turn its arrow. Right click turns it back.',
-    size: { min: 3, max: 8, def: 5 },
+    size: { min: 3, max: 10, def: 5 },
     solvedText: 'Every arrow on target — nicely done.',
     generate,
     encode: (p) => ({ n: p.n, g: Array.from(p.nums).join(',') }),

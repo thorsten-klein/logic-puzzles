@@ -50,7 +50,7 @@
     name: 'From 1 To X',
     rules: 'Fill each outlined region with the numbers 1 to its size (a region of 3 cells holds 1, 2, 3). ' +
       'Equal numbers never touch by a side. The numbers outside give the sum of each row and column.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 15, def: 6 },
     maxSize: 5,
     what: 'the sums',
     solvedText: 'Every sum adds up — nicely done.',

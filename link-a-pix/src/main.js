@@ -98,7 +98,7 @@
     rules: 'Join pairs of equal numbers with a line through the centres of cells. The line covers exactly as many cells ' +
       'as the number, both ends counted. A 1 is a path of a single cell. Lines never cross or share a cell; cells may ' +
       'stay empty.',
-    size: { min: 4, max: 10, def: 6 },
+    size: { min: 4, max: 13, def: 6 },
     solvedText: 'The picture appears — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, g: Array.from(p.num, (v) => (v ? v.toString(36) : '.')).join('') }),

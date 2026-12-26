@@ -121,7 +121,7 @@
     rules: 'Fill every cell with a square, circle or triangle. Any three cells in a row — across, down or diagonal — ' +
       'never hold three equal figures and never three different figures.',
     controls: 'Click a cell to cycle square, circle, triangle, empty. Right click cycles back.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 12, def: 6 },
     solvedText: 'Never all, never none — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, v: Array.from(p.given).join('') }),

@@ -153,7 +153,7 @@
     rules: 'All cells form one closed road, one cell wide: draw a loop through the centres of all cells. The cell borders ' +
       'the road does not cross are walls, and so is the outer frame. At each dot exactly three walls meet; at every other ' +
       'grid point at most two walls meet.',
-    size: { min: 3, max: 5, def: 3, text: (h) => `${2 * h}×${2 * h}` },
+    size: { min: 3, max: 6, def: 3, text: (h) => `${2 * h}×${2 * h}` },
     solvedText: 'One road through it all — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, d: Array.from(p.dot).join('') }),

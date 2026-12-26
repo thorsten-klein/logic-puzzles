@@ -143,7 +143,7 @@
       'cross and never pass a black circle, and in the end all white circles are connected. A number tells how many lines ' +
       'touch its circle; a circle without a number needs at least one line.',
     controls: 'Click between two circles to draw a line, click again to remove it.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'Correctly connected — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, i: p.isl.map((x) => `${x.k}.${x.n}`).join(','), b: (p.black || []).join(',') }),

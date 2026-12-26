@@ -127,7 +127,7 @@
     rules: 'Shade some cells. Cells with black circles are shaded; cells with white circles stay white. Every white area ' +
       'is a square. No 2×2 block is all shaded, and all shaded cells connect by their sides.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 9, def: 7 },
+    size: { min: 5, max: 11, def: 7 },
     solvedText: 'Squared away — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues).join('') }),

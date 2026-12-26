@@ -133,7 +133,7 @@
     rules: 'Shade some cells. Circles stay white. A number in a circle tells how many empty white cells (cells without a ' +
       'circle) can be reached from it by moving up, down, left and right over white cells.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 4, max: 5, def: 5 },
+    size: { min: 4, max: 6, def: 5 },
     solvedText: 'Room to move — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.num, (v) => (v < 0 ? '.' : v.toString(36))).join('') }),

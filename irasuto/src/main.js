@@ -109,7 +109,7 @@
       'of its own colour it can see in its row and column, up to the first cell of the other colour on each side. ' +
       'Other numbered cells are not counted, but they do not block the view.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 4, max: 8, def: 6 },
+    size: { min: 4, max: 9, def: 6 },
     solvedText: 'The picture is complete — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.num, (v, k) => {

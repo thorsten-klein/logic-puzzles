@@ -108,7 +108,7 @@
       'connect, and from every white cell there is only one way to the star — white cells never form a loop. ' +
       'An arrow shows the first step on the way from its cell to the star.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 9, def: 7 },
+    size: { min: 5, max: 10, def: 7 },
     solvedText: 'Every arrow points home — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, s: p.star, a: Array.from(p.arrow, (v) => (v < 0 ? '.' : v)).join('') }),

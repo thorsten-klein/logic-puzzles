@@ -9,7 +9,7 @@
     name: 'Sashikaku',
     rules: 'Divide the grid into rectangles (squares count too). Each rectangle holds exactly one number, ' +
       'and that number is the difference between its width and its height.',
-    size: { min: 4, max: 9, def: 6 },
+    size: { min: 4, max: 15, def: 6 },
     solvedText: 'Every difference right — nicely done.',
     movable: true,
     fits: (p, k, rect) => diff(rect) === p.clues[k] - 1,

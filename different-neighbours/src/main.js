@@ -179,7 +179,7 @@
     name: 'Different Neighbours',
     rules: 'Put a number from 1 to 4 in every region. Regions that touch — even only at a corner — must hold different numbers.',
     controls: 'Click a region to cycle its number 1 to 4. Right click cycles back.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'No neighbours alike — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.region, (v) => v.toString(36).padStart(2, '0')).join(''), v: Array.from(p.given).join('') }),

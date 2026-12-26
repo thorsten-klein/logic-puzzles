@@ -7,7 +7,7 @@ Fillo.startGame({
   name: 'Fillomino',
   rules: 'Divide the grid into regions and write each region\'s size in all its cells. ' +
     'Regions have 1 to 9 cells. Two regions of the same size never touch by a side. The given numbers belong to such regions.',
-  size: { min: 4, max: 8, def: 6 },
+  size: { min: 4, max: 12, def: 6 },
   maxSize: 5,
   solveMax: 9,
   parity: true,

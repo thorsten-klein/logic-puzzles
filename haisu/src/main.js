@@ -109,7 +109,7 @@
     rules: 'Draw one line through the centres of cells from S to G that visits every cell. A small number in a room\'s ' +
       'corner tells how many times the line enters that room. A big number in a cell tells on which entry into its room ' +
       'the line passes that cell (1 = the first time it comes into the room).',
-    size: { min: 2, max: 3, def: 2, text: (h) => `${2 * h}×${2 * h}` },
+    size: { min: 2, max: 4, def: 2, text: (h) => `${2 * h}×${2 * h}` },
     solvedText: 'Home at last — nicely done.',
     generate,
     encode: (p) => ({ n: p.R, s: p.start, t: p.goal, g: Array.from(p.room, (v) => v.toString(36).padStart(2, '0')).join(''),

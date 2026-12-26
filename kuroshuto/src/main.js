@@ -61,7 +61,7 @@
     rules: 'Shade some cells. A number N means exactly one of the cells exactly N steps away (straight up, down, left or right) ' +
       'is shaded. Numbered cells stay white. Shaded cells never touch by a side, and all white cells are connected.',
     controls: 'Click a cell to shade it, click again to mark it white. Right click cycles the other way.',
-    size: { min: 5, max: 10, def: 7 },
+    size: { min: 5, max: 15, def: 7 },
     solvedText: 'Every shot hits — nicely done.',
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v ? v.toString(36) : '.')).join('') }),
