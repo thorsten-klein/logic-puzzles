@@ -28,10 +28,7 @@
       }
     },
     thin: false,
-    reroll(p, cells) {
-      const vals = PuzzleShell.shuffle(Array.from({ length: cells.length }, (_, i) => i + 1));
-      cells.forEach((k, i) => { p.clues[k] = vals[i]; });
-    },
+    climb: true,
     cellText: (p, k) => String(p.clues[k]),
   });
 })();

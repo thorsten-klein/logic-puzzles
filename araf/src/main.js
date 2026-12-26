@@ -36,6 +36,7 @@
       return true;
     },
     thin: false,
+    climb: true,
     cellText: (p, k) => String(p.clues[k]),
   });
 })();

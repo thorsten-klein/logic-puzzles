@@ -24,6 +24,7 @@
       for (const cells of regions) for (const k of PuzzleShell.shuffle(cells.slice()).slice(0, 2)) p.clues[k] = inside(p, cells, k) + 1;
     },
     thin: false,
+    climb: true,
     cellText: (p, k) => String(p.clues[k] - 1),
   });
 })();
