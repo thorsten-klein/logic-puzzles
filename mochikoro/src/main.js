@@ -26,7 +26,7 @@
   function block(s, log, cells) {
     const white = cells.filter((k) => s[k] === NO).length, black = cells.filter((k) => s[k] === YES).length;
     const open = cells.filter((k) => s[k] === UNKNOWN);
-    if (black === 4 || (white === 3 && black === 1)) return -1;
+    if (black === 4 || (white === 3 && black === 1)) return Binary.failStep(black === 4 ? 'the 2×2 block at @ is all shaded' : 'the white cells in the 2×2 block at @ make an L shape', cells[0]);
     const f = open.length === 1 && forced(white, black);
     if (!f) return 0;
     const [v, why] = f;
@@ -68,16 +68,16 @@
       const start = s.indexOf(NO);
       if (start < 0) return true;
       const seen = flood([start], (j) => s[j] !== YES, nb8);
-      for (let k = 0; k < N; k++) if (s[k] === NO && !seen.has(k)) return false;
+      for (let k = 0; k < N; k++) if (s[k] === NO && !seen.has(k)) return Binary.fail('the white cells at @ and @ can no longer connect', start, k);
       return true;
     }
     // The number v at k: its white area is not too big, holds no other
     // number, and can still grow to v.
     function numberOk(s, k, v) {
       const low = flood([k], (j) => s[j] === NO, nb4);
-      if (low.size > v) return false;
-      for (const j of low) if (j !== k && clues[j] > 0) return false;
-      return flood([k], (j) => s[j] !== YES && !(clues[j] > 0 && j !== k), nb4).size >= v;
+      if (low.size > v) return Binary.fail(`the white area of the ${v} at @ is too big`, k);
+      for (const j of low) if (j !== k && clues[j] > 0) return Binary.fail('the numbers at @ and @ are in one white area', k, j);
+      return flood([k], (j) => s[j] !== YES && !(clues[j] > 0 && j !== k), nb4).size >= v || Binary.fail(`the white area of the ${v} at @ can not get big enough`, k);
     }
     function check(s) {
       if (!joined(s)) return false;

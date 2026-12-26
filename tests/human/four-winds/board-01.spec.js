@@ -9,14 +9,32 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('four-winds', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiZm91ci13aW5kcyIsImQiOnsiciI6NCwiYyI6NCwiZyI6Ii4uMDQuLi4uLi4uLjAyMDIwMjAyLi4uLi4uLi4uLi4uIn19',
+  id: 'eyJ2IjoxLCJnIjoiZm91ci13aW5kcyIsImQiOnsiciI6NCwiYyI6NCwiZyI6Ii4uMDQuLjAyLi4uLi4uLi4wMi4uLi4wMS4uLi4wNC4uIn19',
   steps: [
     // 1
     { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[0,1]] },
+      set: [[5,2],[9,2]] },
     // 2
+    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[2,1]] },
+    // 3
+    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[7,2]] },
+    // 4
+    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[4,2]] },
+    // 5
+    { hint: "This 1 already has enough length this way. The next cell turns the other way.",
+      set: [[10,2]] },
+    // 6
+    { hint: "This 1 already has enough length this way. The next cell turns the other way.",
+      set: [[15,1]] },
+    // 7
     { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[2,1],[3,1]] },
+      set: [[13,1]] },
+    // 8
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[0,1]] },
   ],
 });
 

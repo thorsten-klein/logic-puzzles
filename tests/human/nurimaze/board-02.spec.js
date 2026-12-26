@@ -27,11 +27,11 @@ const board = boardSpec('nurimaze', 2, {
     { hint: "No 2×2 block may be all shaded.",
       set: [[22,2]] },
     // 6
-    { hint: "Suppose B2 is a white cell.\nThen B3 is a shaded cell, since no 2×2 block may be all white.\nNow a rule is broken.\nThat is not possible, so B2 must be a shaded cell.",
-      set: [[7,1]] },
+    { hint: "Suppose A1 is a white cell.\nThen B1, B2, B3 and B4 are white cells, since a room is shaded or white as a whole.\nNow a rule is broken at B2, C2, B3 and C3: No 2×2 block may be all white. So A1 is a shaded cell.",
+      set: [[0,1]] },
     // 7
     { hint: "A room is shaded or white as a whole.",
-      set: [[0,1],[1,1],[13,1],[19,1]] },
+      set: [[1,1],[7,1],[13,1],[19,1]] },
     // 8
     { hint: "No 2×2 block may be all shaded.",
       set: [[6,2]] },
@@ -48,11 +48,11 @@ const board = boardSpec('nurimaze', 2, {
     { hint: "A room is shaded or white as a whole.",
       set: [[33,1]] },
     // 13
-    { hint: "Suppose F1 is a shaded cell.\nThen F2, F3 and F4 are shaded cells, since a room is shaded or white as a whole.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a white cell.",
-      set: [[5,2]] },
+    { hint: "Suppose F4 is a shaded cell.\nNow A2 and F5 can no longer connect. So F4 is a white cell.",
+      set: [[23,2]] },
     // 14
     { hint: "A room is shaded or white as a whole.",
-      set: [[11,2],[17,2],[23,2]] },
+      set: [[5,2],[11,2],[17,2]] },
     // 15
     { hint: "No 2×2 block may be all white.",
       set: [[16,1]] },

@@ -9,101 +9,80 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('battleships', 3, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoiYmF0dGxlc2hpcHMiLCJkIjp7Im4iOjgsInIiOiI0LDEsMiwxLDEsMSw0LDAiLCJjIjoiMiwwLDMsMiwyLDIsMCwzIiwiZyI6IjAwMDAwMDAwMDAwMDAwMDAwMDEwMDAwMjAwMDAwMDAxMDAxMDAwMDAyMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiYmF0dGxlc2hpcHMiLCJkIjp7Im4iOjgsInIiOiIwLDMsMiwxLDIsNCwwLDIiLCJjIjoiMiwyLDIsMiwxLDEsMiwyIiwiZyI6IjAwMDAwMDAwMDIwMDAwMDAwMDAwMDAwMjEwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMjAwMDAwMDAwMDAwMTAwMDAifX0',
   steps: [
     // 1
-    { hint: "Row 4 has 1 ship cell. The rest is water.",
-      set: [[24,2],[25,2],[26,2],[27,2],[28,2],[29,2],[30,2]] },
+    { hint: "Row 1 has no ship cells. The rest is water.",
+      set: [[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2]] },
     // 2
-    { hint: "Row 5 has 1 ship cell. The rest is water.",
-      set: [[32,2],[33,2],[35,2],[36,2],[37,2],[38,2],[39,2]] },
+    { hint: "Row 4 has 1 ship cell. The rest is water.",
+      set: [[25,2],[26,2],[27,2],[28,2],[29,2],[30,2],[31,2]] },
     // 3
-    { hint: "Row 8 has no ship cells. The rest is water.",
-      set: [[56,2],[57,2],[58,2],[59,2],[60,2],[61,2],[62,2],[63,2]] },
+    { hint: "Row 7 has no ship cells. The rest is water.",
+      set: [[48,2],[49,2],[50,2],[51,2],[52,2],[53,2],[54,2],[55,2]] },
     // 4
-    { hint: "Column 2 has no ship cells. The rest is water.",
-      set: [[1,2],[9,2],[17,2],[41,2],[49,2]] },
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[17,2]] },
     // 5
-    { hint: "Column 7 has no ship cells. The rest is water.",
-      set: [[6,2],[14,2],[22,2],[46,2],[54,2]] },
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[33,2]] },
     // 6
-    { hint: "Ships may not touch at a corner. This cell is water.",
-      set: [[11,2]] },
+    { hint: "Column 2 has 2 ship cells. They must fill the open cells.",
+      set: [[41,1],[57,1]] },
     // 7
-    { hint: "Ships may not touch at a corner. This cell is water.",
-      set: [[43,2]] },
+    { hint: "Row 8 has 2 ship cells. The rest is water.",
+      set: [[56,2],[58,2],[60,2],[61,2],[62,2],[63,2]] },
     // 8
-    { hint: "Suppose E3 is a ship part.\nThen A3, D3 and F3 are water cells, since row 3 has 2 ship cells. The rest is water.\nThen D1 and D7 are ship parts, since column 4 has 2 ship cells. They must fill the open cells.\nThen C2, E2, F2, C6 and E6 are water cells, since ships may not touch at a corner. This cell is water.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a water cell.",
-      set: [[20,2]] },
+    { hint: "Column 8 has 2 ship cells. They must fill the open cells.",
+      set: [[15,1],[39,1]] },
     // 9
-    { hint: "Suppose C2 is a ship part.\nThen A2, E2, F2 and H2 are water cells, since row 2 has 1 ship cell. The rest is water.\nThen C1, C6 and C7 are water cells, since column 3 has 3 ship cells. The rest is water.\nThen D1 and D3 are water cells, since ships may not touch at a corner. This cell is water.\nThen A1, E1, F1 and H1 are ship parts, since row 1 has 4 ship cells. They must fill the open cells.\nNow a rule is broken at D1, D2, D3, D4, D5, D6, D7 and D8: Column 4 has 2 ship cells. The rest is water.\nThat is not possible, so C2 must be a water cell.",
-      set: [[10,2]] },
-    // 10
-    { hint: "Suppose F3 is a ship part.\nThen A3 and D3 are water cells, since row 3 has 2 ship cells. The rest is water.\nThen D1 and D7 are ship parts, since column 4 has 2 ship cells. They must fill the open cells.\nThen E2, C6 and E6 are water cells, since ships may not touch at a corner. This cell is water.\nThen E1 and E7 are ship parts, since column 5 has 2 ship cells. They must fill the open cells.\nThen F2 and F6 are water cells, since ships may not touch at a corner. This cell is water.\nThen H6 is a ship part, since row 6 has 1 ship cell. They must fill the open cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F3 must be a water cell.",
-      set: [[21,2]] },
-    // 11
-    { hint: "Suppose E2 is a ship part.\nThen A2, F2 and H2 are water cells, since row 2 has 1 ship cell. The rest is water.\nThen D1, F1 and D3 are water cells, since ships may not touch at a corner. This cell is water.\nThen A1, C1, E1 and H1 are ship parts, since row 1 has 4 ship cells. They must fill the open cells.\nThen A3 is a ship part, since row 3 has 2 ship cells. They must fill the open cells.\nThen A7 is a water cell, since column 1 has 2 ship cells. The rest is water.\nThen C6 and C7 are water cells, since column 3 has 3 ship cells. The rest is water.\nNow a rule is broken at D1, D2, D3, D4, D5, D6, D7 and D8: Column 4 has 2 ship cells. The rest is water.\nThat is not possible, so E2 must be a water cell.",
-      set: [[12,2]] },
-    // 12
-    { hint: "Suppose F6 is a ship part.\nThen C6, E6 and H6 are water cells, since row 6 has 1 ship cell. The rest is water.\nThen E1 and E7 are ship parts, since column 5 has 2 ship cells. They must fill the open cells.\nThen F2 is a water cell, since ships may not touch at a corner. This cell is water.\nNow a rule is broken at F6 and E7: Ships may not touch at a corner. This cell is water.\nThat is not possible, so F6 must be a water cell.",
-      set: [[45,2]] },
-    // 13
-    { hint: "Suppose E7 is a water cell.\nThen E1 and E6 are ship parts, since column 5 has 2 ship cells. They must fill the open cells.\nThen F2, D7 and F7 are water cells, since ships may not touch at a corner. This cell is water.\nThen C6 and H6 are water cells, since row 6 has 1 ship cell. The rest is water.\nNow a rule is broken at A7, B7, C7, D7, E7, F7, G7 and H7: Row 7 has 4 ship cells. The rest is water.\nThat is not possible, so E7 must be a ship part.",
-      set: [[52,1]] },
-    // 14
-    { hint: "Suppose F1 is a water cell.\nThen F2 and F7 are ship parts, since column 6 has 2 ship cells. They must fill the open cells.\nThen E1 and E6 are water cells, since ships may not touch at a corner. This cell is water.\nThen A1, C1, D1 and H1 are ship parts, since row 1 has 4 ship cells. They must fill the open cells.\nThen A2 and H2 are water cells, since row 2 has 1 ship cell. The rest is water.\nThen C6 and C7 are water cells, since column 3 has 3 ship cells. The rest is water.\nNow a rule is broken at E1, E2, E3, E4, E5, E6, E7 and E8: Column 5 has 2 ship cells. The rest is water.\nThat is not possible, so F1 must be a ship part.",
-      set: [[5,1]] },
-    // 15
-    { hint: "Suppose C6 is a ship part.\n(2 steps before)\nThen E1 is a ship part, since column 5 has 2 ship cells. They must fill the open cells.\nThen F2 and D7 are water cells, since ships may not touch at a corner. This cell is water.\nThen A7, F7 and H7 are ship parts, since row 7 has 4 ship cells. They must fill the open cells.\nThen D1 and D3 are ship parts, since column 4 has 2 ship cells. They must fill the open cells.\nThen A3 is a water cell, since row 3 has 2 ship cells. The rest is water.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C6 must be a water cell.",
-      set: [[42,2]] },
-    // 16
-    { hint: "Suppose H2 is a ship part.\nThen A2 and F2 are water cells, since row 2 has 1 ship cell. The rest is water.\nThen F7 is a ship part, since column 6 has 2 ship cells. They must fill the open cells.\nThen E6 is a water cell, since ships may not touch at a corner. This cell is water.\nThen H6 is a ship part, since row 6 has 1 ship cell. They must fill the open cells.\nThen E1 is a ship part, since column 5 has 2 ship cells. They must fill the open cells.\nThen H1 and H7 are water cells, since column 8 has 3 ship cells. The rest is water.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so H2 must be a water cell.",
-      set: [[15,2]] },
-    // 17
-    { hint: "Suppose H7 is a water cell.\nThen H1 and H6 are ship parts, since column 8 has 3 ship cells. They must fill the open cells.\nThen E6 is a water cell, since row 6 has 1 ship cell. The rest is water.\nThen E1 is a ship part, since column 5 has 2 ship cells. They must fill the open cells.\nThen F2 is a water cell, since ships may not touch at a corner. This cell is water.\nThen A2 is a ship part, since row 2 has 1 ship cell. They must fill the open cells.\nThen F7 is a ship part, since column 6 has 2 ship cells. They must fill the open cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so H7 must be a ship part.",
-      set: [[55,1]] },
-    // 18
-    { hint: "Suppose D1 is a water cell.\n(7 steps before)\nThen A1 and C1 are ship parts, since row 1 has 4 ship cells. They must fill the open cells.\nThen A2 is a ship part, since row 2 has 1 ship cell. They must fill the open cells.\nThen A7 is a water cell, since column 1 has 2 ship cells. The rest is water.\nThen C7 is a water cell, since column 3 has 3 ship cells. The rest is water.\nThen F7 is a ship part, since column 6 has 2 ship cells. They must fill the open cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a ship part.",
-      set: [[3,1]] },
-    // 19
-    { hint: "Suppose E1 is a water cell.\n(6 steps before)\nThen F2 is a ship part, since column 6 has 2 ship cells. They must fill the open cells.\nThen H1 is a ship part, since column 8 has 3 ship cells. They must fill the open cells.\nThen A1 is a ship part, since row 1 has 4 ship cells. They must fill the open cells.\nThen A2 is a water cell, since row 2 has 1 ship cell. The rest is water.\nThen A3 is a water cell, since row 3 has 2 ship cells. The rest is water.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a ship part.",
-      set: [[4,1]] },
-    // 20
-    { hint: "Column 5 has 2 ship cells. The rest is water.",
-      set: [[44,2]] },
-    // 21
-    { hint: "Row 6 has 1 ship cell. They must fill the open cells.",
-      set: [[47,1]] },
-    // 22
-    { hint: "Column 8 has 3 ship cells. The rest is water.",
-      set: [[7,2]] },
-    // 23
     { hint: "Ships may not touch at a corner. This cell is water.",
-      set: [[13,2]] },
+      set: [[22,2]] },
+    // 10
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[32,2]] },
+    // 11
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[34,2]] },
+    // 12
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[46,2]] },
+    // 13
+    { hint: "Column 7 has 2 ship cells. They must fill the open cells.",
+      set: [[14,1],[38,1]] },
+    // 14
+    { hint: "Row 5 has 2 ship cells. The rest is water.",
+      set: [[35,2],[36,2],[37,2]] },
+    // 15
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[21,2]] },
+    // 16
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[45,2]] },
+    // 17
+    { hint: "Column 6 has 1 ship cell. They must fill the open cells.",
+      set: [[13,1]] },
+    // 18
+    { hint: "Row 2 has 3 ship cells. The rest is water.",
+      set: [[8,2],[10,2],[11,2],[12,2]] },
+    // 19
+    { hint: "Column 3 has 2 ship cells. They must fill the open cells.",
+      set: [[18,1],[42,1]] },
+    // 20
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[20,2]] },
+    // 21
+    { hint: "Column 5 has 1 ship cell. They must fill the open cells.",
+      set: [[44,1]] },
+    // 22
+    { hint: "Suppose A6 is a ship part.\nThen D6 is a water cell, since row 6 has 4 ship cells. The rest is water.\nNow there are too many ships of 3 cells. So A6 is a water cell.",
+      set: [[40,2]] },
+    // 23
+    { hint: "Row 6 has 4 ship cells. They must fill the open cells.",
+      set: [[43,1]] },
     // 24
-    { hint: "Row 2 has 1 ship cell. They must fill the open cells.",
-      set: [[8,1]] },
-    // 25
-    { hint: "Column 6 has 2 ship cells. They must fill the open cells.",
-      set: [[53,1]] },
-    // 26
-    { hint: "Suppose A3 is a water cell.\nThen D3 is a ship part, since row 3 has 2 ship cells. They must fill the open cells.\nThen D7 is a water cell, since column 4 has 2 ship cells. The rest is water.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a ship part.",
+    { hint: "Column 1 has 2 ship cells. They must fill the open cells.",
       set: [[16,1]] },
-    // 27
-    { hint: "Row 3 has 2 ship cells. The rest is water.",
-      set: [[19,2]] },
-    // 28
-    { hint: "Column 1 has 2 ship cells. The rest is water.",
-      set: [[0,2],[48,2]] },
-    // 29
-    { hint: "Row 1 has 4 ship cells. They must fill the open cells.",
-      set: [[2,1]] },
-    // 30
-    { hint: "Column 3 has 3 ship cells. The rest is water.",
-      set: [[50,2]] },
-    // 31
-    { hint: "Row 7 has 4 ship cells. They must fill the open cells.",
-      set: [[51,1]] },
   ],
 });
 

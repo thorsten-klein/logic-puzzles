@@ -9,17 +9,11 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('rectslider', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoicmVjdHNsaWRlciIsImQiOnsiciI6NSwiYyI6NSwicCI6W1sxOCwzLDBdLFsxNywtMSwwXSxbMjIsLTEsMF0sWzEwLC0xLDBdLFsxMiwtMSwwXSxbMTUsLTEsMF0sWzE2LC0xLDBdXX19',
+  id: 'eyJ2IjoxLCJnIjoicmVjdHNsaWRlciIsImQiOnsiciI6NSwiYyI6NSwicCI6W1syMiwtMSwwXSxbNywwLDBdLFswLC0xLDBdLFsxMSwtMSwwXSxbMTAsMCwwXSxbNiwwLDBdXSwicHJlc2V0IjoiMTIsNywwLDExLDEwLDYifX0',
   steps: [
     // 1
-    { hint: "The black cell at D4 goes to D1. It moves exactly 3 cells, and the edge and the other black cells block every other way.",
-      set: [[0,3]] },
-    // 2
-    { hint: "The black cell at C3 can not stay or go to C2 or B3: the black cell at D1 needs a black neighbour, and only C1 is left for it.\nSo the black cell at C3 goes to C1.",
-      set: [[4,2]] },
-    // 3
-    { hint: "Suppose the black cell at C5 goes to B5. Then:\nThe black cell at B4 can not go to B5: it would cross the track of the black cell at C5.\nThe black cell at B4 can not go to B3, B2 or B1: the black cell at C4 needs a black neighbour, and only B4 is left for it.\nNow B4, B5 and C4 make an L shape, and C5 can not be black to make it a block.\nSo it can not.\nSuppose the black cell at C5 goes to A5. Then:\nThe black cell at A4 can not go to A5: it would cross the track of the black cell at C5.\nThe black cell at B4 can not go to B5: it would cross the track of the black cell at C5.\nThe black cell at B4 can not go to B3, B2 or B1: the black cell at C4 needs a black neighbour, and only B4 is left for it.\nNow A4, A5 and B4 make an L shape, and B5 can not be black to make it a block.\nSo it can not.\nThe black cell at B4 can not go to B3: it would make an L shape with two black cells that can not become a block.\nSo the black cell at B4 goes to B1.",
-      set: [[6,1]] },
+    { hint: "The black cell at A1 can not go to B1 or C1: it would make an L shape with two black cells that can not become a block.\nSo the black cell at A1 goes to A2.",
+      set: [[2,5]] },
   ],
 });
 

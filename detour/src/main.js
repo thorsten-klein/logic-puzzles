@@ -26,7 +26,7 @@
       if ((off(u) || off(d)) && (off(l) || off(r))) return 1;
       return -1;
     };
-    function rule(s) {
+    function rule(s, log) {
       for (let i = 0; i < list.length; i++) {
         const v = p.clues[i];
         if (v < 0) continue;
@@ -36,7 +36,7 @@
           if (t === 1) turns++;
           else if (t === -1) open++;
         }
-        if (turns > v || turns + open < v) return -1;
+        if (turns > v || turns + open < v) return Loop.broken(log, turns > v ? `the room with this cell has more than ${v} turns` : `the room with this cell can not get ${v} turns`, list[i][0]);
       }
       return 0;
     }

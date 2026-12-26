@@ -61,8 +61,8 @@
         const { group, closed } = groupAt(s, seen, k);
         const cnt = [0, 0, 0, 0];
         for (const x of group) cnt[col[x]]++;
-        if (cnt[3] > 1) return false;
-        if ((done || closed) && (cnt[3] !== 1 || cnt[1] !== cnt[2])) return false;
+        if (cnt[3] > 1) return Binary.fail('the group at @ has two grey circles', k);
+        if ((done || closed) && (cnt[3] !== 1 || cnt[1] !== cnt[2])) return Binary.fail(cnt[3] !== 1 ? 'the group at @ is closed without a grey circle' : 'the group at @ is closed, but its white and black circles are not equal in number', k);
       }
       return true;
     }

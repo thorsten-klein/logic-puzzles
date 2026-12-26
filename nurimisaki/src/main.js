@@ -59,7 +59,7 @@
         return 1;
       }
       if (s[k] !== NO) return 0;
-      if (maybe.length < 2) return -1;
+      if (maybe.length < 2) return Binary.failStep('@ has no circle, but it can not get two white neighbours', k);
       const open = maybe.filter((j) => s[j] === UNKNOWN);
       if (maybe.length !== 2 || !open.length) return 0;
       open.forEach((j) => { s[j] = NO; });
@@ -69,7 +69,7 @@
     // A numbered circle with one way left.
     function circleStep(s, log, k) {
       const w = ways(s, k);
-      if (!w.length) return -1;
+      if (!w.length) return Binary.failStep(`the ${clues[k]} at @ can not see exactly ${clues[k]} white cells`, k);
       if (w.length > 1) return 0;
       const open = w[0].white.filter((j) => s[j] === UNKNOWN);
       const end = w[0].end >= 0 && s[w[0].end] === UNKNOWN ? [w[0].end] : [];

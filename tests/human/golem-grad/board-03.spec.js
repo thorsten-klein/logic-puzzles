@@ -24,74 +24,59 @@ const board = boardSpec('golem-grad', 3, {
     { hint: "A snake end needs a shaded neighbour.",
       set: [[7,1]] },
     // 5
-    { hint: "Suppose C1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
+    { hint: "Suppose C1 is a white cell.\nNow the white area of the 1 at B1 has too many cells. So C1 is a shaded cell.",
       set: [[2,1]] },
     // 6
-    { hint: "Suppose D1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a shaded cell.",
+    { hint: "Suppose D1 is a white cell.\nNow C1 is not a snake end, but it can not have two shaded neighbours. So D1 is a shaded cell.",
       set: [[3,1]] },
     // 7
     { hint: "No 2×2 block may be all shaded.",
       set: [[10,2]] },
     // 8
-    { hint: "Suppose E1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
+    { hint: "Suppose E1 is a white cell.\nNow D1 is not a snake end, but it can not have two shaded neighbours. So E1 is a shaded cell.",
       set: [[4,1]] },
     // 9
-    { hint: "Suppose F1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a shaded cell.",
+    { hint: "Suppose F1 is a white cell.\nNow E1 is not a snake end, but it can not have two shaded neighbours. So F1 is a shaded cell.",
       set: [[5,1]] },
     // 10
-    { hint: "Suppose A4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a shaded cell.",
+    { hint: "Suppose A4 is a white cell.\nNow the white area of the 1 at A3 has too many cells. So A4 is a shaded cell.",
       set: [[21,1]] },
     // 11
-    { hint: "Suppose B4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a shaded cell.",
+    { hint: "Suppose B4 is a white cell.\nNow A4 is not a snake end, but it can not have two shaded neighbours. So B4 is a shaded cell.",
       set: [[22,1]] },
     // 12
-    { hint: "Suppose A5 is a white cell.\nThen A7 is a shaded cell, since a snake end needs a shaded neighbour.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
+    { hint: "Suppose A5 is a white cell.\nNow A4 is not a snake end, but it can not have two shaded neighbours. So A5 is a shaded cell.",
       set: [[28,1]] },
     // 13
     { hint: "No 2×2 block may be all shaded.",
       set: [[29,2]] },
     // 14
-    { hint: "Suppose E5 is a shaded cell.\nThen E4 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white cell.",
+    { hint: "Suppose E5 is a shaded cell.\nNow the white area of the 2 at E6 is closed too early. So E5 is a white cell.",
       set: [[32,2]] },
     // 15
-    { hint: "Suppose E4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a shaded cell.",
+    { hint: "Suppose E4 is a white cell.\nNow the white area of the 2 at E6 has too many cells. So E4 is a shaded cell.",
       set: [[25,1]] },
     // 16
-    { hint: "Suppose D3 is a shaded cell.\nThen E3 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a white cell.",
-      set: [[17,2]] },
+    { hint: "Suppose C7 is a white cell.\nNow the white area of the 3 at B6 has too many cells. So C7 is a shaded cell.",
+      set: [[44,1]] },
     // 17
-    { hint: "Suppose F2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2 must be a shaded cell.",
-      set: [[12,1]] },
+    { hint: "Suppose D7 is a white cell.\nNow C7 is not a snake end, but it can not have two shaded neighbours. So D7 is a shaded cell.",
+      set: [[45,1]] },
     // 18
+    { hint: "Suppose D3 is a shaded cell.\nThen E3 is a white cell, since no 2×2 block may be all shaded.\nNow D3 is not a snake end, but it can not have two shaded neighbours. So D3 is a white cell.",
+      set: [[17,2]] },
+    // 19
+    { hint: "Suppose F2 is a white cell.\nNow the white area of the 5 at E2 has too many cells. So F2 is a shaded cell.",
+      set: [[12,1]] },
+    // 20
     { hint: "No 2×2 block may be all shaded.",
       set: [[6,2]] },
-    // 19
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[20,2]] },
-    // 20
-    { hint: "Suppose E3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a shaded cell.",
-      set: [[18,1]] },
     // 21
     { hint: "No 2×2 block may be all shaded.",
-      set: [[26,2]] },
+      set: [[20,2]] },
     // 22
-    { hint: "Suppose G4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G4 must be a white cell.",
-      set: [[27,2]] },
-    // 23
-    { hint: "Suppose D7 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D7 must be a shaded cell.",
-      set: [[45,1]] },
-    // 24
-    { hint: "Suppose G5 is a shaded cell.\nThen G6 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G5 must be a white cell.",
-      set: [[34,2]] },
-    // 25
-    { hint: "Suppose G6 is a shaded cell.\nThen G7 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G6 must be a white cell.",
-      set: [[41,2]] },
-    // 26
-    { hint: "Suppose G7 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G7 must be a white cell.",
-      set: [[48,2]] },
-    // 27
-    { hint: "Suppose C7 is a white cell.\nThen A7 is a shaded cell, since a snake end needs a shaded neighbour.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C7 must be a shaded cell.",
-      set: [[44,1]] },
+    { hint: "Suppose E3 is a white cell.\nNow the white area of the 5 at E2 has too many cells. So E3 is a shaded cell.",
+      set: [[18,1]] },
   ],
 });
 

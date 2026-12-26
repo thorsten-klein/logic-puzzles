@@ -16,7 +16,7 @@
 
   // A border crossed twice or never (skip rule): only one way left.
   function checkSkipBorder(lines, open, s, log) {
-    if (lines === 1 && !open.length) return -1;
+    if (lines === 1 && !open.length) return Loop.broken(log, 'the loop can not leave a region again');
     if (lines === 1 && open.length === 1) {
       s[open[0]] = LINE;
       if (log) log.push({ edges: open, v: LINE, reason: 'The loop entered this region and must leave it again. Only this border crossing is left.' });
@@ -34,9 +34,9 @@
   function checkOneBorder(borderEdges, s, log, must = true) {
     const lines = borderEdges.filter((e) => s[e] === LINE).length;
     const open = borderEdges.filter((e) => s[e] === UNKNOWN);
-    if (lines > 2) return -1;
+    if (lines > 2) return Loop.broken(log, 'the loop enters a region twice');
     if (!must && lines < 2) return checkSkipBorder(lines, open, s, log);
-    if (lines + open.length < 2) return -1;
+    if (lines + open.length < 2) return Loop.broken(log, 'the loop can not enter and leave a region');
     if (!open.length) return 0;
     const set = (v, reason) => {
       for (const e of open) s[e] = v;
@@ -58,7 +58,7 @@
       if (v >= 0) {
         const yes = list[i].filter((k) => visited(s, k)).length;
         const no = list[i].filter((k) => skipped(s, k)).length;
-        if (yes > v || list[i].length - no < v) return -1;
+        if (yes > v || list[i].length - no < v) return Loop.broken(log, yes > v ? `the loop visits more than ${v} cells of the region with this cell` : `the loop can not visit ${v} cells of the region with this cell`, list[i][0]);
       }
     }
     return 0;
@@ -66,7 +66,7 @@
 
   function forceCrossVisited(y, s, edges, log) {
     const es = edges(y), lines = es.filter((e) => s[e] === LINE).length, open = es.filter((e) => s[e] === UNKNOWN);
-    if (lines + open.length < 2) return -1;
+    if (lines + open.length < 2) return Loop.broken(log, 'the loop can not pass this cell, but it has a skipped neighbour in another region', y);
     if (lines + open.length === 2) {
       for (const e of open) s[e] = LINE;
       if (log) log.push({ edges: open, v: LINE, reason: 'Skipped cells may not touch across a region border, so the loop visits this cell.' });
@@ -77,7 +77,7 @@
 
   function checkCrossPairs(s, crossPairs, skipped, visited, edges, log) {
     for (const [a, b] of crossPairs) {
-      if (skipped(s, a) && skipped(s, b)) return -1;
+      if (skipped(s, a) && skipped(s, b)) return Loop.broken(log, 'two skipped cells touch across a region border: this cell is one', a);
       for (const [x, y] of [[a, b], [b, a]]) {
         if (skipped(s, x) && !visited(s, y)) {
           const res = forceCrossVisited(y, s, edges, log);

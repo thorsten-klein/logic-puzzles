@@ -45,7 +45,7 @@
       for (let k = 0; k < N; k++) {
         if (num[k] < 0) continue;
         const [low, high] = view(s, k);
-        if (low > num[k] || high < num[k]) return false;
+        if (low > num[k] || high < num[k]) return Binary.fail(low > num[k] ? `the ${num[k]} at @ sees too many cells` : `the ${num[k]} at @ can not see enough cells`, k);
       }
       return true;
     }

@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('koburin', 3, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoia29idXJpbiIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAwLi4uLi4uMS4uMDEuMi4uLi4uLi4uLjExLi4uLjEuMTAxLjEuMS4uMjAuLjExLjMuMy4uMS4uLjMuMi4uLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoia29idXJpbiIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjExLi4uLi4uLjIxLi4xLi4zLi4uLi4yLi4uLi4uLi4uMi4xLjIuMy4uLi4uLjIuLjEuLjAuLi4uMDEuMi4uLi4ifX0',
   steps: [
     // 1
     { hint: "The loop never enters a numbered cell.",
@@ -19,187 +19,187 @@ const board = boardSpec('koburin', 3, {
       set: [[1,2],[57,2]] },
     // 3
     { hint: "The loop never enters a numbered cell.",
-      set: [[7,2],[64,2]] },
+      set: [[7,2],[8,2],[65,2]] },
     // 4
-    { hint: "The loop never enters a numbered cell.",
-      set: [[9,2],[10,2],[59,2],[67,2]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[64,2]] },
     // 5
     { hint: "The loop never enters a numbered cell.",
-      set: [[11,2],[60,2],[68,2]] },
+      set: [[9,2],[58,2],[66,2]] },
     // 6
-    { hint: "The loop never enters a numbered cell.",
-      set: [[12,2],[13,2],[62,2],[70,2]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[2,2]] },
     // 7
     { hint: "The loop never enters a numbered cell.",
-      set: [[21,2],[72,2],[80,2]] },
+      set: [[11,2],[12,2],[61,2],[69,2]] },
     // 8
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[14,2]] },
+    { hint: "The loop never enters a numbered cell.",
+      set: [[14,2],[72,2]] },
     // 9
     { hint: "The loop never enters a numbered cell.",
-      set: [[22,2],[73,2],[81,2]] },
+      set: [[19,2],[20,2],[70,2],[78,2]] },
     // 10
     { hint: "The loop never enters a numbered cell.",
-      set: [[26,2],[27,2],[78,2],[86,2]] },
+      set: [[28,2],[80,2],[88,2]] },
     // 11
-    { hint: "The loop never enters a numbered cell.",
-      set: [[28,2],[88,2]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[21,2]] },
     // 12
     { hint: "The loop never enters a numbered cell.",
-      set: [[29,2],[89,2]] },
+      set: [[29,2],[30,2],[82,2],[90,2]] },
     // 13
     { hint: "The loop never enters a numbered cell.",
-      set: [[30,2],[82,2],[90,2]] },
+      set: [[31,2],[32,2],[84,2],[92,2]] },
     // 14
     { hint: "The loop never enters a numbered cell.",
-      set: [[31,2],[32,2],[84,2],[92,2]] },
+      set: [[33,2],[34,2],[86,2],[94,2]] },
     // 15
     { hint: "The loop never enters a numbered cell.",
-      set: [[33,2],[34,2],[94,2]] },
-    // 16
-    { hint: "The loop never enters a numbered cell.",
-      set: [[35,2],[36,2],[97,2]] },
-    // 17
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[96,2]] },
-    // 18
-    { hint: "The loop never enters a numbered cell.",
-      set: [[37,2],[98,2]] },
-    // 19
-    { hint: "The loop never enters a numbered cell.",
       set: [[39,2],[40,2],[93,2],[101,2]] },
-    // 20
+    // 16
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[85,2]] },
-    // 21
+    // 17
     { hint: "The loop never enters a numbered cell.",
-      set: [[41,2],[102,2]] },
-    // 22
-    { hint: "The loop never enters a numbered cell.",
-      set: [[42,2],[104,2]] },
-    // 23
+      set: [[42,2],[96,2],[104,2]] },
+    // 18
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[35,2]] },
+    // 19
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[49,2]] },
+    // 20
+    { hint: "The loop never enters a numbered cell.",
+      set: [[44,2],[45,2],[99,2],[107,2]] },
+    // 21
+    { hint: "The loop never enters a numbered cell.",
+      set: [[50,2],[105,2]] },
+    // 22
+    { hint: "The loop never enters a numbered cell.",
+      set: [[51,2],[52,2]] },
+    // 23
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[106,2]] },
     // 24
-    { hint: "The loop never enters a numbered cell.",
-      set: [[43,2],[44,2],[106,2]] },
-    // 25
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[105,2]] },
-    // 26
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[50,2]] },
-    // 27
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[51,2]] },
-    // 28
-    { hint: "The loop never enters a numbered cell.",
-      set: [[46,2],[47,2],[109,2]] },
-    // 29
-    { hint: "The loop never enters a numbered cell.",
-      set: [[52,2],[107,2]] },
-    // 30
     { hint: "Shaded cells never touch, so the loop must pass through this cell.",
-      set: [[15,1],[65,1]] },
+      set: [[3,1],[59,1]] },
+    // 25
+    { hint: "Shaded cells never touch, so the loop must pass through this cell.",
+      set: [[43,1],[98,1]] },
+    // 26
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[97,1]] },
+    // 27
+    { hint: "This 2 needs all of these neighbours shaded.",
+      set: [[15,2],[73,2]] },
+    // 28
+    { hint: "Shaded cells never touch, so the loop must pass through this cell.",
+      set: [[22,1],[81,1]] },
+    // 29
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[89,1]] },
+    // 30
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[36,2]] },
     // 31
     { hint: "The line must go on, and this is its only way out.",
-      set: [[8,1]] },
+      set: [[37,1]] },
     // 32
     { hint: "Shaded cells never touch, so the loop must pass through this cell.",
-      set: [[25,1],[77,1]] },
+      set: [[16,1],[74,1]] },
     // 33
-    { hint: "This 0 already has its shaded neighbours, so the loop passes here.",
-      set: [[2,1],[58,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[23,2]] },
     // 34
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[3,1]] },
+    { hint: "This 1 needs all of these neighbours shaded.",
+      set: [[83,2],[91,2]] },
     // 35
     { hint: "The line must go on, and this is its only way out.",
-      set: [[4,1]] },
+      set: [[38,1]] },
     // 36
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[66,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[100,1]] },
     // 37
-    { hint: "This 1 needs all of these neighbours shaded.",
-      set: [[23,2],[74,2]] },
+    { hint: "Shaded cells never touch, so the loop must pass through this cell.",
+      set: [[24,1],[75,1]] },
     // 38
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[16,1]] },
-    // 39
-    { hint: "This 1 already has its shaded neighbours, so the loop passes here.",
-      set: [[83,1],[91,1]] },
-    // 40
-    { hint: "This 1 already has its shaded neighbours, so the loop passes here.",
-      set: [[38,1],[100,1]] },
-    // 41
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[99,2]] },
+      set: [[17,2],[67,2]] },
+    // 39
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[10,1]] },
+    // 40
+    { hint: "This 2 needs all of these neighbours shaded.",
+      set: [[53,2],[108,2]] },
+    // 41
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[46,1]] },
     // 42
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[45,2]] },
+    { hint: "Shaded cells never touch, so the loop must pass through this cell.",
+      set: [[54,1],[109,1]] },
     // 43
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[108,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[47,2]] },
     // 44
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[53,1]] },
+    { hint: "This 2 needs all of these neighbours shaded.",
+      set: [[41,2],[102,2]] },
     // 45
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[54,1]] },
+    { hint: "Shaded cells never touch, so the loop must pass through this cell.",
+      set: [[48,1],[110,1]] },
     // 46
-    { hint: "This 1 already has its shaded neighbours, so the loop passes here.",
-      set: [[87,1],[95,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[55,2]] },
     // 47
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[79,1]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[111,2]] },
     // 48
     { hint: "The line must go on, and this is its only way out.",
       set: [[103,1]] },
     // 49
-    { hint: "This 1 needs all of these neighbours shaded.",
-      set: [[19,2],[20,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[95,1]] },
     // 50
     { hint: "The line must go on, and this is its only way out.",
-      set: [[71,1]] },
+      set: [[87,1]] },
     // 51
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[63,1]] },
+    { hint: "This 3 needs all of these neighbours shaded.",
+      set: [[26,2],[27,2]] },
     // 52
     { hint: "The line must go on, and this is its only way out.",
-      set: [[6,1]] },
+      set: [[79,1]] },
     // 53
     { hint: "The line must go on, and this is its only way out.",
-      set: [[5,1]] },
+      set: [[71,1]] },
     // 54
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[61,2]] },
+    { hint: "Shaded cells never touch, so the loop must pass through this cell.",
+      set: [[25,1],[77,1]] },
     // 55
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[69,2]] },
-    // 56
     { hint: "The line must go on, and this is its only way out.",
       set: [[18,1]] },
-    // 57
-    { hint: "This 1 needs all of these neighbours shaded.",
-      set: [[48,2],[110,2]] },
-    // 58
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[111,1]] },
-    // 59
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[55,1]] },
-    // 60
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[75,2]] },
-    // 61
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[17,1]] },
-    // 62
+    // 56
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[76,2]] },
+    // 57
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[68,1]] },
+    // 58
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[60,2]] },
+    // 59
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[4,1]] },
+    // 60
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[5,1]] },
+    // 61
+    { hint: "This 1 needs all of these neighbours shaded.",
+      set: [[13,2],[62,2]] },
+    // 62
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[6,1]] },
     // 63
     { hint: "The line must go on, and this is its only way out.",
-      set: [[24,1]] },
+      set: [[63,1]] },
   ],
 });
 

@@ -60,9 +60,9 @@
     function blockOk(s, cells, done) {
       const cl = cells.filter((x) => clues[x] >= 0);
       const closed = done || cells.every((k) => settled(k, s));
-      if (cl.length > 1 || (closed && cl.length !== 1)) return false;
+      if (cl.length > 1 || (closed && cl.length !== 1)) return Binary.fail(cl.length ? 'the block at @ has two clues' : 'the block at @ is closed without a clue', cells[0]);
       const v = cl.length ? clues[cl[0]] : 0;
-      return !(v > 0 && (cells.length > v || (closed && cells.length !== v)));
+      return !(v > 0 && (cells.length > v || (closed && cells.length !== v))) || Binary.fail(cells.length > v ? `the block of the ${v} at @ is too big` : `the block of the ${v} at @ is closed too early`, cl[0]);
     }
     function check(s, done) {
       const all = blocks(s);
@@ -71,7 +71,7 @@
       // Chains: blocks joined at corners; two or more, all shapes different.
       return Binary.cornerGroups(R, C, s, all).every((chain) => {
         const keys = chain.map((b) => shapeKey(all.list[b], C));
-        return chain.length >= 2 && new Set(keys).size === keys.length;
+        return chain.length >= 2 && (new Set(keys).size === keys.length || Binary.fail('two blocks in one chain have the same shape'));
       });
     }
     return { N, cons, propagate, check };

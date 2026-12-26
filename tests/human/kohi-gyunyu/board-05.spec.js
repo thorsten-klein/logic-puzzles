@@ -9,55 +9,58 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kohi-gyunyu', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjgsImciOiIwMDAwMDAwMDAxMDAwMzAyMDAxMDMwMDAwMTAwMDAwMDAwMDAyMDAwMjAzMDAwMTIwMjAwMDMwMTAyMDAzMDEwIn19',
+  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjgsImciOiIwMDAwMjIxMjIwMDAwMDAwMDEwMDMwMDMwMDAwMDAwMDMwMDAxMzMwMDAwMDAwMDEyMDAwMTEyMDAwMDAwMDAwIn19',
   steps: [
     // 1
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[1,1]] },
+      set: [[3,1]] },
     // 2
-    { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[9,1]] },
+    { hint: "Lines never cross.",
+      set: [[7,2]] },
     // 3
     { hint: "A white or black circle must join a group with a grey circle.",
       set: [[4,1]] },
     // 4
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[14,1]] },
+      set: [[5,1]] },
     // 5
-    { hint: "Lines never cross.",
-      set: [[11,2]] },
+    { hint: "A white or black circle must join a group with a grey circle.",
+      set: [[6,1]] },
     // 6
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[10,1]] },
+      set: [[9,1]] },
     // 7
-    { hint: "Lines never cross.",
-      set: [[3,2]] },
-    // 8
-    { hint: "Lines never cross.",
-      set: [[8,2]] },
-    // 9
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[7,1]] },
-    // 10
+      set: [[11,1]] },
+    // 8
     { hint: "A white or black circle must join a group with a grey circle.",
       set: [[16,1]] },
+    // 9
+    { hint: "Suppose A5–E5 is a cross.\nNow the group at E3–E5 is closed, but its white and black circles are not equal in number. So A5–E5 is a line.",
+      set: [[10,1]] },
+    // 10
+    { hint: "Suppose E3–E5 is a line.\nNow the group at E3–E5 has two grey circles. So E3–E5 is a cross.",
+      set: [[8,2]] },
     // 11
-    { hint: "Suppose B2–F2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2–F2 must be a line.",
-      set: [[0,1]] },
+    { hint: "Suppose E1–E3 is a cross.\nNow the group at E7–F7 is closed, but its white and black circles are not equal in number. So E1–E3 is a line.",
+      set: [[1,1]] },
     // 12
-    { hint: "Suppose F2–H2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2–H2 must be a line.",
-      set: [[2,1]] },
+    { hint: "Suppose E5–F5 is a line.\nNow the group at E3–E5 has two grey circles. So E5–F5 is a cross.",
+      set: [[12,2]] },
     // 13
-    { hint: "Suppose C3–E3 is a cross.\nThen C3–C6 is a line, since a white or black circle must join a group with a grey circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3–E3 must be a line.",
-      set: [[5,1]] },
+    { hint: "Suppose E5–E7 is a cross.\nNow the group at E3–E5 is closed, but its white and black circles are not equal in number. So E5–E7 is a line.",
+      set: [[13,1]] },
     // 14
-    { hint: "Suppose C3–C6 is a line.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3–C6 must be a cross.",
-      set: [[6,2]] },
+    { hint: "Suppose F5–G5 is a line.\nNow the group at B3–E3 has two grey circles. So F5–G5 is a cross.",
+      set: [[14,2]] },
     // 15
-    { hint: "Suppose B7–F7 is a cross.\nThen B7–B8 is a line, since a white or black circle must join a group with a grey circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B7–F7 must be a line.",
-      set: [[12,1]] },
+    { hint: "Suppose F1–F5 is a cross.\nThen E1–F1 is a line, since a white or black circle must join a group with a grey circle.\nNow the group at H1–H3 is closed, but its white and black circles are not equal in number. So F1–F5 is a line.",
+      set: [[2,1]] },
     // 16
-    { hint: "Suppose B8–E8 is a cross.\nThen B7–B8 is a line, since a white or black circle must join a group with a grey circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B8–E8 must be a line.",
+    { hint: "Suppose E1–F1 is a line.\nNow the group at H1–H3 has two grey circles. So E1–F1 is a cross.",
+      set: [[0,2]] },
+    // 17
+    { hint: "Suppose F5–F7 is a cross.\nNow the group at A2–A5 is closed, but its white and black circles are not equal in number. So F5–F7 is a line.",
       set: [[15,1]] },
   ],
 });

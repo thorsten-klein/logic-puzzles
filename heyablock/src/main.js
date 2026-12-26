@@ -36,7 +36,8 @@
         const start = cells.find((k) => s[k] === YES);
         if (start === undefined) continue;
         const seen = reachInRoom(s, new Set(cells), start);
-        if (cells.some((k) => s[k] === YES && !seen.has(k))) return false;
+        const cut = cells.find((k) => s[k] === YES && !seen.has(k));
+        if (cut !== undefined) return Binary.fail('the shaded cells at @ and @ can no longer connect inside their room', start, cut);
       }
       return true;
     }

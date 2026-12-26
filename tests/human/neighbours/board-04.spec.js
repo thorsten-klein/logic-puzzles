@@ -9,35 +9,35 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('neighbours', 4, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjM1MDA1NDAwNTUwMDAwMDAwMDAwMDAwMDA2MDAwMDMwMDA1MCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibmVpZ2hib3VycyIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAwMDAwMDM1MDAwejAwMDAwMDUwMDAwMHowMDcwNHowMDQwMCJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose the piece of the clue at A1 is A1, A2, A3, B3. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[0,6,12,18]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[26,30,31,32]], remove: [] },
     // 2
-    { hint: "Suppose the piece of the clue at F1 is F1, F2, E3, F3. Then the clue at B5 has no piece left. So it is not.\nThis clue fits in only one piece.",
-      add: [[5,11,17,23]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[12,13,14,18]], remove: [] },
     // 3
-    { hint: "Suppose the piece of the clue at E6 is F5, D6, E6, F6. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[28,29,34,35]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[0,1,2,6]], remove: [] },
     // 4
-    { hint: "Suppose the piece of the clue at B1 is B1, C1, D1, B2. Then a piece would have the wrong number of neighbours. So it is not.\nSuppose the piece of the clue at E1 is E1, E2, E3, E4. Then a piece would have the wrong number of neighbours. So it is not.\nSuppose the piece of the clue at B1 is B1, C1, B2, B3. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[1,7,13,19]], remove: [] },
+    { hint: "This clue fits in only one piece.",
+      add: [[19,20,24,25]], remove: [] },
     // 5
-    { hint: "Suppose the piece of the clue at E1 is D1, E1, E2, E3. Then a piece would have the wrong number of neighbours. So it is not.\nSuppose the piece of the clue at E1 is E1, E2, E3, E4. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[2,3,4,10]], remove: [] },
+    { hint: "Suppose the piece of the clue at B2 is B2, C2, D2, D3. Then the clue at D6 has no piece left. So it is not.\nSuppose the piece of the clue at B2 is B2, C2, D2, E2. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
+      add: [[3,7,8,9]], remove: [] },
     // 6
     { hint: "Only one clue can reach the marked cell, and only with this piece.",
-      add: [[9,15,16,22]], remove: [] },
+      add: [[4,5,10,11]], remove: [] },
     // 7
-    { hint: "This clue fits in only one piece.",
-      add: [[8,14,20,21]], remove: [] },
+    { hint: "Suppose the piece of the clue at D6 is E4, E5, D6, E6. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
+      add: [[28,33,34,35]], remove: [] },
     // 8
-    { hint: "Suppose the piece of the clue at B5 is B5, C5, D5, D6. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
-      add: [[24,25,26,27]], remove: [] },
+    { hint: "Suppose the piece of the clue at D5 is D3, E3, D4, D5. Then a piece would have the wrong number of neighbours. So it is not.\nThis clue fits in only one piece.",
+      add: [[15,21,22,27]], remove: [] },
     // 9
     { hint: "This clue fits in only one piece.",
-      add: [[30,31,32,33]], remove: [] },
+      add: [[16,17,23,29]], remove: [] },
   ],
 });
 

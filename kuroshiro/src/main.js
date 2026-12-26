@@ -32,7 +32,7 @@
     const edge = (x, d) => g.cellEdges[x][d];
     // Sets edge e to v with a reason. Returns 1, or -1 if it clashes.
     const put = (s, log, e, v, at, reason) => {
-      if (e < 0 || (s[e] !== UNKNOWN && s[e] !== v)) return -1;
+      if (e < 0 || (s[e] !== UNKNOWN && s[e] !== v)) return Loop.broken(log, mark[at] ? 'the loop can not go straight through this circle' : 'the loop can not go straight on at this cell', at);
       if (s[e] === v) return 0;
       s[e] = v;
       if (log) log.push({ edges: [e], v, reason, at });
@@ -53,7 +53,7 @@
     // Straight through the circle.
     function straight(s, log, k) {
       const dirs = linesAt(s, k);
-      if (dirs.length === 2 && (dirs[0] >> 1) !== (dirs[1] >> 1)) return -1;
+      if (dirs.length === 2 && (dirs[0] >> 1) !== (dirs[1] >> 1)) return Loop.broken(log, 'the loop turns on this circle', k);
       return putAll(s, log, dirs.map((d) => [edge(k, d ^ 1), LINE, k, `The loop goes straight through the circle at ${name(k)}.`]));
     }
     // A blocked side blocks its axis: the loop goes the other way.
@@ -78,7 +78,7 @@
       for (const d of linesAt(s, k)) {
         const w = walk(s, k, d);
         const need = w.end >= 0 && mark[w.end] === mark[k] ? 0 : 1;
-        if (w.turns > need || (w.end >= 0 && w.turns !== need)) return -1;
+        if (w.turns > need || (w.end >= 0 && w.turns !== need)) return Loop.broken(log, w.end < 0 ? 'the loop turns twice after this circle' : `the loop turns ${w.turns} times between this circle and ${name(w.end)}, not ${need}`, k);
         if (w.end >= 0 || w.turns !== 1 || w.at < 0) continue;
         const r = put(s, log, edge(w.at, w.from ^ 1), LINE, w.at, `From the circle at ${name(k)} the loop has turned once already. It can not turn again before the next circle, so it goes straight on.`);
         if (r < 0) return -1;

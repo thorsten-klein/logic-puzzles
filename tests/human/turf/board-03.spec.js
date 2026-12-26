@@ -9,62 +9,62 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('turf', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoidHVyZiIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjAsMCwwLDAsMCwxLDYsMCwwLDksMCwwLDAsNSwwLDAsMCwwLDQsNywwLDcsMCwwLDI0LDAsNyw1LDQsMCwwLDAsMCwwLDEsMCIsImgiOiIwMDAwMDExMDAyMDAwMTAwMDAyMjAyMDAyMDIxMTAwMDAwMTAifX0',
+  id: 'eyJ2IjoxLCJnIjoidHVyZiIsImQiOnsiciI6NiwiYyI6NiwiZyI6IjMsMCwwLDAsMCwyLDAsMjAsMCwwLDAsMTIsMCwwLDAsMCwwLDAsMCwyLDMsMCwwLDAsMCwxLDQsMCwwLDAsMCwwLDMsMCwwLDAiLCJoIjoiMjAwMDAyMDEwMDAyMDAwMDAwMDExMDAwMDIxMDAwMDAxMDAwIn19',
   steps: [
     // 1
-    { hint: "Suppose C4 is a shaded cell.\nNow the 24 at A5 can not count the white cells around it, and its region can not grow to 24 cells.\nThat is not possible, so C4 must be a white cell.",
-      set: [[20,2]] },
+    { hint: "Suppose E1 is a white cell.\nNow the 2 at F1 can not count the white cells around it, and its region is bigger than 2. So E1 is a shaded cell.",
+      set: [[4,1]] },
     // 2
-    { hint: "Suppose F6 is a white cell.\n(2 steps before)\nThen C3, D3 and E3 are white cells, since the 7 at D4 is not its region's size: its region is already bigger than 7. So it counts 7 white cells around it, and the rest of its 3×3 block is white.\nThen C1, D1, E1, C2 and E2 are white cells, since the 9 at D2 is not its region's size: its region is already bigger than 9. So it counts 9 white cells around it, and the rest of its 3×3 block is white.\nThen F2 is a white cell, since the 1 at F1 can not count the white cells around it, so it is its region's size. The region has 1 cell, so it is closed off.\nThen B5, B6 and C6 are white cells, since the 7 at C5 is not its region's size: its region is already bigger than 7. So it counts 7 white cells around it, and the rest of its 3×3 block is white.\nThen A3 is a shaded cell, since the 4 at A4 is not its region's size: its region is already bigger than 4. So it counts 4 white cells around it, and the rest of its 3×3 block is shaded.\nNow the region at F6 can not reach any number.\nThat is not possible, so F6 must be a shaded cell.",
-      set: [[35,1]] },
+    { hint: "Suppose E2 is a white cell.\nNow the 2 at F1 can not count the white cells around it, and its region is bigger than 2. So E2 is a shaded cell.",
+      set: [[10,1]] },
     // 3
-    { hint: "Suppose E4 is a shaded cell.\nThen F4, F5 and D6 are white cells, since the 4 at E5 is not its region's size: its region is already bigger than 4. So it counts 4 white cells around it, and the rest of its 3×3 block is white.\nNow the 1 at E6 can not count the white cells around it, and its region is bigger than 1.\nThat is not possible, so E4 must be a white cell.",
-      set: [[22,2]] },
-    // 4
-    { hint: "Suppose C3 is a shaded cell.\nThen D3, E3, F4, C6, B5, A3 and A6 are shaded cells, since the 7 at D4 can not count the white cells around it, so it is its region's size. The region has 7 cells, so it is closed off.\nThen A1, B2, C2, E2 and F3 are white cells, since the 6 at A2 can not count the white cells around it, so it is its region's size. The region has 6 cells, so it is closed off.\nNow the 4 at A4 can not count the white cells around it, and its region is bigger than 4.\nThat is not possible, so C3 must be a white cell.",
-      set: [[14,2]] },
-    // 5
-    { hint: "The 7 at D4 is not its region's size: its region is already bigger than 7. So it counts 7 white cells around it, and the rest of its 3×3 block is white.",
-      set: [[15,2],[16,2]] },
-    // 6
-    { hint: "The 9 at D2 is not its region's size: its region is already bigger than 9. So it counts 9 white cells around it, and the rest of its 3×3 block is white.",
-      set: [[2,2],[3,2],[4,2],[8,2],[10,2]] },
-    // 7
-    { hint: "The 1 at F1 can not count the white cells around it, so it is its region's size. The region has 1 cell, so it is closed off.",
-      set: [[11,2]] },
-    // 8
-    { hint: "Suppose A1 is a white cell.\nNow the 6 at A2 can not count the white cells around it, and its region can not grow to 6 cells.\nThat is not possible, so A1 must be a shaded cell.",
-      set: [[0,1]] },
-    // 9
-    { hint: "Suppose B1 is a white cell.\nNow the 6 at A2 can not count the white cells around it, and its region can not grow to 6 cells.\nThat is not possible, so B1 must be a shaded cell.",
-      set: [[1,1]] },
-    // 10
-    { hint: "Suppose B2 is a white cell.\nNow the 6 at A2 can not count the white cells around it, and its region can not grow to 6 cells.\nThat is not possible, so B2 must be a shaded cell.",
-      set: [[7,1]] },
-    // 11
-    { hint: "Suppose A3 is a white cell.\nThen B5 is a shaded cell, since the 4 at A4 is not its region's size: its region is already bigger than 4. So it counts 4 white cells around it, and the rest of its 3×3 block is shaded.\nThen B6, C6 and D6 are white cells, since the 7 at C5 is not its region's size: its region is already bigger than 7. So it counts 7 white cells around it, and the rest of its 3×3 block is white.\nThen F5 is a shaded cell, since the 1 at E6 is not its region's size: its region is already bigger than 1. So it counts 1 white cell around it, and the rest of its 3×3 block is shaded.\nThen F4 is a white cell, since the 5 at D5 can not count the white cells around it, so it is its region's size. The region has 5 cells, so it is closed off.\nNow the 6 at A2 can not count the white cells around it, and its region can not grow to 6 cells.\nThat is not possible, so A3 must be a shaded cell.",
-      set: [[12,1]] },
-    // 12
-    { hint: "The 4 at A4 is not its region's size: its region is already bigger than 4. So it counts 4 white cells around it, and the rest of its 3×3 block is white.",
-      set: [[25,2]] },
-    // 13
-    { hint: "Suppose F4 is a shaded cell.\nNow the 24 at A5 can not count the white cells around it, and its region can not grow to 24 cells.\nThat is not possible, so F4 must be a white cell.",
-      set: [[23,2]] },
-    // 14
-    { hint: "Suppose F3 is a shaded cell.\nNow the region at F3 can not reach any number.\nThat is not possible, so F3 must be a white cell.",
+    { hint: "Suppose F3 is a shaded cell.\nNow the 12 at F2 can not count the white cells around it, and its region can not grow to 12 cells. So F3 is a white cell.",
       set: [[17,2]] },
+    // 4
+    { hint: "Suppose A5 is a white cell.\nNow the 1 at B5 can not count the white cells around it, and its region is bigger than 1. So A5 is a shaded cell.",
+      set: [[24,1]] },
+    // 5
+    { hint: "Suppose B6 is a white cell.\nNow the 1 at B5 can not count the white cells around it, and its region is bigger than 1. So B6 is a shaded cell.",
+      set: [[31,1]] },
+    // 6
+    { hint: "The 4 at C5 is not its region's size: its region is already bigger than 4. So it counts 4 white cells around it, and the rest of its 3×3 block is white.",
+      set: [[21,2],[27,2],[33,2]] },
+    // 7
+    { hint: "The 3 at C4 is not its region's size: its region is already bigger than 3. So it counts 3 white cells around it, and the rest of its 3×3 block is shaded.",
+      set: [[13,1],[14,1],[15,1]] },
+    // 8
+    { hint: "Suppose A6 is a white cell.\nNow the region at A6 can not reach any number. So A6 is a shaded cell.",
+      set: [[30,1]] },
+    // 9
+    { hint: "Suppose A3 is a shaded cell.\nThen A4 is a white cell, since the 2 at B4 is not its region's size: its region is already bigger than 2. So it counts 2 white cells around it, and the rest of its 3×3 block is white.\nNow the region at A4 can not reach any number. So A3 is a white cell.",
+      set: [[12,2]] },
+    // 10
+    { hint: "The 2 at B4 is not its region's size: its region is already bigger than 2. So it counts 2 white cells around it, and the rest of its 3×3 block is shaded.",
+      set: [[18,1]] },
+    // 11
+    { hint: "Suppose A2 is a shaded cell.\nNow the region at A3 can not reach any number. So A2 is a white cell.",
+      set: [[6,2]] },
+    // 12
+    { hint: "Suppose E3 is a white cell.\nNow the 20 at B2 can not count the white cells around it, and its region can not grow to 20 cells. So E3 is a shaded cell.",
+      set: [[16,1]] },
+    // 13
+    { hint: "Suppose E4 is a shaded cell.\nNow the 12 at F2 can not count the white cells around it, and its region can not grow to 12 cells. So E4 is a white cell.",
+      set: [[22,2]] },
+    // 14
+    { hint: "Suppose B1 is a white cell.\nNow the 20 at B2 can not count the white cells around it, and its region can not grow to 20 cells. So B1 is a shaded cell.",
+      set: [[1,1]] },
     // 15
-    { hint: "Suppose B6 is a shaded cell.\nThen C6 and D6 are white cells, since the 7 at C5 is not its region's size: its region is already bigger than 7. So it counts 7 white cells around it, and the rest of its 3×3 block is white.\nThen F5 is a shaded cell, since the 1 at E6 is not its region's size: its region is already bigger than 1. So it counts 1 white cell around it, and the rest of its 3×3 block is shaded.\nNow the 24 at A5 can not count the white cells around it, and its region can not grow to 24 cells.\nThat is not possible, so B6 must be a white cell.",
-      set: [[31,2]] },
+    { hint: "Suppose C1 is a white cell.\nNow the 20 at B2 can not count the white cells around it, and its region can not grow to 20 cells. So C1 is a shaded cell.",
+      set: [[2,1]] },
     // 16
-    { hint: "Suppose A6 is a shaded cell.\nNow the region at A6 can not reach any number.\nThat is not possible, so A6 must be a white cell.",
-      set: [[30,2]] },
+    { hint: "Suppose D1 is a white cell.\nNow the 20 at B2 can not count the white cells around it, and its region can not grow to 20 cells. So D1 is a shaded cell.",
+      set: [[3,1]] },
     // 17
-    { hint: "Suppose F5 is a shaded cell.\nThen D6 is a white cell, since the 4 at E5 is not its region's size: its region is already bigger than 4. So it counts 4 white cells around it, and the rest of its 3×3 block is white.\nThen C6 is a shaded cell, since the 7 at C5 is not its region's size: its region is already bigger than 7. So it counts 7 white cells around it, and the rest of its 3×3 block is shaded.\nNow the 24 at A5 can not count the white cells around it, and its region can not grow to 24 cells.\nThat is not possible, so F5 must be a white cell.",
-      set: [[29,2]] },
+    { hint: "Suppose C2 is a white cell.\nNow the 20 at B2 can not count the white cells around it, and its region can not grow to 20 cells. So C2 is a shaded cell.",
+      set: [[8,1]] },
     // 18
-    { hint: "The 1 at E6 is not its region's size: its region is already bigger than 1. So it counts 1 white cell around it, and the rest of its 3×3 block is shaded.",
-      set: [[33,1]] },
+    { hint: "Suppose D2 is a white cell.\nNow the 20 at B2 can not count the white cells around it, and its region can not grow to 20 cells. So D2 is a shaded cell.",
+      set: [[9,1]] },
   ],
 });
 

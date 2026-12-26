@@ -9,62 +9,83 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('buraitoraito', 4, {
   size: 9,
-  id: 'eyJ2IjoxLCJnIjoiYnVyYWl0b3JhaXRvIiwiZCI6eyJyIjo5LCJjIjo5LCJnIjoiLjAuLi4uLi4uMS4uMi4uLi4uLi40LjIuLjIuMDEuLi4uLi4wNC4uLjQuLi4uLjMuMjAuLi4wLi4yLjIuMy4uLi4uLi4zLi4uLjAuMC4uMC4uIn19',
+  id: 'eyJ2IjoxLCJnIjoiYnVyYWl0b3JhaXRvIiwiZCI6eyJyIjo5LCJjIjo5LCJnIjoiLi4zLi4uMTEuLi4uMDEwMS4uLi4uLi4uLi4wMjEuLi4zLi4uLjIuLi4uLi4xMTIxMS4uNC4uMS4uNC4uLi4yMi4uLi4uMi4uLi4uMy4uLi4uIn19',
   steps: [
     // 1
     { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[10,2],[19,2],[0,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2]] },
+      set: [[3,2],[21,2],[30,2],[39,2],[11,2],[10,2],[9,2]] },
     // 2
     { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[18,2]] },
+      set: [[5,2],[23,2]] },
     // 3
     { hint: "This 1 needs a star in every open cell it sees.",
-      set: [[11,1]] },
+      set: [[4,1]] },
     // 4
-    { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[26,2],[17,2],[44,2],[34,2],[33,2],[32,2],[31,2],[30,2],[29,2]] },
+    { hint: "This 1 already sees 1 star. The other cells it sees are empty.",
+      set: [[22,2],[31,2],[40,2],[49,2],[58,2],[67,2],[76,2]] },
     // 5
-    { hint: "This 4 needs a star in every open cell it sees.",
-      set: [[38,1],[47,1],[21,1]] },
+    { hint: "This 0 sees no stars. Every cell it sees is empty.",
+      set: [[17,2],[8,2],[35,2],[25,2],[24,2],[20,2],[19,2],[18,2]] },
     // 6
-    { hint: "This 2 already sees 2 stars. The other cells it sees are empty.",
-      set: [[39,2],[13,2],[14,2],[15,2],[16,2]] },
+    { hint: "This 2 needs a star in every open cell it sees.",
+      set: [[0,1],[36,1]] },
     // 7
     { hint: "This 1 needs a star in every open cell it sees.",
-      set: [[37,1]] },
+      set: [[50,1]] },
     // 8
-    { hint: "This 2 already sees 2 stars. The other cells it sees are empty.",
-      set: [[57,2],[66,2]] },
+    { hint: "Suppose C5 is a star.\nThen C4 and B1 are empty cells, since this 3 already sees 3 stars. The other cells it sees are empty.\nNow a rule is broken at B4: This 1 needs a star in every open cell it sees. So C5 is an empty cell.",
+      set: [[38,2]] },
     // 9
-    { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[50,2],[51,2],[52,2]] },
+    { hint: "Suppose I6 is a star.\nThen H5, G5 and F5 are empty cells, since this 1 already sees 1 star. The other cells it sees are empty.\nNow a rule is broken at B5: This 2 needs a star in every open cell it sees. So I6 is an empty cell.",
+      set: [[53,2]] },
     // 10
-    { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[62,2],[71,2],[80,2]] },
+    { hint: "Suppose H2 is a star.\nThen G4 and G5 are empty cells, since this 1 already sees 1 star. The other cells it sees are empty.\nNow a rule is broken at G6: This 4 needs a star in every open cell it sees. So H2 is an empty cell.",
+      set: [[16,2]] },
     // 11
-    { hint: "This 2 already sees 2 stars. The other cells it sees are empty.",
-      set: [[65,2],[74,2],[55,2],[54,2]] },
+    { hint: "Suppose H6 is an empty cell.\nThen G5, G4 and G7 are stars, since this 4 needs a star in every open cell it sees.\nNow a rule is broken at G2: This 1 already sees 1 star. The other cells it sees are empty. So H6 is a star.",
+      set: [[52,1]] },
     // 12
-    { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[64,2],[72,2]] },
+    { hint: "This 1 already sees 1 star. The other cells it sees are empty.",
+      set: [[34,2],[43,2],[61,2],[70,2],[79,2]] },
     // 13
-    { hint: "This 4 needs a star in every open cell it sees.",
-      set: [[45,1],[63,1]] },
+    { hint: "Suppose F7 is an empty cell.\nThen D8, C7, B7 and G7 are stars, since this 4 needs a star in every open cell it sees.\nNow a rule is broken at A7: This 1 already sees 1 star. The other cells it sees are empty. So F7 is a star.",
+      set: [[59,1]] },
     // 14
-    { hint: "This 0 sees no stars. Every cell it sees is empty.",
-      set: [[76,2],[77,2]] },
+    { hint: "Suppose G7 is an empty cell.\nThen G5 and G4 are stars, since this 4 needs a star in every open cell it sees.\nNow a rule is broken at G2: This 1 already sees 1 star. The other cells it sees are empty. So G7 is a star.",
+      set: [[60,1]] },
     // 15
-    { hint: "This 2 needs a star in every open cell it sees.",
-      set: [[67,1],[59,1]] },
+    { hint: "This 2 already sees 2 stars. The other cells it sees are empty.",
+      set: [[71,2],[80,2]] },
     // 16
-    { hint: "This 3 already sees 3 stars. The other cells it sees are empty.",
-      set: [[41,2],[23,2],[69,2],[70,2]] },
+    { hint: "Suppose D8 is an empty cell.\nThen C7 and B7 are stars, since this 4 needs a star in every open cell it sees.\nNow a rule is broken at A7: This 1 already sees 1 star. The other cells it sees are empty. So D8 is a star.",
+      set: [[66,1]] },
     // 17
-    { hint: "This 2 needs a star in every open cell it sees.",
-      set: [[24,1]] },
+    { hint: "This 2 already sees 2 stars. The other cells it sees are empty.",
+      set: [[78,2],[68,2],[65,2],[64,2]] },
     // 18
-    { hint: "This 4 needs a star in every open cell it sees.",
-      set: [[42,1],[43,1]] },
+    { hint: "This 2 needs a star in every open cell it sees.",
+      set: [[55,1],[73,1]] },
+    // 19
+    { hint: "This 1 already sees 1 star. The other cells it sees are empty.",
+      set: [[56,2]] },
+    // 20
+    { hint: "This 2 needs a star in every open cell it sees.",
+      set: [[72,1]] },
+    // 21
+    { hint: "This 3 already sees 3 stars. The other cells it sees are empty.",
+      set: [[74,2],[77,2]] },
+    // 22
+    { hint: "This 1 needs a star in every open cell it sees.",
+      set: [[29,1]] },
+    // 23
+    { hint: "This 3 already sees 3 stars. The other cells it sees are empty.",
+      set: [[1,2]] },
+    // 24
+    { hint: "This 3 already sees 3 stars. The other cells it sees are empty.",
+      set: [[41,2],[33,2]] },
+    // 25
+    { hint: "This 1 needs a star in every open cell it sees.",
+      set: [[42,1]] },
   ],
 });
 

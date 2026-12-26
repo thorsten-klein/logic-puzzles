@@ -9,53 +9,53 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('tents', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoidGVudHMiLCJkIjp7Im4iOjUsInQiOiIxMDAwMDAwMDEwMDAxMDAwMDAwMDAxMDEwIiwiciI6IjAsMywwLDAsMiIsImMiOiIyLDAsMSwwLDIifX0',
+  id: 'eyJ2IjoxLCJnIjoidGVudHMiLCJkIjp7Im4iOjUsInQiOiIwMTAwMDEwMTAwMDAwMDAxMDAxMDAwMDAwIiwiciI6IjEsMSwxLDEsMSIsImMiOiIzLDAsMCwxLDEifX0',
   steps: [
     // 1
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[2,2]] },
+      set: [[3,2]] },
     // 2
     { hint: "No tree is next to this cell, so no tent can go here.",
       set: [[4,2]] },
     // 3
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[6,2]] },
+      set: [[9,2]] },
     // 4
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[10,2]] },
+      set: [[11,2]] },
     // 5
     { hint: "No tree is next to this cell, so no tent can go here.",
       set: [[14,2]] },
     // 6
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[15,2]] },
+      set: [[21,2]] },
     // 7
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[19,2]] },
+      set: [[22,2]] },
     // 8
-    { hint: "Row 1 has no tents.",
-      set: [[1,2],[3,2]] },
+    { hint: "No tree is next to this cell, so no tent can go here.",
+      set: [[24,2]] },
     // 9
-    { hint: "Column 1 needs 2 tents. They must go in the open cells.",
-      set: [[5,1],[20,1]] },
+    { hint: "Column 1 needs 3 tents. They must go in the open cells.",
+      set: [[0,1],[10,1],[20,1]] },
     // 10
-    { hint: "Row 2 needs 3 tents. They must go in the open cells.",
-      set: [[7,1],[9,1]] },
+    { hint: "Row 1 already has its 1 tent. The rest is grass.",
+      set: [[2,2]] },
     // 11
     { hint: "Column 2 has no tents.",
-      set: [[11,2],[16,2]] },
+      set: [[6,2],[16,2]] },
     // 12
-    { hint: "Row 3 has no tents.",
-      set: [[13,2]] },
+    { hint: "Row 2 needs 1 tent. They must go in the open cells.",
+      set: [[8,1]] },
     // 13
-    { hint: "Column 3 already has its 1 tent. The rest is grass.",
-      set: [[17,2],[22,2]] },
+    { hint: "Row 3 already has its 1 tent. The rest is grass.",
+      set: [[12,2],[13,2]] },
     // 14
-    { hint: "Row 4 has no tents.",
-      set: [[18,2]] },
+    { hint: "Column 3 has no tents.",
+      set: [[17,2]] },
     // 15
-    { hint: "Row 5 needs 2 tents. They must go in the open cells.",
-      set: [[24,1]] },
+    { hint: "Row 4 needs 1 tent. They must go in the open cells.",
+      set: [[19,1]] },
   ],
 });
 

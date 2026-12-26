@@ -25,15 +25,15 @@
       }
       return { rooms, end: x };
     };
-    function rule(s) {
+    function rule(s, log) {
       for (let k = 0; k < R * C; k++) {
         if (circle[k] < 0) continue;
         const w = walk(s, k);
-        if (new Set(w.rooms).size !== w.rooms.length) return -1;
+        if (new Set(w.rooms).size !== w.rooms.length) return Loop.broken(log, 'the line from this circle enters a room twice', k);
         const v = circle[k];
-        if (v > 0 && w.rooms.length > v) return -1;
+        if (v > 0 && w.rooms.length > v) return Loop.broken(log, `the line from this circle passes through more than ${v} rooms`, k);
         const done = w.end !== k && circle[w.end] >= 0;
-        if (done && v > 0 && w.rooms.length !== v) return -1;
+        if (done && v > 0 && w.rooms.length !== v) return Loop.broken(log, `the line from this circle passes through ${w.rooms.length} rooms, not ${v}`, k);
       }
       return 0;
     }

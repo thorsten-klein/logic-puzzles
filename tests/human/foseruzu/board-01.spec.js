@@ -9,44 +9,74 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('foseruzu', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoiZm9zZXJ1enUiLCJkIjp7InIiOjQsImMiOjQsImciOiIwLDAsMCwwLDAsMCw0LDAsMCwwLDAsNCwwLDAsMCwzIn19',
+  id: 'eyJ2IjoxLCJnIjoiZm9zZXJ1enUiLCJkIjp7InIiOjQsImMiOjQsImciOiIwLDQsMyw0LDAsMCwwLDAsMCwwLDAsMCwzLDAsMCwwIn19',
   steps: [
     // 1
-    { hint: "No room that follows the rules can hold both A1 and B1: a wall goes between them.",
-      set: [[0,1]] },
+    { hint: "A4 has only these rooms left: A2 A3 A4 B4, or A3 B3 A4 B4, or A3 A4 B4 C4.\nEvery room that can hold A4 also holds B4: they share a room.",
+      set: [[9,2]] },
     // 2
-    { hint: "Every room that can hold A1 also holds A2: they share a room.\nEvery room that can hold B1 also holds C1: they share a room.\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nNo room that follows the rules can hold both C2 and D2: a wall goes between them.",
-      set: [[5,1]] },
+    { hint: "Every room that can hold A1 also holds A2: they share a room.",
+      set: [[12,2]] },
     // 3
-    { hint: "Every room that can hold A1 also holds A2: they share a room.\nEvery room that can hold B1 also holds C1: they share a room.\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nNo room that follows the rules can hold both C3 and D3: a wall goes between them.",
-      set: [[8,1]] },
+    { hint: "Every room that can hold C1 also holds C2: they share a room.",
+      set: [[14,2]] },
     // 4
-    { hint: "Every room that can hold A1 also holds A2: they share a room.\nEvery room that can hold B1 also holds C1: they share a room.\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nNo room that follows the rules can hold both A4 and B4: a wall goes between them.",
-      set: [[9,1]] },
+    { hint: "Leave out rooms that leave no room for a cell next to them.\nA1 has only this room left: A1 A2 B2 B3.\nNo room that follows the rules can hold both A1 and B1: a wall goes between them.",
+      set: [[0,1]] },
     // 5
-    { hint: "Every room that can hold A1 also holds A2: they share a room.\nEvery room that can hold B1 also holds C1: they share a room.\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nNo room that follows the rules can hold both B1 and B2: a wall goes between them.",
-      set: [[13,1]] },
+    { hint: "Leave out rooms that leave no room for a cell next to them.\nC1 has only this room left: B1 C1 C2 C3.\nNo room that follows the rules can hold both C1 and D1: a wall goes between them.",
+      set: [[2,1]] },
     // 6
-    { hint: "Every room that can hold B1 also holds C1: they share a room.\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A1 also holds A2: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nNo room that follows the rules can hold both C1 and C2: a wall goes between them.",
-      set: [[14,1]] },
+    { hint: "C2 has only these rooms left: B1 C1 C2 C3, or B1 C1 C2 D2.\nNo room that follows the rules can hold both B2 and C2: a wall goes between them.",
+      set: [[4,1]] },
     // 7
-    { hint: "(1 steps: pairs that share a room)\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A1 also holds A2: they share a room.\nEvery room that can hold D1 also holds D2: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nNo room that follows the rules can hold both A2 and A3: a wall goes between them.",
-      set: [[16,1]] },
+    { hint: "D1 has only these rooms left: D1 D2 D3 D4, or D1 D2 C3 D3.\nEvery room that can hold D1 also holds D2: they share a room.",
+      set: [[15,2]] },
     // 8
-    { hint: "(1 steps: pairs that share a room)\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold A1 also holds A2: they share a room.\nEvery room that can hold D1 also holds D2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nNo room that follows the rules can hold both B2 and B3: a wall goes between them.",
-      set: [[17,1]] },
+    { hint: "C2 has only this room left: B1 C1 C2 C3.\nNo room that follows the rules can hold both C2 and D2: a wall goes between them.",
+      set: [[5,1]] },
     // 9
-    { hint: "(1 steps: pairs that share a room)\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold A1 also holds A2: they share a room.\nEvery room that can hold D1 also holds D2: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nNo room that follows the rules can hold both C2 and C3: a wall goes between them.",
-      set: [[18,1]] },
+    { hint: "C2 has only this room left: B1 C1 C2 C3.\nEvery room that can hold C2 also holds C3: they share a room.",
+      set: [[18,2]] },
     // 10
-    { hint: "(1 steps: pairs that share a room)\nEvery room that can hold C1 also holds D1: they share a room.\nEvery room that can hold A2 also holds B2: they share a room.\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold A1 also holds A2: they share a room.\nEvery room that can hold D1 also holds D2: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nNo room that follows the rules can hold both D2 and D3: a wall goes between them.",
-      set: [[19,1]] },
+    { hint: "C3 has only this room left: B1 C1 C2 C3.\nNo room that follows the rules can hold both B3 and C3: a wall goes between them.",
+      set: [[7,1]] },
     // 11
-    { hint: "(3 steps: pairs that share a room)\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold A1 also holds A2: they share a room.\nEvery room that can hold D1 also holds D2: they share a room.\nEvery room that can hold D3 also holds D4: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nEvery room that can hold A3 also holds A4: they share a room.\nNo room that follows the rules can hold both B3 and B4: a wall goes between them.",
-      set: [[21,1]] },
+    { hint: "C3 has only this room left: B1 C1 C2 C3.\nNo room that follows the rules can hold both C3 and D3: a wall goes between them.",
+      set: [[8,1]] },
     // 12
-    { hint: "(3 steps: pairs that share a room)\nEvery room that can hold B2 also holds C2: they share a room.\nEvery room that can hold A3 also holds B3: they share a room.\nEvery room that can hold B3 also holds C3: they share a room.\nEvery room that can hold B4 also holds C4: they share a room.\nEvery room that can hold A1 also holds A2: they share a room.\nEvery room that can hold D1 also holds D2: they share a room.\nEvery room that can hold D3 also holds D4: they share a room.\nEvery room that can hold C4 also holds D4: they share a room.\nEvery room that can hold A3 also holds A4: they share a room.\nNo room that follows the rules can hold both C3 and C4: a wall goes between them.",
+    { hint: "C4 has only this room left: A3 A4 B4 C4.\nNo room that follows the rules can hold both C4 and D4: a wall goes between them.",
+      set: [[11,1]] },
+    // 13
+    { hint: "C3 has only this room left: B1 C1 C2 C3.\nNo room that follows the rules can hold both C3 and C4: a wall goes between them.",
       set: [[22,1]] },
+    // 14
+    { hint: "D2 has only this room left: D1 D2 D3 D4.\nEvery room that can hold D2 also holds D3: they share a room.",
+      set: [[19,2]] },
+    // 15
+    { hint: "D3 has only this room left: D1 D2 D3 D4.\nEvery room that can hold D3 also holds D4: they share a room.",
+      set: [[23,2]] },
+    // 16
+    { hint: "Leave out rooms that leave no room for a cell next to them.\nA3 has only this room left: A3 A4 B4 C4.\nNo room that follows the rules can hold both A3 and B3: a wall goes between them.",
+      set: [[6,1]] },
+    // 17
+    { hint: "B1 has only this room left: B1 C1 C2 C3.\nNo room that follows the rules can hold both B1 and B2: a wall goes between them.",
+      set: [[13,1]] },
+    // 18
+    { hint: "B3 has only this room left: A1 A2 B2 B3.\nNo room that follows the rules can hold both B3 and B4: a wall goes between them.",
+      set: [[21,1]] },
+    // 19
+    { hint: "B1 has only this room left: B1 C1 C2 C3.\nEvery room that can hold B1 also holds C1: they share a room.",
+      set: [[1,2]] },
+    // 20
+    { hint: "A2 has only these rooms left: A1 A2 B2 A3, or A1 A2 B2 B3.\nEvery room that can hold A2 also holds B2: they share a room.",
+      set: [[3,2]] },
+    // 21
+    { hint: "B4 has only this room left: A3 A4 B4 C4.\nEvery room that can hold B4 also holds C4: they share a room.",
+      set: [[10,2]] },
+    // 22
+    { hint: "Leave out rooms that leave no room for a cell next to them.\nA2 has only this room left: A1 A2 B2 B3.\nNo room that follows the rules can hold both A2 and A3: a wall goes between them.",
+      set: [[16,1]] },
   ],
 });
 

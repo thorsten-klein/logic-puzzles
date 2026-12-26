@@ -14,6 +14,7 @@
     size: { min: 5, max: 9, def: 6 },
     solvedText: 'All lights green — nicely done.',
     kindOf: (turn) => (turn ? 'b' : 'w'),
+    broke: { w: 'the loop can not go straight through this white circle', b: 'the loop can not turn at this black circle' },
     fits(kind, info, k, g, s) {
       const { dirs, turn } = info;
       if (dirs.length === 2) return kind === 'b' ? turn : !turn;

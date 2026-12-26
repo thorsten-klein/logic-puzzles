@@ -144,39 +144,42 @@ const board = boardSpec('squaro', 4, {
     { hint: "This 2 already has 2 black dots. The other corners are white.",
       set: [[89,2],[99,2]] },
     // 45
-    { hint: "A black dot here leads to a dead end, so this cell is a white dot.",
+    { hint: "Suppose C1 is a black dot.\nThen D1, C2 and D2 are white dots, since this 1 already has 1 black dot. The other corners are white.\nNow a rule is broken at D1: This 2 needs every open corner dot black. So C1 is a white dot.",
       set: [[2,2]] },
     // 46
-    { hint: "A black dot here leads to a dead end, so this cell is a white dot.",
+    { hint: "Suppose C2 is a black dot.\nThen D1 and D2 are white dots, since this 1 already has 1 black dot. The other corners are white.\nNow a rule is broken at D1: This 2 needs every open corner dot black. So C2 is a white dot.",
       set: [[12,2]] },
     // 47
-    { hint: "A white dot here leads to a dead end, so it needs a black dot.",
+    { hint: "Suppose C3 is a white dot.\nThen D2 and D3 are black dots, since this 2 needs every open corner dot black.\nNow a rule is broken at C2: This 2 already has 2 black dots. The other corners are white. So C3 is a black dot.",
       set: [[22,1]] },
     // 48
-    { hint: "A black dot here leads to a dead end, so this cell is a white dot.",
-      set: [[32,2]] },
+    { hint: "Suppose B4 is a white dot.\nThen C4 and C5 are black dots, since this 2 needs every open corner dot black.\nNow a rule is broken at J3: This 2 already has 2 black dots. The other corners are white. So B4 is a black dot.",
+      set: [[31,1]] },
     // 49
-    { hint: "This 3 needs every open corner dot black.",
-      set: [[21,1],[31,1]] },
-    // 50
-    { hint: "This 1 already has 1 black dot. The other corners are white.",
-      set: [[20,2]] },
-    // 51
     { hint: "This 1 already has 1 black dot. The other corners are white.",
       set: [[30,2]] },
+    // 50
+    { hint: "Suppose C4 is a black dot.\nThen D3 and D4 are white dots, since this 2 already has 2 black dots. The other corners are white.\nNow a rule is broken at B3: This 1 needs every open corner dot black. So C4 is a white dot.",
+      set: [[32,2]] },
+    // 51
+    { hint: "This 3 needs every open corner dot black.",
+      set: [[21,1]] },
     // 52
+    { hint: "This 1 already has 1 black dot. The other corners are white.",
+      set: [[20,2]] },
+    // 53
     { hint: "This 2 needs every open corner dot black.",
       set: [[42,1]] },
-    // 53
+    // 54
     { hint: "This 2 already has 2 black dots. The other corners are white.",
       set: [[33,2]] },
-    // 54
+    // 55
     { hint: "This 2 needs every open corner dot black.",
       set: [[23,1]] },
-    // 55
+    // 56
     { hint: "This 2 already has 2 black dots. The other corners are white.",
       set: [[13,2]] },
-    // 56
+    // 57
     { hint: "This 1 needs every open corner dot black.",
       set: [[3,1]] },
   ],

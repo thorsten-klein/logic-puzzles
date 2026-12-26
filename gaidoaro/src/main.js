@@ -58,14 +58,14 @@
       }
     }
     function check(s, done) {
-      if (hasWhiteLoop(s, N, to)) return false;
+      if (hasWhiteLoop(s, N, to)) return Binary.fail('the white cells form a loop');
       if (!Binary.canConnect(R, C, s, NO)) return false;
       if (!done) return true;
       const dist = computeDistances(s, star, N, to);
       for (let k = 0; k < N; k++) {
         if (arrow[k] < 0) continue;
         const j = to(k, arrow[k]);
-        if (j < 0 || dist[j] !== dist[k] - 1) return false;
+        if (j < 0 || dist[j] !== dist[k] - 1) return Binary.fail('the arrow at @ does not point along the way to the star', k);
       }
       return true;
     }

@@ -40,7 +40,7 @@
     function stripeLengths(s, done, black) {
       const len = black.list.map((cells) => {
         const rows = new Set(cells.map((k) => Math.floor(k / C))), cols = new Set(cells.map((k) => k % C));
-        if (rows.size > 1 && cols.size > 1) return -2;
+        if (rows.size > 1 && cols.size > 1) { Binary.fail('the shaded cells at @ do not form a straight stripe', cells[0]); return -2; }
         const closed = done || cells.every((k) => settled(k, s));
         return closed ? cells.length : 0;
       });
@@ -54,7 +54,7 @@
         for (const [a, b] of [[r + 1, c - 1], [r + 1, c + 1]]) {
           if (a >= R || b < 0 || b >= C || s[a * C + b] !== YES) continue;
           const x = black.id[k], y = black.id[a * C + b];
-          if (x !== y && len[x] && len[x] === len[y]) return false;
+          if (x !== y && len[x] && len[x] === len[y]) return Binary.fail('the stripes at @ and @ touch at a corner and have the same length', k, a * C + b);
         }
       }
       return true;
@@ -62,12 +62,13 @@
     // A white area: one number at most, and room for its size.
     function whiteOk(s, done, cells, reach) {
       const nums = cells.filter((k) => clues[k] > 0);
-      if (nums.length > 1) return false;
+      if (nums.length > 1) return Binary.fail('the numbers at @ and @ are in one white area', nums[0], nums[1]);
       const closed = done || cells.every((k) => settled(k, s));
-      if (closed && (nums.length !== 1 || cells.length !== clues[nums[0]])) return false;
+      if (closed && (nums.length !== 1 || cells.length !== clues[nums[0]])) return Binary.fail(nums.length ? 'the white area at @ is closed, but its size does not fit its number' : 'the white area at @ is closed without a number', cells[0]);
       if (nums.length !== 1) return true;
       const v = clues[nums[0]];
-      return cells.length <= v && reach.list[reach.id[cells[0]]].length >= v;
+      return cells.length <= v && reach.list[reach.id[cells[0]]].length >= v ||
+        Binary.fail(cells.length > v ? `the white area of the ${v} at @ is too big` : `the white area of the ${v} at @ can not get big enough`, nums[0]);
     }
     function check(s, done) {
       // Stripes: straight, and closed stripes touching at corners differ.

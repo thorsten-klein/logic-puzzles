@@ -9,188 +9,179 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('arukone', 6, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoiYXJ1a29uZSIsImQiOnsibiI6NiwiZyI6IjEuLjEuLjIuLjQuMy4uLi43Li40LjYzLjI3Li4uLjUuLi41NiIsImYiOjF9fQ',
+  id: 'eyJ2IjoxLCJnIjoiYXJ1a29uZSIsImQiOnsibiI6NiwiZyI6Ii4uNC4uLi41Li4uNC4uMjY1MzIuLi4xLjc2MS4uLi4uLjczLiIsImYiOjF9fQ',
   steps: [
     // 1
     { hint: "A line here would join two different numbers.",
-      set: [[18,2]] },
+      set: [[12,2]] },
     // 2
     { hint: "A line here would join two different numbers.",
-      set: [[20,2]] },
+      set: [[13,2]] },
     // 3
     { hint: "A line here would join two different numbers.",
-      set: [[29,2]] },
+      set: [[14,2]] },
     // 4
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[59,1]] },
+    { hint: "A line here would join two different numbers.",
+      set: [[20,2]] },
     // 5
     { hint: "A line here would join two different numbers.",
-      set: [[30,2]] },
+      set: [[21,2]] },
     // 6
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[0,1]] },
+    { hint: "A line here would join two different numbers.",
+      set: [[28,2]] },
     // 7
     { hint: "A line here would join two different numbers.",
-      set: [[33,2]] },
+      set: [[41,2]] },
     // 8
-    { hint: "A line here would join two different numbers.",
-      set: [[46,2]] },
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[47,1]] },
     // 9
     { hint: "A line here would join two different numbers.",
-      set: [[49,2]] },
+      set: [[19,2]] },
     // 10
-    { hint: "A line here would join two different numbers.",
-      set: [[54,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[53,1]] },
     // 11
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[48,1]] },
+    { hint: "A line here would join two different numbers.",
+      set: [[46,2]] },
     // 12
     { hint: "An end cell needs one line, and only this side is open.",
-      set: [[25,1]] },
+      set: [[40,1]] },
     // 13
     { hint: "A line here would join two different numbers.",
-      set: [[15,2]] },
+      set: [[9,2]] },
     // 14
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[42,1]] },
-    // 15
-    { hint: "A line here would join two different numbers.",
-      set: [[55,2]] },
-    // 16
     { hint: "An end cell needs one line, and only this side is open.",
-      set: [[21,1]] },
+      set: [[35,1]] },
+    // 15
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[4,1]] },
+    // 16
+    { hint: "A line here would join two different numbers.",
+      set: [[34,2]] },
     // 17
     { hint: "The line must go on, and this is its only way out.",
-      set: [[26,1]] },
+      set: [[3,1]] },
     // 18
-    { hint: "A line here would join two different numbers.",
-      set: [[56,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[8,1]] },
     // 19
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[27,1]] },
-    // 20
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[4,2]] },
-    // 21
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[35,2]] },
-    // 22
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[2,1]] },
-    // 23
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[3,2]] },
-    // 24
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[34,2]] },
-    // 25
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
-    // 26
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[36,1]] },
-    // 27
-    { hint: "This cell already has two lines.",
-      set: [[10,2]] },
-    // 28
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[8,2]] },
-    // 29
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[9,2]] },
-    // 30
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[40,2]] },
-    // 31
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[41,1]] },
-    // 32
     { hint: "A line here would join two different numbers.",
-      set: [[14,2]] },
-    // 33
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[13,1]] },
-    // 34
+      set: [[33,2]] },
+    // 20
     { hint: "The line must go on, and this is its only way out.",
-      set: [[47,1]] },
-    // 35
+      set: [[2,1]] },
+    // 21
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[1,2],[32,2]] },
+    // 22
     { hint: "A line here would join two different numbers.",
       set: [[39,2]] },
-    // 36
-    { hint: "An end cell needs one line, and only this side is open.",
+    // 23
+    { hint: "The line must go on, and this is its only way out.",
       set: [[7,1]] },
-    // 37
-    { hint: "A line here would join two different numbers.",
-      set: [[32,2]] },
-    // 38
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[1,1]] },
-    // 39
-    { hint: "This cell already has two lines.",
-      set: [[31,2]] },
-    // 40
-    { hint: "A line here would join two different numbers.",
-      set: [[45,2]] },
-    // 41
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[12,1]] },
-    // 42
-    { hint: "A line here would join two different numbers.",
-      set: [[38,2]] },
-    // 43
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[6,1]] },
-    // 44
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[37,1]] },
-    // 45
-    { hint: "A line here would join two different numbers.",
-      set: [[11,2]] },
-    // 46
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[43,1]] },
-    // 47
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[44,1]] },
-    // 48
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[16,2]] },
-    // 49
-    { hint: "A line here would join two different numbers.",
-      set: [[17,2]] },
-    // 50
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[50,1]] },
-    // 51
+    // 24
     { hint: "An end cell needs one line, and only this side is open.",
-      set: [[51,1]] },
-    // 52
-    { hint: "This cell already has two lines.",
-      set: [[22,2]] },
-    // 53
+      set: [[45,1]] },
+    // 25
     { hint: "A line here would join two different numbers.",
-      set: [[53,2]] },
-    // 54
+      set: [[18,2]] },
+    // 26
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[52,1]] },
+    // 27
+    { hint: "A line here would join two different numbers.",
+      set: [[24,2]] },
+    // 28
     { hint: "The line must go on, and this is its only way out.",
-      set: [[19,1]] },
-    // 55
+      set: [[59,1]] },
+    // 29
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[29,1]] },
+    // 30
     { hint: "An end cell has exactly one line, and it has it.",
-      set: [[52,2]] },
-    // 56
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[24,1]] },
-    // 57
-    { hint: "A line here would join two different numbers.",
-      set: [[57,2]] },
-    // 58
+      set: [[58,2]] },
+    // 31
     { hint: "The line must go on, and this is its only way out.",
       set: [[23,1]] },
-    // 59
-    { hint: "This cell already has two lines.",
-      set: [[58,2]] },
-    // 60
+    // 32
+    { hint: "A line here would join two different numbers.",
+      set: [[38,2]] },
+    // 33
     { hint: "The line must go on, and this is its only way out.",
-      set: [[28,1]] },
+      set: [[6,1]] },
+    // 34
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[5,2],[31,2],[37,2]] },
+    // 35
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[0,2]] },
+    // 36
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[30,2]] },
+    // 37
+    { hint: "A line can not end here, and this cell has only one open side.",
+      set: [[36,2]] },
+    // 38
+    { hint: "A line here would join two different numbers.",
+      set: [[48,2]] },
+    // 39
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[54,1]] },
+    // 40
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[25,1]] },
+    // 41
+    { hint: "A line here would join two different numbers.",
+      set: [[51,2]] },
+    // 42
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[17,1]] },
+    // 43
+    { hint: "A line here would join two different numbers.",
+      set: [[44,2]] },
+    // 44
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[11,1]] },
+    // 45
+    { hint: "A line here would join two different numbers.",
+      set: [[50,2]] },
+    // 46
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[16,1]] },
+    // 47
+    { hint: "A line here would join two different numbers.",
+      set: [[15,2]] },
+    // 48
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[42,1]] },
+    // 49
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[10,1]] },
+    // 50
+    { hint: "This cell already has two lines.",
+      set: [[43,2]] },
+    // 51
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[49,1]] },
+    // 52
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[55,2]] },
+    // 53
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[26,1]] },
+    // 54
+    { hint: "A line here would join two different numbers.",
+      set: [[56,2]] },
+    // 55
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[22,1]] },
+    // 56
+    { hint: "This cell already has two lines.",
+      set: [[57,2]] },
+    // 57
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[27,1]] },
   ],
 });
 

@@ -60,12 +60,13 @@
       return cells.every((y) => Math.floor(y / C) === r || y % C === c);
     });
     function islandOk(s, done, cells) {
-      if (!crossFits(cells)) return false;
-      if (cells.filter((x) => clues[x] && clues[x] < 40).length > 1) return false;
+      if (!crossFits(cells)) return Binary.fail('the white area at @ is not an L shape', cells[0]);
+      if (cells.filter((x) => clues[x] && clues[x] < 40).length > 1) return Binary.fail('the white area at @ has two circles', cells[0]);
       const closed = done || cells.every((x) => nb(x).every((j) => s[j] !== UNKNOWN));
       if (!closed) return true;
       const L = shape(C, cells);
-      return !!L && cluesFit(clues, cells, L);
+      if (!L) return Binary.fail('the white area at @ is closed, but it is not an L shape', cells[0]);
+      return cluesFit(clues, cells, L) || Binary.fail('the L shape at @ does not fit its clue', cells[0]);
     }
     function check(s, done) {
       const id = new Int32Array(N).fill(-1);

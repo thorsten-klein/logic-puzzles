@@ -68,13 +68,14 @@
       while (stack.length) {
         for (const j of PuzzleShell.sides(R, C, stack.pop())) if (inRoom.has(j) && !seen.has(j) && s[j] !== NO) { seen.add(j); stack.push(j); }
       }
-      return yes.every((k) => seen.has(k));
+      const cut = yes.find((k) => !seen.has(k));
+      return cut === undefined || Binary.fail('the shaded cells at @ and @ can no longer connect inside their room', yes[0], cut);
     }
     function check(s, done) {
       if (!rooms.every((cells) => roomOk(s, cells))) return false;
       if (!done) return true;
       const after = fall(R, C, Uint8Array.from(s, (v) => (v === YES ? 1 : 0)));
-      return after.every((v, k) => v === (Math.floor(k / C) >= R / 2 ? 1 : 0));
+      return after.every((v, k) => v === (Math.floor(k / C) >= R / 2 ? 1 : 0)) || Binary.fail('the stones do not fill the bottom half when they fall');
     }
     return { N, cons, check };
   }

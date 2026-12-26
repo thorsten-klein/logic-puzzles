@@ -33,68 +33,80 @@ const board = boardSpec('thermometers', 4, {
     { hint: "A thermometer fills from its bulb. Everything above an empty cell is empty too.",
       set: [[0,2]] },
     // 8
-    { hint: "Suppose E1 is an empty cell.\nThen F1 and G1 are filled cells, since row 1 needs 4 filled cells. The open cells must all be filled.\nNow a rule is broken.\nThat is not possible, so E1 must be a filled cell.",
+    { hint: "Suppose E1 is an empty cell.\nThen F1 and G1 are filled cells, since row 1 needs 4 filled cells. The open cells must all be filled.\nNow the thermometer with its bulb at E1 has a filled cell above an empty one. So E1 is a filled cell.",
       set: [[4,1]] },
     // 9
-    { hint: "Suppose G3 is an empty cell.\nThen G4 and G5 are empty cells, since a thermometer fills from its bulb. Everything above an empty cell is empty too.\nNow a rule is broken at G1, G2, G3, G4, G5, G6 and G7: Column 7 already has its 5 filled cells. The rest stay empty.\nThat is not possible, so G3 must be a filled cell.",
-      set: [[20,1]] },
+    { hint: "Suppose G1 is an empty cell.\nThen G2, G3, G4 and G5 are empty cells, since a thermometer fills from its bulb. Everything above an empty cell is empty too.\nNow a rule is broken at G1, G2, G3, G4, G5, G6 and G7: Column 7 needs 5 filled cells. The open cells must all be filled. So G1 is a filled cell.",
+      set: [[6,1]] },
     // 10
-    { hint: "A thermometer fills from its bulb. Everything below a filled cell is filled too.",
-      set: [[6,1],[13,1]] },
-    // 11
     { hint: "Row 1 already has its 4 filled cells. The rest stay empty.",
       set: [[5,2]] },
+    // 11
+    { hint: "Suppose D2 is an empty cell.\nThen D3, D4, D5, D6 and D7 are filled cells, since column 4 needs 6 filled cells. The open cells must all be filled.\nNow the thermometer with its bulb at D2 has a filled cell above an empty one. So D2 is a filled cell.",
+      set: [[10,1]] },
     // 12
-    { hint: "Suppose F4 is a filled cell.\nThen F2 and F3 are filled cells, since a thermometer fills from its bulb. Everything below a filled cell is filled too.\nNow a rule is broken at F1, F2, F3, F4, F5, F6 and F7: Column 6 already has its 2 filled cells. The rest stay empty.\nThat is not possible, so F4 must be an empty cell.",
-      set: [[26,2]] },
+    { hint: "Suppose F2 is an empty cell.\nThen F3, F4, F5 and F6 are empty cells, since a thermometer fills from its bulb. Everything above an empty cell is empty too.\nNow a rule is broken at F1, F2, F3, F4, F5, F6 and F7: Column 6 needs 2 filled cells. The open cells must all be filled. So F2 is a filled cell.",
+      set: [[12,1]] },
     // 13
+    { hint: "Suppose G2 is an empty cell.\nThen G3, G4 and G5 are empty cells, since a thermometer fills from its bulb. Everything above an empty cell is empty too.\nNow a rule is broken at G1, G2, G3, G4, G5, G6 and G7: Column 7 needs 5 filled cells. The open cells must all be filled. So G2 is a filled cell.",
+      set: [[13,1]] },
+    // 14
+    { hint: "Suppose A3 is a filled cell.\nThen A2, A4, A5 and A6 are empty cells, since column 1 already has its 2 filled cells. The rest stay empty.\nNow the thermometer with its bulb at A2 has a filled cell above an empty one. So A3 is an empty cell.",
+      set: [[14,2]] },
+    // 15
+    { hint: "Suppose G3 is an empty cell.\nThen G4 and G5 are empty cells, since a thermometer fills from its bulb. Everything above an empty cell is empty too.\nNow a rule is broken at G1, G2, G3, G4, G5, G6 and G7: Column 7 needs 5 filled cells. The open cells must all be filled. So G3 is a filled cell.",
+      set: [[20,1]] },
+    // 16
+    { hint: "Suppose F4 is a filled cell.\nThen F3, F5, F6 and F7 are empty cells, since column 6 already has its 2 filled cells. The rest stay empty.\nNow the thermometer with its bulb at F2 has a filled cell above an empty one. So F4 is an empty cell.",
+      set: [[26,2]] },
+    // 17
     { hint: "A thermometer fills from its bulb. Everything above an empty cell is empty too.",
       set: [[33,2],[40,2]] },
-    // 14
-    { hint: "Suppose A5 is a filled cell.\nThen A2, A3, A4 and A6 are empty cells, since column 1 already has its 2 filled cells. The rest stay empty.\nThen D2, E2 and F2 are filled cells, since row 2 needs 5 filled cells. The open cells must all be filled.\nThen E3 is a filled cell, since a thermometer fills from its bulb. Everything below a filled cell is filled too.\nNow a rule is broken.\nThat is not possible, so A5 must be an empty cell.",
+    // 18
+    { hint: "Suppose A5 is a filled cell.\nThen A2, A4 and A6 are empty cells, since column 1 already has its 2 filled cells. The rest stay empty.\nNow the thermometer with its bulb at A4 has a filled cell above an empty one. So A5 is an empty cell.",
       set: [[28,2]] },
-    // 15
+    // 19
     { hint: "Row 5 needs 5 filled cells. The open cells must all be filled.",
       set: [[31,1],[32,1],[34,1]] },
-    // 16
+    // 20
     { hint: "A thermometer fills from its bulb. Everything below a filled cell is filled too.",
       set: [[27,1]] },
-    // 17
+    // 21
     { hint: "Column 7 already has its 5 filled cells. The rest stay empty.",
       set: [[41,2],[48,2]] },
-    // 18
+    // 22
     { hint: "A thermometer fills from its bulb. Everything above an empty cell is empty too.",
       set: [[35,2]] },
-    // 19
+    // 23
     { hint: "Row 6 needs 4 filled cells. The open cells must all be filled.",
       set: [[38,1],[39,1]] },
-    // 20
-    { hint: "Suppose D4 is a filled cell.\nThen A4 and E4 are empty cells, since row 4 already has its 3 filled cells. The rest stay empty.\nNow a rule is broken.\nThat is not possible, so D4 must be an empty cell.",
-      set: [[24,2]] },
-    // 21
-    { hint: "Column 4 needs 6 filled cells. The open cells must all be filled.",
-      set: [[10,1],[17,1],[45,1]] },
-    // 22
-    { hint: "Row 7 already has its 4 filled cells. The rest stay empty.",
-      set: [[46,2],[47,2]] },
-    // 23
-    { hint: "Column 6 needs 2 filled cells. The open cells must all be filled.",
-      set: [[12,1],[19,1]] },
     // 24
-    { hint: "Row 3 already has its 4 filled cells. The rest stay empty.",
-      set: [[14,2],[18,2]] },
-    // 25
-    { hint: "A thermometer fills from its bulb. Everything above an empty cell is empty too.",
+    { hint: "Suppose E2 is a filled cell.\nThen E3, E4 and E7 are empty cells, since column 5 already has its 4 filled cells. The rest stay empty.\nNow the thermometer with its bulb at E3 has a filled cell above an empty one. So E2 is an empty cell.",
       set: [[11,2]] },
-    // 26
+    // 25
     { hint: "Row 2 needs 5 filled cells. The open cells must all be filled.",
       set: [[7,1]] },
-    // 27
+    // 26
     { hint: "Column 1 already has its 2 filled cells. The rest stay empty.",
       set: [[21,2]] },
+    // 27
+    { hint: "Suppose D4 is a filled cell.\nThen E4 is an empty cell, since row 4 already has its 3 filled cells. The rest stay empty.\nNow the thermometer with its bulb at E4 has a filled cell above an empty one. So D4 is an empty cell.",
+      set: [[24,2]] },
     // 28
     { hint: "Row 4 needs 3 filled cells. The open cells must all be filled.",
       set: [[25,1]] },
+    // 29
+    { hint: "Column 4 needs 6 filled cells. The open cells must all be filled.",
+      set: [[17,1],[45,1]] },
+    // 30
+    { hint: "Row 7 already has its 4 filled cells. The rest stay empty.",
+      set: [[46,2],[47,2]] },
+    // 31
+    { hint: "Column 5 already has its 4 filled cells. The rest stay empty.",
+      set: [[18,2]] },
+    // 32
+    { hint: "Row 3 needs 4 filled cells. The open cells must all be filled.",
+      set: [[19,1]] },
   ],
 });
 

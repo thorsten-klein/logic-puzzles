@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('haisu', 3, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoiaGFpc3UiLCJkIjp7Im4iOjYsInMiOjI4LCJ0IjoyOSwiZyI6IjA2MDMwMzAwMDUwNTA2MDYwMzAwMDAwNTA2MDYwMDAwMDQwNDA2MDYwNjA0MDQwMjA2MDEwMTA0MDQwMjAyMDIwMjAyMDIwMiIsImMiOiItMSwtMSwtMSwtMSwtMSwtMSwtMSIsImUiOiIwMDAzMDAwMDAwMDAyMDAwMDMwMDMwMDAwMDIwMDAwMDAwMzAifX0',
+  id: 'eyJ2IjoxLCJnIjoiaGFpc3UiLCJkIjp7Im4iOjYsInMiOjI4LCJ0IjozNCwiZyI6IjAzMDMwMTA0MDQwNjAzMDMwNDA0MDYwNjAyMDMwMDA0MDUwNTAwMDMwMDAwMDUwNTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsImMiOiItMSwtMSwtMSwtMSwtMSwtMSwtMSIsImUiOiIwMDAwMDAwMDAwMDAwMDAzMjAwMjMwMDAwMDMwMDQwMDAyMDAifX0',
   steps: [
     // 1
     { hint: "Every cell is used, and this cell has only these two sides open.",
@@ -25,148 +25,151 @@ const board = boardSpec('haisu', 3, {
       set: [[29,1],[59,1]] },
     // 5
     { hint: "An end cell has exactly one line, and it has it.",
-      set: [[24,2],[53,2]] },
+      set: [[28,2],[58,2]] },
     // 6
     { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[19,1],[47,1]] },
+      set: [[27,1],[57,1]] },
     // 7
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[28,1]] },
+    { hint: "Suppose D5–E5 gets a line.\nNow the line comes to the cell at D6 on visit 1 of the room, not on visit 2. So D5–E5 gets a cross.",
+      set: [[23,2]] },
     // 8
-    { hint: "This cell already has two lines.",
-      set: [[58,2]] },
+    { hint: "Suppose E5–F5 gets a line.\nNow the line comes to the cell at F5 on visit 1 of the room, not on visit 4. So E5–F5 gets a cross.",
+      set: [[24,2]] },
     // 9
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[23,1]] },
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[52,1]] },
     // 10
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[52,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[53,1]] },
     // 11
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[22,2]] },
+    { hint: "Suppose E4–F4 gets a line.\nNow the line comes to the cell at F5 on visit 2 of the room, not on visit 4. So E4–F4 gets a cross.",
+      set: [[19,2]] },
     // 12
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[27,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[47,1]] },
     // 13
-    { hint: "This cell already has two lines.",
-      set: [[57,2]] },
+    { hint: "Suppose E3–E4 gets a line.\nNow the line comes to the cell at E3 on visit 1 of the room, not on visit 2. So E3–E4 gets a cross.",
+      set: [[46,2]] },
     // 14
     { hint: "The line must go on, and this is its only way out.",
-      set: [[51,1]] },
+      set: [[18,1]] },
     // 15
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[9,2]] },
-    // 16
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[41,1]] },
-    // 17
-    { hint: "This cell already has two lines.",
-      set: [[14,2]] },
-    // 18
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[2,1]] },
-    // 19
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[8,1]] },
-    // 20
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    { hint: "Suppose C4–D4 gets a line.\nNow the line comes to the cell at C4 on visit 2 of the room, not on visit 3. So C4–D4 gets a cross.",
       set: [[17,2]] },
+    // 16
+    { hint: "Suppose D3–D4 gets a line.\nNow the line comes to the cell at D3 on visit 1 of the room, not on visit 3. So D3–D4 gets a cross.",
+      set: [[45,2]] },
+    // 17
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[51,1]] },
+    // 18
+    { hint: "This cell already has two lines.",
+      set: [[22,2]] },
+    // 19
+    { hint: "Suppose C5–C6 gets a line.\nNow the line comes to the cell at C5 on visit 2 of the room, not on visit 3. So C5–C6 gets a cross.",
+      set: [[56,2]] },
+    // 20
+    { hint: "Every cell is used, and this cell has only these two sides open.",
+      set: [[21,1],[50,1]] },
     // 21
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[3,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[26,1]] },
     // 22
     { hint: "This cell already has two lines.",
-      set: [[33,2]] },
+      set: [[55,2]] },
     // 23
-    { hint: "This cell already has two lines.",
-      set: [[34,2]] },
+    { hint: "Suppose A5–B5 gets a line.\nNow the line comes to the cell at C5 on visit 2 of the room, not on visit 3. So A5–B5 gets a cross.",
+      set: [[20,2]] },
     // 24
     { hint: "The line must go on, and this is its only way out.",
-      set: [[40,1]] },
+      set: [[48,1]] },
     // 25
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[7,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[49,1]] },
     // 26
-    { hint: "This cell already has two lines.",
-      set: [[39,2]] },
+    { hint: "A line here would close a loop. Lines run from end to end.",
+      set: [[16,2]] },
     // 27
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[1,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[44,1]] },
     // 28
-    { hint: "This cell already has two lines.",
-      set: [[31,2]] },
+    { hint: "Suppose A4–B4 gets a line.\nNow the line comes to the cell at B4 on visit 1 of the room, not on visit 2. So A4–B4 gets a cross.",
+      set: [[15,2]] },
     // 29
-    { hint: "This cell already has two lines.",
-      set: [[32,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[42,1]] },
     // 30
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[12,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[43,1]] },
     // 31
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[6,1]] },
+    { hint: "A line here would close a loop. Lines run from end to end.",
+      set: [[11,2]] },
     // 32
-    { hint: "This cell already has two lines.",
-      set: [[38,2]] },
+    { hint: "Suppose A3–B3 gets a line.\nNow the line comes to the cell at B4 on visit 1 of the room, not on visit 2. So A3–B3 gets a cross.",
+      set: [[10,2]] },
     // 33
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
-    // 34
     { hint: "The line must go on, and this is its only way out.",
       set: [[36,1]] },
+    // 34
+    { hint: "This cell already has two lines.",
+      set: [[5,2]] },
     // 35
     { hint: "The line must go on, and this is its only way out.",
       set: [[37,1]] },
     // 36
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[10,2]] },
+    { hint: "Suppose B1–B2 gets a line.\nNow the line comes to the cell at B4 on visit 1 of the room, not on visit 2. So B1–B2 gets a cross.",
+      set: [[31,2]] },
     // 37
     { hint: "The line must go on, and this is its only way out.",
-      set: [[42,1]] },
+      set: [[1,1]] },
     // 38
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[13,2]] },
-    // 39
     { hint: "The line must go on, and this is its only way out.",
-      set: [[45,1]] },
+      set: [[6,1]] },
+    // 39
+    { hint: "A line here would close a loop. Lines run from end to end.",
+      set: [[38,2]] },
     // 40
     { hint: "The line must go on, and this is its only way out.",
-      set: [[46,1]] },
+      set: [[12,1]] },
     // 41
-    { hint: "This cell already has two lines.",
-      set: [[18,2]] },
+    { hint: "Suppose C1–C2 gets a line.\nNow the line comes to the cell at D3 on visit 2 of the room, not on visit 3. So C1–C2 gets a cross.",
+      set: [[32,2]] },
     // 42
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[11,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[2,1]] },
     // 43
-    { hint: "This cell already has two lines.",
-      set: [[43,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[7,1]] },
     // 44
-    { hint: "This cell already has two lines.",
-      set: [[44,2]] },
+    { hint: "A line here would close a loop. Lines run from end to end.",
+      set: [[39,2]] },
     // 45
-    { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[16,1],[50,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[13,1]] },
     // 46
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[15,2]] },
+    { hint: "Suppose D1–D2 gets a line.\nNow the line comes to the cell at D3 on visit 2 of the room, not on visit 3. So D1–D2 gets a cross.",
+      set: [[33,2]] },
     // 47
     { hint: "The line must go on, and this is its only way out.",
-      set: [[48,1]] },
+      set: [[3,1]] },
     // 48
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[49,1]] },
-    // 49
     { hint: "This cell already has two lines.",
-      set: [[20,2]] },
+      set: [[34,2]] },
+    // 49
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[8,1]] },
     // 50
     { hint: "A line here would close a loop. Lines run from end to end.",
-      set: [[21,2]] },
+      set: [[40,2]] },
     // 51
     { hint: "The line must go on, and this is its only way out.",
-      set: [[55,1]] },
+      set: [[9,1]] },
     // 52
+    { hint: "This cell already has two lines.",
+      set: [[41,2]] },
+    // 53
     { hint: "The line must go on, and this is its only way out.",
-      set: [[56,1]] },
+      set: [[14,1]] },
   ],
 });
 

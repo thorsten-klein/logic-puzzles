@@ -9,56 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yin-yang', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoieWluLXlhbmciLCJkIjp7InIiOjUsImMiOjUsImciOiIwMDAyMDAwMDAwMDAxMTAwMDAwMjEyMDIwIn19',
+  id: 'eyJ2IjoxLCJnIjoieWluLXlhbmciLCJkIjp7InIiOjUsImMiOjUsImciOiIxMDAwMDIwMDAwMDAyMDAwMDIyMDAyMDAwIn19',
   steps: [
     // 1
-    { hint: "Suppose A4 is a white circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a black circle.",
-      set: [[15,1]] },
-    // 2
-    { hint: "Suppose E5 is a black circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white circle.",
-      set: [[24,2]] },
-    // 3
     { hint: "A 2×2 block may not be all white. This cell must be black.",
-      set: [[18,1]] },
+      set: [[13,1]] },
+    // 2
+    { hint: "Suppose B1 is a white circle.\nNow A1 and D3 can no longer connect. So B1 is a black circle.",
+      set: [[1,1]] },
+    // 3
+    { hint: "Suppose B3 is a white circle.\nThen B4 is a black circle, since a 2×2 block may not be all white. This cell must be black.\nNow A1 and B4 can no longer connect. So B3 is a black circle.",
+      set: [[11,1]] },
     // 4
-    { hint: "A 2×2 block may not be all black. This cell must be white.",
-      set: [[17,2]] },
+    { hint: "Suppose B2 is a white circle.\nNow A1 and B3 can no longer connect. So B2 is a black circle.",
+      set: [[6,1]] },
     // 5
-    { hint: "Suppose C5 is a black circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a white circle.",
-      set: [[22,2]] },
+    { hint: "Suppose A3 is a black circle.\nNow A2 and C3 can no longer connect. So A3 is a white circle.",
+      set: [[10,2]] },
     // 6
+    { hint: "Suppose A4 is a black circle.\nNow A2 and C3 can no longer connect. So A4 is a white circle.",
+      set: [[15,2]] },
+    // 7
+    { hint: "Suppose A5 is a black circle.\nNow A1 and A5 can no longer connect. So A5 is a white circle.",
+      set: [[20,2]] },
+    // 8
     { hint: "A 2×2 block may not be all white. This cell must be black.",
       set: [[16,1]] },
-    // 7
-    { hint: "Suppose E2 is a black circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a white circle.",
-      set: [[9,2]] },
-    // 8
-    { hint: "Suppose E1 is a black circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a white circle.",
-      set: [[4,2]] },
     // 9
-    { hint: "A 2×2 block may not be all white. This cell must be black.",
-      set: [[8,1]] },
+    { hint: "Suppose C5 is a black circle.\nNow A2 and C3 can no longer connect. So C5 is a white circle.",
+      set: [[22,2]] },
     // 10
-    { hint: "A 2×2 block may not be all black. This cell must be white.",
-      set: [[7,2]] },
+    { hint: "A 2×2 block may not be all white. This cell must be black.",
+      set: [[23,1]] },
     // 11
-    { hint: "Suppose C1 is a black circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white circle.",
-      set: [[2,2]] },
+    { hint: "Suppose E3 is a white circle.\nNow A1 and D5 can no longer connect. So E3 is a black circle.",
+      set: [[14,1]] },
     // 12
-    { hint: "Suppose B3 is a white circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a black circle.",
-      set: [[11,1]] },
+    { hint: "Suppose E4 is a white circle.\nNow A1 and D5 can no longer connect. So E4 is a black circle.",
+      set: [[19,1]] },
     // 13
-    { hint: "A 2×2 block may not be all black. This cell must be white.",
-      set: [[10,2]] },
+    { hint: "Suppose E5 is a white circle.\nNow A1 and D5 can no longer connect. So E5 is a black circle.",
+      set: [[24,1]] },
     // 14
-    { hint: "Suppose A2 is a black circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white circle.",
-      set: [[5,2]] },
+    { hint: "Suppose C2 is a black circle.\nThen C1 is a white circle, since a 2×2 block may not be all black. This cell must be white.\nNow C1 and A2 can no longer connect. So C2 is a white circle.",
+      set: [[7,2]] },
     // 15
-    { hint: "Suppose E3 is a black circle.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a white circle.",
-      set: [[14,2]] },
+    { hint: "Suppose C1 is a white circle.\nNow A1 and D3 can no longer connect. So C1 is a black circle.",
+      set: [[2,1]] },
     // 16
-    { hint: "Suppose B2 is a white circle.\nThen B1 is a black circle, since a 2×2 block may not be all white. This cell must be black.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a black circle.",
-      set: [[6,1]] },
+    { hint: "Suppose D1 is a white circle.\nNow A1 and D3 can no longer connect. So D1 is a black circle.",
+      set: [[3,1]] },
+    // 17
+    { hint: "Suppose D2 is a black circle.\nThen E2 is a white circle, since a 2×2 block may not be all black. This cell must be white.\nNow A2 and E2 can no longer connect. So D2 is a white circle.",
+      set: [[8,2]] },
+    // 18
+    { hint: "Suppose E1 is a white circle.\nNow A1 and D3 can no longer connect. So E1 is a black circle.",
+      set: [[4,1]] },
+    // 19
+    { hint: "Suppose E2 is a white circle.\nNow A1 and D3 can no longer connect. So E2 is a black circle.",
+      set: [[9,1]] },
   ],
 });
 

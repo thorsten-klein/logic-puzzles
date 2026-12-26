@@ -9,77 +9,80 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('dominion', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiZG9taW5pb24iLCJkIjp7InIiOjYsImMiOjYsImciOiIuLkEuLi4uQy4uLi4uLi4uLi4uLkIuLkIuRC4uLi4uLkUuRS4ifX0',
+  id: 'eyJ2IjoxLCJnIjoiZG9taW5pb24iLCJkIjp7InIiOjYsImMiOjYsImciOiIuQS5CLkMuLi4uLi4uLi4uRC4uQS4uLi4uLi4uLi4uRS4uLkQifX0',
   steps: [
     // 1
-    { hint: "Suppose B1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a shaded cell.",
-      set: [[1,1]] },
+    { hint: "Suppose C1 is a white cell.\nNow D1 is joined to a different letter. So C1 is a shaded cell.",
+      set: [[2,1]] },
     // 2
     { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[0,1]] },
+      set: [[8,1]] },
     // 3
     { hint: "This domino is complete. Cells next to it stay white.",
-      set: [[6,2]] },
+      set: [[14,2],[7,2],[9,2]] },
     // 4
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
-      set: [[8,1]] },
+    { hint: "Suppose E1 is a white cell.\nNow F1 is joined to a different letter. So E1 is a shaded cell.",
+      set: [[4,1]] },
     // 5
-    { hint: "Suppose B4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a shaded cell.",
-      set: [[19,1]] },
+    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
+      set: [[10,1]] },
     // 6
-    { hint: "Suppose C5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a shaded cell.",
-      set: [[26,1]] },
+    { hint: "This domino is complete. Cells next to it stay white.",
+      set: [[11,2]] },
     // 7
-    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[27,1]] },
+    { hint: "Suppose D3 is a white cell.\nNow E3 is joined to a different letter. So D3 is a shaded cell.",
+      set: [[15,1]] },
     // 8
-    { hint: "This domino is complete. Cells next to it stay white.",
-      set: [[21,2],[33,2],[28,2]] },
+    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
+      set: [[21,1]] },
     // 9
-    { hint: "Suppose E4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a shaded cell.",
-      set: [[22,1]] },
-    // 10
-    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[16,1]] },
-    // 11
     { hint: "This domino is complete. Cells next to it stay white.",
-      set: [[10,2],[15,2],[17,2]] },
+      set: [[27,2],[20,2],[22,2]] },
+    // 10
+    { hint: "Suppose F3 is a white cell.\nNow E3 is joined to a different letter. So F3 is a shaded cell.",
+      set: [[17,1]] },
+    // 11
+    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
+      set: [[23,1]] },
     // 12
-    { hint: "Suppose F5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F5 must be a shaded cell.",
-      set: [[29,1]] },
+    { hint: "This domino is complete. Cells next to it stay white.",
+      set: [[29,2]] },
     // 13
-    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[35,1]] },
+    { hint: "Suppose B5 is a white cell.\nNow B6 is joined to a different letter. So B5 is a shaded cell.",
+      set: [[25,1]] },
     // 14
-    { hint: "Suppose B6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B6 must be a shaded cell.",
-      set: [[31,1]] },
+    { hint: "Suppose E5 is a shaded cell.\nNow F6 and another cell with its letter can no longer connect. So E5 is a white cell.",
+      set: [[28,2]] },
     // 15
-    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[30,1]] },
+    { hint: "Suppose C5 is a white cell.\nNow B4 is joined to a different letter. So C5 is a shaded cell.",
+      set: [[26,1]] },
     // 16
     { hint: "This domino is complete. Cells next to it stay white.",
       set: [[24,2]] },
     // 17
-    { hint: "Suppose D2 is a shaded cell.\nThen C3 and D1 are white cells, since this domino is complete. Cells next to it stay white.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a white cell.",
-      set: [[9,2]] },
-    // 18
-    { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[14,1]] },
-    // 19
     { hint: "This domino is complete. Cells next to it stay white.",
-      set: [[13,2]] },
+      set: [[32,2]] },
+    // 18
+    { hint: "Suppose A6 is a shaded cell.\nNow a shaded cell can not get a partner. So A6 is a white cell.",
+      set: [[30,2]] },
+    // 19
+    { hint: "Suppose A4 is a white cell.\nNow B6 is joined to a different letter. So A4 is a shaded cell.",
+      set: [[18,1]] },
     // 20
     { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[18,1]] },
+      set: [[12,1]] },
     // 21
     { hint: "This domino is complete. Cells next to it stay white.",
-      set: [[12,2]] },
+      set: [[6,2],[13,2]] },
     // 22
-    { hint: "Suppose D1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a shaded cell.",
-      set: [[3,1]] },
+    { hint: "Suppose A1 is a shaded cell.\nNow a shaded cell can not get a partner. So A1 is a white cell.",
+      set: [[0,2]] },
     // 23
+    { hint: "Suppose D6 is a white cell.\nNow B6 is joined to a different letter. So D6 is a shaded cell.",
+      set: [[33,1]] },
+    // 24
     { hint: "This shaded cell needs a partner, and only one neighbour is left.",
-      set: [[4,1]] },
+      set: [[34,1]] },
   ],
 });
 

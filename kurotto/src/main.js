@@ -44,7 +44,7 @@
         const v = circles[k];
         const low = flood(nb, nb[k], (j) => s[j] === YES).size;
         const high = flood(nb, nb[k], (j) => s[j] !== NO && circles[j] === -1).size;
-        if (low > v || high < v) return false;
+        if (low > v || high < v) return Binary.fail(low > v ? `the ${v} at @ has more shaded cells than that` : `the ${v} at @ can not get that many shaded cells`, k);
       }
       return true;
     }

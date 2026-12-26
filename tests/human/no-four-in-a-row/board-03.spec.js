@@ -9,128 +9,107 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('no-four-in-a-row', 3, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoibm8tZm91ci1pbi1hLXJvdyIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAyMjAwMjAwMTIyMTEwMTAwMDAwMDAwMjAwMDAwMDAwMTAwMDIwMDIxMDAwMDAxMDAyMDAxMTAxMjAxMDIwMjIifX0',
+  id: 'eyJ2IjoxLCJnIjoibm8tZm91ci1pbi1hLXJvdyIsImQiOnsiciI6OCwiYyI6OCwiZyI6IjAwMDEwMDEwMTAwMjAyMTAxMjEwMjAyMTAwMDAwMjAwMTAwMDIwMDEyMjAwMjIwMDEyMTAxMDIwMjIwMjExMDAifX0',
   steps: [
     // 1
-    { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[13,2]] },
+    { hint: "Four Os may not line up. This cell must be X.",
+      set: [[2,1]] },
     // 2
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[54,2]] },
+      set: [[24,2]] },
     // 3
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[45,1]] },
+      set: [[38,1]] },
     // 4
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[61,1]] },
+      set: [[15,1]] },
     // 5
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[37,2]] },
+      set: [[31,2]] },
     // 6
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[38,1]] },
+      set: [[4,1]] },
     // 7
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[31,2]] },
+      set: [[1,2]] },
     // 8
-    { hint: "Four Os may not line up. This cell must be X.",
-      set: [[15,1]] },
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[5,2]] },
     // 9
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[47,1]] },
+      set: [[21,1]] },
     // 10
-    { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[59,2]] },
+    { hint: "Four Os may not line up. This cell must be X.",
+      set: [[28,1]] },
     // 11
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[44,2]] },
-    // 12
-    { hint: "Four Os may not line up. This cell must be X.",
-      set: [[30,1]] },
-    // 13
-    { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[22,2]] },
-    // 14
-    { hint: "Four Os may not line up. This cell must be X.",
-      set: [[4,1]] },
-    // 15
-    { hint: "Suppose F3 is an O.\nThen F4 is a X, since four Os may not line up. This cell must be X.\nThen E3 is an O, since four Xs may not line up. This cell must be O.\nThen D3 is a X, since four Os may not line up. This cell must be X.\nNow a rule is broken at E3, F3, G3 and H3: Four Xs may not line up. This cell must be O.\nThat is not possible, so F3 must be a X.",
-      set: [[21,1]] },
-    // 16
-    { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[3,2]] },
-    // 17
-    { hint: "Four Os may not line up. This cell must be X.",
-      set: [[0,1]] },
-    // 18
-    { hint: "Suppose B3 is an O.\nThen B4 and A4 are Xs, since four Os may not line up. This cell must be X.\nThen C3 and A3 are Os, since four Xs may not line up. This cell must be O.\nThen D4 and D3 are Xs, since four Os may not line up. This cell must be X.\nThen C4 and A7 are Os, since four Xs may not line up. This cell must be O.\nNow a rule is broken at C1, C2, C3 and C4: Four Xs may not line up. This cell must be O.\nThat is not possible, so B3 must be a X.",
-      set: [[17,1]] },
-    // 19
-    { hint: "Suppose E4 is an O.\nThen D3 and E3 are Xs, since four Os may not line up. This cell must be X.\nThen F4 is an O, since four Xs may not line up. This cell must be O.\nThen D6 is a X, since four Os may not line up. This cell must be X.\nThen C5 and C3 are Os, since four Xs may not line up. This cell must be O.\nThen D5 and C4 are Xs, since four Os may not line up. This cell must be X.\nNow a rule is broken at A2, B3, C4 and D5: Four Xs may not line up. This cell must be O.\nThat is not possible, so E4 must be a X.",
-      set: [[28,1]] },
-    // 20
-    { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[20,2]] },
-    // 21
-    { hint: "Four Xs may not line up. This cell must be O.",
       set: [[7,2]] },
-    // 22
+    // 12
     { hint: "Four Xs may not line up. This cell must be O.",
       set: [[35,2]] },
-    // 23
+    // 13
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[34,1]] },
-    // 24
+      set: [[26,1]] },
+    // 14
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[43,2]] },
-    // 25
+      set: [[10,2]] },
+    // 15
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[29,1]] },
-    // 26
+      set: [[12,1]] },
+    // 16
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[27,2]] },
-    // 27
+      set: [[30,2]] },
+    // 17
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[6,1]] },
-    // 28
+      set: [[43,1]] },
+    // 18
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[18,1]] },
-    // 29
+      set: [[27,1]] },
+    // 19
     { hint: "Four Xs may not line up. This cell must be O.",
       set: [[25,2]] },
-    // 30
+    // 20
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[19,1]] },
-    // 31
+      set: [[9,1]] },
+    // 21
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[16,2]] },
-    // 32
+      set: [[0,2]] },
+    // 22
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[51,1]] },
-    // 33
+      set: [[33,1]] },
+    // 23
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[19,2]] },
+    // 24
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[34,2]] },
+    // 25
+    { hint: "Four Os may not line up. This cell must be X.",
+      set: [[37,1]] },
+    // 26
     { hint: "Four Os may not line up. This cell must be X.",
       set: [[42,1]] },
-    // 34
+    // 27
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[26,2]] },
-    // 35
+      set: [[51,2]] },
+    // 28
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[24,1]] },
-    // 36
-    { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[48,2]] },
-    // 37
-    { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[33,2]] },
-    // 38
+      set: [[63,1]] },
+    // 29
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[41,1]] },
-    // 39
+      set: [[58,1]] },
+    // 30
     { hint: "Four Xs may not line up. This cell must be O.",
-      set: [[50,2]] },
-    // 40
+      set: [[62,2]] },
+    // 31
     { hint: "Four Os may not line up. This cell must be X.",
-      set: [[57,1]] },
+      set: [[53,1]] },
+    // 32
+    { hint: "Four Xs may not line up. This cell must be O.",
+      set: [[46,2]] },
+    // 33
+    { hint: "Four Os may not line up. This cell must be X.",
+      set: [[47,1]] },
   ],
 });
 

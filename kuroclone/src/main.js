@@ -23,10 +23,10 @@
     for (let g = 0; g < rooms.length; g++) {
       const list = per[g];
       const closed = list.filter((A) => A.closed);
-      if (closed.length > 2) return false;
-      if (closed.length === 2 && shapeKey(C, closed[0].cells) !== shapeKey(C, closed[1].cells)) return false;
+      if (closed.length > 2) return Binary.fail('the room at @ has more than two shaded areas', rooms[g][0]);
+      if (closed.length === 2 && shapeKey(C, closed[0].cells) !== shapeKey(C, closed[1].cells)) return Binary.fail('the two shaded areas at @ and @ have different shapes', closed[0].cells[0], closed[1].cells[0]);
       const decided = done || rooms[g].every((k) => s[k] !== UNKNOWN);
-      if (decided && (list.length !== 2 || closed.length !== 2)) return false;
+      if (decided && (list.length !== 2 || closed.length !== 2)) return Binary.fail('the room at @ is full, but it does not have two shaded areas', rooms[g][0]);
     }
     return true;
   }
@@ -76,7 +76,7 @@
         const i = area[a * C + b];
         if (i < 0) continue;
         const size = Math.floor(clues[k] / 10), A = areas[i];
-        if (A.cells.length > size || (A.closed && A.cells.length !== size)) return false;
+        if (A.cells.length > size || (A.closed && A.cells.length !== size)) return Binary.fail(A.cells.length > size ? `the ${size} at @ points to an area that is too big` : `the ${size} at @ points to an area that is too small`, k);
       }
       return true;
     }

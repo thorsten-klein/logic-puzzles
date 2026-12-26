@@ -9,107 +9,98 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('round-trip', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoicm91bmQtdHJpcCIsImQiOnsibiI6NiwiYyI6Ii4uLi4uLjMuNC4uMi4uMi4wLjM0LjQuMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoicm91bmQtdHJpcCIsImQiOnsibiI6NiwiYyI6Ii40MjQuLjAuLi4wLi4uLi4uMi4uMjQzLiIsInByZXNldCI6IjAwMDAwMDAxMTAwMDAwMDAwMDAwMDIwMDIwMDAwMDAwMDAwMDAwMDIwMDAwMDAwMDAwMjAxMDAwMjAxMCJ9fQ',
   steps: [
     // 1
-    { hint: "The clues of column F can not follow the rules with a turn up and left at F6. So F6 is empty.",
-      set: [[29,2],[59,2]] },
+    { hint: "Only a line from left to right fits at D2.",
+      set: [[33,2]] },
     // 2
-    { hint: "The clues of column F can not follow the rules with a turn up and left at F5. So F5 is empty.",
-      set: [[24,2],[53,2]] },
+    { hint: "Only empty fits at C5.",
+      set: [[22,2]] },
     // 3
-    { hint: "The clues of column F can not follow the rules with a turn up and left at F4. So F4 is empty.",
-      set: [[19,2],[47,2]] },
+    { hint: "Only a line from top to bottom fits at E5.",
+      set: [[23,2]] },
     // 4
-    { hint: "The clues of column F can not follow the rules with a turn up and left at F3. So F3 is empty.",
-      set: [[14,2],[41,2]] },
+    { hint: "The clues of row 1 can not follow the rules with a line from left to right or a turn down and left at B1. B1 is empty or a turn down and right.\nThe clues of row 1 can not follow the rules with a line from left to right or a turn down and left at C1. C1 is empty or a turn down and right.\nThe clues of row 1 can not follow the rules with a line from left to right at D1. So D1 is empty.",
+      set: [[2,2],[3,2]] },
     // 5
-    { hint: "The clues of column F can not follow the rules with a turn up and left at F2. So F2 is empty.",
-      set: [[9,2],[35,2]] },
+    { hint: "The clues of row 1 can not follow the rules with a line from left to right or a turn down and left at B1. B1 is empty or a turn down and right.\nThe clues of row 1 can not follow the rules with a turn down and left at C1. So C1 is empty.",
+      set: [[1,2],[32,2]] },
     // 6
-    { hint: "Only empty fits at F1.",
-      set: [[4,2]] },
+    { hint: "The clues of row 1 can not follow the rules with a turn down and left at B1. So B1 is empty.",
+      set: [[0,2],[31,2]] },
     // 7
-    { hint: "The clues of column E can not follow the rules with a turn down and left at E1. So E1 is empty.",
-      set: [[3,2],[34,2]] },
+    { hint: "Only empty fits at A1.",
+      set: [[30,2]] },
     // 8
-    { hint: "The clues of column E can not follow the rules with a turn down and left at E2. So E2 is empty.",
-      set: [[8,2],[40,2]] },
+    { hint: "The clues of row 1 can not follow the rules with a turn down and left at F1. So F1 is empty.",
+      set: [[4,2],[35,2]] },
     // 9
-    { hint: "The clues of column E can not follow the rules with a turn down and left at E3. So E3 is empty.",
-      set: [[13,2],[46,2]] },
+    { hint: "Only empty fits at E1.",
+      set: [[34,2]] },
     // 10
-    { hint: "The clues of column E can not follow the rules with a turn down and left at E4. So E4 is empty.",
-      set: [[18,2],[52,2]] },
+    { hint: "The clues of row 2 can not follow the rules with a turn down and right at A2. So A2 is empty.",
+      set: [[5,2],[36,2]] },
     // 11
-    { hint: "The clues of column E can not follow the rules with a turn down and left at E5. So E5 is empty.",
-      set: [[23,2],[58,2]] },
+    { hint: "The clues of column D can not follow the rules with empty, a line from left to right, a turn down and right or a turn down and left at D4. D4 is a line from top to bottom, a turn up and right, a turn up and left or a crossing.\nThe clues of column D can not follow the rules with empty at D5. So D5 is a line from top to bottom.",
+      set: [[51,1],[57,1]] },
     // 12
-    { hint: "Only empty fits at E6.",
-      set: [[28,2]] },
+    { hint: "The clues of row 4 can not follow the rules with empty or a turn up and left at C4. C4 is a line from left to right or a turn up and right.\nThe clues of column D can not follow the rules with a turn down and right or a turn down and left at D4. D4 is a line from top to bottom or a crossing.\nThe line between C4 and D4 can not follow the rules with a line from top to bottom at D4. So D4 is a crossing.",
+      set: [[17,1],[18,1],[45,1]] },
     // 13
-    { hint: "The line between B3 and B4 can not follow the rules with a line from left to right at B3. So B3 is a crossing.",
-      set: [[10,1],[11,1],[37,1],[43,1]] },
+    { hint: "The clues of column E can not follow the rules with a crossing at E4. So E4 is a turn down and left.",
+      set: [[19,2],[46,2]] },
     // 14
-    { hint: "The line between D3 and D4 can not follow the rules with a turn up and left at D3. So D3 is a turn down and left.",
-      set: [[12,1],[39,2],[45,1]] },
+    { hint: "The clues of row 4 can not follow the rules with a turn down and right or a turn up and right at A4. A4 is empty or a line from top to bottom.\nThe clues of row 4 can not follow the rules with empty, a line from top to bottom, a turn down and left or a turn up and left at B4. B4 is a line from left to right, a turn down and right, a turn up and right or a crossing.\nThe line between B4 and C4 can not follow the rules with a turn up and right at C4. So C4 is a line from left to right.",
+      set: [[16,1],[44,2]] },
     // 15
-    { hint: "The clues of column D can not follow the rules with empty at D6. So D6 is a turn up and left.",
-      set: [[27,1],[57,1]] },
+    { hint: "The clues of column C can not follow the rules with empty or a line from left to right at C3. C3 is a turn up and right or a turn up and left.\nThe line between C2 and C3 can not follow the rules with a line from left to right at C2. So C2 is a turn down and right.",
+      set: [[6,2],[38,1]] },
     // 16
-    { hint: "The clues of column D can not follow the rules with a turn down and left at D5. So D5 is a line from top to bottom.",
-      set: [[22,2],[51,1]] },
+    { hint: "Only empty fits at B2.",
+      set: [[37,2]] },
     // 17
-    { hint: "Only a line from top to bottom fits at D4.",
-      set: [[17,2]] },
+    { hint: "The clues of row 2 can not follow the rules with a turn down and left at E2. So E2 is a line from left to right.",
+      set: [[9,1],[40,2]] },
     // 18
-    { hint: "The clues of row 6 can not follow the rules with a line from left to right at C6. So C6 is a turn up and right.",
-      set: [[26,2],[56,1]] },
+    { hint: "Only a turn down and left fits at F2.",
+      set: [[41,1]] },
     // 19
-    { hint: "The clues of column B can not follow the rules with a turn up and left at B6. So B6 is empty.",
-      set: [[25,2],[55,2]] },
+    { hint: "The clues of column F can not follow the rules with a line from top to bottom at F3. So F3 is a turn up and left.",
+      set: [[14,1],[47,2]] },
     // 20
-    { hint: "Only empty fits at A6.",
-      set: [[54,2]] },
+    { hint: "Only a line from left to right fits at E3.",
+      set: [[13,1]] },
     // 21
-    { hint: "Suppose A1 is empty. Then:\n(17 steps before)\nThe line between A2 and B2 can not follow the rules with a crossing at B2. So B2 is a line from top to bottom.\nThe line between B2 and C2 can not follow the rules with a line from left to right at C2. So C2 is a turn down and right.\nThe line between C2 and C3 can not follow the rules with a line from left to right at C3. So C3 is a crossing.\nThe line between C3 and C4 can not follow the rules with empty or a turn down and left at C4. C4 is a line from top to bottom or a turn up and left.\nThe line between A4 and B4 can not follow the rules with a turn up and left at B4. So B4 is a turn up and right.\nThe line between B4 and C4 can not follow the rules with a line from top to bottom at C4. So C4 is a turn up and left.\nNow the clues of column C can not be filled by the rules.\nSo A1 is not empty.\nSo A1 is a turn down and right.",
-      set: [[0,1],[30,1]] },
+    { hint: "Only a turn down and right fits at D3.",
+      set: [[12,2]] },
     // 22
-    { hint: "The clues of row 1 can not follow the rules with a turn down and left at D1. So D1 is empty.",
-      set: [[2,2],[33,2]] },
+    { hint: "Only a turn up and left fits at C3.",
+      set: [[11,1]] },
     // 23
-    { hint: "Only empty fits at D2.",
-      set: [[7,2]] },
+    { hint: "Only empty fits at F4.",
+      set: [[53,2]] },
     // 24
-    { hint: "The clues of row 1 can not follow the rules with empty at C1. So C1 is a turn down and left.",
-      set: [[1,1],[32,1]] },
+    { hint: "Only empty fits at F5.",
+      set: [[59,2]] },
     // 25
-    { hint: "Only a line from left to right fits at B1.",
-      set: [[31,2]] },
+    { hint: "Only empty fits at F6.",
+      set: [[29,2]] },
     // 26
-    { hint: "The clues of column C can not follow the rules with a line from top to bottom at C2. So C2 is a turn up and left.",
-      set: [[6,1],[38,2]] },
+    { hint: "Only a turn up and left fits at E6.",
+      set: [[28,1]] },
     // 27
-    { hint: "Only a turn down and right fits at B2.",
-      set: [[5,2]] },
+    { hint: "Only a turn up and right fits at D6.",
+      set: [[27,2]] },
     // 28
-    { hint: "Only a line from top to bottom fits at A2.",
-      set: [[36,1]] },
+    { hint: "Only empty fits at C6.",
+      set: [[26,2]] },
     // 29
-    { hint: "Only a turn up and right fits at A3.",
-      set: [[42,2]] },
+    { hint: "The clues of row 3 can not follow the rules with a turn down and right at A3. So A3 is empty.",
+      set: [[10,2],[42,2]] },
     // 30
-    { hint: "Only a line from left to right fits at C3.",
-      set: [[44,2]] },
-    // 31
-    { hint: "The clues of column A can not follow the rules with a turn up and right at A5. So A5 is empty.",
-      set: [[20,2],[48,2]] },
-    // 32
-    { hint: "Only empty fits at A4.",
-      set: [[15,2]] },
-    // 33
-    { hint: "The clues of column B can not follow the rules with empty at B5. So B5 is a turn up and right.",
-      set: [[21,1],[49,1]] },
+    { hint: "Only a turn down and right fits at B3.",
+      set: [[43,1]] },
   ],
 });
 

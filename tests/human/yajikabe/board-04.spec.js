@@ -9,122 +9,119 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('yajikabe', 4, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoieWFqaWthYmUiLCJkIjp7InIiOjgsImMiOjgsIm4iOiIuLC4sLiwuLDIzLC4sLiw0MiwuLC4sMjIsLiwuLC4sMDMsLiwzMSwuLC4sMTAsLiwzMSwuLC4sMTAsMzEsLiwuLC4sLiwuLDEwLC4sLiwuLDIxLC4sLiwzMiwyMSwuLC4sLiwzMiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLDAzLC4sMzIsLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoieWFqaWthYmUiLCJkIjp7InIiOjgsImMiOjgsIm4iOiIuLC4sLiwuLC4sLiwuLDIxLDQzLC4sLiwyMywuLDEwLC4sLiwuLC4sLiw0MSwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sLiwuLC4sNDIsLiw1Miw1MywuLC4sMjEsLiwzMCwuLC4sLiwzMCwuLC4sLiwxMSwuLC4sMTAsLiwuLC4sMjMsLiwuLC4ifX0',
   steps: [
     // 1
-    { hint: "This 2 needs more shaded cells in its direction.",
-      set: [[5,1],[6,1]] },
+    { hint: "This 1 needs more shaded cells in its direction.",
+      set: [[5,1]] },
     // 2
-    { hint: "This 2 needs more shaded cells in its direction.",
-      set: [[9,1],[8,1]] },
+    { hint: "This 4 needs more shaded cells in its direction.",
+      set: [[27,1],[35,1],[51,1],[59,1]] },
     // 3
-    { hint: "This 0 already sees its 0 shaded cells.",
-      set: [[15,2]] },
+    { hint: "This 5 needs more shaded cells in its direction.",
+      set: [[41,1],[42,1],[44,1],[46,1],[47,1]] },
     // 4
-    { hint: "This 1 already sees its 1 shaded cells.",
-      set: [[0,2]] },
+    { hint: "This 3 needs more shaded cells in its direction.",
+      set: [[29,1],[21,1]] },
     // 5
     { hint: "This 1 needs more shaded cells in its direction.",
-      set: [[23,1]] },
+      set: [[61,1]] },
     // 6
-    { hint: "This 2 needs more shaded cells in its direction.",
-      set: [[51,1],[59,1]] },
-    // 7
-    { hint: "This 3 needs more shaded cells in its direction.",
-      set: [[42,1],[41,1],[40,1]] },
-    // 8
-    { hint: "This 0 already sees its 0 shaded cells.",
-      set: [[61,2],[63,2]] },
-    // 9
-    { hint: "This 2 needs more shaded cells in its direction.",
-      set: [[47,1],[55,1]] },
-    // 10
-    { hint: "Suppose E2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a shaded cell.",
-      set: [[12,1]] },
-    // 11
-    { hint: "Suppose F2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2 must be a shaded cell.",
-      set: [[13,1]] },
-    // 12
-    { hint: "Suppose G3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G3 must be a shaded cell.",
-      set: [[22,1]] },
-    // 13
-    { hint: "Suppose G4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G4 must be a shaded cell.",
+    { hint: "Suppose G4 is a white cell.\nNow F1 and G6 can no longer connect. So G4 is a shaded cell.",
       set: [[30,1]] },
-    // 14
-    { hint: "Suppose B1 is a white cell.\nThen D1 and C1 are shaded cells, since this 4 needs more shaded cells in its direction.\nThen D2 is a white cell, since this 1 already sees its 1 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a shaded cell.",
-      set: [[1,1]] },
-    // 15
-    { hint: "Suppose C1 is a white cell.\nThen D1 is a shaded cell, since this 4 needs more shaded cells in its direction.\nThen D2 is a white cell, since this 1 already sees its 1 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
-      set: [[2,1]] },
-    // 16
-    { hint: "This 4 already sees its 4 shaded cells.",
-      set: [[3,2]] },
-    // 17
-    { hint: "This 1 needs more shaded cells in its direction.",
-      set: [[11,1]] },
-    // 18
-    { hint: "Suppose B3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
-      set: [[17,1]] },
-    // 19
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
-      set: [[18,1]] },
-    // 20
-    { hint: "Suppose E3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a shaded cell.",
-      set: [[20,1]] },
-    // 21
-    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
-      set: [[26,1]] },
-    // 22
-    { hint: "Suppose E4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a shaded cell.",
-      set: [[28,1]] },
-    // 23
-    { hint: "Suppose F4 is a white cell.\nThen F5, F6 and F7 are shaded cells, since this 3 needs more shaded cells in its direction.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F4 must be a shaded cell.",
-      set: [[29,1]] },
-    // 24
-    { hint: "Suppose B5 is a shaded cell.\nThen A5 and C5 are white cells, since no 2×2 block may be all shaded.\nThen A7 and A8 are shaded cells, since this 3 needs more shaded cells in its direction.\nThen F5 and E5 are shaded cells, since this 3 needs more shaded cells in its direction.\nNow a rule is broken at E4, F4, E5 and F5: No 2×2 block may be all shaded.\nThat is not possible, so B5 must be a white cell.",
-      set: [[33,2]] },
-    // 25
-    { hint: "This 3 needs more shaded cells in its direction.",
-      set: [[49,1],[57,1]] },
-    // 26
+    // 7
     { hint: "No 2×2 block may be all shaded.",
+      set: [[22,2]] },
+    // 8
+    { hint: "Suppose G5 is a white cell.\nNow F1 and G6 can no longer connect. So G5 is a shaded cell.",
+      set: [[38,1]] },
+    // 9
+    { hint: "Suppose A7 is a shaded cell.\nNow F1 and A7 can no longer connect. So A7 is a white cell.",
       set: [[48,2]] },
-    // 27
+    // 10
+    { hint: "Suppose G8 is a white cell.\nNow F1 and F8 can no longer connect. So G8 is a shaded cell.",
+      set: [[62,1]] },
+    // 11
+    { hint: "This 2 already sees its 2 shaded cells.",
+      set: [[63,2]] },
+    // 12
+    { hint: "Suppose G7 is a white cell.\nNow F1 and F8 can no longer connect. So G7 is a shaded cell.",
+      set: [[54,1]] },
+    // 13
     { hint: "No 2×2 block may be all shaded.",
-      set: [[50,2]] },
+      set: [[55,2]] },
+    // 14
+    { hint: "Suppose B2 is a white cell.\nThen C2, E2, G2 and H2 are shaded cells, since this 4 needs more shaded cells in its direction.\nNow a rule is broken at D2: This 2 already sees its 2 shaded cells. So B2 is a shaded cell.",
+      set: [[9,1]] },
+    // 15
+    { hint: "Suppose C2 is a white cell.\nThen E2, G2 and H2 are shaded cells, since this 4 needs more shaded cells in its direction.\nNow a rule is broken at D2: This 2 already sees its 2 shaded cells. So C2 is a shaded cell.",
+      set: [[10,1]] },
+    // 16
+    { hint: "Suppose H3 is a shaded cell.\nThen H2 and H4 are white cells, since this 2 already sees its 2 shaded cells.\nNow F1 and H3 can no longer connect. So H3 is a white cell.",
+      set: [[23,2]] },
+    // 17
+    { hint: "Suppose E1 is a white cell.\nNow F1 and B2 can no longer connect. So E1 is a shaded cell.",
+      set: [[4,1]] },
+    // 18
+    { hint: "Suppose G2 is a white cell.\nThen E2 and H2 are shaded cells, since this 4 needs more shaded cells in its direction.\nNow E1 and H2 can no longer connect. So G2 is a shaded cell.",
+      set: [[14,1]] },
+    // 19
+    { hint: "Suppose G1 is a white cell.\nNow E1 and G2 can no longer connect. So G1 is a shaded cell.",
+      set: [[6,1]] },
+    // 20
+    { hint: "Suppose A5 is a white cell.\nThen E5, C5 and B5 are shaded cells, since this 4 needs more shaded cells in its direction.\nNow a rule is broken at B5, C5, B6 and C6: No 2×2 block may be all shaded. So A5 is a shaded cell.",
+      set: [[32,1]] },
+    // 21
+    { hint: "This 1 already sees its 1 shaded cells.",
+      set: [[24,2],[16,2],[0,2]] },
+    // 22
+    { hint: "Suppose B5 is a white cell.\nNow E1 and A5 can no longer connect. So B5 is a shaded cell.",
+      set: [[33,1]] },
+    // 23
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[34,2]] },
+    // 24
+    { hint: "This 4 needs more shaded cells in its direction.",
+      set: [[36,1]] },
+    // 25
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[28,2]] },
+    // 26
+    { hint: "This 3 already sees its 3 shaded cells.",
+      set: [[25,2],[17,2],[1,2]] },
+    // 27
+    { hint: "Suppose C1 is a white cell.\nNow E1 and B2 can no longer connect. So C1 is a shaded cell.",
+      set: [[2,1]] },
     // 28
-    { hint: "This 3 needs more shaded cells in its direction.",
-      set: [[32,1],[56,1]] },
+    { hint: "Suppose D1 is a white cell.\nNow C1 and E1 can no longer connect. So D1 is a shaded cell.",
+      set: [[3,1]] },
     // 29
-    { hint: "This 3 already sees its 3 shaded cells.",
-      set: [[58,2]] },
+    { hint: "Suppose E2 is a white cell.\nNow C1 and F3 can no longer connect. So E2 is a shaded cell.",
+      set: [[12,1]] },
     // 30
-    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
-      set: [[27,1]] },
+    { hint: "This 4 already sees its 4 shaded cells.",
+      set: [[15,2]] },
     // 31
-    { hint: "Suppose E7 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E7 must be a shaded cell.",
-      set: [[52,1]] },
+    { hint: "This 2 needs more shaded cells in its direction.",
+      set: [[31,1]] },
     // 32
-    { hint: "Suppose C5 is a white cell.\nThen F5 and E5 are shaded cells, since this 3 needs more shaded cells in its direction.\nNow a rule is broken at E4, F4, E5 and F5: No 2×2 block may be all shaded.\nThat is not possible, so C5 must be a shaded cell.",
-      set: [[34,1]] },
+    { hint: "Suppose C3 is a white cell.\nNow C1 and D4 can no longer connect. So C3 is a shaded cell.",
+      set: [[18,1]] },
     // 33
-    { hint: "Suppose F6 is a white cell.\nThen F5 and F7 are shaded cells, since this 3 needs more shaded cells in its direction.\nThen E5 is a white cell, since this 3 already sees its 3 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F6 must be a shaded cell.",
-      set: [[45,1]] },
+    { hint: "Suppose E3 is a white cell.\nNow C1 and F3 can no longer connect. So E3 is a shaded cell.",
+      set: [[20,1]] },
     // 34
-    { hint: "Suppose E5 is a shaded cell.\nThen F5 is a white cell, since no 2×2 block may be all shaded.\nThen F7 is a shaded cell, since this 3 needs more shaded cells in its direction.\nThen E6 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white cell.",
-      set: [[36,2]] },
+    { hint: "Suppose C4 is a white cell.\nNow C1 and D4 can no longer connect. So C4 is a shaded cell.",
+      set: [[26,1]] },
     // 35
-    { hint: "This 3 needs more shaded cells in its direction.",
-      set: [[37,1]] },
+    { hint: "Suppose C7 is a white cell.\nNow C1 and A5 can no longer connect. So C7 is a shaded cell.",
+      set: [[50,1]] },
     // 36
-    { hint: "This 3 already sees its 3 shaded cells.",
-      set: [[53,2]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[58,2]] },
     // 37
-    { hint: "Suppose E6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be a shaded cell.",
-      set: [[44,1]] },
-    // 38
-    { hint: "Suppose G6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G6 must be a shaded cell.",
-      set: [[46,1]] },
+    { hint: "Suppose E7 is a white cell.\nNow C1 and A5 can no longer connect. So E7 is a shaded cell.",
+      set: [[52,1]] },
   ],
 });
 

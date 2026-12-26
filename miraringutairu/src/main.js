@@ -56,8 +56,8 @@
     // Numbers fit the area size; a closed area holds a given cell.
     function areaOk(A) {
       const nums = A.cells.filter((x) => clues[x] > 1).map((x) => clues[x] - 1);
-      if (nums.some((v) => v < A.cells.length || (A.closed && v !== A.cells.length))) return false;
-      return !A.closed || A.cells.some((x) => clues[x]);
+      if (nums.some((v) => v < A.cells.length || (A.closed && v !== A.cells.length))) return Binary.fail('the shaded area at @ does not fit its number', A.cells[0]);
+      return !A.closed || A.cells.some((x) => clues[x]) || Binary.fail('the shaded area at @ is closed, but it has no given cell', A.cells[0]);
     }
     // Every area touches a same-shaped area at a corner.
     function mirrored(area, areas) {
@@ -71,7 +71,7 @@
     function check(s, done) {
       const { area, areas } = areasOf(s, done);
       if (!areas.every(areaOk)) return false;
-      return !done || mirrored(area, areas);
+      return !done || mirrored(area, areas) || Binary.fail('a shaded area does not touch its copy at a corner');
     }
     return { N, cons, check };
   }

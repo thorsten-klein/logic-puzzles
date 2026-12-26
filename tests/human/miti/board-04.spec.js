@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('miti', 4, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoibWl0aSIsImQiOnsibiI6MTAsImQiOiIwMDAwMDAwMDEwMDAwMDEwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMTAwMDAwMDAxMDAwMDAwMDEwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMDAwMDAwMDAwMDAwMDEwMTAwIn19',
+  id: 'eyJ2IjoxLCJnIjoibWl0aSIsImQiOnsibiI6MTAsImQiOiIwMDAwMDAxMDAwMDAwMDEwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDAxMDAwMDAxMDAwMDAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAxMDAwMDAxMDAwMDAwMDAwMTAwMDEwMDAwMDAwMDAwMDAwMTAwMDEwMDAwIn19',
   steps: [
     // 1
     { hint: "The loop must pass through this cell, and only these sides are open.",
@@ -48,437 +48,431 @@ const board = boardSpec('miti', 4, {
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[94,2]] },
     // 13
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[5,1]] },
-    // 14
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[95,2]] },
-    // 15
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[6,1]] },
-    // 16
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[96,2]] },
-    // 17
     { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
-      set: [[7,2]] },
+      set: [[5,2]] },
+    // 14
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[95,1]] },
+    // 15
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[6,1],[96,1]] },
+    // 16
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[7,1]] },
+    // 17
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[97,2]] },
     // 18
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[97,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[98,2]] },
     // 19
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[98,1]] },
-    // 20
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[10,1]] },
-    // 21
+    // 20
     { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
       set: [[11,2]] },
-    // 22
+    // 21
     { hint: "The line must go on, and this is its only way out.",
       set: [[102,1]] },
-    // 23
+    // 22
     { hint: "The loop must pass through this cell, and only these sides are open.",
       set: [[12,1],[103,1]] },
+    // 23
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[16,1]] },
     // 24
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[13,1]] },
-    // 25
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[104,2]] },
-    // 26
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[14,1]] },
-    // 27
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[105,2]] },
-    // 28
     { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
       set: [[100,2]] },
-    // 29
+    // 25
     { hint: "The line must go on, and this is its only way out.",
       set: [[9,1]] },
-    // 30
+    // 26
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[101,2]] },
-    // 31
+    // 27
     { hint: "The loop must pass through this cell, and only these sides are open.",
       set: [[18,1],[110,1]] },
-    // 32
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[22,1]] },
-    // 33
+    // 28
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[109,1]] },
-    // 34
+    // 29
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[17,2]] },
-    // 35
+    // 30
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[108,1]] },
+    // 31
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[119,1]] },
-    // 36
+    // 32
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[26,2]] },
+    // 33
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[35,2],[118,2]] },
+    // 34
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[25,1]] },
+    // 35
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[34,1],[128,1]] },
+    // 36
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[129,1]] },
     // 37
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[108,1]] },
+      set: [[120,1]] },
     // 38
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[16,2]] },
+      set: [[27,2]] },
     // 39
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[120,1]] },
+      set: [[130,1]] },
     // 40
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[27,2]] },
+      set: [[36,2]] },
     // 41
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[129,1]] },
-    // 42
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[35,2]] },
-    // 43
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[118,1]] },
-    // 44
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[25,2]] },
-    // 45
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[107,1]] },
-    // 46
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[15,2]] },
-    // 47
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[106,1]] },
-    // 48
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[130,1]] },
-    // 49
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[36,2]] },
-    // 50
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[121,1]] },
-    // 51
-    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
-      set: [[45,2],[131,2]] },
-    // 52
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[37,1]] },
-    // 53
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[140,1]] },
-    // 54
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[46,1],[141,1]] },
-    // 55
+    // 42
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[139,1]] },
-    // 56
+    // 43
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[44,2]] },
-    // 57
+    // 44
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[128,1]] },
-    // 58
+      set: [[140,1]] },
+    // 45
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[34,2]] },
-    // 59
+      set: [[45,2]] },
+    // 46
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[117,1]] },
-    // 60
+      set: [[131,1]] },
+    // 47
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[24,2]] },
-    // 61
-    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
-      set: [[33,2],[116,2]] },
-    // 62
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[23,1]] },
-    // 63
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[115,2]] },
-    // 64
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[32,1],[126,1]] },
-    // 65
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[127,1]] },
-    // 66
-    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
-      set: [[53,2],[138,2]] },
-    // 67
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[43,1]] },
-    // 68
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[42,2],[137,2]] },
-    // 69
-    { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[52,1],[148,1]] },
-    // 70
-    { hint: "The line must go on, and this is its only way out.",
+      set: [[37,2]] },
+    // 48
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[149,1]] },
-    // 71
+    // 49
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[53,2]] },
+    // 50
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[51,1],[136,1]] },
-    // 72
+      set: [[138,1]] },
+    // 51
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[41,2]] },
-    // 73
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[50,2],[146,2]] },
-    // 74
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[147,2]] },
-    // 75
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[135,1]] },
-    // 76
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[59,1],[145,1]] },
-    // 77
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[49,2]] },
-    // 78
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[58,2],[155,2]] },
-    // 79
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[144,1]] },
-    // 80
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[60,1]] },
-    // 81
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[156,2]] },
-    // 82
+      set: [[43,2]] },
+    // 52
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[150,1]] },
-    // 83
+    // 53
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[54,2]] },
-    // 84
+    // 54
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[67,1],[154,1]] },
-    // 85
+      set: [[141,1]] },
+    // 55
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[57,2]] },
-    // 86
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[66,2],[164,2]] },
-    // 87
+      set: [[46,2]] },
+    // 56
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[153,1]] },
-    // 88
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[68,1]] },
-    // 89
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[165,2]] },
-    // 90
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[159,1]] },
-    // 91
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[62,2]] },
-    // 92
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[132,1]] },
+    // 57
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[63,2],[151,2]] },
+    // 58
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[55,1]] },
+    // 59
+    { hint: "The line must go on, and this is its only way out.",
       set: [[160,1]] },
-    // 93
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[63,2]] },
-    // 94
+    // 60
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[64,1],[161,1]] },
+    // 61
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[72,2]] },
-    // 95
+    // 62
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[151,1]] },
-    // 96
+      set: [[159,1]] },
+    // 63
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[55,2]] },
-    // 97
+      set: [[62,2]] },
+    // 64
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[161,1]] },
-    // 98
+      set: [[148,1]] },
+    // 65
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[64,2]] },
-    // 99
+      set: [[52,2]] },
+    // 66
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[152,1]] },
-    // 100
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[75,1],[163,1]] },
-    // 101
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[65,2]] },
-    // 102
+      set: [[137,1]] },
+    // 67
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[169,2]] },
+    // 68
     { hint: "The line must go on, and this is its only way out.",
-      set: [[162,1]] },
-    // 103
+      set: [[71,1]] },
+    // 69
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[80,1]] },
+    // 70
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[82,2]] },
+    // 71
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[171,1]] },
+    // 72
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[74,2],[173,2]] },
-    // 104
+      set: [[73,2]] },
+    // 73
     { hint: "The loop must pass through this cell, and only these sides are open.",
-      set: [[83,1],[84,1]] },
-    // 105
+      set: [[83,1],[172,1]] },
+    // 74
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[76,1]] },
-    // 106
+      set: [[84,1]] },
+    // 75
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[173,2]] },
+    // 76
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[85,1]] },
+    // 77
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[174,2]] },
-    // 107
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[85,1]] },
-    // 108
+    // 78
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[169,1]] },
-    // 109
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[71,2]] },
-    // 110
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[80,2]] },
-    // 111
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[158,1]] },
-    // 112
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[61,2]] },
-    // 113
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[157,1]] },
-    // 114
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[168,1]] },
-    // 115
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[70,2]] },
-    // 116
-    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
-      set: [[172,2]] },
-    // 117
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[73,1]] },
-    // 118
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[171,2]] },
-    // 119
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[82,1]] },
-    // 120
+      set: [[75,1]] },
+    // 79
     { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
       set: [[86,2]] },
-    // 121
+    // 80
     { hint: "The line must go on, and this is its only way out.",
       set: [[175,1]] },
-    // 122
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[77,2]] },
-    // 123
+    // 81
     { hint: "The loop must pass through this cell, and only these sides are open.",
       set: [[87,1],[176,1]] },
-    // 124
+    // 82
     { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[166,1]] },
-    // 125
+      set: [[88,1]] },
+    // 83
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[69,2]] },
-    // 126
+      set: [[177,2]] },
+    // 84
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[178,2]] },
+    // 85
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[79,1]] },
+    // 86
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[168,2]] },
+    // 87
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[78,2]] },
+    // 88
     { hint: "The line must go on, and this is its only way out.",
       set: [[167,1]] },
-    // 127
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[78,2]] },
-    // 128
-    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
-      set: [[88,2]] },
-    // 129
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[177,1]] },
-    // 130
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[79,2]] },
-    // 131
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[178,1]] },
-    // 132
+    // 89
     { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[107,2]] },
+    // 90
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[15,1]] },
+    // 91
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[14,2],[106,2]] },
+    // 92
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[23,1],[105,1]] },
+    // 93
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[13,2]] },
+    // 94
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[104,1]] },
+    // 95
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[22,2],[115,2]] },
+    // 96
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[24,1]] },
+    // 97
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[116,2]] },
+    // 98
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[117,2]] },
+    // 99
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[31,1],[114,1]] },
+    // 100
+    { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[21,2]] },
-    // 133
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[114,1]] },
-    // 134
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[142,2]] },
-    // 135
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[56,1]] },
-    // 136
+    // 101
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[143,2]] },
-    // 137
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[47,1]] },
-    // 138
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[132,2]] },
-    // 139
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[48,1]] },
-    // 140
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[133,2]] },
-    // 141
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[134,2]] },
-    // 142
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[38,1]] },
-    // 143
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[122,2]] },
-    // 144
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[39,1]] },
-    // 145
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[123,2]] },
-    // 146
-    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
-      set: [[29,1]] },
-    // 147
-    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
       set: [[30,2],[124,2]] },
-    // 148
-    { hint: "The line must go on, and this is its only way out.",
+    // 102
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[113,1]] },
-    // 149
+    // 103
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[20,2]] },
-    // 150
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[31,1]] },
-    // 151
+    // 104
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[32,1]] },
+    // 105
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[125,2]] },
-    // 152
+    // 106
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[33,1]] },
+    // 107
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[126,2]] },
+    // 108
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[127,2]] },
+    // 109
     { hint: "The line must go on, and this is its only way out.",
+      set: [[42,1]] },
+    // 110
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
       set: [[40,1]] },
-    // 153
+    // 111
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[41,1]] },
+    // 112
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[135,2]] },
+    // 113
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[136,2]] },
+    // 114
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[49,2],[134,2]] },
+    // 115
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[39,1]] },
+    // 116
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[48,1],[144,1]] },
+    // 117
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[50,1],[145,1]] },
+    // 118
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[123,2]] },
+    // 119
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[29,1]] },
+    // 120
+    { hint: "Suppose F8–G8 gets a line.\nThen F9–G9, F8–F9 and G8–G9 get a cross: three walls meet at this dot, so the road crosses no more borders here.\nNow the line can not go on from the cell at G9. So F8–G8 gets a cross.",
+      set: [[68,2]] },
+    // 121
+    { hint: "Suppose G7–H7 gets a line.\nThen G8–H8, G7–G8 and H7–H8 get a cross: three walls meet at this dot, so the road crosses no more borders here.\nNow the loop can no longer pass through the cell at G8. So G7–H7 gets a cross.",
+      set: [[60,2]] },
+    // 122
+    { hint: "Suppose G6–G7 gets a cross.\nThen G6–H6 and H6–H7 get a line: at most two walls meet at a point without a dot, so the road must cross the open borders here.\nNow the cell at H6 has more than two lines. So G6–G7 gets a line.",
+      set: [[146,1]] },
+    // 123
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[51,2]] },
+    // 124
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[147,1]] },
+    // 125
     { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[59,2]] },
+    // 126
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[156,1]] },
+    // 127
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[155,1]] },
+    // 128
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[58,2]] },
+    // 129
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[69,2],[157,2]] },
+    // 130
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[61,1]] },
+    // 131
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[158,2]] },
+    // 132
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[166,1]] },
+    // 133
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[70,1]] },
+    // 134
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[77,2]] },
+    // 135
+    { hint: "Three walls meet at this dot, so the road crosses no more borders here.",
+      set: [[165,2]] },
+    // 136
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[67,1]] },
+    // 137
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[76,1]] },
+    // 138
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[164,2]] },
+    // 139
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[74,2]] },
+    // 140
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[162,1]] },
+    // 141
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[65,2],[152,2]] },
+    // 142
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[163,1]] },
+    // 143
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[56,1],[153,1]] },
+    // 144
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[142,2]] },
+    // 145
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[47,1]] },
+    // 146
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[133,2],[143,2]] },
+    // 147
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[38,1]] },
+    // 148
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[122,2]] },
+    // 149
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[57,2]] },
+    // 150
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[154,1]] },
+    // 151
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[66,2]] },
+    // 152
+    { hint: "At most two walls meet at a point without a dot, so the road must cross the open borders here.",
+      set: [[28,1]] },
+    // 153
+    { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[111,2]] },
     // 154
     { hint: "The line must go on, and this is its only way out.",
       set: [[19,1]] },
-    // 155
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[112,2]] },
-    // 156
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[28,1]] },
   ],
 });
 

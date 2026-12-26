@@ -32,7 +32,7 @@
     // A dot on edge e: the loop runs there, with equal stretches on both
     // sides. Returns -1 (broken), 1 (edge set) or 0.
     function edgeDot(s, log, e) {
-      if (s[e] === CROSS) return -1;
+      if (s[e] === CROSS) return Loop.broken(log, 'the loop misses a dot');
       if (s[e] === UNKNOWN) {
         s[e] = LINE;
         if (log) log.push({ edges: [e], v: LINE, reason: 'The loop passes every dot.' });
@@ -40,7 +40,7 @@
       }
       const [a, b] = g.ends[e];
       const d = b - a === 1 ? 3 : 1; // direction from a to b
-      return same(run(s, a, d ^ 1), run(s, b, d)) ? 0 : -1;
+      return same(run(s, a, d ^ 1), run(s, b, d)) ? 0 : Loop.broken(log, `the dot between ${PuzzleShell.cellName(a, C)} and ${PuzzleShell.cellName(b, C)} is not in the middle of its straight line`);
     }
     // A dot in cell k: the loop goes straight, with equal stretches.
     function cellDotOk(s, k) {
@@ -59,7 +59,7 @@
         const r = edgeDot(s, log, e);
         if (r) return r;
       }
-      for (let k = 0; k < R * C; k++) if (cdot[k] && !cellDotOk(s, k)) return -1;
+      for (let k = 0; k < R * C; k++) if (cdot[k] && !cellDotOk(s, k)) return Loop.broken(log, 'the dot in this cell can not be the middle of a straight line', k);
       return 0;
     }
     return { g, must, rule };

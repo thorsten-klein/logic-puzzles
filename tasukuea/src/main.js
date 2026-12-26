@@ -18,7 +18,7 @@
       const nearR = new Set(nb(k).filter((j) => reach.id[j] >= 0).map((j) => reach.id[j]));
       let high = 0;
       for (const a of nearR) high += reach.list[a].length;
-      if (low > v || high < v) return false;
+      if (low > v || high < v) return Binary.fail(low > v ? `the ${v} at @ has shaded squares with more cells than that` : `the ${v} at @ can not get shaded squares with that many cells`, k);
     }
     return true;
   }
@@ -27,7 +27,7 @@
   function block(s, log, cells) {
     const yes = cells.filter((k) => s[k] === YES).length, no = cells.filter((k) => s[k] === NO).length;
     const open = cells.filter((k) => s[k] === UNKNOWN);
-    if (yes === 3 && no === 1) return -1;
+    if (yes === 3 && no === 1) return Binary.failStep('the shaded cells at @, @ and @ can not become a square', ...cells.filter((k) => s[k] === YES));
     if (open.length !== 1) return 0;
     if (yes === 3) {
       s[open[0]] = YES;
@@ -83,7 +83,8 @@
         if ((closed || done) && h !== w) return -1;
         return cells.length;
       });
-      if (sizeOf.includes(-1)) return false;
+      const odd = sizeOf.indexOf(-1);
+      if (odd >= 0) return Binary.fail('the shaded area at @ is closed, but it is not a square', black.list[odd][0]);
       // Number bounds: shaded squares next to the clue (low) and what
       // could still join (high, through shaded and open cells).
       const reach = areas(s, (k) => s[k] !== NO && clues[k] === -1);

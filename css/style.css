@@ -1092,6 +1092,8 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 /* Parts engine boards (wall drawing like Galaxies) */
 .pt-board .pt-clue { text-anchor: middle; dominant-baseline: central; font-weight: 700; fill: #263238; pointer-events: none; }
 .pt-board .pt-out { fill: #cfd8dc; }
+.pt-board .pt-link { stroke: #90a4ae; stroke-width: 3; stroke-linecap: round; }
+.pt-board .pt-link.hint { stroke: #ff9800; }
 .pt-board { display: block; margin: 0 auto; user-select: none; }
 .pt-board .gx-bg { fill: #fff; }
 .pt-board .gx-frame { fill: none; stroke: #333; stroke-width: 3; }

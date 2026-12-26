@@ -57,48 +57,54 @@ const board = boardSpec('lighthouses', 5, {
     { hint: "No lighthouse shines here, so no ship can be here.",
       set: [[55,2],[57,2],[58,2],[70,2],[75,2],[77,2]] },
     // 16
-    { hint: "Suppose A10 is a water cell.\nThen G10 and H10 are ships, since this lighthouse sees 2 ships, and only these cells are left.\nNow a rule is broken at G9, H9, G10 and H10: Ships never touch, not even at a corner.\nThat is not possible, so A10 must be a ship.",
-      set: [[90,1]] },
-    // 17
-    { hint: "Suppose I7 is a ship.\nThen H7, J6 and J7 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at J9: This lighthouse already sees its 3 ships. No more ships in its row and column.\nThat is not possible, so I7 must be a water cell.",
-      set: [[68,2]] },
-    // 18
-    { hint: "Suppose G6 is a ship.\nThen F7, G7 and H7 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at D7: This lighthouse already sees its 3 ships. No more ships in its row and column.\nThat is not possible, so G6 must be a water cell.",
-      set: [[56,2]] },
-    // 19
-    { hint: "Suppose G8 is a ship.\nThen F7, G7 and H7 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at D7: This lighthouse already sees its 3 ships. No more ships in its row and column.\nThat is not possible, so G8 must be a water cell.",
-      set: [[76,2]] },
-    // 20
-    { hint: "Suppose G4 is a ship.\nThen F4 and H4 are water cells, since ships never touch, not even at a corner.\nThen I4 and J4 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at I3, J3, I4 and J4: Ships never touch, not even at a corner.\nThat is not possible, so G4 must be a water cell.",
-      set: [[36,2]] },
-    // 21
-    { hint: "Suppose I4 is a ship.\nThen H4 and J4 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at D4: This lighthouse already sees its 3 ships. No more ships in its row and column.\nThat is not possible, so I4 must be a water cell.",
-      set: [[38,2]] },
-    // 22
-    { hint: "This lighthouse sees 3 ships, and only these cells are left.",
-      set: [[35,1],[37,1],[39,1]] },
-    // 23
-    { hint: "Suppose G7 is a water cell.\nThen I2, J2 and G10 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nThen H10 is a water cell, since this lighthouse already sees its 2 ships. No more ships in its row and column.\nNow a rule is broken at I1, J1, I2 and J2: Ships never touch, not even at a corner.\nThat is not possible, so G7 must be a ship.",
-      set: [[66,1]] },
-    // 24
-    { hint: "Ships never touch, not even at a corner.",
-      set: [[65,2]] },
-    // 25
-    { hint: "Ships never touch, not even at a corner.",
-      set: [[67,2]] },
-    // 26
-    { hint: "This lighthouse sees 3 ships, and only these cells are left.",
-      set: [[60,1],[69,1]] },
-    // 27
-    { hint: "Ships never touch, not even at a corner.",
-      set: [[59,2]] },
-    // 28
-    { hint: "This lighthouse sees 3 ships, and only these cells are left.",
+    { hint: "Suppose J2 is a water cell.\nThen J4, J6 and J7 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at J6 and J7: Ships never touch, not even at a corner. So J2 is a ship.",
       set: [[19,1]] },
-    // 29
+    // 17
     { hint: "This lighthouse already sees its 1 ship. No more ships in its row and column.",
       set: [[18,2]] },
+    // 18
+    { hint: "Suppose J4 is a water cell.\nThen J6 and J7 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at J6 and J7: Ships never touch, not even at a corner. So J4 is a ship.",
+      set: [[39,1]] },
+    // 19
+    { hint: "Ships never touch, not even at a corner.",
+      set: [[38,2]] },
+    // 20
+    { hint: "Suppose F4 is a water cell.\nThen G4 and H4 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at G4 and H4: Ships never touch, not even at a corner. So F4 is a ship.",
+      set: [[35,1]] },
+    // 21
+    { hint: "Ships never touch, not even at a corner.",
+      set: [[36,2]] },
+    // 22
+    { hint: "This lighthouse sees 3 ships, and only these cells are left.",
+      set: [[37,1]] },
+    // 23
+    { hint: "Suppose I7 is a ship.\nThen J6 and J7 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at J9: This lighthouse sees 3 ships, and only these cells are left. So I7 is a water cell.",
+      set: [[68,2]] },
+    // 24
+    { hint: "Suppose A10 is a water cell.\nThen G10 and H10 are ships, since this lighthouse sees 2 ships, and only these cells are left.\nNow a rule is broken at G10 and H10: Ships never touch, not even at a corner. So A10 is a ship.",
+      set: [[90,1]] },
+    // 25
+    { hint: "Suppose G6 is a ship.\nThen F7, G7 and H7 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at D7: This lighthouse sees 3 ships, and only these cells are left. So G6 is a water cell.",
+      set: [[56,2]] },
+    // 26
+    { hint: "Suppose F7 is a ship.\nThen G7 and G8 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at G2: This lighthouse sees 3 ships, and only these cells are left. So F7 is a water cell.",
+      set: [[65,2]] },
+    // 27
+    { hint: "Suppose A7 is a water cell.\nThen G7, H7 and J7 are ships, since this lighthouse sees 3 ships, and only these cells are left.\nNow a rule is broken at G7 and H7: Ships never touch, not even at a corner. So A7 is a ship.",
+      set: [[60,1]] },
+    // 28
+    { hint: "Suppose H7 is a ship.\nThen G7 and G8 are water cells, since ships never touch, not even at a corner.\nNow a rule is broken at G2: This lighthouse sees 3 ships, and only these cells are left. So H7 is a water cell.",
+      set: [[67,2]] },
+    // 29
+    { hint: "This lighthouse sees 3 ships, and only these cells are left.",
+      set: [[66,1],[69,1]] },
     // 30
+    { hint: "This lighthouse already sees its 3 ships. No more ships in its row and column.",
+      set: [[59,2]] },
+    // 31
+    { hint: "Ships never touch, not even at a corner.",
+      set: [[76,2]] },
+    // 32
     { hint: "This lighthouse sees 3 ships, and only these cells are left.",
       set: [[96,1]] },
   ],

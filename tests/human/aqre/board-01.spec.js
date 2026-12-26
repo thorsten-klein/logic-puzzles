@@ -9,62 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('aqre', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiYXFyZSIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjA0MDEwMTAxMDIwNDAzMDEwMDAyMDQwMDAwMDAwMjAwMDAwMDAwMDIwMDAwMDAwMDAyIiwibiI6IjksMCwyLC0xLDMifX0',
+  id: 'eyJ2IjoxLCJnIjoiYXFyZSIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjAxMDEwMTAxMDIwMTAxMDEwMjAyMDMwNDA0MDIwMjAzMDMwNDAwMDIwMzAzMDAwMDAyIiwibiI6Ii0xLDEsNiwyLDMifX0',
   steps: [
     // 1
-    { hint: "This room already has its 0 shaded cells.",
-      set: [[1,2],[2,2],[3,2],[7,2]] },
-    // 2
-    { hint: "Four white cells in a row are not allowed.",
-      set: [[0,1]] },
-    // 3
-    { hint: "Four white cells in a row are not allowed.",
-      set: [[4,1]] },
-    // 4
     { hint: "This room needs 3 shaded cells.",
-      set: [[5,1],[10,1]] },
+      set: [[11,1],[12,1],[17,1]] },
+    // 2
+    { hint: "Suppose A1 is a shaded cell.\nThen B1, C1, D1, A2, B2 and C2 are white cells, since the room at A1 already has its 1 shaded cells.\nNow A1 and B3 can no longer connect. So A1 is a white cell.",
+      set: [[0,2]] },
+    // 3
+    { hint: "Suppose B1 is a shaded cell.\nThen C1, D1, A2, B2 and C2 are white cells, since the room at A1 already has its 1 shaded cells.\nNow B1 and B3 can no longer connect. So B1 is a white cell.",
+      set: [[1,2]] },
+    // 4
+    { hint: "Suppose C1 is a shaded cell.\nThen D1, A2, B2 and C2 are white cells, since the room at A1 already has its 1 shaded cells.\nNow C1 and B3 can no longer connect. So C1 is a white cell.",
+      set: [[2,2]] },
     // 5
-    { hint: "Four shaded cells in a column are not allowed.",
-      set: [[15,2]] },
+    { hint: "Four white cells in a row are not allowed.",
+      set: [[3,1]] },
     // 6
-    { hint: "Suppose E2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a shaded cell.",
-      set: [[9,1]] },
+    { hint: "This room already has its 1 shaded cells.",
+      set: [[5,2],[6,2],[7,2]] },
     // 7
-    { hint: "This room already has its 2 shaded cells.",
-      set: [[14,2],[19,2],[24,2]] },
-    // 8
-    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
+    { hint: "Four white cells in a row are not allowed.",
       set: [[8,1]] },
+    // 8
+    { hint: "Suppose E1 is a white cell.\nThen E2, D3, E3, E4 and E5 are shaded cells, since the room at E1 needs 6 shaded cells.\nNow a rule is broken at E2, E3, E4 and E5: Four shaded cells in a column are not allowed. So E1 is a shaded cell.",
+      set: [[4,1]] },
     // 9
-    { hint: "Suppose B3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
-      set: [[11,1]] },
+    { hint: "Suppose E2 is a white cell.\nThen D3, E3, E4 and E5 are shaded cells, since the room at E1 needs 6 shaded cells.\nNow a rule is broken at B3, C3, D3 and E3: Four shaded cells in a row are not allowed. So E2 is a shaded cell.",
+      set: [[9,1]] },
     // 10
-    { hint: "Suppose D3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a shaded cell.",
+    { hint: "Suppose D3 is a white cell.\nThen E3, E4 and E5 are shaded cells, since the room at E1 needs 6 shaded cells.\nNow a rule is broken at E1, E2, E3 and E4: Four shaded cells in a column are not allowed. So D3 is a shaded cell.",
       set: [[13,1]] },
     // 11
-    { hint: "Four shaded cells in a row are not allowed.",
-      set: [[12,2]] },
+    { hint: "Four shaded cells in a column are not allowed.",
+      set: [[18,2]] },
     // 12
-    { hint: "Four white cells in a column are not allowed.",
-      set: [[17,1]] },
+    { hint: "Four shaded cells in a row are not allowed.",
+      set: [[10,2]] },
     // 13
-    { hint: "Suppose B4 is a white cell.\nThen D4, A5, B5, C5 and D5 are shaded cells, since the room at D2 needs 9 shaded cells.\nNow a rule is broken at D2, D3, D4 and D5: Four shaded cells in a column are not allowed.\nThat is not possible, so B4 must be a shaded cell.",
-      set: [[16,1]] },
+    { hint: "Four white cells in a column are not allowed.",
+      set: [[15,1]] },
     // 14
-    { hint: "Suppose B5 is a white cell.\nThen D4, A5, C5 and D5 are shaded cells, since the room at D2 needs 9 shaded cells.\nNow a rule is broken at D2, D3, D4 and D5: Four shaded cells in a column are not allowed.\nThat is not possible, so B5 must be a shaded cell.",
-      set: [[21,1]] },
+    { hint: "Four shaded cells in a row are not allowed.",
+      set: [[14,2]] },
     // 15
-    { hint: "Four shaded cells in a column are not allowed.",
-      set: [[6,2]] },
+    { hint: "This room needs 6 shaded cells.",
+      set: [[19,1],[24,1]] },
     // 16
-    { hint: "Suppose D4 is a white cell.\nThen A5, C5 and D5 are shaded cells, since the room at D2 needs 9 shaded cells.\nNow a rule is broken at A5, B5, C5 and D5: Four shaded cells in a row are not allowed.\nThat is not possible, so D4 must be a shaded cell.",
-      set: [[18,1]] },
+    { hint: "Suppose C5 is a white cell.\nNow D1 and E4 can no longer connect. So C5 is a shaded cell.",
+      set: [[22,1]] },
     // 17
-    { hint: "Four shaded cells in a column are not allowed.",
-      set: [[23,2]] },
+    { hint: "Suppose D5 is a white cell.\nNow D1 and E4 can no longer connect. So D5 is a shaded cell.",
+      set: [[23,1]] },
     // 18
-    { hint: "This room needs 9 shaded cells.",
-      set: [[20,1],[22,1]] },
+    { hint: "Four shaded cells in a row are not allowed.",
+      set: [[21,2]] },
+    // 19
+    { hint: "Suppose B4 is a white cell.\nNow D1 and A4 can no longer connect. So B4 is a shaded cell.",
+      set: [[16,1]] },
   ],
 });
 

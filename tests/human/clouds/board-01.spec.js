@@ -9,23 +9,23 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('clouds', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoiY2xvdWRzIiwiZCI6eyJuIjo1LCJyIjoiMCwyLDIsMiwyIiwiYyI6IjAsMCw0LDQsMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiY2xvdWRzIiwiZCI6eyJuIjo1LCJyIjoiNCw0LDQsNCwwIiwiYyI6IjQsNCw0LDQsMCJ9fQ',
   steps: [
     // 1
-    { hint: "Row 1 has no cloud cells. All its cells are sky.",
-      set: [[0,2],[1,2],[2,2],[3,2],[4,2]] },
+    { hint: "Row 5 has no cloud cells. All its cells are sky.",
+      set: [[20,2],[21,2],[22,2],[23,2],[24,2]] },
     // 2
-    { hint: "Column 1 has no cloud cells. All its cells are sky.",
-      set: [[5,2],[10,2],[15,2],[20,2]] },
+    { hint: "Column 1 needs 4 cloud cells. The open cells must all be cloud.",
+      set: [[0,1],[5,1],[10,1],[15,1]] },
     // 3
-    { hint: "Column 2 has no cloud cells. All its cells are sky.",
-      set: [[6,2],[11,2],[16,2],[21,2]] },
+    { hint: "Column 2 needs 4 cloud cells. The open cells must all be cloud.",
+      set: [[1,1],[6,1],[11,1],[16,1]] },
     // 4
     { hint: "Column 3 needs 4 cloud cells. The open cells must all be cloud.",
-      set: [[7,1],[12,1],[17,1],[22,1]] },
+      set: [[2,1],[7,1],[12,1],[17,1]] },
     // 5
     { hint: "Column 4 needs 4 cloud cells. The open cells must all be cloud.",
-      set: [[8,1],[13,1],[18,1],[23,1]] },
+      set: [[3,1],[8,1],[13,1],[18,1]] },
   ],
 });
 

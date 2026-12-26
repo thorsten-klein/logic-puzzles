@@ -59,7 +59,7 @@
     edges.forEach(([a, b], i) => { at[a].push([i, b]); at[b].push([i, a]); });
     // A dot holds no line or exactly one line (two pieces).
     const dotsOk = (s) => points.every(({ k, es, frame }) =>
-      frame || !dot[k] || es.some((e) => s[e] === UNKNOWN) || es.filter((e) => s[e] === YES).length !== 1);
+      frame || !dot[k] || es.some((e) => s[e] === UNKNOWN) || es.filter((e) => s[e] === YES).length !== 1 || Binary.fail('a line ends at a dot'));
     // Region from cell k as group g: false if it mixes animals, or is
     // closed (or done) and empty.
     function regionOk(s, done, id, k, g) {
@@ -67,9 +67,9 @@
       id[k] = g;
       for (const cur of cells) for (const [e, o] of at[cur]) if (id[o] < 0 && s[e] === NO) { id[o] = g; cells.push(o); }
       const kinds = new Set(cells.map((x) => num[x]).filter(Boolean));
-      if (kinds.size > 1) return false;
+      if (kinds.size > 1) return Binary.fail('the region at @ has two kinds of animals', k);
       const closed = done || cells.every((x) => at[x].every(([e, o]) => id[o] === g || s[e] === YES));
-      return !closed || kinds.size > 0;
+      return !closed || kinds.size > 0 || Binary.fail('the region at @ is closed without an animal', k);
     }
     function check(s, done) {
       if (!dotsOk(s)) return false;

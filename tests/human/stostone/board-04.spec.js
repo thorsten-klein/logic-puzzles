@@ -9,95 +9,98 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('stostone', 4, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoic3Rvc3RvbmUiLCJkIjp7InIiOjYsImMiOjYsImciOiIwNjAxMDEwNTA1MDUwMDAxMDEwMTAxMDUwMDAxMDEwMjAyMDIwMDAzMDQwNDAyMDIwMDAzMDQwNDA0MDcwMzAzMDMwNzA3MDciLCJuIjoiMiwzLDIsMyw0LC0xLC0xLC0xIn19',
+  id: 'eyJ2IjoxLCJnIjoic3Rvc3RvbmUiLCJkIjp7InIiOjYsImMiOjYsImciOiIwMDAwMDIwMjAyMDIwMzAxMDEwMTAyMDIwMzAxMDEwMTAyMDIwNjA0MDQwNDA1MDUwNjA0MDQwNDA1MDUwNjA0MDcwNzA3MDUiLCJuIjoiMiwzLC0xLC0xLDQsMywtMSwyIn19',
   steps: [
     // 1
-    { hint: "Every room needs at least one shaded cell.",
-      set: [[0,1]] },
+    { hint: "This room needs 2 shaded cells.",
+      set: [[0,1],[1,1]] },
     // 2
     { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[1,2]] },
+      set: [[6,2]] },
     // 3
     { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[6,2]] },
+      set: [[2,2]] },
     // 4
-    { hint: "Suppose E4 is a shaded cell.\nThen D4 and E5 are white cells, since cells next to each other across a room border are never both shaded.\nNow a rule is broken at C4: This room already has its 4 shaded cells.\nThat is not possible, so E4 must be a white cell.",
-      set: [[22,2]] },
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[7,2]] },
     // 5
-    { hint: "Suppose A6 is a shaded cell.\nThen A5 is a white cell, since cells next to each other across a room border are never both shaded.\nThen A3 and A4 are shaded cells, since the room at A2 needs 2 shaded cells.\nThen B3 and B4 are white cells, since cells next to each other across a room border are never both shaded.\nNow a rule is broken at A1, A2, A3, A4, A5 and A6: This column already has half its cells shaded.\nThat is not possible, so A6 must be a white cell.",
-      set: [[30,2]] },
+    { hint: "Every room needs at least one shaded cell.",
+      set: [[12,1]] },
     // 6
-    { hint: "Suppose C5 is a shaded cell.\nThen B5 and C6 are white cells, since cells next to each other across a room border are never both shaded.\nNow a rule is broken at B4: This room already has its 3 shaded cells.\nThat is not possible, so C5 must be a white cell.",
-      set: [[26,2]] },
-    // 7
-    { hint: "This room needs 4 shaded cells.",
-      set: [[20,1],[21,1],[27,1],[28,1]] },
-    // 8
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[14,2]] },
-    // 9
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[15,2]] },
-    // 10
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[19,2]] },
-    // 11
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[33,2]] },
-    // 12
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[29,2]] },
-    // 13
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[34,2]] },
-    // 14
-    { hint: "This room needs 3 shaded cells.",
-      set: [[25,1],[31,1],[32,1]] },
-    // 15
-    { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[24,2]] },
-    // 16
-    { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
-      set: [[12,1],[18,1]] },
-    // 17
     { hint: "Cells next to each other across a room border are never both shaded.",
       set: [[13,2]] },
-    // 18
+    // 7
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[18,2]] },
+    // 8
+    { hint: "Suppose B5 is a white cell.\nThen B4 and B6 are shaded cells, since the stones fill the bottom half, so every column has half its cells shaded.\nNow the shaded cells at B4 and B6 can no longer connect inside their room. So B5 is a shaded cell.",
+      set: [[25,1]] },
+    // 9
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[24,2]] },
+    // 10
     { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
-      set: [[7,1]] },
+      set: [[30,1]] },
+    // 11
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[31,2]] },
+    // 12
+    { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
+      set: [[19,1]] },
+    // 13
+    { hint: "Suppose D6 is a white cell.\nThen C6 and E6 are shaded cells, since the room at C6 needs 2 shaded cells.\nNow the shaded cells at C6 and E6 can no longer connect inside their room. So D6 is a shaded cell.",
+      set: [[33,1]] },
+    // 14
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[27,2]] },
+    // 15
+    { hint: "Suppose C4 is a white cell.\nThen D4 and C5 are shaded cells, since the room at B4 needs 4 shaded cells.\nNow the shaded cells at B4 and D4 can no longer connect inside their room. So C4 is a shaded cell.",
+      set: [[20,1]] },
+    // 16
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[14,2]] },
+    // 17
+    { hint: "This room needs 3 shaded cells.",
+      set: [[8,1],[9,1],[15,1]] },
+    // 18
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[3,2]] },
     // 19
-    { hint: "Every room needs at least one shaded cell.",
-      set: [[35,1]] },
-    // 20
-    { hint: "Suppose E1 is a white cell.\nThen E2 and E3 are shaded cells, since the stones fill the bottom half, so every column has half its cells shaded.\nThen F2 is a white cell, since cells next to each other across a room border are never both shaded.\nNow a rule is broken at E2 and E3: Cells next to each other across a room border are never both shaded.\nThat is not possible, so E1 must be a shaded cell.",
-      set: [[4,1]] },
-    // 21
     { hint: "Cells next to each other across a room border are never both shaded.",
       set: [[10,2]] },
-    // 22
-    { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
-      set: [[16,1]] },
-    // 23
-    { hint: "Suppose F3 is a white cell.\nThen F4 is a shaded cell, since the room at D3 needs 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F3 must be a shaded cell.",
-      set: [[17,1]] },
-    // 24
+    // 20
     { hint: "Cells next to each other across a room border are never both shaded.",
-      set: [[11,2]] },
+      set: [[16,2]] },
+    // 21
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[21,2]] },
+    // 22
+    { hint: "This room needs 4 shaded cells.",
+      set: [[26,1]] },
+    // 23
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[32,2]] },
+    // 24
+    { hint: "This room needs 2 shaded cells.",
+      set: [[34,1]] },
     // 25
-    { hint: "This room already has its 2 shaded cells.",
-      set: [[23,2]] },
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[28,2]] },
     // 26
-    { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
-      set: [[5,1]] },
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[35,2]] },
     // 27
-    { hint: "Suppose C1 is a shaded cell.\nThen D1 is a white cell, since cells next to each other across a room border are never both shaded.\nThen C2 is a white cell, since this column already has half its cells shaded.\nThen D2 is a shaded cell, since the stones fill the bottom half, so every column has half its cells shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white cell.",
-      set: [[2,2]] },
-    // 28
     { hint: "The stones fill the bottom half, so every column has half its cells shaded.",
-      set: [[8,1]] },
-    // 29
+      set: [[4,1],[22,1]] },
+    // 28
     { hint: "This room needs 3 shaded cells.",
-      set: [[9,1]] },
+      set: [[23,1],[29,1]] },
+    // 29
+    { hint: "Cells next to each other across a room border are never both shaded.",
+      set: [[17,2]] },
+    // 30
+    { hint: "Suppose F1 is a white cell.\nThen F2 is a shaded cell, since the stones fill the bottom half, so every column has half its cells shaded.\nNow the shaded cells at E1 and F2 can no longer connect inside their room. So F1 is a shaded cell.",
+      set: [[5,1]] },
   ],
 });
 

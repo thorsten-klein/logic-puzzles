@@ -27,67 +27,46 @@ const board = boardSpec('chiyotsui', 3, {
     { hint: "This room already has its 0 shaded cells.",
       set: [[6,2],[7,2]] },
     // 6
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
+    { hint: "Suppose C3 is a white cell.\nNow the shaded area at B3 is closed, but a room border does not mirror it. So C3 is a shaded cell.",
       set: [[14,1]] },
     // 7
-    { hint: "Suppose B1 is a shaded cell.\nThen C1, D1, C2, D2, D3, E3, C4, D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
-      set: [[1,2]] },
-    // 8
-    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
-      set: [[0,2]] },
-    // 9
-    { hint: "Suppose C1 is a shaded cell.\nThen D1, C2, D2, D3, E3, C4, D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white cell.",
-      set: [[2,2]] },
-    // 10
-    { hint: "Suppose D1 is a shaded cell.\nThen C2, D2, D3, E3, C4, D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a white cell.",
-      set: [[3,2]] },
-    // 11
-    { hint: "Suppose C2 is a shaded cell.\nThen D2, D3, E3, C4, D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a white cell.",
-      set: [[8,2]] },
-    // 12
-    { hint: "Suppose D2 is a shaded cell.\nThen D3, E3, C4, D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a white cell.",
-      set: [[9,2]] },
-    // 13
-    { hint: "Suppose D3 is a shaded cell.\nThen E3, C4, D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be a white cell.",
-      set: [[15,2]] },
-    // 14
-    { hint: "Suppose E3 is a shaded cell.\nThen C4, D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a white cell.",
-      set: [[16,2]] },
-    // 15
-    { hint: "Suppose C4 is a shaded cell.\nThen D4, E4 and D5 are white cells, since the room at B1 already has its 2 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a white cell.",
+    { hint: "Suppose C4 is a shaded cell.\nNow the shaded area at B3 is in more than two rooms. So C4 is a white cell.",
       set: [[20,2]] },
-    // 16
-    { hint: "Suppose D5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a shaded cell.",
+    // 8
+    { hint: "Suppose D5 is a white cell.\nNow the shaded area at C5 is closed, but a room border does not mirror it. So D5 is a shaded cell.",
       set: [[27,1]] },
-    // 17
+    // 9
     { hint: "This room already has its 2 shaded cells.",
-      set: [[21,2],[22,2]] },
-    // 18
-    { hint: "Suppose E5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white cell.",
+      set: [[1,2],[2,2],[3,2],[8,2],[9,2],[15,2],[16,2],[21,2],[22,2]] },
+    // 10
+    { hint: "Suppose A1 is a shaded cell.\nNow the shaded area at A1 is closed, but a room border does not mirror it. So A1 is a white cell.",
+      set: [[0,2]] },
+    // 11
+    { hint: "Suppose E5 is a shaded cell.\nNow the shaded area at C5 is in more than two rooms. So E5 is a white cell.",
       set: [[28,2]] },
-    // 19
-    { hint: "Suppose F4 is a white cell.\nThen F5, E6 and F6 are shaded cells, since the room at F4 needs 3 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F4 must be a shaded cell.",
+    // 12
+    { hint: "Suppose F4 is a white cell.\nThen F5, E6 and F6 are shaded cells, since the room at F4 needs 3 shaded cells.\nNow the shaded area at F5 is closed, but a room border does not mirror it. So F4 is a shaded cell.",
       set: [[23,1]] },
-    // 20
-    { hint: "Suppose F5 is a white cell.\nThen E6 and F6 are shaded cells, since the room at F4 needs 3 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F5 must be a shaded cell.",
+    // 13
+    { hint: "Suppose F5 is a white cell.\nThen E6 and F6 are shaded cells, since the room at F4 needs 3 shaded cells.\nNow the shaded area at E6 is closed, but a room border does not mirror it. So F5 is a shaded cell.",
       set: [[29,1]] },
-    // 21
-    { hint: "Suppose E6 is a shaded cell.\nThen F6 is a white cell, since the room at F4 already has its 3 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be a white cell.",
+    // 14
+    { hint: "Suppose E6 is a shaded cell.\nThen F6 is a white cell, since the room at F4 already has its 3 shaded cells.\nNow the shaded area at E6 is closed, but a room border does not mirror it. So E6 is a white cell.",
       set: [[34,2]] },
-    // 22
+    // 15
     { hint: "This room needs 3 shaded cells.",
       set: [[35,1]] },
-    // 23
-    { hint: "Suppose F3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F3 must be a shaded cell.",
+    // 16
+    { hint: "Suppose F3 is a white cell.\nNow the shaded area at F4 is closed, but a room border does not mirror it. So F3 is a shaded cell.",
       set: [[17,1]] },
-    // 24
-    { hint: "Suppose F2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2 must be a shaded cell.",
+    // 17
+    { hint: "Suppose F2 is a white cell.\nNow the shaded area at F3 is closed, but a room border does not mirror it. So F2 is a shaded cell.",
       set: [[11,1]] },
-    // 25
-    { hint: "Suppose E1 is a shaded cell.\nThen F1 and E2 are white cells, since the room at E1 already has its 3 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a white cell.",
+    // 18
+    { hint: "Suppose E1 is a shaded cell.\nThen F1 and E2 are white cells, since the room at E1 already has its 3 shaded cells.\nNow the shaded area at E1 is closed, but a room border does not mirror it. So E1 is a white cell.",
       set: [[4,2]] },
-    // 26
-    { hint: "Suppose F1 is a white cell.\nThen E2 is a shaded cell, since the room at E1 needs 3 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a shaded cell.",
+    // 19
+    { hint: "Suppose F1 is a white cell.\nThen E2 is a shaded cell, since the room at E1 needs 3 shaded cells.\nNow the shaded area at E2 is closed, but a room border does not mirror it. So F1 is a shaded cell.",
       set: [[5,1]] },
   ],
 });

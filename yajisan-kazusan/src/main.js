@@ -77,7 +77,7 @@
         if (num[k] < 0 || s[k] !== NO) continue;
         const yes = rays[k].filter((j) => s[j] === YES).length;
         const open = rays[k].filter((j) => s[j] === UNKNOWN).length;
-        if (yes > num[k] || yes + open < num[k]) return false;
+        if (yes > num[k] || yes + open < num[k]) return Binary.fail('the white clue at @ is not true', k);
       }
       return Binary.canConnect(R, C, s, NO);
     }

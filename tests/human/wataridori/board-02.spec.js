@@ -9,104 +9,74 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('wataridori', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoid2F0YXJpZG9yaSIsImQiOnsibiI6NSwiZyI6IjAyMDEwNDA0MDQwMjAwMDQwNDA0MDIwMDAwMDAwMDAwMDAwMDAwMDMwMzAzMDMwMzAzIiwibyI6Ii4uLi4uLjEuLi4yLi4wLi4uLjAuLi4uLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoid2F0YXJpZG9yaSIsImQiOnsibiI6NSwiZyI6IjAxMDEwNDA0MDMwMTAxMDQwNDAzMDIwMjAyMDQwMzAyMDIwMDA0MDQwMjAyMDAwMDAwIiwibyI6Ii4wMS4uMDMuLi4uMC4wLi4uLi4uLi4uLi4ifX0',
   steps: [
     // 1
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[4,2]] },
-    // 2
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[0,2]] },
-    // 3
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[20,2]] },
-    // 4
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[25,2]] },
-    // 5
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    { hint: "Suppose B1–C1 gets a line.\nNow the line from the circle at C1 passes through more than 1 rooms. So B1–C1 gets a cross.",
       set: [[1,2]] },
-    // 6
-    { hint: "A line can not end here, and this cell has only one open side.",
+    // 2
+    { hint: "Suppose A2–B2 gets a line.\nNow the line from the circle at B2 passes through 1 rooms, not 3. So A2–B2 gets a cross.",
+      set: [[4,2]] },
+    // 3
+    { hint: "Suppose B1–B2 gets a line.\nNow the line from the circle at B2 passes through 1 rooms, not 3. So B1–B2 gets a cross.",
       set: [[21,2]] },
+    // 4
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[0,1]] },
+    // 5
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[20,1]] },
+    // 6
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[25,2]] },
     // 7
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
+    { hint: "Suppose B2–B3 gets a line.\nNow the line from the circle at B2 passes through 2 rooms, not 3. So B2–B3 gets a cross.",
+      set: [[26,2]] },
     // 8
     { hint: "An end cell needs one line, and only this side is open.",
-      set: [[26,1]] },
+      set: [[5,1]] },
     // 9
     { hint: "A line here would join two different numbers.",
-      set: [[8,2]] },
+      set: [[22,2]] },
     // 10
     { hint: "An end cell needs one line, and only this side is open.",
-      set: [[30,1]] },
+      set: [[2,1]] },
     // 11
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[9,1]] },
-    // 12
-    { hint: "This cell already has two lines.",
-      set: [[31,2]] },
-    // 13
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[12,1]] },
-    // 14
-    { hint: "This cell already has two lines.",
-      set: [[35,2]] },
-    // 15
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[16,2]] },
-    // 16
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[13,1]] },
-    // 17
-    { hint: "This cell already has two lines.",
-      set: [[36,2]] },
-    // 18
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[17,2]] },
-    // 19
-    { hint: "A line here would join two different numbers.",
-      set: [[32,2]] },
-    // 20
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[10,1]] },
-    // 21
-    { hint: "This cell already has two lines.",
-      set: [[27,2]] },
-    // 22
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[11,2],[28,2],[33,2]] },
-    // 23
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[2,2]] },
-    // 24
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[22,2]] },
-    // 25
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[6,2]] },
-    // 26
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    { hint: "Suppose D1–E1 gets a line.\nNow the line from the circle at C1 passes through more than 1 rooms. So D1–E1 gets a cross.",
       set: [[3,2]] },
-    // 27
-    { hint: "A line can not end here, and this cell has only one open side.",
-      set: [[23,2]] },
-    // 28
+    // 12
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[23,1]] },
+    // 13
     { hint: "A line can not end here, and this cell has only one open side.",
       set: [[24,2]] },
-    // 29
-    { hint: "A line can not end here, and this cell has only one open side.",
+    // 14
+    { hint: "A line here would join two different numbers.",
+      set: [[6,2]] },
+    // 15
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[27,1]] },
+    // 16
+    { hint: "Suppose D2–E2 gets a line.\nNow the line from the circle at C1 passes through more than 1 rooms. So D2–E2 gets a cross.",
       set: [[7,2]] },
-    // 30
+    // 17
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[28,1]] },
+    // 18
     { hint: "A line can not end here, and this cell has only one open side.",
       set: [[29,2]] },
-    // 31
+    // 19
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[10,2],[11,2],[33,2]] },
+    // 20
     { hint: "A line can not end here, and this cell has only one open side.",
       set: [[34,2]] },
-    // 32
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[14,1]] },
+    // 21
+    { hint: "Suppose C3–C4 gets a line.\nNow the line from the circle at B2 passes through more than 3 rooms. So C3–C4 gets a cross.",
+      set: [[32,2]] },
+    // 22
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[9,1]] },
   ],
 });
 

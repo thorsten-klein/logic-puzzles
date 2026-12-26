@@ -37,14 +37,14 @@
       const white = comps(s, (k) => s[k] === NO);
       for (const cells of white.list) {
         const nums = cells.filter((k) => clues[k] > 0).map((k) => clues[k]);
-        if (nums.length > 2) return false;
+        if (nums.length > 2) return Binary.fail('the white area at @ has more than two numbers', cells[0]);
         const closed = done || cells.every((k) => nb(k).every((j) => s[j] !== UNKNOWN));
-        if (nums.length === 2 && cells.length >= Math.max(...nums)) return false;
+        if (nums.length === 2 && cells.length >= Math.max(...nums)) return Binary.fail('the white area at @ is too big for its numbers', cells[0]);
         if (closed) {
-          if (nums.length !== 2) return false;
+          if (nums.length !== 2) return Binary.fail('the white area at @ is closed, but it does not have two numbers', cells[0]);
           nums.sort((x, y) => x - y);
           const [a, b] = nums;
-          if (!(cells.length > a && cells.length < b)) return false;
+          if (!(cells.length > a && cells.length < b)) return Binary.fail(`the white area at @ is closed, but its size is not between ${a} and ${b}`, cells[0]);
         }
       }
       return Binary.canConnect(R, C, s, YES);

@@ -9,89 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('chenburo', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiY2hlbmJ1cm8iLCJkIjp7InIiOjYsImMiOjYsImciOiIuMS4uLi4uLjUuLi4xLi4uMi4uMi4uLi4uLi4uLj8uMy4uMi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoiY2hlbmJ1cm8iLCJkIjp7InIiOjYsImMiOjYsImciOiIuPy4uLi4_Li4uNC4uLi4zLj8uLi4uLi4uLi4uLj8_LjMuLi4iLCJwcmVzZXQiOiIwMDAxMDAwMDAwMDAxMDEwMDAwMDAxMDAxMTAwMDAwMDAwMDAifX0',
   steps: [
     // 1
-    { hint: "The block with 1 would grow too big.",
+    { hint: "This cell would join two blocks that each have a clue.",
       set: [[0,2]] },
     // 2
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[2,2]] },
+      set: [[7,2]] },
     // 3
-    { hint: "The block with 1 would grow too big.",
-      set: [[6,2]] },
+    { hint: "The block with 3 would grow too big.",
+      set: [[8,2]] },
     // 4
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[7,2]] },
+      set: [[9,2]] },
     // 5
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[13,2]] },
+      set: [[11,2]] },
     // 6
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[18,2]] },
+      set: [[13,2]] },
     // 7
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[25,2]] },
+      set: [[16,2]] },
     // 8
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[28,2]] },
+      set: [[18,2]] },
     // 9
-    { hint: "This cell would join two blocks that each have a clue.",
-      set: [[35,2]] },
+    { hint: "The block with 3 would grow too big.",
+      set: [[20,2]] },
     // 10
-    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
-      set: [[20,1]] },
+    { hint: "The block with 3 would grow too big.",
+      set: [[22,2]] },
     // 11
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[14,2]] },
+      set: [[23,2]] },
     // 12
-    { hint: "The block with 2 would grow too big.",
-      set: [[21,2]] },
-    // 13
-    { hint: "The block with 2 would grow too big.",
-      set: [[26,2]] },
-    // 14
-    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
-      set: [[9,1]] },
-    // 15
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[10,2]] },
+      set: [[26,2]] },
+    // 13
+    { hint: "The block with 3 would grow too big.",
+      set: [[27,2]] },
+    // 14
+    { hint: "This cell would join two blocks that each have a clue.",
+      set: [[31,2]] },
+    // 15
+    { hint: "Suppose E1 is a white cell.\nNow the block of the 4 at E2 is closed too early. So E1 is a shaded cell.",
+      set: [[4,1]] },
     // 16
     { hint: "This cell would join two blocks that each have a clue.",
-      set: [[15,2]] },
+      set: [[2,2]] },
     // 17
-    { hint: "Suppose D1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a shaded cell.",
-      set: [[3,1]] },
-    // 18
-    { hint: "Suppose E1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
-      set: [[4,1]] },
-    // 19
-    { hint: "Suppose F1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be a shaded cell.",
+    { hint: "Suppose F1 is a white cell.\nNow the block of the 4 at E2 is closed too early. So F1 is a shaded cell.",
       set: [[5,1]] },
-    // 20
-    { hint: "The block with 5 would grow too big.",
-      set: [[11,2]] },
-    // 21
-    { hint: "Suppose D6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D6 must be a shaded cell.",
+    // 18
+    { hint: "Suppose D6 is a white cell.\nNow the block of the 3 at C6 is closed too early. So D6 is a shaded cell.",
       set: [[33,1]] },
-    // 22
-    { hint: "The block with 2 would grow too big.",
-      set: [[27,2]] },
-    // 23
-    { hint: "This cell would join two blocks that each have a clue.",
-      set: [[32,2]] },
-    // 24
-    { hint: "Suppose A6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A6 must be a shaded cell.",
-      set: [[30,1]] },
-    // 25
-    { hint: "Suppose A5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
-      set: [[24,1]] },
-    // 26
-    { hint: "Suppose E4 is a shaded cell.\nThen F3 is a white cell, since the block with 2 would grow too big.\nThen F4 is a white cell, since this cell would join two blocks that each have a clue.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E4 must be a white cell.",
-      set: [[22,2]] },
-    // 27
-    { hint: "Suppose F3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F3 must be a shaded cell.",
-      set: [[17,1]] },
+    // 19
+    { hint: "Suppose E6 is a white cell.\nNow the block of the 3 at C6 is closed too early. So E6 is a shaded cell.",
+      set: [[34,1]] },
   ],
 });
 

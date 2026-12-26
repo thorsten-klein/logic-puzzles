@@ -9,7 +9,7 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('every-second-turn', 1, {
   size: 2,
-  id: 'eyJ2IjoxLCJnIjoiZXZlcnktc2Vjb25kLXR1cm4iLCJkIjp7Im4iOjQsIm8iOiIxMDEwMDAwMDAxMDAwMDAxIiwiZSI6IiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiZXZlcnktc2Vjb25kLXR1cm4iLCJkIjp7Im4iOjQsIm8iOiIxMDAwMDAxMDEwMDAwMDAxIiwiZSI6IiJ9fQ',
   steps: [
     // 1
     { hint: "The loop must pass through this cell, and only these sides are open.",
@@ -24,51 +24,48 @@ const board = boardSpec('every-second-turn', 1, {
     { hint: "The loop must pass through this cell, and only these sides are open.",
       set: [[11,1],[23,1]] },
     // 5
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[1,2]] },
+    { hint: "Suppose C2–D2 gets a line.\nNow the loop does not turn exactly once between the circle at C2 and the next. So C2–D2 gets a cross.",
+      set: [[5,2]] },
     // 6
     { hint: "The line must go on, and this is its only way out.",
-      set: [[13,1]] },
-    // 7
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[14,1]] },
-    // 8
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[3,2]] },
-    // 9
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[16,1]] },
-    // 10
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[6,2]] },
-    // 11
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[5,2]] },
-    // 12
-    { hint: "The line must go on, and this is its only way out.",
       set: [[19,1]] },
-    // 13
+    // 7
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[8,2]] },
+    // 8
+    { hint: "Suppose A3–B3 gets a cross.\nNow the loop can not turn on the circle at A3. So A3–B3 gets a line.",
+      set: [[6,1]] },
+    // 9
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[16,2]] },
+    // 10
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[3,1]] },
+    // 11
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[13,2]] },
+    // 12
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[1,1]] },
+    // 13
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[14,2]] },
     // 14
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[4,2]] },
+    { hint: "The loop must pass through this cell, and only these sides are open.",
+      set: [[4,1],[18,1]] },
     // 15
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[17,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[17,2]] },
     // 16
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[18,1]] },
-    // 17
     { hint: "A line here would close a small loop too early. The loop must be one single ring.",
       set: [[21,2]] },
-    // 18
+    // 17
     { hint: "The line must go on, and this is its only way out.",
       set: [[7,1]] },
-    // 19
+    // 18
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[22,2]] },
-    // 20
+    // 19
     { hint: "The line must go on, and this is its only way out.",
       set: [[10,1]] },
   ],

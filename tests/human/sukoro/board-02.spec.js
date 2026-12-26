@@ -27,10 +27,10 @@ const board = boardSpec('sukoro', 2, {
     { hint: "This 1 already has 1 numbered neighbour. The other neighbours stay empty.",
       set: [[20,2],[32,2],[25,2]] },
     // 6
-    { hint: "Suppose F1 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F1 must be an empty cell.",
+    { hint: "Suppose F1 is a number.\nNow B1 and F1 can no longer connect. So F1 is an empty cell.",
       set: [[5,2]] },
     // 7
-    { hint: "Suppose D4 is an empty cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a number.",
+    { hint: "Suppose D4 is an empty cell.\nNow B1 and E4 can no longer connect. So D4 is a number.",
       set: [[21,1]] },
     // 8
     { hint: "This 1 already has 1 numbered neighbour. The other neighbours stay empty.",
@@ -39,34 +39,31 @@ const board = boardSpec('sukoro', 2, {
     { hint: "This 2 already has 2 numbered neighbours. The other neighbours stay empty.",
       set: [[33,2]] },
     // 10
-    { hint: "Suppose C3 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be an empty cell.",
+    { hint: "Suppose C3 is a number.\nNow C3 and D3 are neighbours with the same number. So C3 is an empty cell.",
       set: [[14,2]] },
     // 11
-    { hint: "Suppose F3 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F3 must be an empty cell.",
+    { hint: "Suppose F3 is a number.\nNow B1 and F3 can no longer connect. So F3 is an empty cell.",
       set: [[17,2]] },
     // 12
-    { hint: "Suppose F5 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F5 must be an empty cell.",
+    { hint: "Suppose F5 is a number.\nNow B1 and F5 can no longer connect. So F5 is an empty cell.",
       set: [[29,2]] },
     // 13
-    { hint: "Suppose A6 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A6 must be an empty cell.",
+    { hint: "Suppose A6 is a number.\nNow B1 and A6 can no longer connect. So A6 is an empty cell.",
       set: [[30,2]] },
     // 14
-    { hint: "Suppose B6 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B6 must be an empty cell.",
+    { hint: "Suppose B6 is a number.\nNow B1 and B6 can no longer connect. So B6 is an empty cell.",
       set: [[31,2]] },
     // 15
-    { hint: "Suppose E6 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be an empty cell.",
+    { hint: "Suppose E6 is a number.\nNow B1 and E6 can no longer connect. So E6 is an empty cell.",
       set: [[34,2]] },
     // 16
-    { hint: "Suppose F6 is a number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F6 must be an empty cell.",
+    { hint: "Suppose F6 is a number.\nNow B1 and F6 can no longer connect. So F6 is an empty cell.",
       set: [[35,2]] },
     // 17
-    { hint: "Suppose A1 is a number.\nThen B2 and C1 are empty cells, since this 1 already has 1 numbered neighbour. The other neighbours stay empty.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be an empty cell.",
+    { hint: "Suppose A1 is a number.\nThen B2 and C1 are empty cells, since this 1 already has 1 numbered neighbour. The other neighbours stay empty.\nNow A1 and D1 can no longer connect. So A1 is an empty cell.",
       set: [[0,2]] },
     // 18
-    { hint: "Suppose C1 is a number.\nThen B2 is an empty cell, since this 1 already has 1 numbered neighbour. The other neighbours stay empty.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be an empty cell.",
-      set: [[2,2]] },
-    // 19
-    { hint: "This 1 needs a number in every open cell next to it.",
+    { hint: "Suppose B2 is an empty cell.\nNow B1 and A2 can no longer connect. So B2 is a number.",
       set: [[7,1]] },
   ],
 });

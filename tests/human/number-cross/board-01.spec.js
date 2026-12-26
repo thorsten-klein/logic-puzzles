@@ -9,37 +9,34 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('number-cross', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibnVtYmVyLWNyb3NzIiwiZCI6eyJuIjo0LCJnIjoiMjI5NDg3NjQ2MTk4MjU4MyIsInIiOiI4LDIxLDE4LDEwIiwiYyI6IjEyLDE1LDE1LDE1In19',
+  id: 'eyJ2IjoxLCJnIjoibnVtYmVyLWNyb3NzIiwiZCI6eyJuIjo0LCJnIjoiMjY2ODM1NTczNzgyMTY1OCIsInIiOiIyMCwyMCwxMyw3IiwiYyI6IjcsMTcsMTksMTcifX0',
   steps: [
     // 1
-    { hint: "Row 1 can only sum to 8 if these cells are shaded.",
-      set: [[2,1]] },
+    { hint: "Row 1 can only sum to 20 if these cells stay white.",
+      set: [[1,2],[2,2],[3,2]] },
     // 2
-    { hint: "Row 1 can only sum to 8 if these cells stay white.",
-      set: [[0,2],[1,2],[3,2]] },
+    { hint: "Row 1 can only sum to 20 if these cells are shaded.",
+      set: [[0,1]] },
     // 3
-    { hint: "Row 2 can only sum to 21 if these cells stay white.",
-      set: [[4,2],[5,2],[6,2]] },
+    { hint: "Row 2 can only sum to 20 if these cells stay white.",
+      set: [[4,2],[5,2],[6,2],[7,2]] },
     // 4
-    { hint: "Row 2 can only sum to 21 if these cells are shaded.",
-      set: [[7,1]] },
+    { hint: "Row 3 can only sum to 13 if these cells stay white.",
+      set: [[10,2]] },
     // 5
-    { hint: "Row 3 can only sum to 18 if these cells stay white.",
-      set: [[10,2],[11,2]] },
+    { hint: "Row 3 can only sum to 13 if these cells are shaded.",
+      set: [[9,1]] },
     // 6
-    { hint: "Row 3 can only sum to 18 if these cells are shaded.",
-      set: [[8,1]] },
+    { hint: "Row 3 can only sum to 13 if these cells stay white.",
+      set: [[8,2],[11,2]] },
     // 7
-    { hint: "Row 3 can only sum to 18 if these cells stay white.",
-      set: [[9,2]] },
+    { hint: "Row 4 can only sum to 7 if these cells are shaded.",
+      set: [[15,1]] },
     // 8
-    { hint: "Column 1 can only sum to 12 if these cells stay white.",
-      set: [[12,2]] },
-    // 9
-    { hint: "Column 2 can only sum to 15 if these cells stay white.",
+    { hint: "Row 4 can only sum to 7 if these cells stay white.",
       set: [[13,2]] },
-    // 10
-    { hint: "Row 4 can only sum to 10 if these cells are shaded.",
+    // 9
+    { hint: "Row 4 can only sum to 7 if these cells are shaded.",
       set: [[14,1]] },
   ],
 });

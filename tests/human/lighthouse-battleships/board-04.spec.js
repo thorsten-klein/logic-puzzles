@@ -9,83 +9,83 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('lighthouse-battleships', 4, {
   size: 9,
-  id: 'eyJ2IjoxLCJnIjoibGlnaHRob3VzZS1iYXR0bGVzaGlwcyIsImQiOnsibiI6OSwibCI6IjAsMyw0LDMsMCwwLDAsMSwxLDAsMCwwLDAsMCwwLDAsMiwwLDAsMCwwLDAsMCwwLDAsMywzLDAsMCwwLDAsMCwwLDMsMSwwLDAsMCwwLDAsMCwwLDcsMCw1LDAsMCwwLDAsMCwwLDAsMCwxLDQsNiw3LDAsMCwwLDAsMCw0LDEsMCwwLDAsMCwwLDAsMCwxLDAsMCwwLDAsMCwwLDAsMCw0IiwiZyI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibGlnaHRob3VzZS1iYXR0bGVzaGlwcyIsImQiOnsibiI6OSwibCI6IjUsMCwwLDAsMCwwLDAsMCwwLDIsMCwwLDAsMCwxLDAsMCwwLDIsMCwzLDEsNSwwLDAsMywwLDIsMCwwLDAsMCwwLDIsMywzLDQsMCwwLDAsMCwwLDQsNSw1LDMsMCwwLDAsMCwwLDMsNCw0LDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwIiwiZyI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTIwMDAwMDAwMCJ9fQ',
   steps: [
     // 1
     { hint: "Ships never touch a lighthouse.",
-      set: [[0,2],[9,2],[10,2],[11,2]] },
+      set: [[1,2],[10,2]] },
     // 2
     { hint: "Ships never touch a lighthouse.",
-      set: [[12,2]] },
+      set: [[19,2]] },
     // 3
     { hint: "Ships never touch a lighthouse.",
-      set: [[4,2],[13,2]] },
+      set: [[4,2],[5,2],[6,2],[13,2],[15,2],[23,2],[24,2]] },
     // 4
-    { hint: "Ships never touch a lighthouse.",
-      set: [[6,2],[15,2],[17,2]] },
+    { hint: "This lighthouse already sees its 0 ship cells. The rest is water.",
+      set: [[11,2],[12,2],[16,2],[17,2],[32,2],[41,2],[50,2],[59,2],[68,2],[77,2]] },
     // 5
-    { hint: "This lighthouse already sees its 0 ship cells. The rest is water.",
-      set: [[5,2],[43,2],[52,2],[61,2],[70,2],[79,2]] },
+    { hint: "Ships never touch a lighthouse.",
+      set: [[28,2]] },
     // 6
-    { hint: "This lighthouse already sees its 0 ship cells. The rest is water.",
-      set: [[35,2]] },
+    { hint: "Ships never touch a lighthouse.",
+      set: [[29,2],[30,2]] },
     // 7
     { hint: "Ships never touch a lighthouse.",
-      set: [[24,2]] },
+      set: [[31,2]] },
     // 8
-    { hint: "This lighthouse sees 1 ship cells; they must fill the open cells.",
-      set: [[14,1]] },
+    { hint: "This lighthouse already sees its 0 ship cells. The rest is water.",
+      set: [[26,2],[3,2],[39,2],[48,2],[57,2],[66,2],[75,2]] },
     // 9
     { hint: "Ships never touch a lighthouse.",
-      set: [[23,2],[32,2],[41,2]] },
+      set: [[37,2]] },
     // 10
-    { hint: "This lighthouse already sees its 0 ship cells. The rest is water.",
-      set: [[27,2],[28,2],[29,2],[30,2],[31,2]] },
+    { hint: "Ships never touch a lighthouse.",
+      set: [[46,2]] },
     // 11
     { hint: "Ships never touch a lighthouse.",
-      set: [[50,2],[51,2]] },
+      set: [[54,2],[55,2]] },
     // 12
-    { hint: "This lighthouse already sees its 0 ship cells. The rest is water.",
-      set: [[45,2],[46,2],[47,2],[48,2],[49,2]] },
-    // 13
-    { hint: "Ships never touch a lighthouse.",
-      set: [[64,2]] },
-    // 14
-    { hint: "Ships never touch a lighthouse.",
-      set: [[65,2]] },
-    // 15
-    { hint: "This lighthouse sees 3 ship cells; they must fill the open cells.",
-      set: [[20,1],[38,1],[74,1]] },
-    // 16
-    { hint: "Ships never touch a lighthouse.",
-      set: [[57,2],[66,2]] },
-    // 17
-    { hint: "This lighthouse sees 6 ship cells; they must fill the open cells.",
-      set: [[58,1],[59,1],[60,1]] },
-    // 18
-    { hint: "This lighthouse already sees its 3 ship cells. The rest is water.",
-      set: [[18,2],[36,2],[72,2]] },
-    // 19
     { hint: "This lighthouse sees 4 ship cells; they must fill the open cells.",
-      set: [[37,1],[39,1],[40,1]] },
-    // 20
-    { hint: "Ships never touch a lighthouse.",
-      set: [[73,2]] },
-    // 21
-    { hint: "This lighthouse sees 2 ship cells; they must fill the open cells.",
-      set: [[19,1]] },
-    // 22
+      set: [[2,1],[7,1],[8,1],[63,1]] },
+    // 13
     { hint: "This lighthouse already sees its 2 ship cells. The rest is water.",
-      set: [[21,2],[22,2]] },
+      set: [[62,2],[80,2]] },
+    // 14
+    { hint: "This lighthouse sees 3 ship cells; they must fill the open cells.",
+      set: [[38,1],[40,1]] },
+    // 15
+    { hint: "This lighthouse already sees its 2 ship cells. The rest is water.",
+      set: [[47,2],[56,2],[65,2],[74,2]] },
+    // 16
+    { hint: "This lighthouse sees 2 ship cells; they must fill the open cells.",
+      set: [[49,1]] },
+    // 17
+    { hint: "Ships never touch a lighthouse.",
+      set: [[60,2],[61,2]] },
+    // 18
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[73,2]] },
+    // 19
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[79,2]] },
+    // 20
+    { hint: "This lighthouse sees 2 ship cells; they must fill the open cells.",
+      set: [[70,1]] },
+    // 21
+    { hint: "Ships may not touch at a corner. This cell is water.",
+      set: [[78,2]] },
+    // 22
+    { hint: "This lighthouse sees 1 ship cells; they must fill the open cells.",
+      set: [[69,1]] },
     // 23
-    { hint: "This lighthouse sees 2 ship cells; they must fill the open cells.",
-      set: [[75,1]] },
+    { hint: "Suppose B8 is a water cell.\nNow there are too many ships of 1 cell. So B8 is a ship part.",
+      set: [[64,1]] },
     // 24
-    { hint: "This lighthouse already sees its 0 ship cells. The rest is water.",
-      set: [[67,2],[68,2],[69,2]] },
+    { hint: "Suppose E7 is a water cell.\nNow there are too many ships of 2 cells. So E7 is a ship part.",
+      set: [[58,1]] },
     // 25
-    { hint: "This lighthouse sees 2 ship cells; they must fill the open cells.",
-      set: [[78,1]] },
+    { hint: "Suppose E8 is a water cell.\nNow there are too many ships of 3 cells. So E8 is a ship part.",
+      set: [[67,1]] },
   ],
 });
 

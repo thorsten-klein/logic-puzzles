@@ -9,89 +9,95 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('rukkuea', 3, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoicnVra3VlYSIsImQiOnsiciI6NywiYyI6NywiZyI6Ii4wLi4uLi4uLi4uLjUuMy4yMS4uLi4uLi4yLi4uLi4uLi4wMC4wMS4uLi4uLi4uMC4ifX0',
+  id: 'eyJ2IjoxLCJnIjoicnVra3VlYSIsImQiOnsiciI6NywiYyI6NywiZyI6Ii4uLjIuLjEuMC4uLi4xLi4uLi4uLjAuLi4uMS4uLi41Li4xLi4uLi4xLjAwLi4uLi4ifX0',
   steps: [
     // 1
     { hint: "This 0 already has its shaded cells.",
-      set: [[1,2],[8,2],[0,2],[2,2]] },
+      set: [[8,2],[1,2],[15,2],[7,2],[9,2]] },
     // 2
-    { hint: "This 5 needs more shaded cells in its plus shape.",
-      set: [[12,1],[5,1],[19,1],[11,1],[13,1]] },
-    // 3
     { hint: "This 0 already has its shaded cells.",
-      set: [[34,2],[27,2],[41,2],[33,2]] },
+      set: [[21,2],[14,2],[28,2],[22,2]] },
+    // 3
+    { hint: "This 5 needs more shaded cells in its plus shape.",
+      set: [[31,1],[24,1],[38,1],[30,1],[32,1]] },
     // 4
     { hint: "This 0 already has its shaded cells.",
-      set: [[35,2],[28,2],[42,2],[36,2]] },
+      set: [[42,2],[35,2],[43,2]] },
     // 5
     { hint: "This 0 already has its shaded cells.",
-      set: [[37,2],[30,2],[44,2],[38,2]] },
+      set: [[36,2],[44,2]] },
     // 6
-    { hint: "This 0 already has its shaded cells.",
-      set: [[47,2],[40,2],[46,2],[48,2]] },
-    // 7
     { hint: "Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.",
-      set: [[4,1]] },
+      set: [[23,1]] },
+    // 7
+    { hint: "Shaded areas are squares. This cell would make an L shape.",
+      set: [[29,2]] },
     // 8
     { hint: "Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.",
-      set: [[6,1]] },
+      set: [[25,1]] },
     // 9
-    { hint: "Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.",
-      set: [[18,1]] },
-    // 10
     { hint: "This 1 already has its shaded cells.",
-      set: [[17,2],[10,2],[24,2],[16,2]] },
-    // 11
-    { hint: "Shaded areas are squares. This cell would make an L shape.",
-      set: [[3,2]] },
-    // 12
+      set: [[26,2],[19,2],[33,2],[27,2]] },
+    // 10
     { hint: "Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.",
-      set: [[20,1]] },
+      set: [[37,1]] },
+    // 11
+    { hint: "Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.",
+      set: [[39,1]] },
+    // 12
+    { hint: "This 1 already has its shaded cells.",
+      set: [[40,2],[47,2],[41,2]] },
     // 13
-    { hint: "Shaded areas are squares. This cell would make an L shape.",
-      set: [[26,2]] },
+    { hint: "This 1 needs more shaded cells in its plus shape.",
+      set: [[34,1]] },
     // 14
     { hint: "Shaded areas are squares. This cell would make an L shape.",
-      set: [[25,2]] },
+      set: [[45,2]] },
     // 15
-    { hint: "This 2 needs more shaded cells in its plus shape.",
-      set: [[32,1]] },
+    { hint: "Shaded areas are squares. This cell would make an L shape.",
+      set: [[46,2]] },
     // 16
-    { hint: "Suppose D5 is a shaded cell.\nThen D7 and E6 are white cells, since this 1 already has its shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a white cell.",
-      set: [[31,2]] },
+    { hint: "Suppose G7 is a shaded cell.\nNow the square at G5 sees another square of the same size. So G7 is a white cell.",
+      set: [[48,2]] },
     // 17
-    { hint: "Suppose E6 is a shaded cell.\nThen D7 is a white cell, since this 1 already has its shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be a white cell.",
-      set: [[39,2]] },
+    { hint: "Suppose G2 is a shaded cell.\nThen G1, G3 and F2 are white cells, since this 1 already has its shaded cells.\nNow the square at G2 sees another square of the same size. So G2 is a white cell.",
+      set: [[13,2]] },
     // 18
-    { hint: "This 1 needs more shaded cells in its plus shape.",
-      set: [[45,1]] },
+    { hint: "Suppose G3 is a shaded cell.\nNow the square at G3 sees another square of the same size. So G3 is a white cell.",
+      set: [[20,2]] },
     // 19
-    { hint: "Suppose B7 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B7 must be a white cell.",
-      set: [[43,2]] },
+    { hint: "Suppose F1 is a white cell.\nThen G1 is a shaded cell, since this 1 needs more shaded cells in its plus shape.\nNow the square at G1 sees another square of the same size. So F1 is a shaded cell.",
+      set: [[5,1]] },
     // 20
-    { hint: "Suppose A4 is a white cell.\nThen A3, A2 and B3 are shaded cells, since this 3 needs more shaded cells in its plus shape.\nNow a rule is broken.\nThat is not possible, so A4 must be a shaded cell.",
-      set: [[21,1]] },
+    { hint: "This 1 already has its shaded cells.",
+      set: [[6,2]] },
     // 21
-    { hint: "Suppose B5 is a shaded cell.\nThen B4 is a white cell, since shaded areas are squares. This cell would make an L shape.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a white cell.",
-      set: [[29,2]] },
+    { hint: "This 1 needs more shaded cells in its plus shape.",
+      set: [[12,1]] },
     // 22
-    { hint: "Suppose A3 is a white cell.\nThen A2 and B3 are shaded cells, since this 3 needs more shaded cells in its plus shape.\nThen B4 is a white cell, since shaded areas are squares. This cell would make an L shape.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
-      set: [[14,1]] },
+    { hint: "Suppose E1 is a white cell.\nThen E2 is a white cell, since shaded areas are squares. This cell would make an L shape.\nNow the shaded area at F1 can not become a square. So E1 is a shaded cell.",
+      set: [[4,1]] },
     // 23
-    { hint: "Suppose A2 is a shaded cell.\nThen B3 is a white cell, since this 3 already has its shaded cells.\nThen C2 and C4 are shaded cells, since this 2 needs more shaded cells in its plus shape.\nThen B4 is a white cell, since shaded areas are squares. This cell would make an L shape.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white cell.",
-      set: [[7,2]] },
-    // 24
-    { hint: "This 3 needs more shaded cells in its plus shape.",
-      set: [[15,1]] },
-    // 25
     { hint: "Shaded areas are squares. Three shaded cells in a 2×2 block need the fourth.",
-      set: [[22,1]] },
+      set: [[11,1]] },
+    // 24
+    { hint: "Shaded areas are squares. This cell would make an L shape.",
+      set: [[18,2]] },
+    // 25
+    { hint: "Shaded areas are squares. This cell would make an L shape.",
+      set: [[17,2]] },
     // 26
     { hint: "Shaded areas are squares. This cell would make an L shape.",
-      set: [[23,2]] },
+      set: [[16,2]] },
     // 27
+    { hint: "Suppose D1 is a shaded cell.\nThen D2 and C1 are white cells, since this 2 already has its shaded cells.\nNow the shaded cells at D1, E1 and E2 can not become a square. So D1 is a white cell.",
+      set: [[3,2]] },
+    // 28
+    { hint: "Shaded areas are squares. This cell would make an L shape.",
+      set: [[10,2]] },
+    // 29
     { hint: "This 2 needs more shaded cells in its plus shape.",
-      set: [[9,1]] },
+      set: [[2,1]] },
   ],
 });
 

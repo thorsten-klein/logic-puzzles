@@ -25,7 +25,7 @@
       return open.length;
     }
     if (!shaded.length) {
-      if (!open.length) return -1;
+      if (!open.length) return Binary.failStep('a shaded cell can not get a partner');
       if (open.length === 1) {
         s[open[0]] = YES;
         if (log) log.push({ cells: open, v: YES, reason: 'This shaded cell needs a partner, and only one neighbour is left.' });
@@ -57,7 +57,7 @@
     const seen = new Map();
     for (let k = 0; k < N; k++) {
       if (!letters[k]) continue;
-      if (seen.has(letters[k]) && seen.get(letters[k]) !== comp[k]) return false;
+      if (seen.has(letters[k]) && seen.get(letters[k]) !== comp[k]) return Binary.fail('@ and another cell with its letter can no longer connect', k);
       seen.set(letters[k], comp[k]);
     }
     return true;
@@ -67,11 +67,11 @@
     const kind = new Map();
     for (let k = 0; k < N; k++) {
       if (!letters[k] || comp[k] < 0) continue;
-      if (kind.has(comp[k]) && kind.get(comp[k]) !== letters[k]) return false;
+      if (kind.has(comp[k]) && kind.get(comp[k]) !== letters[k]) return Binary.fail('@ is joined to a different letter', k);
       kind.set(comp[k], letters[k]);
     }
     if (done) {
-      for (let c = 0; c < id; c++) if (!kind.has(c)) return false;
+      for (let c = 0; c < id; c++) if (!kind.has(c)) return Binary.fail('the white area at @ has no letter', comp.indexOf(c));
     }
     return true;
   }

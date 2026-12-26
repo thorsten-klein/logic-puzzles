@@ -9,134 +9,131 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('stars-and-arrows', 3, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoic3RhcnMtYW5kLWFycm93cyIsImQiOnsibiI6OCwiYSI6Ii4uLi42Li4uLi4uLi4uMjQuLi4uLi43Li4uNTYuLjEuLjYxNTA3LjYuLi4uLi4uLi4uLjAuLi4uLi4uMi4uLjQiLCJyIjoiMiwxLDIsMiwwLDQsMywyIiwiYyI6IjQsMSwxLDEsMSw0LDIsMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoic3RhcnMtYW5kLWFycm93cyIsImQiOnsibiI6OCwiYSI6Ii4uLjYuLi4uLi4uLi4uLjIuLi4uLi4uLjcuLjI0Li4uMS4uLi4uMy43Li4uNTMuLjUuNS4zLjYuLi4uLi4uLjQiLCJyIjoiMSwxLDIsMiwxLDMsMiwzIiwiYyI6IjIsNCwyLDEsMSwyLDIsMSJ9fQ',
   steps: [
     // 1
     { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[6,1]] },
+      set: [[56,1]] },
     // 2
     { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[31,1]] },
+      set: [[39,1]] },
     // 3
     { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[40,1]] },
+      set: [[61,1]] },
     // 4
     { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[1,2]] },
+      set: [[2,2]] },
     // 5
     { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[2,2]] },
+      set: [[4,2]] },
     // 6
-    { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[9,2]] },
+    { hint: "No arrow points at this cell, so it can not hold a star.",
+      set: [[5,2]] },
     // 7
-    { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[11,2]] },
+    { hint: "No arrow points at this cell, so it can not hold a star.",
+      set: [[7,2]] },
     // 8
     { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[12,2]] },
+      set: [[9,2]] },
     // 9
-    { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[16,2]] },
+    { hint: "Two arrows point at this cell, so it can not hold a star.",
+      set: [[10,2]] },
     // 10
-    { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[17,2]] },
+    { hint: "This arrow needs a star, and only this cell is left on its line.",
+      set: [[17,1]] },
     // 11
     { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[18,2]] },
+      set: [[13,2]] },
     // 12
-    { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[19,2]] },
+    { hint: "No arrow points at this cell, so it can not hold a star.",
+      set: [[16,2]] },
     // 13
-    { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[5,1]] },
+    { hint: "No arrow points at this cell, so it can not hold a star.",
+      set: [[21,2]] },
     // 14
     { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[23,2]] },
+      set: [[31,2]] },
     // 15
     { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[24,2]] },
+      set: [[35,2]] },
     // 16
     { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[28,2]] },
+      set: [[36,2]] },
     // 17
-    { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[20,1]] },
+    { hint: "No arrow points at this cell, so it can not hold a star.",
+      set: [[57,2]] },
     // 18
     { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[29,2]] },
+      set: [[59,2]] },
     // 19
     { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[44,2]] },
+      set: [[62,2]] },
     // 20
-    { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[46,2]] },
+    { hint: "Row 5 already has its stars.",
+      set: [[33,2],[34,2],[37,2]] },
     // 21
-    { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[55,1]] },
+    { hint: "Column 8 already has its stars.",
+      set: [[23,2],[47,2],[55,2]] },
     // 22
-    { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[47,2]] },
-    // 23
-    { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[49,2]] },
-    // 24
-    { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[52,2]] },
-    // 25
-    { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[54,2]] },
-    // 26
-    { hint: "Two arrows point at this cell, so it can not hold a star.",
-      set: [[58,2]] },
-    // 27
-    { hint: "No arrow points at this cell, so it can not hold a star.",
-      set: [[61,2]] },
-    // 28
-    { hint: "Row 1 already has its stars.",
-      set: [[0,2],[3,2],[7,2]] },
-    // 29
     { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[21,1]] },
-    // 30
+      set: [[30,1]] },
+    // 23
+    { hint: "This arrow needs a star, and only this cell is left on its line.",
+      set: [[46,1]] },
+    // 24
+    { hint: "This arrow needs a star, and only this cell is left on its line.",
+      set: [[53,1]] },
+    // 25
+    { hint: "Column 6 already has its stars.",
+      set: [[29,2]] },
+    // 26
+    { hint: "Column 7 already has its stars.",
+      set: [[6,2],[14,2],[22,2]] },
+    // 27
     { hint: "This arrow needs a star, and only this cell is left on its line.",
       set: [[43,1]] },
+    // 28
+    { hint: "Column 4 already has its stars.",
+      set: [[11,2],[19,2],[51,2]] },
+    // 29
+    { hint: "This arrow needs a star, and only this cell is left on its line.",
+      set: [[1,1]] },
+    // 30
+    { hint: "Row 1 already has its stars.",
+      set: [[0,2]] },
     // 31
     { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[45,1]] },
+      set: [[18,1]] },
     // 32
-    { hint: "Row 4 needs more stars, and only these cells are left.",
-      set: [[25,1]] },
+    { hint: "Row 3 already has its stars.",
+      set: [[20,2]] },
     // 33
-    { hint: "This arrow already points at its star.",
-      set: [[32,2]] },
+    { hint: "This arrow needs a star, and only this cell is left on its line.",
+      set: [[41,1]] },
     // 34
-    { hint: "Row 5 already has its stars.",
-      set: [[38,2]] },
+    { hint: "Row 6 already has its stars.",
+      set: [[42,2]] },
     // 35
     { hint: "This arrow needs a star, and only this cell is left on its line.",
-      set: [[62,1]] },
+      set: [[60,1]] },
     // 36
-    { hint: "Column 1 needs more stars, and only these cells are left.",
-      set: [[8,1],[48,1],[56,1]] },
+    { hint: "Row 7 needs more stars, and only these cells are left.",
+      set: [[49,1]] },
     // 37
     { hint: "This arrow already points at its star.",
-      set: [[13,2],[10,2]] },
+      set: [[58,2]] },
     // 38
-    { hint: "This arrow already points at its star.",
-      set: [[41,2]] },
+    { hint: "Column 1 needs more stars, and only these cells are left.",
+      set: [[8,1]] },
     // 39
     { hint: "This arrow already points at its star.",
-      set: [[57,2]] },
+      set: [[12,2]] },
     // 40
-    { hint: "Row 6 needs more stars, and only these cells are left.",
-      set: [[42,1]] },
+    { hint: "Column 2 already has its stars.",
+      set: [[25,2]] },
     // 41
-    { hint: "This arrow already points at its star.",
-      set: [[50,2]] },
-    // 42
-    { hint: "Row 7 needs more stars, and only these cells are left.",
-      set: [[53,1]] },
+    { hint: "This arrow needs a star, and only this cell is left on its line.",
+      set: [[26,1]] },
   ],
 });
 

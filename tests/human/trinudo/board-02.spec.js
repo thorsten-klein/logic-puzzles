@@ -9,65 +9,59 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('trinudo', 2, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoidHJpbnVkbyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjAwMDAwMDAzMzAwMDAwMDAxMzEwMDAwMDEifX0',
+  id: 'eyJ2IjoxLCJnIjoidHJpbnVkbyIsImQiOnsiciI6NSwiYyI6NSwiZyI6IjAwMDAxMDAwMDAwMTAwMjAwMDAxMTMxMjAifX0',
   steps: [
     // 1
-    { hint: "Suppose E3 is 1. Then:\nNow no number fits in E4.\nSuppose E3 is 3. Then:\nNow no number fits in E4.\nSo E3 is 2.",
-      set: [[14,2]] },
+    { hint: "The region of 3 at B5 needs more cells, and B4 is its only way out.",
+      set: [[16,3]] },
     // 2
-    { hint: "E4 can only hold 2. With 1 it would join a region of the same size next to it and make it too big. For 3 there is not enough room around it.",
-      set: [[19,2]] },
+    { hint: "E5 can only hold 2. With 1 it would join a region of the same size next to it and make it too big. For 3 there is not enough room around it.",
+      set: [[24,2]] },
     // 3
-    { hint: "D3 can only hold 3. With 1 and 2 it would join a region of the same size next to it and make it too big.",
-      set: [[13,3]] },
+    { hint: "D4 can only hold 3. With 1 and 2 it would join a region of the same size next to it and make it too big.",
+      set: [[18,3]] },
     // 4
-    { hint: "E2 can only hold 1. With 2 and 3 it would join a region of the same size next to it and make it too big.",
-      set: [[9,1]] },
+    { hint: "C4 can only hold 2. With 1 and 3 it would join a region of the same size next to it and make it too big.",
+      set: [[17,2]] },
     // 5
-    { hint: "Suppose D1 is 1. Then:\nNow no number fits in E1.\nSuppose D1 is 3. Then:\nNow the region of 3 at D1 has too many cells.\nSo D1 is 2.",
-      set: [[3,2]] },
-    // 6
-    { hint: "E1 can only hold 2. With 1 it would join a region of the same size next to it and make it too big. For 3 there is not enough room around it.",
-      set: [[4,2]] },
-    // 7
-    { hint: "C1 can only hold 1. With 2 and 3 it would join a region of the same size next to it and make it too big.",
-      set: [[2,1]] },
-    // 8
-    { hint: "Suppose B5 is 1. Then:\nNow the region of 1 at B4 has too many cells.\nSuppose B5 is 3. Then:\nC5 is 3: The region of 3 at C4 needs more cells, and C5 is its only way out.\nNow no number fits in D5.\nSo B5 is 2.",
-      set: [[21,2]] },
-    // 9
-    { hint: "Suppose A4 is 1. Then:\nNow the region of 1 at A4 has too many cells.\nSuppose A4 is 2. Then:\nA3 is 2: The region of 2 at A4 needs more cells, and A3 is its only way out.\nNow no number fits in B3.\nSo A4 is 3.",
+    { hint: "The region of 3 at B4 needs more cells, and A4 is its only way out.",
       set: [[15,3]] },
-    // 10
-    { hint: "The region of 3 at A4 needs 3 cells. Without A3 it can not reach that many, so A3 belongs to it.",
-      set: [[10,3]] },
-    // 11
-    { hint: "Suppose C5 is 1. Then:\nNow no number fits in D5.\nSuppose C5 is 2. Then:\nNow no number fits in D5.\nSo C5 is 3.",
-      set: [[22,3]] },
-    // 12
-    { hint: "The region of 2 at B5 needs more cells, and A5 is its only way out.",
-      set: [[20,2]] },
-    // 13
-    { hint: "D5 can only hold 3. With 1 it would join a region of the same size next to it and make it too big. For 2 there is not enough room around it.",
-      set: [[23,3]] },
-    // 14
-    { hint: "Suppose B1 is 1. Then:\nNow the region of 1 at B1 has too many cells.\nSuppose B1 is 3. Then:\nA1 is 3: The region of 3 at B1 needs more cells, and A1 is its only way out.\nB3 is 3: The region of 3 at A3 needs more cells, and B3 is its only way out.\nNow the region of 3 at A1 can not grow to 3 cells.\nSo B1 is 2.",
-      set: [[1,2]] },
-    // 15
-    { hint: "Suppose B2 is 2. Then:\nB3 is 3: B3 can only hold 3.\nA1 is 1: A1 can only hold 1. For 3 there is not enough room around it.\nNow no number fits in A2.\nSuppose B2 is 3. Then:\nNow the region of 3 at B2 has too many cells.\nSo B2 is 1.",
-      set: [[6,1]] },
-    // 16
-    { hint: "The region of 2 at B1 needs more cells, and A1 is its only way out.",
-      set: [[0,2]] },
-    // 17
-    { hint: "A2 can only hold 3. With 1 and 2 it would join a region of the same size next to it and make it too big.",
-      set: [[5,3]] },
-    // 18
-    { hint: "B3 can only hold 2. With 1 and 3 it would join a region of the same size next to it and make it too big.",
-      set: [[11,2]] },
-    // 19
-    { hint: "The region of 2 at B3 needs more cells, and C3 is its only way out.",
+    // 6
+    { hint: "The region of 2 at C4 needs more cells, and C3 is its only way out.",
       set: [[12,2]] },
+    // 7
+    { hint: "The region of 3 at D4 needs more cells, and D3 is its only way out.",
+      set: [[13,3]] },
+    // 8
+    { hint: "The region of 3 at D3 needs more cells, and D2 is its only way out.",
+      set: [[8,3]] },
+    // 9
+    { hint: "The region of 2 at E3 needs more cells, and E2 is its only way out.",
+      set: [[9,2]] },
+    // 10
+    { hint: "D1 can only hold 2. With 1 and 3 it would join a region of the same size next to it and make it too big.",
+      set: [[3,2]] },
+    // 11
+    { hint: "The region of 2 at D1 needs more cells, and C1 is its only way out.",
+      set: [[2,2]] },
+    // 12
+    { hint: "C2 can only hold 1. With 2 and 3 it would join a region of the same size next to it and make it too big.",
+      set: [[7,1]] },
+    // 13
+    { hint: "A3 can only hold 2. With 1 and 3 it would join a region of the same size next to it and make it too big.",
+      set: [[10,2]] },
+    // 14
+    { hint: "The region of 2 at A3 needs more cells, and A2 is its only way out.",
+      set: [[5,2]] },
+    // 15
+    { hint: "B2 can only hold 3. With 1 and 2 it would join a region of the same size next to it and make it too big.",
+      set: [[6,3]] },
+    // 16
+    { hint: "The region of 3 at B2 needs more cells, and B1 is its only way out.",
+      set: [[1,3]] },
+    // 17
+    { hint: "The region of 3 at B1 needs more cells, and A1 is its only way out.",
+      set: [[0,3]] },
   ],
 });
 

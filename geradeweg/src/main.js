@@ -45,10 +45,10 @@
       return 0;
     }
 
-    function rule(s) {
+    function rule(s, log) {
       for (let k = 0; k < R * C; k++) {
         const v = clues[k];
-        if (v > 0 && checkClueCell(v, k, s) === -1) return -1;
+        if (v > 0 && checkClueCell(v, k, s) === -1) return Loop.broken(log, `the straight line through this circle can not have length ${v}`, k);
       }
       return 0;
     }

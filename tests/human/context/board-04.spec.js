@@ -9,224 +9,209 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('context', 4, {
   size: 9,
-  id: 'eyJ2IjoxLCJnIjoiY29udGV4dCIsImQiOnsiciI6OSwiYyI6OSwiZyI6IjAwLi4uMS4uLi4uLjEuMi4xMjAuLjEyLi4uMTEuLjEuLjEuMjEwLi4uLi4yLjAuLjEuMS4uLjEyLi4yLi4yMC4uLi4uMi4uLi4uMS4xLjEuLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiY29udGV4dCIsImQiOnsiciI6OSwiYyI6OSwiZyI6Ii4yLi4uLjAuLi4wMS4uMS4uMC4uLjEwLi4uMi4yLi4uLjAxLi4uLjEuLi4uMTAyLjEuMS4yLi4uLi4uLi4uLi4uLjAuMS4xMDAwLjEwLi4uLiJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose A1 is a shaded cell.\nThen B1 and A2 are white cells, since shaded cells must never touch by a side.\nThen B2 is a white cell, since this shaded 0 needs exactly 0 shaded corner neighbours.\nNow a rule is broken.\nThat is not possible, so A1 must be a white cell.",
-      set: [[0,2]] },
+    { hint: "Suppose F1 is a shaded cell.\nThen G1 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at G1 can not have 0 shaded side neighbours. So F1 is a white cell.",
+      set: [[5,2]] },
     // 2
-    { hint: "This white 0 needs exactly 0 shaded side neighbours.",
-      set: [[9,2],[1,2]] },
-    // 3
-    { hint: "This white 0 needs exactly 0 shaded side neighbours.",
-      set: [[10,2],[2,2]] },
-    // 4
-    { hint: "Suppose B3 is a shaded cell.\nThen A3, C3 and B4 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so B3 must be a white cell.",
-      set: [[19,2]] },
-    // 5
-    { hint: "Suppose A4 is a shaded cell.\nThen A3, B4 and A5 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so A4 must be a white cell.",
-      set: [[27,2]] },
-    // 6
-    { hint: "Suppose I6 is a shaded cell.\nThen I5, H6 and I7 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so I6 must be a white cell.",
-      set: [[53,2]] },
-    // 7
-    { hint: "Suppose A7 is a shaded cell.\nThen A6, B7 and A8 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so A7 must be a white cell.",
-      set: [[54,2]] },
-    // 8
-    { hint: "Suppose I8 is a shaded cell.\nThen I7, H8 and I9 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so I8 must be a white cell.",
-      set: [[71,2]] },
-    // 9
-    { hint: "Suppose C5 is a shaded cell.\nThen C4, B5, D5 and C6 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so C5 must be a white cell.",
-      set: [[38,2]] },
-    // 10
-    { hint: "Suppose H1 is a shaded cell.\nThen G1, I1 and H2 are white cells, since shaded cells must never touch by a side.\nThen H3, G2 and I2 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so H1 must be a white cell.",
+    { hint: "Suppose H1 is a shaded cell.\nThen G1 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at G1 can not have 0 shaded side neighbours. So H1 is a white cell.",
       set: [[7,2]] },
-    // 11
+    // 3
+    { hint: "Suppose I1 is a shaded cell.\nThen I2 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at I2 can not have 0 shaded side neighbours. So I1 is a white cell.",
+      set: [[8,2]] },
+    // 4
+    { hint: "Suppose A2 is a shaded cell.\nThen B2 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at B2 can not have 0 shaded side neighbours. So A2 is a white cell.",
+      set: [[9,2]] },
+    // 5
     { hint: "As a shaded cell this 2 could not be right, so it is white.",
-      set: [[17,2]] },
-    // 12
-    { hint: "Suppose H3 is a shaded cell.\nThen H2, G3, I3 and H4 are white cells, since shaded cells must never touch by a side.\nThen G2 is a white cell, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so H3 must be a white cell.",
-      set: [[25,2]] },
-    // 13
-    { hint: "As a shaded cell this 2 could not be right, so it is white.",
-      set: [[35,2]] },
-    // 14
-    { hint: "As a white cell this 1 could not be right, so it is shaded.",
-      set: [[26,1]] },
-    // 15
-    { hint: "Suppose G3 is a shaded cell.\nThen G2, F3 and G4 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so G3 must be a white cell.",
-      set: [[24,2]] },
-    // 16
-    { hint: "Suppose F2 is a shaded cell.\nThen F1, E2, G2 and F3 are white cells, since shaded cells must never touch by a side.\nThen E1 and G1 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so F2 must be a white cell.",
-      set: [[14,2]] },
-    // 17
-    { hint: "Suppose B4 is a shaded cell.\nThen C4 and B5 are white cells, since shaded cells must never touch by a side.\nThen A3 is a white cell, since as a shaded cell this 0 could not be right, so it is white.\nThen A5 is a white cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen A6 is a shaded cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen B6 is a white cell, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so B4 must be a white cell.",
-      set: [[28,2]] },
-    // 18
-    { hint: "Suppose A3 is a white cell.\nThen A5 is a shaded cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen B5 and A6 are white cells, since shaded cells must never touch by a side.\nThen B6 is a shaded cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nThen C6 and B7 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so A3 must be a shaded cell.",
-      set: [[18,1]] },
-    // 19
-    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
-      set: [[36,2]] },
-    // 20
-    { hint: "Suppose B6 is a shaded cell.\nThen B5, A6, C6 and B7 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so B6 must be a white cell.",
-      set: [[46,2]] },
-    // 21
-    { hint: "Suppose B7 is a shaded cell.\nThen C7 and B8 are white cells, since shaded cells must never touch by a side.\nThen A6 is a white cell, since as a shaded cell this 0 could not be right, so it is white.\nThen B5 is a shaded cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen C4 and C6 are white cells, since this shaded 0 needs exactly 0 shaded corner neighbours.\nThen A8 is a white cell, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so B7 must be a white cell.",
-      set: [[55,2]] },
-    // 22
+      set: [[1,2]] },
+    // 6
+    { hint: "Suppose A1 is a white cell.\nThen B2 and C1 are shaded cells, since this white 2 needs exactly 2 shaded side neighbours.\nNow the 0 at B2 can not have 0 shaded corner neighbours. So A1 is a shaded cell.",
+      set: [[0,1]] },
+    // 7
+    { hint: "As a shaded cell this 0 could not be right, so it is white.",
+      set: [[10,2]] },
+    // 8
     { hint: "This white 2 needs exactly 2 shaded side neighbours.",
-      set: [[64,1],[56,1]] },
+      set: [[2,1]] },
+    // 9
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[3,2]] },
+    // 10
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[11,2]] },
+    // 11
+    { hint: "This white 0 needs exactly 0 shaded side neighbours.",
+      set: [[19,2]] },
+    // 12
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[20,2],[12,2]] },
+    // 13
+    { hint: "Suppose E2 is a shaded cell.\nThen E3 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at E3 can not have 0 shaded side neighbours. So E2 is a white cell.",
+      set: [[13,2]] },
+    // 14
+    { hint: "Suppose G2 is a shaded cell.\nThen G1 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at G1 can not have 0 shaded side neighbours. So G2 is a white cell.",
+      set: [[15,2]] },
+    // 15
+    { hint: "Suppose D3 is a shaded cell.\nThen E3 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at E3 can not have 0 shaded side neighbours. So D3 is a white cell.",
+      set: [[21,2]] },
+    // 16
+    { hint: "Suppose F3 is a shaded cell.\nThen E3 is a shaded cell, since as a white cell this 0 could not be right, so it is shaded.\nNow a rule is broken at E3 and F3: Shaded cells must never touch by a side. So F3 is a white cell.",
+      set: [[23,2]] },
+    // 17
+    { hint: "As a white cell this 1 could not be right, so it is shaded.",
+      set: [[14,1]] },
+    // 18
+    { hint: "As a shaded cell this 0 could not be right, so it is white.",
+      set: [[6,2]] },
+    // 19
+    { hint: "As a shaded cell this 0 could not be right, so it is white.",
+      set: [[22,2]] },
+    // 20
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[30,1]] },
+    // 21
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[29,2]] },
+    // 22
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[31,2]] },
     // 23
     { hint: "Shaded cells must never touch by a side.",
-      set: [[47,2]] },
+      set: [[39,2]] },
     // 24
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[57,2]] },
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[48,2],[38,2],[40,2]] },
     // 25
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[65,2]] },
+    { hint: "Suppose H2 is a shaded cell.\nThen I2 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at I2 can not have 0 shaded side neighbours. So H2 is a white cell.",
+      set: [[16,2]] },
     // 26
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[63,2]] },
+    { hint: "As a shaded cell this 2 could not be right, so it is white.",
+      set: [[26,2]] },
     // 27
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[73,2]] },
-    // 28
-    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
-      set: [[45,1]] },
-    // 29
-    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
-      set: [[37,2]] },
-    // 30
-    { hint: "Suppose D8 is a shaded cell.\nThen E8 and D9 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so D8 must be a white cell.",
-      set: [[66,2]] },
-    // 31
-    { hint: "Suppose E5 is a shaded cell.\nThen E4, D5, F5 and E6 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so E5 must be a white cell.",
-      set: [[40,2]] },
-    // 32
-    { hint: "Suppose H5 is a shaded cell.\nThen H4, G5, I5 and H6 are white cells, since shaded cells must never touch by a side.\nThen H2 is a shaded cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nThen G2 is a white cell, since shaded cells must never touch by a side.\nThen G1 and I1 are white cells, since this shaded 1 needs exactly 1 shaded corner neighbour.\nNow a rule is broken.\nThat is not possible, so H5 must be a white cell.",
-      set: [[43,2]] },
-    // 33
-    { hint: "Suppose D3 is a shaded cell.\nThen D2, C3, E3 and D4 are white cells, since shaded cells must never touch by a side.\nThen D1, C2 and E2 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nThen D5, C4 and E4 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so D3 must be a white cell.",
-      set: [[21,2]] },
-    // 34
-    { hint: "Suppose G1 is a shaded cell.\nThen F1 and G2 are white cells, since shaded cells must never touch by a side.\nThen E1 is a white cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen F3 and E2 are shaded cells, since this white 2 needs exactly 2 shaded side neighbours.\nThen D2, E3 and F4 are white cells, since shaded cells must never touch by a side.\nThen D1 and C2 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so G1 must be a white cell.",
-      set: [[6,2]] },
-    // 35
-    { hint: "Suppose E3 is a shaded cell.\nThen E2, F3 and E4 are white cells, since shaded cells must never touch by a side.\nThen F1 and G2 are shaded cells, since this white 2 needs exactly 2 shaded side neighbours.\nThen E1 and H2 are white cells, since shaded cells must never touch by a side.\nThen I1 is a shaded cell, since this white 2 needs exactly 2 shaded side neighbours.\nThen D2, D4 and C3 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so E3 must be a white cell.",
-      set: [[22,2]] },
-    // 36
-    { hint: "Suppose F4 is a shaded cell.\nThen F3, E4, G4 and F5 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so F4 must be a white cell.",
+    { hint: "Suppose F4 is a shaded cell.\nThen G4 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at G4 can not have 0 shaded side neighbours. So F4 is a white cell.",
       set: [[32,2]] },
-    // 37
-    { hint: "Suppose C2 is a shaded cell.\nThen D2 and C3 are white cells, since shaded cells must never touch by a side.\nThen D1 and E2 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nThen D4 is a shaded cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen C4, E4 and D5 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so C2 must be a white cell.",
-      set: [[11,2]] },
-    // 38
-    { hint: "Suppose E4 is a white cell.\nThen E2 and F3 are shaded cells, since this white 2 needs exactly 2 shaded side neighbours.\nThen E1 and D2 are white cells, since shaded cells must never touch by a side.\nThen F1 is a shaded cell, since as a white cell this 1 could not be right, so it is shaded.\nThen G2 is a white cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nThen D1 is a white cell, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so E4 must be a shaded cell.",
-      set: [[31,1]] },
-    // 39
+    // 28
+    { hint: "Suppose H4 is a shaded cell.\nThen G4 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at G4 can not have 0 shaded side neighbours. So H4 is a white cell.",
+      set: [[34,2]] },
+    // 29
+    { hint: "Suppose I4 is a white cell.\nThen I2 and H3 are shaded cells, since this white 2 needs exactly 2 shaded side neighbours.\nNow the 0 at I2 can not have 0 shaded corner neighbours. So I4 is a shaded cell.",
+      set: [[35,1]] },
+    // 30
     { hint: "Shaded cells must never touch by a side.",
-      set: [[30,2]] },
-    // 40
+      set: [[44,2]] },
+    // 31
     { hint: "This white 1 needs exactly 1 shaded side neighbour.",
-      set: [[39,2],[29,2]] },
-    // 41
-    { hint: "Suppose E7 is a shaded cell.\nThen E6, F7 and E8 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so E7 must be a white cell.",
-      set: [[58,2]] },
-    // 42
-    { hint: "Suppose F8 is a shaded cell.\nThen F7, E8, G8 and F9 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so F8 must be a white cell.",
-      set: [[68,2]] },
-    // 43
-    { hint: "As a shaded cell this 1 could not be right, so it is white.",
-      set: [[76,2]] },
-    // 44
-    { hint: "Suppose F6 is a shaded cell.\nThen F5, E6, G6 and F7 are white cells, since shaded cells must never touch by a side.\nThen D6 is a shaded cell, since as a white cell this 1 could not be right, so it is shaded.\nNow a rule is broken.\nThat is not possible, so F6 must be a white cell.",
-      set: [[50,2]] },
-    // 45
-    { hint: "Suppose E8 is a white cell.\nThen E6 and F7 are shaded cells, since this white 2 needs exactly 2 shaded side neighbours.\nThen D6 and G7 are white cells, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so E8 must be a shaded cell.",
-      set: [[67,1]] },
-    // 46
-    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
-      set: [[75,2],[77,2]] },
-    // 47
-    { hint: "As a white cell this 1 could not be right, so it is shaded.",
-      set: [[74,1]] },
-    // 48
-    { hint: "Suppose A9 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A9 must be a white cell.",
-      set: [[72,2]] },
-    // 49
-    { hint: "Suppose F5 is a shaded cell.\nThen G5 is a white cell, since shaded cells must never touch by a side.\nThen F7, E6 and G6 are white cells, since this white 1 needs exactly 1 shaded side neighbour.\nThen D6 is a shaded cell, since as a white cell this 1 could not be right, so it is shaded.\nNow a rule is broken.\nThat is not possible, so F5 must be a white cell.",
-      set: [[41,2]] },
-    // 50
-    { hint: "Suppose G7 is a shaded cell.\nThen G6, F7, H7 and G8 are white cells, since shaded cells must never touch by a side.\nThen E6 is a shaded cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen D6 is a white cell, since shaded cells must never touch by a side.\nNow a rule is broken.\nThat is not possible, so G7 must be a white cell.",
-      set: [[60,2]] },
-    // 51
-    { hint: "Suppose I7 is a shaded cell.\nThen H7 is a white cell, since shaded cells must never touch by a side.\nThen H6 and H8 are white cells, since this shaded 0 needs exactly 0 shaded corner neighbours.\nNow a rule is broken.\nThat is not possible, so I7 must be a white cell.",
-      set: [[62,2]] },
-    // 52
+      set: [[25,2],[43,2],[33,2]] },
+    // 32
+    { hint: "This white 2 needs exactly 2 shaded side neighbours.",
+      set: [[17,1]] },
+    // 33
     { hint: "This white 0 needs exactly 0 shaded side neighbours.",
-      set: [[61,2]] },
-    // 53
-    { hint: "This white 2 needs exactly 2 shaded side neighbours.",
-      set: [[52,1],[70,1]] },
-    // 54
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[51,2]] },
-    // 55
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[69,2]] },
-    // 56
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[79,2]] },
-    // 57
-    { hint: "This white 2 needs exactly 2 shaded side neighbours.",
-      set: [[59,1]] },
-    // 58
-    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
-      set: [[49,2]] },
-    // 59
-    { hint: "As a white cell this 1 could not be right, so it is shaded.",
-      set: [[48,1]] },
-    // 60
-    { hint: "As a white cell this 1 could not be right, so it is shaded.",
-      set: [[78,1]] },
-    // 61
-    { hint: "Suppose I9 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so I9 must be a white cell.",
-      set: [[80,2]] },
-    // 62
-    { hint: "Suppose G5 is a shaded cell.\nThen G4 is a white cell, since shaded cells must never touch by a side.\nThen H4 is a white cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen H2 is a shaded cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nThen G2 is a white cell, since shaded cells must never touch by a side.\nThen I1 is a white cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nThen I5 is a shaded cell, since this white 2 needs exactly 2 shaded side neighbours.\nNow a rule is broken.\nThat is not possible, so G5 must be a white cell.",
-      set: [[42,2]] },
-    // 63
-    { hint: "Suppose D1 is a shaded cell.\n(3 steps before)\nThen G2 is a shaded cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nThen H2 is a white cell, since shaded cells must never touch by a side.\nThen F3 is a white cell, since this white 2 needs exactly 2 shaded side neighbours.\nThen I1 is a shaded cell, since this white 2 needs exactly 2 shaded side neighbours.\nThen C3 is a shaded cell, since this white 1 needs exactly 1 shaded side neighbour.\nNow a rule is broken.\nThat is not possible, so D1 must be a white cell.",
-      set: [[3,2]] },
-    // 64
-    { hint: "Suppose D2 is a white cell.\n(4 steps before)\nThen F3 is a white cell, since this white 2 needs exactly 2 shaded side neighbours.\nThen H2 is a shaded cell, since as a white cell this 1 could not be right, so it is shaded.\nThen I1 is a white cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nThen C3 is a shaded cell, since this white 1 needs exactly 1 shaded side neighbour.\nThen H4 is a white cell, since this shaded 1 needs exactly 1 shaded corner neighbour.\nNow a rule is broken.\nThat is not possible, so D2 must be a shaded cell.",
-      set: [[12,1]] },
-    // 65
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[13,2]] },
-    // 66
-    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
-      set: [[20,2]] },
-    // 67
+      set: [[24,2],[42,2]] },
+    // 34
     { hint: "This shaded 1 needs exactly 1 shaded corner neighbour.",
       set: [[4,1]] },
-    // 68
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[5,2]] },
-    // 69
+    // 35
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[53,2]] },
+    // 36
+    { hint: "Suppose A5 is a shaded cell.\nThen A6 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at A6 can not have 0 shaded side neighbours. So A5 is a white cell.",
+      set: [[36,2]] },
+    // 37
+    { hint: "As a shaded cell this 2 could not be right, so it is white.",
+      set: [[28,2]] },
+    // 38
     { hint: "This white 2 needs exactly 2 shaded side neighbours.",
-      set: [[23,1],[15,1]] },
-    // 70
+      set: [[37,1],[27,1]] },
+    // 39
     { hint: "Shaded cells must never touch by a side.",
-      set: [[16,2]] },
-    // 71
+      set: [[18,2]] },
+    // 40
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[46,2]] },
+    // 41
+    { hint: "As a shaded cell this 0 could not be right, so it is white.",
+      set: [[45,2]] },
+    // 42
+    { hint: "This white 0 needs exactly 0 shaded side neighbours.",
+      set: [[54,2]] },
+    // 43
+    { hint: "Suppose I7 is a shaded cell.\nThen I8 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at I8 can not have 0 shaded side neighbours. So I7 is a white cell.",
+      set: [[62,2]] },
+    // 44
+    { hint: "As a shaded cell this 2 could not be right, so it is white.",
+      set: [[52,2]] },
+    // 45
     { hint: "This white 2 needs exactly 2 shaded side neighbours.",
-      set: [[8,1]] },
-    // 72
+      set: [[61,1],[51,1]] },
+    // 46
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[50,2]] },
+    // 47
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[60,2]] },
+    // 48
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[70,2]] },
+    // 49
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[41,2],[59,2],[49,2]] },
+    // 50
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[79,2],[69,2],[71,2]] },
+    // 51
+    { hint: "This white 0 needs exactly 0 shaded side neighbours.",
+      set: [[80,2]] },
+    // 52
+    { hint: "Suppose A8 is a shaded cell.\nThen A9 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at A9 can not have 0 shaded side neighbours. So A8 is a white cell.",
+      set: [[63,2]] },
+    // 53
+    { hint: "Suppose C8 is a shaded cell.\nThen D8 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at D8 can not have 0 shaded side neighbours. So C8 is a white cell.",
+      set: [[65,2]] },
+    // 54
+    { hint: "Suppose E8 is a shaded cell.\nThen D8 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at D8 can not have 0 shaded side neighbours. So E8 is a white cell.",
+      set: [[67,2]] },
+    // 55
+    { hint: "As a shaded cell this 1 could not be right, so it is white.",
+      set: [[75,2]] },
+    // 56
+    { hint: "Suppose B9 is a shaded cell.\nThen A9 is a white cell, since shaded cells must never touch by a side.\nNow the 0 at A9 can not have 0 shaded side neighbours. So B9 is a white cell.",
+      set: [[73,2]] },
+    // 57
+    { hint: "This white 0 needs exactly 0 shaded side neighbours.",
+      set: [[64,2],[72,2],[74,2]] },
+    // 58
+    { hint: "Suppose F9 is a shaded cell.\nThen E9 is a shaded cell, since as a white cell this 0 could not be right, so it is shaded.\nNow a rule is broken at E9 and F9: Shaded cells must never touch by a side. So F9 is a white cell.",
+      set: [[77,2]] },
+    // 59
+    { hint: "As a white cell this 1 could not be right, so it is shaded.",
+      set: [[68,1]] },
+    // 60
+    { hint: "As a shaded cell this 0 could not be right, so it is white.",
+      set: [[76,2]] },
+    // 61
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[66,1]] },
+    // 62
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[57,2]] },
+    // 63
+    { hint: "This white 1 needs exactly 1 shaded side neighbour.",
+      set: [[47,1]] },
+    // 64
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[56,2]] },
+    // 65
+    { hint: "This white 2 needs exactly 2 shaded side neighbours.",
+      set: [[55,2]] },
+    // 66
+    { hint: "This shaded 0 needs exactly 0 shaded corner neighbours.",
+      set: [[58,2]] },
+    // 67
     { hint: "This shaded 1 needs exactly 1 shaded corner neighbour.",
-      set: [[34,1]] },
+      set: [[78,1]] },
   ],
 });
 

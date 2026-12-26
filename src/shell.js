@@ -282,55 +282,125 @@ const PuzzleShell = (() => {
     } catch { /* no storage */ }
   }
 
-  // Hints that give away a cell because no deduction was found.
-  const REVEAL = /no (simple|single|one-step) (step|deduction)/i;
+  // A hint that is too hard for a person: it gives the answer away, leaves
+  // steps out, does not say what breaks, or has more than MAX_LINES lines.
+  // The tests use the same rule (isHard in tests/lib/games.js).
+  const MAX_LINES = 3;
+  const VAGUE = [/no (simple|single|one-step) (step|deduction)/i, /\(\d+ (more )?steps/, /leads? to a dead end/i,
+    /rules can no longer all be met/, /Now a rule is broken\.$/m, /global combination/];
+  const tooHard = (h) => h.reason.split('\n').length > MAX_LINES || VAGUE.some((x) => x.test(h.reason));
 
-  // Plays a board with the hints alone. Returns { reveals, steps }, or
-  // null if time ran out first.
-  function revealsOf(cfg, p, until) {
-    if (!cfg.hints || !cfg.applyHint) return { reveals: 0, steps: 0 };
-    const s = cfg.newState(p);
-    let reveals = 0, steps = 0;
+  // While a board is made, the solvers may use only steps that a person
+  // can do (`easy`). So a clue is dropped only if the board stays easy.
+  const level = { easy: false, cfg: null };
+  function makeEasy(cfg, raw, n, opts) {
+    Object.assign(level, { easy: true, cfg });
+    try { return raw(n, opts); } finally { level.easy = false; }
+  }
+
+  // For generators that drop clues: can a person still solve board p
+  // (with p.solution set)? Always true once a harder board is allowed.
+  function staysEasy(p) {
+    if (!level.easy) return true;
+    const r = hardSteps(level.cfg, p, Date.now() + 2000);
+    return Boolean(r) && !r.hard.length;
+  }
+
+  // Plays a board with the hints alone. Returns { hard, steps }: the hard
+  // hints, and the number of all hints. Null if time ran out first.
+  function hardSteps(cfg, p, until) {
+    if (!cfg.hints || !cfg.applyHint) return { hard: [], steps: 0 };
+    const s = cfg.newState(p), hard = [];
+    let steps = 0;
     for (; steps < 2000 && !cfg.check(p, s); steps++) {
       if (Date.now() > until) return null;
       const h = cfg.hints(p, s)?.[0];
       if (!h) break;
-      if (REVEAL.test(h.reason)) reveals++;
+      if (tooHard(h)) hard.push(h);
       cfg.applyHint(p, s, h);
     }
-    return { reveals, steps };
+    return { hard, steps };
   }
 
-  // Wraps cfg.generate. A board that counts as solved while still empty
-  // (nothing to do) is thrown away and made again. So is a board that
-  // the hints can not solve by deduction alone, while time is left (else
-  // the board with the fewest reveals is kept). Used by start(), and by
-  // the tests that load a game's cfg without a page.
-  // Makes boards until one has no reveal step (or time runs out); keeps
-  // the one with the fewest. Boards solved at the start are skipped.
-  function fewestReveals(cfg, raw, n, opts) {
+  // Makes boards until every step is easy, or time runs out. Then the
+  // board with the fewest hard steps starts with those steps done.
+  // Boards that count as solved while still empty are skipped.
+  function fairBoard(cfg, raw, n, opts) {
     const until = Date.now() + (cfg.logicTime ?? 3000);
-    let best = null, fewest = Infinity;
-    const safe = (f) => { try { return f(); } catch { return null; } };
-    for (let i = 0; i < 20; i++) {
-      const p = raw(n, opts);
-      if (!p) return best;
-      if (safe(() => cfg.check(p, cfg.newState(p)))) continue;
-      const r = safe(() => revealsOf(cfg, p, until));
-      if (!r?.reveals) return p;
-      // Mostly reveals: this game's hints can not do it, trying again
-      // will not help.
-      if (2 * r.reveals > r.steps) return best || p;
-      if (r.reveals < fewest) { best = p; fewest = r.reveals; }
-      if (Date.now() > until) break;
+    let best = null;
+    for (let i = 0; i < 20 && (!best || Date.now() < until); i++) {
+      // If no easy board is found, a harder one starts with steps done.
+      const p = makeEasy(cfg, raw, n, opts) || raw(n, opts);
+      if (!p) break;
+      const r = playable(cfg, p, best ? until : Infinity);
+      if (!r) continue;
+      if (!r.hard.length) return p;
+      if (!best || r.hard.length < best.hard.length) best = { p, hard: r.hard };
+      // Mostly hard steps: another board will not be better.
+      if (3 * r.hard.length > r.steps) break;
     }
-    return best;
+    return best && startEasy(cfg, best.p, best.hard);
   }
 
+  // hardSteps of a new board, or null if it can not be used: solved while
+  // still empty, no time left, or the hints fail.
+  function playable(cfg, p, until) {
+    try {
+      return cfg.check(p, cfg.newState(p)) ? null : hardSteps(cfg, p, until);
+    } catch {
+      return null;
+    }
+  }
+
+  // Does the hard steps of board p in advance: p.preset is the saved state
+  // that the player starts with.
+  function startEasy(cfg, p, hard) {
+    // The state with all steps of the list done.
+    const after = (list) => {
+      delete p.preset;
+      const s = cfg.newState(p);
+      for (const h of list) cfg.applyHint(p, s, h);
+      return cfg.saveState(s);
+    };
+    let done = [];
+    for (let pass = 0; pass < 30 && hard.length; pass++) {
+      done = done.concat(hard);
+      p.preset = after(done);
+      hard = hardSteps(cfg, p, Infinity).hard;
+    }
+    // Leave out the steps that are not needed.
+    const until = Date.now() + 1500;
+    for (const h of shuffle(done.slice())) {
+      const fewer = done.filter((x) => x !== h);
+      p.preset = after(fewer);
+      const r = hardSteps(cfg, p, until);
+      if (!r) break;
+      if (!r.hard.length) done = fewer;
+    }
+    p.preset = after(done);
+    return cfg.check(p, cfg.newState(p)) ? null : p;
+  }
+
+  // Used by start(), and by the tests that load a game's cfg without a
+  // page. New boards are fair, and share codes keep the steps done at the
+  // start (`preset`).
   function prepare(cfg) {
     if (cfg.generate.prepared) return cfg;
-    const raw = cfg.generate;
-    cfg.generate = (n, opts) => fewestReveals(cfg, raw, n, opts);
+    const { generate, newState, encode, decode } = cfg;
+    // Some games call newState in loadState: that call gets the empty board.
+    let loading = false;
+    cfg.newState = (p) => {
+      if (p.preset === undefined || loading) return newState(p);
+      loading = true;
+      try { return cfg.loadState(p, p.preset); } finally { loading = false; }
+    };
+    cfg.encode = (p) => (p.preset === undefined ? encode(p) : { ...encode(p), preset: p.preset });
+    cfg.decode = (d) => {
+      const p = decode(d);
+      if (d.preset !== undefined) p.preset = d.preset;
+      return p;
+    };
+    cfg.generate = (n, opts) => fairBoard(cfg, generate, n, opts);
     cfg.generate.prepared = true;
     return cfg;
   }
@@ -1974,7 +2044,78 @@ const PuzzleShell = (() => {
   //    show: one value left that the player still has to enter),
   //    maxWays (per unit, default 20000), ms (time limit, default 2000).
   // Returns { k, v, reason } or null.
-  function unitHint(o) {
+  function unitHint(setup) {
+    const o = { ...setup, kept: new Map() };
+    const plain = shortUnitHint(o);
+    if (plain && !tooHard(plain)) return plain;
+    return unitTryHint(o) || plain || deepUnitHint(setup);
+  }
+
+  // The cell that needs the fewest unit steps, or null if the units alone
+  // settle none.
+  function shortUnitHint(o) {
+    const cand = o.cand.map((c) => c.slice()), log = [];
+    const found = () => [...cand.keys()].filter((k) => o.want(k, cand[k]));
+    for (let size = -1; size !== log.length && !found().length;) {
+      size = log.length;
+      for (const unit of o.units) if (narrowUnit(o, cand, unit, log).bad) return null;
+    }
+    let best = null;
+    for (const k of found().slice(0, 6)) {
+      const units = neededUnits(o, log, k);
+      if (!best || units.length < best.units.length) best = { k, units };
+      if (best.units.length === 1) break;
+    }
+    if (!best) return null;
+    const { k, units } = best, steps = [];
+    const v = replay(o, units, steps)[k][0];
+    return { k, v, reason: unitReason(o, steps, k, v) };
+  }
+
+  // Works through these units in order. Returns the candidates left.
+  function replay(o, units, log = []) {
+    const cand = o.cand.map((c) => c.slice());
+    for (const unit of units) narrowUnit(o, cand, unit, log);
+    return cand;
+  }
+
+  // The units needed to settle cell k, in order.
+  function neededUnits(o, log, k) {
+    let units = log.map((e) => e.unit).filter((u, i, all) => u && u !== all[i - 1]);
+    for (let i = units.length - 1; i >= 0; i--) {
+      const fewer = units.filter((_, x) => x !== i);
+      if (o.want(k, replay(o, fewer)[k])) units = fewer;
+    }
+    return units;
+  }
+
+  // A cell with two values left, and one of them breaks a unit at once.
+  function unitTryHint(o) {
+    for (const [k, list] of o.cand.entries()) {
+      if (list.length !== 2) continue;
+      for (const [v, other] of [list, [list[1], list[0]]]) {
+        const bad = o.want(k, [other]) && breaksUnit(o, k, v);
+        if (bad) return { k, v: other, reason: `Suppose ${o.name(k)} is ${o.say(v)}.\n${bad} So ${o.name(k)} is ${o.say(other)}.` };
+      }
+    }
+    return null;
+  }
+
+  // What a unit of cell k says if k has value v and that breaks it, or ''.
+  function breaksUnit(o, k, v) {
+    for (const unit of o.units) {
+      if (!unit.cells.includes(k)) continue;
+      const cand = o.cand.map((c) => c.slice());
+      cand[k] = [v];
+      const { bad } = narrowUnit(o, cand, unit, []);
+      if (bad) return bad;
+    }
+    return '';
+  }
+
+  // The long way: unit steps and tries that follow a value until a rule
+  // breaks. Mostly too hard for a person; used when nothing else is left.
+  function deepUnitHint(o) {
     const until = Date.now() + (o.ms || 2000);
     const cand = o.cand.map((c) => c.slice());
     const found = () => cand.findIndex((c, k) => o.want(k, c));
@@ -1987,10 +2128,6 @@ const PuzzleShell = (() => {
     if (k < 0) return null;
     return { k, v: cand[k][0], reason: unitReason(o, log, k, cand[k][0]) };
   }
-
-  // A hint too hard for a person: a reveal, or a try with a long chain.
-  // Generators use it to add a clue where a hint would be too hard.
-  const tooHard = (h) => h.reason.startsWith('No ') || h.reason.includes('steps before)') || h.reason.split('\n').length > 9;
 
   // "a, b or c" with o.say for each value.
   const sayOr = (o, vs) => {
@@ -2059,10 +2196,20 @@ const PuzzleShell = (() => {
     return res;
   }
 
+  // unitWays, kept for one hint: the search for the shortest hint asks for
+  // the same unit with the same candidates many times.
+  function waysOnce(o, cand, unit) {
+    if (!o.kept) return unitWays(o, cand, unit);
+    if (!o.kept.has(unit)) o.kept.set(unit, new Map());
+    const known = o.kept.get(unit), key = cand.join('|');
+    if (!known.has(key)) known.set(key, unitWays(o, cand, unit));
+    return known.get(key);
+  }
+
   // Narrows the candidates of one unit: values no way uses go. Returns
   // { changed } or { bad } when no way works.
   function narrowUnit(o, cand, unit, log) {
-    const w = unitWays(o, cand, unit);
+    const w = waysOnce(o, cand, unit);
     if (w.capped) return { changed: false };
     if (!w.any) return { bad: `Now ${unit.name} can not be filled by the rules.` };
     let changed = false;
@@ -2133,9 +2280,7 @@ const PuzzleShell = (() => {
     }
   }
 
-  // The hint text for cell k (value v). Short, like a person would say
-  // it: the line that settles the cell, and only the tries ("Suppose
-  // ...") before it; plain steps of one unit each are easy to see.
+  // The hint text for cell k (value v): every step that it rests on.
   function unitReason(o, log, k, v) {
     // Lines this step rests on: back from the end, the lines about cells
     // of the units that the kept lines used.
@@ -2147,13 +2292,12 @@ const PuzzleShell = (() => {
       keep.unshift(e.text);
       if (e.unit) for (const j of e.unit.cells) want.add(j);
     }
-    const last = keep.at(-1);
-    const shown = keep.slice(0, -1).filter((t) => t.startsWith('Suppose')).slice(-3);
-    shown.push(last);
+    // Nothing is left out: many lines make a hard hint (see tooHard).
+    const last = keep.at(-1), shown = keep;
     const end = `So ${o.name(k)} is ${o.say(v)}.`;
     if (!last?.endsWith(end)) shown.push(end);
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, plural, unitHint, unitWays, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, level, staysEasy, plural, unitHint, unitWays, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

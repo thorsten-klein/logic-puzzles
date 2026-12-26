@@ -29,7 +29,7 @@
           const k = line[i];
           if (s[k] === UNKNOWN) { last = -1; continue; }
           if (s[k] !== YES) continue;
-          if (last >= 0 && i - last !== Math.abs(size(k) - size(line[last]))) return false;
+          if (last >= 0 && i - last !== Math.abs(size(k) - size(line[last]))) return Binary.fail('the numbers at @ and @ have the wrong distance', line[last], k);
           last = i;
         }
       }

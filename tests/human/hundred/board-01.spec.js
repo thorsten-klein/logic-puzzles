@@ -9,32 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('hundred', 1, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6MywiYiI6IjMwMTEzNTUyOSIsImYiOiIwLDAsMTUsMCwwLDAsMCwwLDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiaHVuZHJlZCIsImQiOnsibiI6MywiYiI6IjI0MjkyOTUwNSIsImYiOiIwLDAsMCwwLDAsMTksNDUsMCwwIn19',
   steps: [
     // 1
-    { hint: "B1 is 50. The other cells of row 1 add up to at least 50 and at most 58.",
-      set: [[1,50]] },
+    { hint: "A2 is 29. The other cells of column A add up to at least 65 and at most 71.",
+      set: [[3,29]] },
     // 2
-    { hint: "A1 is 35. The other cells of row 1 add up to exactly 65.",
-      set: [[0,35]] },
+    { hint: "B2 is 52. The other cells of row 2 add up to exactly 48.",
+      set: [[4,52]] },
     // 3
-    { hint: "C3 is 29. The other cells of column C add up to at least 65 and at most 71.",
-      set: [[8,29]] },
+    { hint: "A1 is 26. The other cells of column A add up to exactly 74.",
+      set: [[0,26]] },
     // 4
-    { hint: "C2 is 56. The other cells of column C add up to exactly 44.",
-      set: [[5,56]] },
+    { hint: "C3 is 55. The other cells of row 3 add up to exactly 45.",
+      set: [[8,55]] },
     // 5
-    { hint: "B2 is 30. The other cells of column B add up to at least 70 and at most 76.",
-      set: [[4,30]] },
+    { hint: "B1 is 48. The other cells of column B add up to exactly 52.",
+      set: [[1,48]] },
     // 6
-    { hint: "A2 is 14. The other cells of row 2 add up to exactly 86.",
-      set: [[3,14]] },
-    // 7
-    { hint: "A3 is 51. The other cells of column A add up to exactly 49.",
-      set: [[6,51]] },
-    // 8
-    { hint: "B3 is 20. The other cells of row 3 add up to exactly 80.",
-      set: [[7,20]] },
+    { hint: "C1 is 26. The other cells of row 1 add up to exactly 74.",
+      set: [[2,26]] },
   ],
 });
 

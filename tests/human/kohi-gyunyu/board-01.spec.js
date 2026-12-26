@@ -9,26 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kohi-gyunyu', 1, {
   size: 5,
-  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjUsImciOiIwMTAwMzEwMDMwMDAwMDIxMjAyMDAwMDAwIn19',
+  id: 'eyJ2IjoxLCJnIjoia29oaS1neXVueXUiLCJkIjp7Im4iOjUsImciOiIzMDIwMjAwMDEwMDAwMDAxMDEwMDIwMDMwIn19',
   steps: [
     // 1
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[0,1]] },
+      set: [[2,1]] },
     // 2
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[1,1]] },
+      set: [[3,1]] },
     // 3
     { hint: "A white or black circle must join a group with a grey circle.",
-      set: [[3,1]] },
+      set: [[4,1]] },
     // 4
     { hint: "A white or black circle must join a group with a grey circle.",
       set: [[5,1]] },
     // 5
-    { hint: "Suppose A2–D2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2–D2 must be a line.",
-      set: [[2,1]] },
+    { hint: "Suppose A1–C1 is a cross.\nNow the group at C1–E1 is closed without a grey circle. So A1–C1 is a line.",
+      set: [[0,1]] },
     // 6
-    { hint: "Suppose D2–D4 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2–D4 must be a line.",
-      set: [[4,1]] },
+    { hint: "Suppose A1–A4 is a cross.\nNow the group at A1–C1 is closed, but its white and black circles are not equal in number. So A1–A4 is a line.",
+      set: [[1,1]] },
   ],
 });
 

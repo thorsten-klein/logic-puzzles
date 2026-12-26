@@ -9,140 +9,146 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('gokigen-naname', 3, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoiZ29raWdlbi1uYW5hbWUiLCJkIjp7InIiOjcsImMiOjcsImciOiIuLi4uMC4uLjEuMjEuLjQuLjExLjIuLi4uMjMyLi4uLi4yMTEuMjEuLi4uLi4xMjEuMS40Li4uMTEuLi4uMi4uIn19',
+  id: 'eyJ2IjoxLCJnIjoiZ29raWdlbi1uYW5hbWUiLCJkIjp7InIiOjcsImMiOjcsImciOiIuMC4uLi4yLjAuLi4uMy4uLi4uMS4zLjEuMy4uMzEyMS4uMjIzLi4wMS4uMy4uMS4xLjMuMS4uMS4uMTEuLjExIn19',
   steps: [
     // 1
     { hint: "This 0 needs exactly 0 lines touching it. That settles these cells.",
-      set: [[4,2]] },
+      set: [[1,2]] },
     // 2
     { hint: "This 0 needs exactly 0 lines touching it. That settles these cells.",
-      set: [[3,1]] },
+      set: [[0,1]] },
     // 3
-    { hint: "This 4 needs exactly 4 lines touching it. That settles these cells.",
-      set: [[6,2],[12,2]] },
+    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
+      set: [[5,2]] },
     // 4
-    { hint: "This 4 needs exactly 4 lines touching it. That settles these cells.",
-      set: [[5,1],[13,1]] },
+    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
+      set: [[6,1]] },
     // 5
-    { hint: "This 4 needs exactly 4 lines touching it. That settles these cells.",
-      set: [[38,2],[44,2]] },
+    { hint: "This 0 needs exactly 0 lines touching it. That settles these cells.",
+      set: [[7,2]] },
     // 6
-    { hint: "This 4 needs exactly 4 lines touching it. That settles these cells.",
-      set: [[37,1],[45,1]] },
+    { hint: "This 0 needs exactly 0 lines touching it. That settles these cells.",
+      set: [[27,2]] },
     // 7
     { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[42,2]] },
+      set: [[20,2]] },
     // 8
     { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[35,2],[43,2]] },
+      set: [[13,2]] },
     // 9
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[36,1]] },
+    { hint: "This 0 needs exactly 0 lines touching it. That settles these cells.",
+      set: [[34,1]] },
     // 10
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[47,2]] },
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[48,1]] },
     // 11
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[46,1]] },
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[41,1]] },
     // 12
-    { hint: "The other diagonal would close a loop, so this one goes here.",
-      set: [[11,2]] },
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[33,2]] },
     // 13
-    { hint: "A \"/\" line here leads to a dead end, so it needs a \"\\\" line.",
-      set: [[14,1]] },
-    // 14
-    { hint: "A \"\\\" line here leads to a dead end, so this cell is a \"/\" line.",
-      set: [[0,2]] },
-    // 15
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[7,2]] },
-    // 16
-    { hint: "A \"/\" line here leads to a dead end, so it needs a \"\\\" line.",
-      set: [[29,1]] },
-    // 17
-    { hint: "A \"\\\" line here leads to a dead end, so this cell is a \"/\" line.",
-      set: [[21,2]] },
-    // 18
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[22,2]] },
-    // 19
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[15,1]] },
-    // 20
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[8,1]] },
-    // 21
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[16,2]] },
-    // 22
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[9,1]] },
-    // 23
-    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
-      set: [[23,2]] },
-    // 24
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[28,1]] },
-    // 25
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[30,2]] },
-    // 26
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[31,2]] },
-    // 27
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[24,1]] },
-    // 28
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[17,1]] },
-    // 29
-    { hint: "A \"/\" line here leads to a dead end, so it needs a \"\\\" line.",
-      set: [[1,1]] },
-    // 30
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[2,1]] },
-    // 31
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[10,2]] },
-    // 32
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[18,1]] },
-    // 33
-    { hint: "A \"\\\" line here leads to a dead end, so this cell is a \"/\" line.",
-      set: [[32,2]] },
-    // 34
-    { hint: "The other diagonal would close a loop, so this one goes here.",
-      set: [[25,2]] },
-    // 35
-    { hint: "A \"/\" line here leads to a dead end, so it needs a \"\\\" line.",
-      set: [[39,1]] },
-    // 36
-    { hint: "A \"/\" line here leads to a dead end, so it needs a \"\\\" line.",
-      set: [[26,1]] },
-    // 37
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[33,1]] },
-    // 38
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[34,2]] },
-    // 39
-    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[27,1]] },
-    // 40
     { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
       set: [[40,1]] },
-    // 41
-    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
-      set: [[41,2]] },
-    // 42
+    // 14
     { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
-      set: [[48,2]] },
+      set: [[47,1]] },
+    // 15
+    { hint: "The other diagonal would close a loop, so this one goes here.",
+      set: [[12,2]] },
+    // 16
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[11,2]] },
+    // 17
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[4,1]] },
+    // 18
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[18,2]] },
+    // 19
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[19,1]] },
+    // 20
+    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
+      set: [[26,1]] },
+    // 21
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[25,1]] },
+    // 22
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[31,2]] },
+    // 23
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[24,1],[32,1]] },
+    // 24
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[17,1]] },
+    // 25
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[9,2]] },
+    // 26
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[10,1],[16,1]] },
+    // 27
+    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
+      set: [[30,2]] },
+    // 28
+    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
+      set: [[23,1]] },
+    // 29
+    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
+      set: [[29,2]] },
+    // 30
+    { hint: "This 2 needs exactly 2 lines touching it. That settles these cells.",
+      set: [[22,1]] },
+    // 31
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[37,2]] },
+    // 32
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[38,1]] },
+    // 33
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[46,2]] },
+    // 34
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[39,1],[45,1]] },
+    // 35
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[44,1]] },
+    // 36
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[43,1]] },
+    // 37
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[36,1]] },
+    // 38
+    { hint: "The other diagonal would close a loop, so this one goes here.",
+      set: [[3,1]] },
+    // 39
+    { hint: "The other diagonal would close a loop, so this one goes here.",
+      set: [[15,1]] },
+    // 40
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[21,2]] },
+    // 41
+    { hint: "This 3 needs exactly 3 lines touching it. That settles these cells.",
+      set: [[14,1]] },
+    // 42
+    { hint: "The other diagonal would close a loop, so this one goes here.",
+      set: [[2,2]] },
     // 43
     { hint: "The other diagonal would close a loop, so this one goes here.",
-      set: [[19,2]] },
+      set: [[8,2]] },
     // 44
     { hint: "The other diagonal would close a loop, so this one goes here.",
-      set: [[20,1]] },
+      set: [[28,2]] },
+    // 45
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[35,2]] },
+    // 46
+    { hint: "This 1 needs exactly 1 line touching it. That settles these cells.",
+      set: [[42,2]] },
   ],
 });
 

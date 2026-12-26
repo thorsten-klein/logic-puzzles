@@ -9,179 +9,203 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('linesweeper', 3, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoibGluZXN3ZWVwZXIiLCJkIjp7InIiOjgsImMiOjgsImciOiIuLi4uLi4uLi4uLjMuLi4uLi4uLi4uMy4uLi4uNS4uLi4uMS4uLi4uLi4uMS4uLi4uLi4uLi4uLjMuLi4uNC4yIn19',
+  id: 'eyJ2IjoxLCJnIjoibGluZXN3ZWVwZXIiLCJkIjp7InIiOjgsImMiOjgsImciOiIuLi4uLi4uLi41LjMuLjMuLi4uLi4uLjIuNi4uLi4uLi4uLjUuLi4uLi4uLjMuLi4uLjIuLjMuLi4uMS4uLi4uIn19',
   steps: [
     // 1
     { hint: "The loop never passes through a numbered cell.",
-      set: [[9,2],[10,2],[59,2],[67,2]] },
+      set: [[7,2],[8,2],[57,2],[65,2]] },
     // 2
     { hint: "The loop never passes through a numbered cell.",
-      set: [[19,2],[20,2],[70,2],[78,2]] },
+      set: [[9,2],[10,2],[59,2],[67,2]] },
     // 3
     { hint: "The loop never passes through a numbered cell.",
-      set: [[24,2],[25,2],[76,2],[84,2]] },
+      set: [[12,2],[13,2],[62,2],[70,2]] },
     // 4
     { hint: "The loop never passes through a numbered cell.",
-      set: [[29,2],[30,2],[82,2],[90,2]] },
+      set: [[20,2],[71,2],[79,2]] },
     // 5
-    { hint: "The loop never passes through a numbered cell.",
-      set: [[37,2],[38,2],[91,2],[99,2]] },
-    // 6
-    { hint: "The loop never passes through a numbered cell.",
-      set: [[49,2],[104,2]] },
-    // 7
-    { hint: "This 3 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[42,1],[96,1]] },
-    // 8
-    { hint: "This 3 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[50,1],[105,1]] },
-    // 9
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[43,2],[97,2]] },
-    // 10
-    { hint: "The loop never passes through a numbered cell.",
-      set: [[53,2],[54,2],[109,2]] },
-    // 11
-    { hint: "The loop never passes through a numbered cell.",
-      set: [[55,2],[111,2]] },
-    // 12
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[110,2]] },
-    // 13
-    { hint: "This 4 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[52,1],[108,1]] },
-    // 14
-    { hint: "This 1 already sees the loop in 1 cell. The loop avoids the other cells around it.",
-      set: [[31,2],[32,2],[36,2],[39,2],[44,2],[45,2],[83,2],[92,2],[98,2],[100,2],[106,2],[107,2]] },
-    // 15
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[46,1]] },
-    // 16
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[51,1]] },
-    // 17
-    { hint: "This 2 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[48,1],[103,1]] },
-    // 18
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[2,2]] },
-    // 19
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[3,2]] },
-    // 20
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[22,2]] },
-    // 21
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[23,2]] },
-    // 22
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[74,2]] },
-    // 23
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[75,2]] },
-    // 24
-    { hint: "This 5 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[16,1],[17,1]] },
-    // 25
-    { hint: "This 3 already sees the loop in 3 cells. The loop avoids the other cells around it.",
-      set: [[1,2],[4,2],[8,2],[11,2],[58,2],[60,2],[66,2],[68,2]] },
-    // 26
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[15,1]] },
-    // 27
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[18,1]] },
-    // 28
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[12,2]] },
-    // 29
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[5,2]] },
-    // 30
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[61,2]] },
-    // 31
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[69,2]] },
-    // 32
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[77,1]] },
-    // 33
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[6,2]] },
-    // 34
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[62,2]] },
-    // 35
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[63,2]] },
-    // 36
+    // 6
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[13,2]] },
-    // 37
+      set: [[6,2]] },
+    // 7
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[71,2]] },
-    // 38
+      set: [[5,2]] },
+    // 8
+    { hint: "The loop never passes through a numbered cell.",
+      set: [[21,2],[22,2],[73,2],[81,2]] },
+    // 9
+    { hint: "The loop never passes through a numbered cell.",
+      set: [[30,2],[31,2],[83,2],[91,2]] },
+    // 10
+    { hint: "The loop never passes through a numbered cell.",
+      set: [[38,2],[39,2],[92,2],[100,2]] },
+    // 11
+    { hint: "The loop never passes through a numbered cell.",
+      set: [[43,2],[44,2],[98,2],[106,2]] },
+    // 12
+    { hint: "The loop never passes through a numbered cell.",
+      set: [[46,2],[47,2],[101,2],[109,2]] },
+    // 13
+    { hint: "The loop never passes through a numbered cell.",
+      set: [[50,2],[51,2]] },
+    // 14
+    { hint: "Suppose C6–D6 gets a line.\nThen B5–B6, B6–B7, A6–B6, B6–C6, B7–B8, A7–B7, D6–D7, D7–D8, D7–E7, A8–B8 and D8–E8 get a cross: this 2 already sees the loop in 2 cells. The loop avoids the other cells around it.\nNow the line can not go on from the cell at D6. So C6–D6 gets a cross.",
+      set: [[37,2]] },
+    // 15
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[79,2]] },
-    // 39
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[27,2]] },
-    // 40
+      set: [[99,2]] },
+    // 16
+    { hint: "Suppose D7–E7 gets a line.\nThen B6–B7, B7–B8, A7–B7, A8–B8, D7–D8 and D8–E8 get a cross: this 1 already sees the loop in 1 cell. The loop avoids the other cells around it.\nNow the line can not go on from the cell at D7. So D7–E7 gets a cross.",
+      set: [[45,2]] },
+    // 17
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[87,2]] },
-    // 41
+      set: [[107,2]] },
+    // 18
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[108,2]] },
+    // 19
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[52,2]] },
+    // 20
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[53,2]] },
+    // 21
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[54,2]] },
+    // 22
     { hint: "This 3 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[26,1],[86,1]] },
-    // 42
+      set: [[32,1],[84,1]] },
+    // 23
+    { hint: "This 3 needs the loop in every open cell around it. This cell has only two ways in and out.",
+      set: [[40,1],[93,1]] },
+    // 24
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[85,2]] },
-    // 43
-    { hint: "This 5 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[33,1],[93,1]] },
-    // 44
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[34,2],[94,2]] },
-    // 45
+      set: [[33,2],[85,2]] },
+    // 25
+    { hint: "Suppose A8–B8 gets a line.\nThen B6–B7, B7–B8 and A7–B7 get a cross: this 1 already sees the loop in 1 cell. The loop avoids the other cells around it.\nNow the line can not go on from the cell at B8. So A8–B8 gets a cross.",
+      set: [[49,2]] },
+    // 26
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[95,2]] },
-    // 46
+      set: [[104,2]] },
+    // 27
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[105,2]] },
+    // 28
+    { hint: "This 1 needs the loop in every open cell around it. This cell has only two ways in and out.",
+      set: [[42,1],[97,1]] },
+    // 29
     { hint: "The line must go on, and this is its only way out.",
-      set: [[41,1]] },
-    // 47
+      set: [[96,1]] },
+    // 30
+    { hint: "This 2 already sees the loop in 2 cells. The loop avoids the other cells around it.",
+      set: [[36,2],[90,2]] },
+    // 31
+    { hint: "This 5 needs the loop in every open cell around it. This cell has only two ways in and out.",
+      set: [[29,1],[82,1]] },
+    // 32
     { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[102,2]] },
-    // 48
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[40,1]] },
-    // 49
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[101,2]] },
-    // 50
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[47,1]] },
-    // 51
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[28,2]] },
-    // 52
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
       set: [[35,2]] },
-    // 53
+    // 33
     { hint: "The line must go on, and this is its only way out.",
       set: [[88,1]] },
-    // 54
+    // 34
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[89,1]] },
+    // 35
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[28,2]] },
+    // 36
     { hint: "The line must go on, and this is its only way out.",
       set: [[80,1]] },
+    // 37
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[72,1]] },
+    // 38
+    { hint: "This 6 already sees the loop in 6 cells. The loop avoids the other cells around it.",
+      set: [[14,2],[15,2],[16,2],[66,2],[74,2]] },
+    // 39
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[58,2]] },
+    // 40
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[64,1]] },
+    // 41
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[56,1]] },
+    // 42
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[0,1]] },
+    // 43
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[1,1]] },
+    // 44
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[2,1]] },
+    // 45
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[3,1]] },
+    // 46
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[23,1]] },
+    // 47
+    { hint: "This 3 already sees the loop in 3 cells. The loop avoids the other cells around it.",
+      set: [[11,2],[17,2],[18,2],[60,2],[68,2],[75,2],[76,2]] },
+    // 48
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[4,1]] },
+    // 49
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[61,1]] },
+    // 50
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[69,1]] },
+    // 51
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[24,1]] },
+    // 52
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[25,2]] },
+    // 53
+    { hint: "This 3 already sees the loop in 3 cells. The loop avoids the other cells around it.",
+      set: [[19,2],[78,2]] },
+    // 54
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[77,1]] },
     // 55
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[89,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[26,1]] },
     // 56
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[81,2]] },
+    { hint: "This 2 needs the loop in every open cell around it. This cell has only two ways in and out.",
+      set: [[27,1],[87,1]] },
     // 57
-    { hint: "This 1 needs the loop in every open cell around it. This cell has only two ways in and out.",
-      set: [[21,1],[73,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[86,2]] },
+    // 58
+    { hint: "Suppose G8–H8 gets a line.\nThen G6–G7, G7–G8 and G7–H7 get a cross: this 3 already sees the loop in 3 cells. The loop avoids the other cells around it.\nNow the line can not go on from the cell at G8. So G8–H8 gets a cross.",
+      set: [[55,2]] },
+    // 59
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[110,2]] },
+    // 60
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[111,2]] },
+    // 61
+    { hint: "This 3 needs the loop in every open cell around it. This cell has only two ways in and out.",
+      set: [[48,1],[102,1]] },
+    // 62
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[41,2],[94,2]] },
+    // 63
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[34,2]] },
+    // 64
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[95,1]] },
+    // 65
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[103,1]] },
   ],
 });
 

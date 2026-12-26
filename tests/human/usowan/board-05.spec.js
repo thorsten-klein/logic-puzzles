@@ -12,19 +12,19 @@ const board = boardSpec('usowan', 5, {
   id: 'eyJ2IjoxLCJnIjoidXNvd2FuIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDAwMTAyMDIwMjAzMDAwMTAyMDIwMjAzMDQwNDA0MDUwNTAzMDQwNDA0MDYwNjA2MDcwNzA3MDgwOTA5MGEwYTBhMDgwOTA5IiwibiI6IjE0LjIzMzAxLi4xLjEuLjIxMC4uNC4xMi4wMTEuMTEyLjQuMSJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose C1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
+    { hint: "Suppose C1 is a white cell.\nNow the region with the number at D1 has two wrong numbers. So C1 is a shaded cell.",
       set: [[2,1]] },
     // 2
     { hint: "Shaded cells must never touch by a side.",
       set: [[8,2]] },
     // 3
-    { hint: "Suppose D2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a shaded cell.",
+    { hint: "Suppose D2 is a white cell.\nNow the region with the number at D1 has two wrong numbers. So D2 is a shaded cell.",
       set: [[9,1]] },
     // 4
-    { hint: "Suppose F2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2 must be a white cell.",
+    { hint: "Suppose F2 is a shaded cell.\nNow the region with the number at D1 has two wrong numbers. So F2 is a white cell.",
       set: [[11,2]] },
     // 5
-    { hint: "Suppose B3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
+    { hint: "Suppose B3 is a white cell.\nNow the region with the number at B1 has two wrong numbers. So B3 is a shaded cell.",
       set: [[13,1]] },
     // 6
     { hint: "Shaded cells must never touch by a side.",
@@ -33,22 +33,22 @@ const board = boardSpec('usowan', 5, {
     { hint: "Shaded cells must never touch by a side.",
       set: [[19,2]] },
     // 8
-    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
-      set: [[21,1]] },
-    // 9
-    { hint: "Suppose A5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
-      set: [[24,1]] },
-    // 10
-    { hint: "Shaded cells must never touch by a side.",
+    { hint: "Suppose A4 is a shaded cell.\nNow the region with the number at A3 has two wrong numbers. So A4 is a white cell.",
       set: [[18,2]] },
+    // 9
+    { hint: "Suppose D4 is a white cell.\nNow the region with the number at D3 has two wrong numbers. So D4 is a shaded cell.",
+      set: [[21,1]] },
+    // 10
+    { hint: "Suppose A5 is a white cell.\nNow the region with the number at A6 has two wrong numbers. So A5 is a shaded cell.",
+      set: [[24,1]] },
     // 11
-    { hint: "Suppose C6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C6 must be a shaded cell.",
-      set: [[32,1]] },
-    // 12
-    { hint: "Suppose E5 is a shaded cell.\nThen E6 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white cell.",
+    { hint: "Suppose E5 is a shaded cell.\nNow the region with the number at E4 has two wrong numbers. So E5 is a white cell.",
       set: [[28,2]] },
+    // 12
+    { hint: "Suppose C6 is a white cell.\nNow the region with the number at B5 has two wrong numbers. So C6 is a shaded cell.",
+      set: [[32,1]] },
     // 13
-    { hint: "Suppose E6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be a shaded cell.",
+    { hint: "Suppose E6 is a white cell.\nNow the region with the number at F5 has two wrong numbers. So E6 is a shaded cell.",
       set: [[34,1]] },
   ],
 });

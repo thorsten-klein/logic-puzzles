@@ -107,13 +107,13 @@ const Fillo = (() => {
       p.given = Int8Array.from(sol);
       const unique = () => { const r = solve(p, 2, 4000); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
+      p.solution = sol;
       for (const k of PuzzleShell.shuffle([...sol.keys()])) {
         const keep = p.given[k];
         p.given[k] = 0;
-        if (!unique()) p.given[k] = keep;
+        if (!unique() || !PuzzleShell.staysEasy(p)) p.given[k] = keep;
         if (Date.now() > deadline + 4000) break;
       }
-      p.solution = sol;
       addGivensForLogic(p);
       return p;
     }

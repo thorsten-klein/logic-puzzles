@@ -9,56 +9,29 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('choco-banana', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoiY2hvY28tYmFuYW5hIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiLi4uLjNhYTIuYTFhYS5hLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoiY2hvY28tYmFuYW5hIiwiZCI6eyJyIjo0LCJjIjo0LCJnIjoiLi4uLi4uLi4uMmQuLmQxZCIsInByZXNldCI6IjAwMDAwMDAwMDAyMDAwMDAifX0',
   steps: [
     // 1
-    { hint: "Suppose C2 is a shaded cell.\nThen C3 is a white cell, since next-door numbers 10 and 1 differ, so these cells are in different areas and have different colours.\nThen D2 is a white cell, since next-door numbers 10 and 2 differ, so these cells are in different areas and have different colours.\nThen D3 is a shaded cell, since next-door numbers 2 and 10 differ, so these cells are in different areas and have different colours.\nThen C4 and B3 are shaded cells, since next-door numbers 1 and 10 differ, so these cells are in different areas and have different colours.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a white cell.",
-      set: [[6,2]] },
+    { hint: "Next-door numbers 13 and 1 differ, so these cells are in different areas and have different colours.",
+      set: [[14,1]] },
     // 2
-    { hint: "Next-door numbers 10 and 1 differ, so these cells are in different areas and have different colours.",
-      set: [[10,1]] },
+    { hint: "Next-door numbers 13 and 2 differ, so these cells are in different areas and have different colours.",
+      set: [[9,1]] },
     // 3
-    { hint: "Next-door numbers 10 and 2 differ, so these cells are in different areas and have different colours.",
-      set: [[7,1]] },
-    // 4
-    { hint: "Next-door numbers 2 and 10 differ, so these cells are in different areas and have different colours.",
-      set: [[11,2]] },
-    // 5
-    { hint: "Next-door numbers 1 and 10 differ, so these cells are in different areas and have different colours.",
-      set: [[14,2]] },
-    // 6
-    { hint: "Next-door numbers 1 and 10 differ, so these cells are in different areas and have different colours.",
-      set: [[9,2]] },
-    // 7
-    { hint: "Suppose D1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a shaded cell.",
-      set: [[3,1]] },
-    // 8
-    { hint: "Suppose C1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white cell.",
-      set: [[2,2]] },
-    // 9
-    { hint: "Suppose A4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4 must be a white cell.",
-      set: [[12,2]] },
-    // 10
-    { hint: "Suppose B4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a white cell.",
+    { hint: "Next-door numbers 2 and 13 differ, so these cells are in different areas and have different colours.",
       set: [[13,2]] },
-    // 11
-    { hint: "Suppose D4 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a white cell.",
+    // 4
+    { hint: "Next-door numbers 1 and 13 differ, so these cells are in different areas and have different colours.",
       set: [[15,2]] },
-    // 12
-    { hint: "Suppose A2 is a white cell.\nThen B2 is a shaded cell, since next-door numbers 3 and 10 differ, so these cells are in different areas and have different colours.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a shaded cell.",
-      set: [[4,1]] },
-    // 13
-    { hint: "Next-door numbers 3 and 10 differ, so these cells are in different areas and have different colours.",
-      set: [[5,2]] },
-    // 14
-    { hint: "Suppose A1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a shaded cell.",
-      set: [[0,1]] },
-    // 15
-    { hint: "Suppose B1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
-      set: [[1,2]] },
-    // 16
-    { hint: "Suppose A3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
-      set: [[8,1]] },
+    // 5
+    { hint: "Suppose A2 is a shaded cell.\nNow the area of the 13 at C3 can not get enough cells. So A2 is a white cell.",
+      set: [[4,2]] },
+    // 6
+    { hint: "Suppose A3 is a shaded cell.\nNow the area of the 13 at C3 can not get enough cells. So A3 is a white cell.",
+      set: [[8,2]] },
+    // 7
+    { hint: "Suppose B2 is a white cell.\nNow the area of the 2 at B3 can not get enough cells. So B2 is a shaded cell.",
+      set: [[5,1]] },
   ],
 });
 

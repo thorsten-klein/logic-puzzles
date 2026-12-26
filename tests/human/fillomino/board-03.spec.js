@@ -9,56 +9,62 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('fillomino', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoiZmlsbG9taW5vIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMDM0MDEwMjAwNDA1MjM1NDAwMDU1NTQxMDMyMDAwMDIxMDQwIn19',
+  id: 'eyJ2IjoxLCJnIjoiZmlsbG9taW5vIiwiZCI6eyJyIjo2LCJjIjo2LCJnIjoiMzA1MzEyMDUwMDAwNTAwNTQwMDE1MDUwMDMwNTEwMDIzMDMwIn19',
   steps: [
     // 1
-    { hint: "The region of 3 at B3 needs more cells, and B2 is its only way out.",
-      set: [[7,3]] },
+    { hint: "The region of 3 at D1 needs more cells, and D2 is its only way out.",
+      set: [[9,3]] },
     // 2
-    { hint: "The region of 3 at B5 needs more cells, and A5 is its only way out.",
-      set: [[24,3]] },
+    { hint: "The region of 2 at F1 needs more cells, and F2 is its only way out.",
+      set: [[11,2]] },
     // 3
-    { hint: "The region of 2 at C5 needs more cells, and D5 is its only way out.",
-      set: [[27,2]] },
-    // 4
     { hint: "The region of 2 at B6 needs more cells, and A6 is its only way out.",
       set: [[30,2]] },
+    // 4
+    { hint: "The region of 3 at A1 needs 3 cells. Without A2 it can not reach that many, so A2 belongs to it.",
+      set: [[6,3]] },
     // 5
-    { hint: "The region of 3 at A5 needs more cells, and A4 is its only way out.",
-      set: [[18,3]] },
+    { hint: "The region of 3 at A1 needs more cells, and B1 is its only way out.",
+      set: [[1,3]] },
     // 6
-    { hint: "The region of 5 at C3 needs more cells, and C2 is its only way out.",
+    { hint: "The region of 5 at C1 needs more cells, and C2 is its only way out.",
       set: [[8,5]] },
     // 7
-    { hint: "The region of 4 at C1 needs more cells, and D1 is its only way out.",
-      set: [[3,4]] },
+    { hint: "The region of 3 at D1 needs more cells, and E2 is its only way out.",
+      set: [[10,3]] },
     // 8
-    { hint: "The region of 5 at F2 needs 5 cells. Without F1 it can not reach that many, so F1 belongs to it.",
-      set: [[5,5]] },
+    { hint: "The region of 4 at E3 needs more cells, and F3 is its only way out.",
+      set: [[17,4]] },
     // 9
-    { hint: "The region of 5 at F1 needs 5 cells. Without F3 it can not reach that many, so F3 belongs to it.",
-      set: [[17,5]] },
+    { hint: "The region of 4 at E3 needs more cells, and F4 is its only way out.",
+      set: [[23,4]] },
     // 10
-    { hint: "The region of 5 at F1 needs 5 cells. Without E2 it can not reach that many, so E2 belongs to it.",
-      set: [[10,5]] },
+    { hint: "The region of 4 at E3 needs more cells, and F5 is its only way out.",
+      set: [[29,4]] },
     // 11
-    { hint: "The region of 5 at F1 needs more cells, and E3 is its only way out.",
-      set: [[16,5]] },
+    { hint: "The region of 5 at E4 needs more cells, and D4 is its only way out.",
+      set: [[21,5]] },
     // 12
-    { hint: "The region of 4 at E4 needs more cells, and E5 is its only way out.",
-      set: [[28,4]] },
+    { hint: "The region of 5 at A3 needs 5 cells. Without B3 it can not reach that many, so B3 belongs to it.",
+      set: [[13,5]] },
     // 13
-    { hint: "A1 can only hold 1. With 2 and 3 it would join a region of the same size next to it and make it too big. For 4, 5, 6, 7, 8 and 9 there is not enough room around it.",
-      set: [[0,1]] },
+    { hint: "The region of 3 at E6 needs 3 cells. Without D6 it can not reach that many, so D6 belongs to it.",
+      set: [[33,3]] },
     // 14
-    { hint: "D6 can only hold 4. With 1 and 2 it would join a region of the same size next to it and make it too big. For 3, 5, 6, 7, 8 and 9 there is not enough room around it.",
-      set: [[33,4]] },
+    { hint: "C3 can only hold 1. With 5 it would join a region of the same size next to it and make it too big. For 2, 3, 4, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[14,1]] },
     // 15
-    { hint: "F5 can only hold 2. With 1 and 4 it would join a region of the same size next to it and make it too big. For 3, 5, 6, 7, 8 and 9 there is not enough room around it.",
-      set: [[29,2]] },
+    { hint: "C5 can only hold 1. With 3 and 5 it would join a region of the same size next to it and make it too big. For 2, 4, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[26,1]] },
     // 16
-    { hint: "The region of 2 at F5 needs more cells, and F6 is its only way out.",
-      set: [[35,2]] },
+    { hint: "The region of 3 at B5 needs more cells, and A5 is its only way out.",
+      set: [[24,3]] },
+    // 17
+    { hint: "The region of 3 at A5 needs more cells, and A4 is its only way out.",
+      set: [[18,3]] },
+    // 18
+    { hint: "F6 can only hold 1. With 3 and 4 it would join a region of the same size next to it and make it too big. For 2, 5, 6, 7, 8 and 9 there is not enough room around it.",
+      set: [[35,1]] },
   ],
 });
 

@@ -9,62 +9,53 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('wamuzu', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoid2FtdXp1IiwiZCI6eyJuIjo0LCJlIjoiMTAxMTExMDAwMTEwMTExMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoid2FtdXp1IiwiZCI6eyJuIjo0LCJlIjoiMTExMDAwMTExMTExMDAxMCJ9fQ',
   steps: [
     // 1
     { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[11,1],[23,1]] },
+      set: [[2,1],[15,1]] },
     // 2
     { hint: "An end cell has exactly one line, and it has it.",
-      set: [[10,2],[22,2]] },
+      set: [[1,2],[14,2]] },
     // 3
-    { hint: "A line turns in every cell, so it can not go straight on here.",
-      set: [[19,2]] },
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[5,2],[19,2]] },
     // 4
     { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[5,1],[15,1]] },
+      set: [[9,1],[20,1]] },
     // 5
     { hint: "An end cell has exactly one line, and it has it.",
-      set: [[2,2]] },
+      set: [[6,2],[16,2]] },
     // 6
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[8,1]] },
+    { hint: "Every cell is used, and this cell has only these two sides open.",
+      set: [[3,1],[12,1]] },
     // 7
     { hint: "An end cell has exactly one line, and it has it.",
-      set: [[7,2],[18,2]] },
+      set: [[0,2]] },
     // 8
-    { hint: "A line turns in every cell, so it can not go straight on here.",
-      set: [[4,2]] },
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[13,1]] },
     // 9
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[14,1]] },
+    { hint: "This cell already has two lines.",
+      set: [[4,2],[17,2]] },
     // 10
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[1,2]] },
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[18,1]] },
     // 11
-    { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[0,1],[13,1]] },
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[7,2],[8,2],[22,2]] },
     // 12
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[12,2]] },
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[21,1]] },
     // 13
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[3,2],[17,2]] },
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[23,1]] },
     // 14
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[16,1]] },
+    { hint: "This cell already has two lines.",
+      set: [[10,2]] },
     // 15
-    { hint: "A line turns in every cell, so it can not go straight on here.",
-      set: [[20,2]] },
-    // 16
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[6,1]] },
-    // 17
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[21,2]] },
-    // 18
     { hint: "An end cell needs one line, and only this side is open.",
-      set: [[9,1]] },
+      set: [[11,1]] },
   ],
 });
 

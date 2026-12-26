@@ -9,38 +9,41 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('norinori', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoibm9yaW5vcmkiLCJkIjp7InIiOjQsImMiOjQsImciOiIwMDAzMDMwMTAwMDEwMTAxMDAwMDAyMDEwMjAyMDIwMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibm9yaW5vcmkiLCJkIjp7InIiOjQsImMiOjQsImciOiIwMjAyMDIwMjAxMDIwMDAwMDEwMDAwMDAwMTAxMDMwMyJ9fQ',
   steps: [
     // 1
     { hint: "This room needs two shaded cells.",
-      set: [[1,1],[2,1]] },
+      set: [[14,1],[15,1]] },
     // 2
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[5,2],[0,2]] },
+      set: [[10,2],[13,2]] },
     // 3
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[6,2],[3,2]] },
+      set: [[11,2]] },
     // 4
-    { hint: "This room needs two shaded cells.",
-      set: [[7,1],[11,1]] },
-    // 5
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[15,2],[10,2]] },
-    // 6
-    { hint: "Suppose A3 is a white cell.\nThen A2 and B3 are shaded cells, since the room at A1 needs two shaded cells.\nNow a rule is broken.\nThat is not possible, so A3 must be a shaded cell.",
+    { hint: "Suppose A3 is a white cell.\nThen A2 and A4 are shaded cells, since the room at A2 needs two shaded cells.\nNow A4 can not get a partner. So A3 is a shaded cell.",
       set: [[8,1]] },
-    // 7
-    { hint: "Suppose A4 is a shaded cell.\nThen A2 and B3 are white cells, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken at A1: This room already has its two shaded cells.\nThat is not possible, so A4 must be a white cell.",
-      set: [[12,2]] },
-    // 8
-    { hint: "This room needs two shaded cells.",
-      set: [[13,1],[14,1]] },
-    // 9
-    { hint: "This domino is complete. Dominoes never touch by a side.",
+    // 5
+    { hint: "Suppose B3 is a shaded cell.\nThen A2 and A4 are white cells, since this domino is complete. Dominoes never touch by a side.\nNow a rule is broken at A2: This room needs two shaded cells. So B3 is a white cell.",
       set: [[9,2]] },
-    // 10
+    // 6
     { hint: "This room needs two shaded cells.",
-      set: [[4,1]] },
+      set: [[6,1],[7,1]] },
+    // 7
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[2,2],[5,2]] },
+    // 8
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[3,2]] },
+    // 9
+    { hint: "This room needs two shaded cells.",
+      set: [[0,1],[1,1]] },
+    // 10
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[4,2]] },
+    // 11
+    { hint: "This room needs two shaded cells.",
+      set: [[12,1]] },
   ],
 });
 

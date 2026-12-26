@@ -14,6 +14,7 @@
     size: { min: 5, max: 8, def: 6 },
     solvedText: 'Perfectly balanced — nicely done.',
     kindOf: (turn, a, b) => (a === b ? 'w' : 'b'),
+    broke: { w: 'the two lines from this white circle can not be equally long', b: 'the two lines from this black circle are equally long' },
     fits(kind, info) {
       const { legs } = info;
       if (legs.length !== 2) return true;

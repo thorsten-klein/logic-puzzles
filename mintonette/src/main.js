@@ -25,15 +25,15 @@
       }
       return { turns, end: x };
     };
-    function rule(s) {
+    function rule(s, log) {
       for (let k = 0; k < p.R * p.C; k++) {
         const v = p.circle[k] - 1;
         if (v < 0) continue;
         const w = walk(s, k);
-        if (w.turns > v) return -1;
-        if (w.end !== k && label[w.end] >= 0 && w.turns !== v) return -1;
+        if (w.turns > v) return Loop.broken(log, `the line from this circle turns more than ${v} times`, k);
+        if (w.end !== k && label[w.end] >= 0 && w.turns !== v) return Loop.broken(log, `the line from this circle is done with ${w.turns} turns, not ${v}`, k);
         // The partner circle's number (if any) must match too.
-        if (w.end !== k && p.circle[w.end] > 0 && p.circle[w.end] !== p.circle[k]) return -1;
+        if (w.end !== k && p.circle[w.end] > 0 && p.circle[w.end] !== p.circle[k]) return Loop.broken(log, 'the line from this circle joins two different numbers', k);
       }
       return 0;
     }

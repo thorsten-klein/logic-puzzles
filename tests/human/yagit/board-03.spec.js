@@ -12,35 +12,35 @@ const board = boardSpec('yagit', 3, {
   id: 'eyJ2IjoxLCJnIjoieWFnaXQiLCJkIjp7Im4iOjUsIm0iOiIxLDEsMSwxLDIsMSwwLDEsMSwyLDIsMiwyLDIsMiwyLDIsMSwxLDEsMiwxLDAsMiwwIiwiZCI6IjAwMDAwMDAwMDAxMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwMCJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose D1–E1 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1–E1 must be a line.",
+    { hint: "Suppose D1–E1 is a cross.\nNow the region at B1–B2 has two kinds of animals. So D1–E1 is a line.",
       set: [[6,1]] },
     // 2
-    { hint: "Suppose D2–E2 is a cross.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2–E2 must be a line.",
-      set: [[15,1]] },
-    // 3
-    { hint: "Lines never cross at a dot.",
-      set: [[7,2],[8,2]] },
-    // 4
-    { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[5,2]] },
-    // 5
-    { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[3,2]] },
-    // 6
-    { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[1,2]] },
-    // 7
-    { hint: "Suppose A2–A3 is a cross.\nThen B2–B3, C2–C3 and D2–D3 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2–A3 must be a line.",
+    { hint: "Suppose A2–A3 is a cross.\nNow the region at C1–C2 has two kinds of animals. So A2–A3 is a line.",
       set: [[10,1]] },
-    // 8
+    // 3
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[12,1]] },
-    // 9
+    // 4
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[14,1]] },
-    // 10
+    // 5
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[16,1]] },
+    // 6
+    { hint: "Suppose D2–E2 is a cross.\nNow the region at E1–E2 has two kinds of animals. So D2–E2 is a line.",
+      set: [[15,1]] },
+    // 7
+    { hint: "Lines never cross at a dot.",
+      set: [[7,2],[8,2]] },
+    // 8
+    { hint: "Lines turn only at dots, so this line goes straight on.",
+      set: [[5,2]] },
+    // 9
+    { hint: "Lines turn only at dots, so this line goes straight on.",
+      set: [[3,2]] },
+    // 10
+    { hint: "Lines turn only at dots, so this line goes straight on.",
+      set: [[1,2]] },
     // 11
     { hint: "Lines never cross at a dot.",
       set: [[24,2],[17,2]] },
@@ -51,65 +51,65 @@ const board = boardSpec('yagit', 3, {
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[39,2]] },
     // 14
-    { hint: "Suppose A1–B1 is a cross.\nThen A2–B2, A3–B3, A4–B4 and A5–B5 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1–B1 must be a line.",
-      set: [[0,1]] },
+    { hint: "Suppose C3–C4 is a cross.\nNow the region at B2–B3 has two kinds of animals. So C3–C4 is a line.",
+      set: [[23,1]] },
     // 15
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[9,1]] },
+      set: [[21,1]] },
     // 16
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[18,1]] },
+      set: [[19,1]] },
     // 17
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[27,1]] },
+      set: [[25,1]] },
     // 18
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[36,1]] },
+      set: [[26,1]] },
     // 19
-    { hint: "Suppose B1–C1 is a cross.\nThen B2–C2, B3–C3, B4–C4 and B5–C5 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1–C1 must be a line.",
-      set: [[2,1]] },
+    { hint: "Suppose B4–C4 is a cross.\nNow the region at D2–D3 has two kinds of animals. So B4–C4 is a line.",
+      set: [[29,1]] },
     // 20
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[11,1]] },
+      set: [[20,1]] },
     // 21
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[20,1]] },
+      set: [[11,1]] },
     // 22
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[29,1]] },
+      set: [[2,1]] },
     // 23
     { hint: "Lines turn only at dots, so this line goes straight on.",
       set: [[37,1]] },
     // 24
-    { hint: "Suppose A3–A4 is a cross.\nThen B3–B4, C3–C4, D3–D4 and E3–E4 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3–A4 must be a line.",
-      set: [[19,1]] },
+    { hint: "Suppose B4–B5 is a cross.\nNow the region at D2–D3 has two kinds of animals. So B4–B5 is a line.",
+      set: [[30,1]] },
     // 25
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[21,1]] },
+      set: [[28,1]] },
     // 26
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[23,1]] },
+      set: [[32,1]] },
     // 27
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[25,1]] },
+      set: [[34,1]] },
     // 28
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[26,1]] },
+      set: [[35,1]] },
     // 29
-    { hint: "Suppose A4–A5 is a cross.\nThen B4–B5, C4–C5, D4–D5 and E4–E5 are crosses, since lines turn only at dots, so this line goes straight on.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A4–A5 must be a line.",
-      set: [[28,1]] },
+    { hint: "Suppose A5–B5 is a cross.\nNow the region at B3–C3 has two kinds of animals. So A5–B5 is a line.",
+      set: [[36,1]] },
     // 30
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[30,1]] },
+      set: [[27,1]] },
     // 31
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[32,1]] },
+      set: [[18,1]] },
     // 32
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[34,1]] },
+      set: [[9,1]] },
     // 33
     { hint: "Lines turn only at dots, so this line goes straight on.",
-      set: [[35,1]] },
+      set: [[0,1]] },
   ],
 });
 

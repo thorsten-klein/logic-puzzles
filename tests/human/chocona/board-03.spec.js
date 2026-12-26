@@ -24,22 +24,22 @@ const board = boardSpec('chocona', 3, {
     { hint: "This room already has its 0 shaded cells.",
       set: [[9,2],[14,2],[15,2],[19,2],[20,2],[21,2],[22,2],[23,2],[24,2]] },
     // 5
-    { hint: "Suppose B2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a shaded cell.",
+    { hint: "Suppose B2 is a white cell.\nNow the shaded area at D2 can not become a rectangle. So B2 is a shaded cell.",
       set: [[6,1]] },
     // 6
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
+    { hint: "Suppose C2 is a white cell.\nNow the shaded area at D2 can not become a rectangle. So C2 is a shaded cell.",
       set: [[7,1]] },
     // 7
-    { hint: "Suppose B3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
+    { hint: "Suppose B3 is a white cell.\nNow the shaded area at B2 can not become a rectangle. So B3 is a shaded cell.",
       set: [[11,1]] },
     // 8
-    { hint: "Suppose B1 is a shaded cell.\nThen C1, D1 and E1 are white cells, since the room at B1 already has its 4 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B1 must be a white cell.",
+    { hint: "Suppose B1 is a shaded cell.\nThen C1, D1 and E1 are white cells, since the room at B1 already has its 4 shaded cells.\nNow the shaded area at B1 can not become a rectangle. So B1 is a white cell.",
       set: [[1,2]] },
     // 9
-    { hint: "Suppose C1 is a shaded cell.\nThen D1 and E1 are white cells, since the room at B1 already has its 4 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a white cell.",
+    { hint: "Suppose C1 is a shaded cell.\nNow the shaded area at C1 can not become a rectangle. So C1 is a white cell.",
       set: [[2,2]] },
     // 10
-    { hint: "Suppose D1 is a shaded cell.\nThen E1 is a white cell, since the room at B1 already has its 4 shaded cells.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a white cell.",
+    { hint: "Suppose D1 is a shaded cell.\nNow the shaded area at D1 can not become a rectangle. So D1 is a white cell.",
       set: [[3,2]] },
     // 11
     { hint: "This room needs 4 shaded cells.",

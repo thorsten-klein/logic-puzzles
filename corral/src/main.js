@@ -43,13 +43,14 @@
           if (a >= 0 && b >= 0 && a < R && b < C && !seen[j] && s[j] !== YES) { seen[j] = 1; stack.push(j); }
         }
       }
-      return [...new Array(N).keys()].every((k) => s[k] !== NO || seen[k]);
+      const shut = s.findIndex((v, k) => v === NO && !seen[k]);
+      return shut < 0 || Binary.fail('@ can no longer reach the edge of the grid', shut);
     };
     function check(s) {
       for (let k = 0; k < N; k++) {
         if (!clues[k]) continue;
         const [low, high] = view(s, k);
-        if (low > clues[k] || high < clues[k]) return false;
+        if (low > clues[k] || high < clues[k]) return Binary.fail(low > clues[k] ? `the ${clues[k]} at @ sees too many cells` : `the ${clues[k]} at @ can not see enough cells`, k);
       }
       return Binary.canConnect(R, C, s, YES) && outsideOk(s);
     }

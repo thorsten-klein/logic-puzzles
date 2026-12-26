@@ -113,7 +113,7 @@ const Rules = (() => {
     function completeIslands(s, log, isl) {
       for (let i = 0; i < isl.list.length; i++) {
         const v = isl.num[i], cells = isl.list[i];
-        if (v < 0 || (v > 0 && cells.length > v)) return -1;
+        if (v < 0 || (v > 0 && cells.length > v)) return Binary.failStep(v < 0 ? 'the island at @ has two numbers' : `the island of ${v} at @ is too big`, cells[0]);
         if (v <= 0 || cells.length !== v) continue;
         const around = openAround(s, cells);
         if (!around.length) continue;
@@ -129,7 +129,7 @@ const Rules = (() => {
         const v = isl.num[i], cells = isl.list[i];
         if (v > 0 && cells.length >= v) continue;
         const exits = openAround(s, cells);
-        if (exits.length === 0) return -1;
+        if (exits.length === 0) return Binary.failStep(v ? `the island of ${v} at @ is closed too early` : 'the island at @ is closed without a number', cells[0]);
         if (exits.length > 1) continue;
         s[exits[0]] = NO;
         if (log) log.push({ cells: exits, v: NO, reason: v
@@ -145,7 +145,7 @@ const Rules = (() => {
       if (sea.list.length < 2) return 0;
       for (const cells of sea.list) {
         const exits = openAround(s, cells);
-        if (exits.length === 0) return -1;
+        if (exits.length === 0) return Binary.failStep('the sea at @ is cut off from the rest', cells[0]);
         if (exits.length > 1) continue;
         s[exits[0]] = YES;
         if (log) log.push({ cells: exits, v: YES, reason: 'This part of the sea must connect to the rest, and this is its only way out.' });
@@ -171,7 +171,7 @@ const Rules = (() => {
       const far = [];
       for (let k = 0; k < N; k++) if (s[k] === UNKNOWN && !reach[k]) far.push(k);
       // A white cell no numbered island can reach is broken.
-      for (let k = 0; k < N; k++) if (s[k] === NO && !reach[k]) return -1;
+      for (let k = 0; k < N; k++) if (s[k] === NO && !reach[k]) return Binary.failStep('no numbered island can reach @', k);
       if (!far.length) return 0;
       for (const j of far) s[j] = YES;
       if (log) log.push({ cells: far, v: YES, reason: 'No island can reach these cells. They must be sea.' });
@@ -191,10 +191,11 @@ const Rules = (() => {
       const sea = components(N, nb, (k) => s[k] !== NO);
       const seaIds = new Set();
       for (let k = 0; k < N; k++) if (s[k] === YES) seaIds.add(sea.id[k]);
-      if (seaIds.size > 1) return false;
+      if (seaIds.size > 1) return Binary.fail('the sea can no longer connect');
       if (!done) return true;
       const isl = islands(s);
-      return isl.list.every((cells, i) => isl.num[i] === cells.length);
+      const wrong = isl.list.findIndex((cells, i) => isl.num[i] !== cells.length);
+      return wrong < 0 || Binary.fail('the island at @ does not fit its number', isl.list[wrong][0]);
     }
 
     return { N, cons, propagate, check };

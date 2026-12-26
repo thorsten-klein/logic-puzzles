@@ -16,7 +16,7 @@
     function rule(s, log) {
       const r = endNumberRule(s, log);
       if (r) return r;
-      return piecesOk(s) && walkOk(s) ? 0 : -1;
+      return piecesOk(s) && walkOk(s) ? 0 : Loop.broken(log, `the line does not pass each number from 1 to ${top} once`);
     }
 
     // A cell with the start's or the end's number is not on the line.
@@ -26,7 +26,7 @@
         if (!end) continue;
         const open = g.cellEdges[k].filter((e) => e >= 0 && s[e] !== Loop.CROSS);
         if (!open.length) continue;
-        if (open.some((e) => s[e] === LINE)) return -1;
+        if (open.some((e) => s[e] === LINE)) return Loop.broken(log, `the line passes this cell, which has the same number as the ${end} cell`, k);
         for (const e of open) s[e] = Loop.CROSS;
         if (log) log.push({ edges: open, v: Loop.CROSS, reason: `This cell has the same number as the ${end} cell, which is on the line. So the line does not pass here.` });
         return open.length;

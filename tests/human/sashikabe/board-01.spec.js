@@ -12,61 +12,61 @@ const board = boardSpec('sashikabe', 1, {
   id: 'eyJ2IjoxLCJnIjoic2FzaGlrYWJlIiwiZCI6eyJyIjo1LCJjIjo1LCJnIjoiMCw0MiwwLDAsMCwwLDAsMCwwLDAsMCwwLDQzLDQsMCw0MSwwLDAsMCw0MSwwLDAsMCw0MywwIn19',
   steps: [
     // 1
-    { hint: "Suppose D4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D4 must be a shaded cell.",
+    { hint: "Suppose D4 is a white cell.\nNow the white area at C3 is not an L shape. So D4 is a shaded cell.",
       set: [[18,1]] },
     // 2
-    { hint: "Suppose E5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E5 must be a white cell.",
+    { hint: "Suppose E5 is a shaded cell.\nNow D4 and E5 can no longer connect. So E5 is a white cell.",
       set: [[24,2]] },
     // 3
-    { hint: "Suppose E3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a shaded cell.",
+    { hint: "Suppose E3 is a white cell.\nNow the white area at C3 is not an L shape. So E3 is a shaded cell.",
       set: [[14,1]] },
     // 4
-    { hint: "Suppose B2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a shaded cell.",
+    { hint: "Suppose B2 is a white cell.\nNow E3 and D4 can no longer connect. So B2 is a shaded cell.",
       set: [[6,1]] },
     // 5
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
+    { hint: "Suppose C2 is a white cell.\nNow B2 and E3 can no longer connect. So C2 is a shaded cell.",
       set: [[7,1]] },
     // 6
-    { hint: "Suppose E2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E2 must be a shaded cell.",
+    { hint: "Suppose E2 is a white cell.\nNow B2 and E3 can no longer connect. So E2 is a shaded cell.",
       set: [[9,1]] },
     // 7
-    { hint: "Suppose B3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
+    { hint: "Suppose B3 is a white cell.\nNow B2 and D4 can no longer connect. So B3 is a shaded cell.",
       set: [[11,1]] },
     // 8
-    { hint: "Suppose B4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a shaded cell.",
+    { hint: "Suppose B4 is a white cell.\nNow B2 and D4 can no longer connect. So B4 is a shaded cell.",
       set: [[16,1]] },
     // 9
-    { hint: "Suppose C4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be a shaded cell.",
+    { hint: "Suppose C4 is a white cell.\nNow B2 and D4 can no longer connect. So C4 is a shaded cell.",
       set: [[17,1]] },
     // 10
-    { hint: "Suppose D2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a white cell.",
+    { hint: "Suppose D2 is a shaded cell.\nNow the white area at C3 is closed, but it is not an L shape. So D2 is a white cell.",
       set: [[8,2]] },
     // 11
-    { hint: "Suppose C1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
+    { hint: "Suppose C1 is a white cell.\nNow B2 and E2 can no longer connect. So C1 is a shaded cell.",
       set: [[2,1]] },
     // 12
-    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
+    { hint: "Suppose A1 is a shaded cell.\nNow the white area at B1 is closed, but it is not an L shape. So A1 is a white cell.",
       set: [[0,2]] },
     // 13
-    { hint: "Suppose D1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a shaded cell.",
+    { hint: "Suppose D1 is a white cell.\nNow C1 and E2 can no longer connect. So D1 is a shaded cell.",
       set: [[3,1]] },
     // 14
-    { hint: "Suppose E1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a shaded cell.",
+    { hint: "Suppose E1 is a white cell.\nNow the white area at E1 is closed, but it is not an L shape. So E1 is a shaded cell.",
       set: [[4,1]] },
     // 15
-    { hint: "Suppose A2 is a shaded cell.\nThen A3 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a white cell.",
+    { hint: "Suppose A2 is a shaded cell.\nNow the white area at A1 is closed, but it is not an L shape. So A2 is a white cell.",
       set: [[5,2]] },
     // 16
-    { hint: "Suppose B5 is a shaded cell.\nThen C5 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B5 must be a white cell.",
+    { hint: "Suppose B5 is a shaded cell.\nThen C5 is a white cell, since no 2×2 block may be all shaded.\nNow the L shape at E4 does not fit its clue. So B5 is a white cell.",
       set: [[21,2]] },
     // 17
-    { hint: "Suppose A5 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a white cell.",
+    { hint: "Suppose A5 is a shaded cell.\nNow C1 and A5 can no longer connect. So A5 is a white cell.",
       set: [[20,2]] },
     // 18
-    { hint: "Suppose A3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
+    { hint: "Suppose A3 is a white cell.\nNow the white area at A1 is not an L shape. So A3 is a shaded cell.",
       set: [[10,1]] },
     // 19
-    { hint: "Suppose C5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C5 must be a shaded cell.",
+    { hint: "Suppose C5 is a white cell.\nNow the white area at A4 is not an L shape. So C5 is a shaded cell.",
       set: [[22,1]] },
   ],
 });

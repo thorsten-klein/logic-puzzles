@@ -69,13 +69,13 @@
       const left = new Map();
       for (const L of fleet) left.set(L, (left.get(L) || 0) + 1);
       for (const run of list) {
-        if (run.len > maxLen) return false;
+        if (run.len > maxLen) return Binary.fail(`there is a ship of ${run.len} cells, longer than any in the fleet`);
         if (run.closed || done) {
-          if (!left.get(run.len)) return false;
+          if (!left.get(run.len)) return Binary.fail(`there are too many ships of ${PuzzleShell.plural(run.len, 'cell')}`);
           left.set(run.len, left.get(run.len) - 1);
         }
       }
-      return !done || [...left.values()].every((x) => x === 0);
+      return !done || [...left.values()].every((x) => x === 0) || Binary.fail('a ship of the fleet is missing');
     }
     return { N: R * C, cons, check };
   }

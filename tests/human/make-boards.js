@@ -22,7 +22,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadGame, playableGames, clone, HONEST, isHard } = require('../lib/games');
+const { loadGame, playableGames, clone, isHard, isIndirect } = require('../lib/games');
 
 const COUNT = 5;
 const MAX_STEPS = 3000;
@@ -128,7 +128,7 @@ function makeBoards(slug, mode) {
   });
   // The page solves the shared board again from its data.
   const stepsOfId = (id) => stepsOf(cfg, cfg.decode(clone(readId(id))));
-  const tooHard = ({ steps, direct }) => steps.filter((st) => HONEST.test(st.hint) || (direct && isHard(st.hint))).length;
+  const tooHard = ({ steps, direct }) => steps.filter((st) => (direct ? isIndirect : isHard)(st.hint)).length;
   const fresh = (n, opts, rule, direct) => {
     for (let t = 0; t < TRIES; t++) {
       const p = cfg.generate(n, opts);

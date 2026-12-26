@@ -9,59 +9,59 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('slash-pack', 2, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoic2xhc2gtcGFjayIsImQiOnsibiI6NiwiTiI6NCwiZyI6IjIxLi40Mi40Li4zMTMuLi4uLi4uLi4uLjEzNC4uMi4yLjMxNCIsImYiOiIwMDAwMDAwMDAxMDAwMDAwMDAwMjAzMDAwMDAwMDAwMDAwMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoic2xhc2gtcGFjayIsImQiOnsibiI6NiwiTiI6NCwiZyI6IjIuLi4xMjMuLi40MzQuLjIuLi4xLi40LjIuLi4uMzE0My4uMSIsImYiOiIwMzIwMDAwMDAwMDAwMDAwMDMwMDAwMDAwMDAwMDAwMDAwMDAifX0',
   steps: [
     // 1
-    { hint: "The corner at the bottom right of D1 can not follow the rules with a \"/\" line or empty at D1. So D1 is a \"\\\" line.",
-      set: [[3,2]] },
+    { hint: "The regions around D2 can not follow the rules with a \"/\" line or empty at D2. So D2 is a \"\\\" line.",
+      set: [[9,2]] },
     // 2
-    { hint: "The corner at the bottom right of B4 can not follow the rules with a \"\\\" line or empty at C4. So C4 is a \"/\" line.",
-      set: [[20,1]] },
+    { hint: "The regions around D1 can not follow the rules with a \"/\" line or a \"\\\" line at D1. So D1 is empty.",
+      set: [[3,3]] },
     // 3
-    { hint: "The corner at the bottom right of E5 can not follow the rules with a \"\\\" line at E5. So E5 is empty.",
-      set: [[28,3]] },
-    // 4
-    { hint: "The regions around A4 can not follow the rules with empty at A4. So A4 is a \"/\" line.",
-      set: [[18,1]] },
-    // 5
-    { hint: "The regions around E4 can not follow the rules with a \"\\\" line or empty at E4. So E4 is a \"/\" line.",
-      set: [[22,1]] },
-    // 6
-    { hint: "The corner at the bottom right of D4 can not follow the rules with empty at D5. So D5 is a \"/\" line.",
-      set: [[27,1]] },
-    // 7
-    { hint: "The corner at the bottom right of C5 can not follow the rules with empty at C6. So C6 is a \"/\" line.",
-      set: [[32,1]] },
-    // 8
-    { hint: "The regions around A6 can not follow the rules with a \"\\\" line at A6. So A6 is empty.",
-      set: [[30,3]] },
-    // 9
-    { hint: "Suppose A2 is a \"\\\" line. Then:\nThe corner at the bottom right of A2 can not follow the rules with a \"/\" line or empty at B3. So B3 is a \"\\\" line.\nThe corner at the bottom right of B3 can not follow the rules with a \"\\\" line or empty at C3. So C3 is a \"/\" line.\nThe corner at the bottom right of C3 can not follow the rules with a \"\\\" line at D3. So D3 is a \"/\" line.\nThe corner at the bottom right of D3 can not follow the rules with a \"/\" line at E3. So E3 is a \"\\\" line.\nNow the regions around C1 can not be filled by the rules.\nSo A2 is not a \"\\\" line.\nSo A2 is empty.",
-      set: [[6,3]] },
-    // 10
-    { hint: "Suppose B3 is a \"/\" line. Then:\nThe regions around C3 can not follow the rules with a \"\\\" line at C3. So C3 is empty.\nThe regions around D3 can not follow the rules with a \"\\\" line at D3. So D3 is a \"/\" line.\nThe regions around E3 can not follow the rules with a \"/\" line at E3. So E3 is a \"\\\" line.\nThe regions around F3 can not follow the rules with a \"\\\" line at F3. F3 is a \"/\" line or empty.\nThe corner at the bottom right of B2 can not follow the rules with a \"\\\" line or empty at C2. So C2 is a \"/\" line.\nNow the corner at the bottom right of C2 can not be filled by the rules.\nSo B3 is not a \"/\" line.\nSo B3 is empty.",
-      set: [[13,3]] },
-    // 11
-    { hint: "Suppose C3 is empty. Then:\nThe corner at the bottom right of B2 can not follow the rules with a \"/\" line at C2. C2 is a \"\\\" line or empty.\nThe corner at the bottom right of C3 can not follow the rules with a \"\\\" line at D3. So D3 is a \"/\" line.\nThe corner at the bottom right of D3 can not follow the rules with a \"/\" line at E3. So E3 is a \"\\\" line.\nNow the regions around C1 can not be filled by the rules.\nSo C3 is not empty.\nThe corner at the bottom right of B2 can not follow the rules with a \"\\\" line or empty at C2. So C2 is a \"/\" line.",
+    { hint: "The regions around C2 can not follow the rules with a \"\\\" line or empty at C2. So C2 is a \"/\" line.",
       set: [[8,1]] },
-    // 12
-    { hint: "The corner at the bottom right of C1 can not follow the rules with empty at C1. So C1 is a \"\\\" line.",
-      set: [[2,2]] },
-    // 13
-    { hint: "The corner at the bottom right of B2 can not follow the rules with a \"/\" line or empty at C3. So C3 is a \"\\\" line.",
-      set: [[14,2]] },
-    // 14
-    { hint: "The corner at the bottom right of C2 can not follow the rules with a \"/\" line or empty at D3. So D3 is a \"\\\" line.",
-      set: [[15,2]] },
-    // 15
-    { hint: "The corner at the bottom right of D3 can not follow the rules with empty at E3. So E3 is a \"/\" line.",
-      set: [[16,1]] },
-    // 16
-    { hint: "The corner at the bottom right of E2 can not follow the rules with a \"/\" line or empty at F3. So F3 is a \"\\\" line.",
-      set: [[17,2]] },
-    // 17
+    // 4
+    { hint: "The corner at the bottom right of D2 can not follow the rules with a \"/\" line or empty at E3. So E3 is a \"\\\" line.",
+      set: [[16,2]] },
+    // 5
+    { hint: "The regions around A4 can not follow the rules with a \"/\" line or empty at A4. So A4 is a \"\\\" line.",
+      set: [[18,2]] },
+    // 6
     { hint: "The corner at the bottom right of E3 can not follow the rules with a \"/\" line or empty at F4. So F4 is a \"\\\" line.",
       set: [[23,2]] },
+    // 7
+    { hint: "The corner at the bottom right of A4 can not follow the rules with a \"/\" line or empty at B5. So B5 is a \"\\\" line.",
+      set: [[25,2]] },
+    // 8
+    { hint: "The corner at the bottom right of B5 can not follow the rules with a \"\\\" line or empty at C5. So C5 is a \"/\" line.",
+      set: [[26,1]] },
+    // 9
+    { hint: "The corner at the bottom right of A1 can not follow the rules with a \"\\\" line at B2. B2 is a \"/\" line or empty.\nThe corner at the bottom right of B1 can not follow the rules with a \"/\" line at B2. So B2 is empty.",
+      set: [[7,3]] },
+    // 10
+    { hint: "The corner at the bottom right of A2 can not follow the rules with a \"\\\" line at B3. B3 is a \"/\" line or empty.\nThe corner at the bottom right of A3 can not follow the rules with a \"/\" line at B3. So B3 is empty.",
+      set: [[13,3]] },
+    // 11
+    { hint: "The corner at the bottom right of B2 can not follow the rules with a \"/\" line or empty at C3. So C3 is a \"\\\" line.",
+      set: [[14,2]] },
+    // 12
+    { hint: "The corner at the bottom right of B3 can not follow the rules with a \"\\\" line at C4. C4 is a \"/\" line or empty.\nThe corner at the bottom right of B4 can not follow the rules with a \"/\" line at C4. So C4 is empty.",
+      set: [[20,3]] },
+    // 13
+    { hint: "The corner at the bottom right of C3 can not follow the rules with a \"/\" line or empty at D4. So D4 is a \"\\\" line.",
+      set: [[21,2]] },
+    // 14
+    { hint: "The corner at the bottom right of C4 can not follow the rules with a \"/\" line or empty at D5. So D5 is a \"\\\" line.",
+      set: [[27,2]] },
+    // 15
+    { hint: "The corner at the bottom right of D4 can not follow the rules with a \"/\" line or empty at E5. So E5 is a \"\\\" line.",
+      set: [[28,2]] },
+    // 16
+    { hint: "The corner at the bottom right of E5 can not follow the rules with a \"\\\" line or empty at E6. So E6 is a \"/\" line.",
+      set: [[34,1]] },
+    // 17
+    { hint: "The corner at the bottom right of D5 can not follow the rules with a \"\\\" line or empty at D6. So D6 is a \"/\" line.",
+      set: [[33,1]] },
   ],
 });
 

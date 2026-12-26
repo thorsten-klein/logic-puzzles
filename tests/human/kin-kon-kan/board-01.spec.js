@@ -9,17 +9,14 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('kin-kon-kan', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoia2luLWtvbi1rYW4iLCJkIjp7Im4iOjQsImciOiIwMTAxMDIwMjAwMDIwMjAyMDAwMDAwMDAwMDAwMDAwMCIsImMiOiIsQTEsLCwsLCwsLCxCMiwsQjIsQTEsLCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoia2luLWtvbi1rYW4iLCJkIjp7Im4iOjQsImciOiIwMjAxMDEwMTAxMDEwMTAxMDAwMTAxMDEwMDAxMDEwMSIsImMiOiJBMSxCMiwsLEIyLEMxLCwsQTEsLCxEMixEMiwsLEMxIiwicHJlc2V0IjoiMDAwMDAwMDAwMDAwMDEwMCJ9fQ',
   steps: [
     // 1
-    { hint: "Suppose B2 is empty. Then:\nNow the room at A2 can not be filled by the rules.\nSo B2 is not empty.\nSo B2 is a \\ mirror.",
-      set: [[5,2]] },
-    // 2
-    { hint: "The room at A2 can not follow the rules with empty at A3. So A3 is a / mirror.",
-      set: [[8,1]] },
-    // 3
     { hint: "The room at A1 can not follow the rules with empty or a \\ mirror at A1. So A1 is a / mirror.",
       set: [[0,1]] },
+    // 2
+    { hint: "The room at A3 can not follow the rules with a / mirror or a \\ mirror at A3. So A3 is empty.\nThe room at A3 can not follow the rules with empty or a \\ mirror at A4. So A4 is a / mirror.",
+      set: [[12,1]] },
   ],
 });
 

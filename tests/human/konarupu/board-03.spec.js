@@ -9,257 +9,254 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('konarupu', 3, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoia29uYXJ1cHUiLCJkIjp7Im4iOjYsImciOiIuLjMuLi4uMi4uLjQuLjIxLi4uLi4uNC4uMzMzLi4wMTIuLjMifX0',
+  id: 'eyJ2IjoxLCJnIjoia29uYXJ1cHUiLCJkIjp7Im4iOjYsImciOiIuLi4uMC4wLjQuLi4uMi4uLjAyLjMuMS4xMy4yLjEwLi4uLi4ifX0',
   steps: [
     // 1
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[11,1]] },
-    // 2
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[10,2]] },
-    // 3
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[17,1]] },
-    // 4
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[16,2]] },
-    // 5
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    { hint: "Suppose A7–B7 gets a line.\nThen A6–A7 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 6, column 1 has too many turns at its corners. So A7–B7 gets a cross.",
       set: [[36,2]] },
-    // 6
+    // 2
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[77,2]] },
-    // 7
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 3
+    { hint: "Suppose A6–B6 gets a line.\nThen A5–A6 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 6, column 1 has too many turns at its corners. So A6–B6 gets a cross.",
       set: [[30,2]] },
-    // 8
+    // 4
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[70,2]] },
-    // 9
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 5
+    { hint: "Suppose B7–C7 gets a line.\nThen B6–B7 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 6, column 1 has too many turns at its corners. So B7–C7 gets a cross.",
       set: [[37,2]] },
-    // 10
+    // 6
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[78,2]] },
-    // 11
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 7
+    { hint: "Suppose B6–C6 gets a line.\nThen B5–B6 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 6, column 1 has too many turns at its corners. So B6–C6 gets a cross.",
       set: [[31,2]] },
-    // 12
+    // 8
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[71,2]] },
-    // 13
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
+    // 9
+    { hint: "Suppose C6–D6 gets a cross.\nNow the 3 in row 5, column 2 can not get enough turns at its corners. So C6–D6 gets a line.",
       set: [[32,1]] },
-    // 14
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[38,2]] },
-    // 15
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[79,2]] },
-    // 16
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[72,1]] },
-    // 17
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[33,2]] },
-    // 18
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[26,2]] },
-    // 19
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[25,1]] },
-    // 20
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[65,2]] },
-    // 21
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 10
+    { hint: "Suppose B4–B5 gets a cross.\nNow the 3 in row 5, column 2 can not get enough turns at its corners. So B4–B5 gets a line.",
+      set: [[64,1]] },
+    // 11
+    { hint: "Suppose A5–B5 gets a line.\nThen A4–A5 gets a line: the line must go on, and this is its only way out.\nNow the 1 in row 5, column 1 has too many turns at its corners. So A5–B5 gets a cross.",
       set: [[24,2]] },
-    // 22
+    // 12
     { hint: "The loop can not pass through this cell: it has only one open side.",
       set: [[63,2]] },
-    // 23
+    // 13
     { hint: "The line must go on, and this is its only way out.",
-      set: [[64,1]] },
-    // 24
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[39,2]] },
-    // 25
+      set: [[25,1]] },
+    // 14
+    { hint: "Suppose A4–B4 gets a line.\nThen A3–A4 gets a line: the line must go on, and this is its only way out.\nNow the 2 in row 4, column 1 has too many turns at its corners. So A4–B4 gets a cross.",
+      set: [[18,2]] },
+    // 15
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[80,2]] },
-    // 26
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[73,1]] },
-    // 27
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[27,2]] },
-    // 28
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[66,1]] },
-    // 29
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[28,1]] },
-    // 30
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[29,2]] },
-    // 31
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[34,1]] },
-    // 32
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[35,2]] },
-    // 33
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[40,2]] },
-    // 34
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[81,2]] },
-    // 35
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[74,1]] },
-    // 36
+      set: [[56,2]] },
+    // 16
+    { hint: "Suppose B4–C4 gets a cross.\nNow the 2 in row 4, column 1 can not get enough turns at its corners. So B4–C4 gets a line.",
+      set: [[19,1]] },
+    // 17
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[67,2]] },
-    // 37
+      set: [[57,2]] },
+    // 18
     { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[75,2]] },
+      set: [[65,2]] },
+    // 19
+    { hint: "Suppose C5–C6 gets a cross.\nNow the 3 in row 5, column 2 can not get enough turns at its corners. So C5–C6 gets a line.",
+      set: [[72,1]] },
+    // 20
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[26,2]] },
+    // 21
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[79,2]] },
+    // 22
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[38,2]] },
+    // 23
+    { hint: "Suppose A3–B3 gets a line.\nThen A2–A3 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 2, column 1 has too many turns at its corners. So A3–B3 gets a cross.",
+      set: [[12,2]] },
+    // 24
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[49,2]] },
+    // 25
+    { hint: "Suppose A2–B2 gets a line.\nThen A1–A2 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 2, column 1 has too many turns at its corners. So A2–B2 gets a cross.",
+      set: [[6,2]] },
+    // 26
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[42,2]] },
+    // 27
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[0,2]] },
+    // 28
+    { hint: "Suppose B3–C3 gets a line.\nThen B2–B3 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 2, column 1 has too many turns at its corners. So B3–C3 gets a cross.",
+      set: [[13,2]] },
+    // 29
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[50,2]] },
+    // 30
+    { hint: "Suppose C3–D3 gets a cross.\nNow the 4 in row 2, column 3 can not get enough turns at its corners. So C3–D3 gets a line.",
+      set: [[14,1]] },
+    // 31
+    { hint: "Suppose C3–C4 gets a line.\nNow the 2 in row 3, column 2 has too many turns at its corners. So C3–C4 gets a cross.",
+      set: [[58,2]] },
+    // 32
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[51,1]] },
+    // 33
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[20,1]] },
+    // 34
+    { hint: "Suppose D5–E5 gets a cross.\nNow the 3 in row 4, column 3 can not get enough turns at its corners. So D5–E5 gets a line.",
+      set: [[27,1]] },
+    // 35
+    { hint: "Suppose B2–C2 gets a line.\nThen B1–B2 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 2, column 1 has too many turns at its corners. So B2–C2 gets a cross.",
+      set: [[7,2]] },
+    // 36
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[43,2]] },
+    // 37
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[1,2]] },
     // 38
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[68,1]] },
+    { hint: "Suppose C2–D2 gets a cross.\nNow the 4 in row 2, column 3 can not get enough turns at its corners. So C2–D2 gets a line.",
+      set: [[8,1]] },
     // 39
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[82,1]] },
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[44,2]] },
     // 40
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[41,1]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[2,2]] },
     // 41
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[83,1]] },
+    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
+      set: [[52,2]] },
     // 42
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[76,1]] },
+    { hint: "Suppose D1–D2 gets a cross.\nNow the 4 in row 2, column 3 can not get enough turns at its corners. So D1–D2 gets a line.",
+      set: [[45,1]] },
     // 43
     { hint: "The line must go on, and this is its only way out.",
-      set: [[69,1]] },
+      set: [[3,1]] },
     // 44
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[23,2]] },
-    // 45
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[62,1]] },
-    // 46
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[55,2]] },
-    // 47
+      set: [[9,2]] },
+    // 45
+    { hint: "Suppose E1–E2 gets a line.\nNow the 0 in row 1, column 5 has too many turns at its corners. So E1–E2 gets a cross.",
+      set: [[46,2]] },
+    // 46
     { hint: "The line must go on, and this is its only way out.",
-      set: [[48,1]] },
+      set: [[4,1]] },
+    // 47
+    { hint: "Suppose F1–F2 gets a line.\nNow the 0 in row 1, column 5 has too many turns at its corners. So F1–F2 gets a cross.",
+      set: [[47,2]] },
     // 48
     { hint: "The line must go on, and this is its only way out.",
       set: [[5,1]] },
     // 49
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[47,2]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[48,1]] },
     // 50
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[4,1]] },
-    // 51
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[54,1]] },
-    // 52
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[61,2]] },
-    // 53
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[22,1]] },
-    // 54
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[20,2]] },
-    // 55
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[21,2]] },
-    // 56
-    { hint: "The line must go on, and this is its only way out.",
+    { hint: "Suppose D3–D4 gets a cross.\nNow the 4 in row 2, column 3 can not get enough turns at its corners. So D3–D4 gets a line.",
       set: [[59,1]] },
-    // 57
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[60,1]] },
-    // 58
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[3,1]] },
-    // 59
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[46,2]] },
-    // 60
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[9,1]] },
-    // 61
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[53,1]] },
-    // 62
+    // 51
     { hint: "This cell already has two lines. No more lines can touch it.",
       set: [[15,2]] },
-    // 63
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[45,2]] },
-    // 64
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[2,1]] },
-    // 65
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[1,2]] },
-    // 66
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[44,1]] },
-    // 67
-    { hint: "A line here would close a small loop too early. The loop must be one single ring.",
-      set: [[8,2]] },
-    // 68
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[52,1]] },
-    // 69
+    // 52
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[14,2]] },
-    // 70
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[7,1]] },
-    // 71
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[51,2]] },
-    // 72
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[13,1]] },
-    // 73
+      set: [[21,2],[66,2]] },
+    // 53
     { hint: "The line must go on, and this is its only way out.",
-      set: [[58,1]] },
-    // 74
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[19,1]] },
-    // 75
+      set: [[73,1]] },
+    // 54
     { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[18,2],[57,2]] },
-    // 76
+      set: [[33,2],[80,2]] },
+    // 55
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[56,2]] },
+      set: [[39,2]] },
+    // 56
+    { hint: "Suppose E4–E5 gets a line.\nNow the 2 in row 5, column 4 has too many turns at its corners. So E4–E5 gets a cross.",
+      set: [[67,2]] },
+    // 57
+    { hint: "Suppose E5–E6 gets a line.\nNow the 2 in row 5, column 4 has too many turns at its corners. So E5–E6 gets a cross.",
+      set: [[74,2]] },
+    // 58
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[28,1]] },
+    // 59
+    { hint: "Suppose E2–F2 gets a line.\nThen E2–E3 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 1, column 5 has too many turns at its corners. So E2–F2 gets a cross.",
+      set: [[10,2]] },
+    // 60
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[53,2]] },
+    // 61
+    { hint: "Suppose F2–G2 gets a line.\nThen F2–F3 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 1, column 5 has too many turns at its corners. So F2–G2 gets a cross.",
+      set: [[11,2]] },
+    // 62
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[54,2]] },
+    // 63
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[55,1]] },
+    // 64
+    { hint: "Suppose F3–G3 gets a line.\nNow the 0 in row 3, column 6 has too many turns at its corners. So F3–G3 gets a cross.",
+      set: [[17,2]] },
+    // 65
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[62,1]] },
+    // 66
+    { hint: "Suppose F4–G4 gets a line.\nNow the 0 in row 3, column 6 has too many turns at its corners. So F4–G4 gets a cross.",
+      set: [[23,2]] },
+    // 67
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[69,1]] },
+    // 68
+    { hint: "Suppose E3–F3 gets a line.\nThen F3–F4 gets a line: the line must go on, and this is its only way out.\nNow the 0 in row 3, column 6 has too many turns at its corners. So E3–F3 gets a cross.",
+      set: [[16,2]] },
+    // 69
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[60,2]] },
+    // 70
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[61,2]] },
+    // 71
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[22,2]] },
+    // 72
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[68,2]] },
+    // 73
+    { hint: "Suppose F5–F6 gets a cross.\nNow the 1 in row 4, column 5 can not get enough turns at its corners. So F5–F6 gets a line.",
+      set: [[75,1]] },
+    // 74
+    { hint: "This cell already has two lines. No more lines can touch it.",
+      set: [[29,2]] },
+    // 75
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[76,1]] },
+    // 76
+    { hint: "Suppose E6–F6 gets a line.\nNow the 1 in row 5, column 6 has too many turns at its corners. So E6–F6 gets a cross.",
+      set: [[34,2]] },
     // 77
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[0,2]] },
+    { hint: "The loop can not pass through this cell: it has only one open side.",
+      set: [[81,2]] },
     // 78
     { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[42,2]] },
+      set: [[40,2]] },
     // 79
-    { hint: "The loop can not pass through this cell: it has only one open side.",
-      set: [[43,2]] },
+    { hint: "Suppose F6–G6 gets a line.\nNow the 1 in row 5, column 6 has too many turns at its corners. So F6–G6 gets a cross.",
+      set: [[35,2]] },
     // 80
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[6,1]] },
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[82,1]] },
     // 81
     { hint: "The line must go on, and this is its only way out.",
-      set: [[49,1]] },
+      set: [[83,1]] },
     // 82
-    { hint: "This cell already has two lines. No more lines can touch it.",
-      set: [[50,2]] },
-    // 83
     { hint: "The line must go on, and this is its only way out.",
-      set: [[12,1]] },
+      set: [[41,1]] },
   ],
 });
 

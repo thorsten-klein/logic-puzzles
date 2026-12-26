@@ -9,188 +9,197 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('minesweeper', 5, {
   size: 14,
-  id: 'eyJ2IjoxLCJnIjoibWluZXN3ZWVwZXIiLCJkIjp7InIiOjE0LCJjIjoxNCwiZyI6Ii4xLi4uMTMuLi4wLi4wMS4uMS4uMy4yLi4uLjEuLjEuLi4uLjIwLi4xLi4uLjIuLi4uLjEuMC4uLjIuLjAwLi4uMS4uLi4uLjIuLi4xLi4uLi4uMC4uNS4uLjIuLi4xLi4uMi4uLi4xLi4xLi4uLi4yLi4uLi4uMy4yLi4xLi4uLjAuMi4uLi4uMTEwLjEuLi4xLi4uLjAuLi4xMS4uLi4xMC4uMS4uLi4uLjIuLjEuLjIuLjAuLjAwLjIuLjEuLi4uLi4ifX0',
+  id: 'eyJ2IjoxLCJnIjoibWluZXN3ZWVwZXIiLCJkIjp7InIiOjE0LCJjIjoxNCwiZyI6Ii4uLjAuMS4uMC4xLi4uLjAuLi4uMi4uLi4uMi4uLi4uLjEuLi4xLjMuLjIuLi4xLi4uMi4uLi4yLi4xLjIuLjQyMzMyLi4uMi4uMi4uMy4uLi4xLi4uLjIuLi4uLi4uLi4uMS4yMi4uMzIwMC4uLjAuLi4uLi4uLi4uMDExLjAuLi4uLjQuLi4yLi4uLi4wLi4wLi40Li4uLi4uLi4uLi4yLi4uLjIyMTAuLjAuLi4wLi4yLi4uLi4uLi4uMS4uLi4yLjAifX0',
   steps: [
     // 1
-    { hint: "This 3 needs a mine in every open cell around it.",
-      set: [[7,1],[19,1],[21,1]] },
+    { hint: "A 0 has no mines around it. All cells around it are safe.",
+      set: [[2,2],[4,2],[16,2],[17,2],[18,2]] },
     // 2
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[4,2],[18,2]] },
+    { hint: "A 0 has no mines around it. All cells around it are safe.",
+      set: [[7,2],[9,2],[21,2],[22,2],[23,2]] },
     // 3
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[9,2],[11,2],[23,2],[24,2],[25,2]] },
+      set: [[0,2],[1,2],[14,2],[28,2],[29,2],[30,2]] },
     // 4
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[12,2],[26,2]] },
+      set: [[91,2],[92,2],[93,2],[119,2],[120,2],[121,2]] },
     // 5
-    { hint: "This 3 already has its 3 mines. The other cells around it are safe.",
-      set: [[33,2],[34,2],[35,2]] },
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[90,1],[118,1]] },
     // 6
-    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
-      set: [[8,2]] },
+    { hint: "A 0 has no mines around it. All cells around it are safe.",
+      set: [[94,2],[108,2]] },
     // 7
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[41,1]] },
+    { hint: "A 0 has no mines around it. All cells around it are safe.",
+      set: [[96,2],[97,2],[110,2],[125,2]] },
     // 8
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[38,2],[50,2],[52,2]] },
+      set: [[109,2],[135,2],[137,2]] },
     // 9
-    { hint: "This 2 needs a mine in every open cell around it.",
-      set: [[49,1]] },
+    { hint: "This 1 needs a mine in every open cell around it.",
+      set: [[138,1]] },
     // 10
     { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[39,2],[54,2],[55,2]] },
+      set: [[139,2]] },
     // 11
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[66,2],[67,2],[68,2]] },
+      set: [[112,2],[113,2],[127,2],[140,2],[141,2]] },
     // 12
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[64,1]] },
+    { hint: "A 0 has no mines around it. All cells around it are safe.",
+      set: [[128,2],[129,2],[143,2],[155,2],[156,2],[157,2]] },
     // 13
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[46,2],[47,2],[59,2],[73,2],[74,2],[75,2]] },
+      set: [[130,2],[131,2],[144,2],[146,2],[158,2],[159,2]] },
     // 14
-    { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[48,2],[62,2]] },
+    { hint: "This 4 needs a mine in every open cell around it.",
+      set: [[117,1],[133,1],[147,1]] },
     // 15
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[78,2],[79,2],[80,2]] },
+    { hint: "This 3 already has its 3 mines. The other cells around it are safe.",
+      set: [[89,2],[103,2]] },
     // 16
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[69,2],[82,2],[96,2],[97,2]] },
+      set: [[154,2],[169,2],[182,2],[183,2]] },
     // 17
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[114,2],[115,2],[116,2],[128,2],[130,2],[142,2],[143,2],[144,2]] },
+      set: [[170,2],[172,2],[184,2],[185,2],[186,2]] },
     // 18
     { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[125,2],[152,2],[153,2]] },
+      set: [[161,2],[162,2],[174,2],[176,2],[189,2],[190,2]] },
     // 19
-    { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[135,2],[136,2],[149,2],[151,2],[163,2],[165,2]] },
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[173,1]] },
     // 20
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[123,1]] },
+    { hint: "This 1 already has its mine. The other cells around it are safe.",
+      set: [[187,2]] },
     // 21
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[109,2],[110,2],[111,2]] },
+    { hint: "A 0 has no mines around it. All cells around it are safe.",
+      set: [[180,2],[181,2],[194,2]] },
     // 22
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[122,2]] },
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[179,1],[192,1]] },
     // 23
-    { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[146,2],[147,2],[148,2],[162,2],[175,2],[176,2]] },
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[163,2],[164,2],[177,2],[191,2]] },
     // 24
-    { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[166,2],[167,2],[179,2],[181,2],[193,2],[194,2],[195,2]] },
+    { hint: "This 4 needs a mine in every open cell around it.",
+      set: [[134,1],[149,1]] },
     // 25
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[178,1]] },
+    { hint: "Suppose C4 is a mine.\nThen B4, D4, B5, D5, C6 and D6 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at A3, B3, B4, A5 and B5: This 2 needs a mine in every open cell around it. So C4 is a safe cell.",
+      set: [[44,2]] },
     // 26
-    { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[168,2],[169,2],[170,2],[182,2]] },
+    { hint: "Suppose D4 is a mine.\nThen B4, B5, D5, C6 and D6 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at A3, B3, B4, A5 and B5: This 2 needs a mine in every open cell around it. So D4 is a safe cell.",
+      set: [[45,2]] },
     // 27
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[140,1]] },
+    { hint: "Suppose G4 is a safe cell.\nThen H4, G5, G6 and I6 are mines, since this 4 needs a mine in every open cell around it.\nNow a rule is broken at G5, G6, I6 and G7: This 3 already has its 3 mines. The other cells around it are safe. So G4 is a mine.",
+      set: [[48,1]] },
     // 28
     { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[126,2],[127,2],[156,2]] },
+      set: [[19,2],[32,2],[34,2],[47,2]] },
     // 29
-    { hint: "This 2 needs a mine in every open cell around it.",
-      set: [[99,1],[113,1]] },
+    { hint: "This 1 needs a mine in every open cell around it.",
+      set: [[6,1]] },
     // 30
-    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
-      set: [[84,2],[85,2]] },
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[35,1]] },
     // 31
-    { hint: "This 5 needs a mine in every open cell around it.",
-      set: [[71,1],[87,1],[100,1],[101,1]] },
+    { hint: "Suppose H4 is a safe cell.\nThen G5, G6 and I6 are mines, since this 4 needs a mine in every open cell around it.\nNow a rule is broken at G5, G6, I6 and G7: This 3 already has its 3 mines. The other cells around it are safe. So H4 is a mine.",
+      set: [[49,1]] },
     // 32
     { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
-      set: [[58,2]] },
+      set: [[36,2],[51,2]] },
     // 33
-    { hint: "A 0 has no mines around it. All cells around it are safe.",
-      set: [[185,2]] },
+    { hint: "Suppose K4 is a safe cell.\nThen I6, J6 and K6 are mines, since this 3 needs a mine in every open cell around it.\nNow a rule is broken at H4, I6 and J6: This 2 already has its 2 mines. The other cells around it are safe. So K4 is a mine.",
+      set: [[52,1]] },
     // 34
-    { hint: "Suppose C4 is a safe cell.\nThen D3 and E3 are mines, since this 2 needs a mine in every open cell around it.\nNow a rule is broken at C1, D1, E1, C2, E2, C3, D3 and E3: This 1 already has its mine. The other cells around it are safe.\nThat is not possible, so C4 must be a mine.",
-      set: [[44,1]] },
+    { hint: "This 1 already has its mine. The other cells around it are safe.",
+      set: [[24,2],[38,2]] },
     // 35
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[15,2],[16,2],[29,2],[31,2],[43,2]] },
+    { hint: "Suppose M4 is a mine.\nThen L4, M5, K6 and L6 are safe cells, since this 2 already has its 2 mines. The other cells around it are safe.\nNow a rule is broken at J4, K4, L4, J5, L5, J6, K6 and L6: This 3 needs a mine in every open cell around it. So M4 is a safe cell.",
+      set: [[54,2]] },
     // 36
-    { hint: "This 2 needs a mine in every open cell around it.",
-      set: [[32,1]] },
+    { hint: "Suppose A5 is a safe cell.\nThen B4 and B5 are mines, since this 2 needs a mine in every open cell around it.\nNow a rule is broken at B4 and B5: This 1 already has its mine. The other cells around it are safe. So A5 is a mine.",
+      set: [[56,1]] },
     // 37
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[2,2],[3,2]] },
+    { hint: "Suppose D5 is a mine.\nThen B4, B5, C6 and D6 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at A3, B3, B4, A5 and B5: This 2 needs a mine in every open cell around it. So D5 is a safe cell.",
+      set: [[59,2]] },
     // 38
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[0,1]] },
+    { hint: "Suppose M5 is a mine.\nThen L4, K6 and L6 are safe cells, since this 2 already has its 2 mines. The other cells around it are safe.\nNow a rule is broken at J4, K4, L4, J5, L5, J6, K6 and L6: This 3 needs a mine in every open cell around it. So M5 is a safe cell.",
+      set: [[68,2]] },
     // 39
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[28,2]] },
+    { hint: "Suppose C6 is a mine.\nThen B4, B5 and D6 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at A3, B3, B4, A5 and B5: This 2 needs a mine in every open cell around it. So C6 is a safe cell.",
+      set: [[72,2]] },
     // 40
-    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
-      set: [[42,2],[56,2],[70,2]] },
+    { hint: "Suppose D6 is a mine.\nThen B4 and B5 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at A3, B3, B4, A5 and B5: This 2 needs a mine in every open cell around it. So D6 is a safe cell.",
+      set: [[73,2]] },
     // 41
-    { hint: "Suppose G10 is a safe cell.\nThen F9 and G9 are mines, since this 2 needs a mine in every open cell around it.\nNow a rule is broken at E7, F7, G7, E8, G8, E9, F9 and G9: This 1 already has its mine. The other cells around it are safe.\nThat is not possible, so G10 must be a mine.",
-      set: [[132,1]] },
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[61,1],[75,1]] },
     // 42
     { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[158,2],[159,2]] },
+      set: [[31,2]] },
     // 43
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[173,1]] },
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[88,2]] },
     // 44
     { hint: "This 2 needs a mine in every open cell around it.",
-      set: [[157,1],[172,1]] },
+      set: [[86,1],[102,1]] },
     // 45
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[187,2],[188,2]] },
-    // 46
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[190,1]] },
-    // 47
     { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
-      set: [[191,2],[192,2]] },
+      set: [[57,2],[70,2],[84,2],[85,2]] },
+    // 46
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[43,1]] },
+    // 47
+    { hint: "This 1 needs a mine in every open cell around it.",
+      set: [[99,1]] },
     // 48
-    { hint: "Suppose E7 is a mine.\nThen F7, E8, G8, F9 and G9 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at E9, F9, G9, E10, G10, E11, F11 and G11: This 2 already has its 2 mines. The other cells around it are safe.\nThat is not possible, so E7 must be a safe cell.",
-      set: [[88,2]] },
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[114,2],[115,2]] },
     // 49
-    { hint: "Suppose E8 is a mine.\nThen F7, G8, F9 and G9 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at E9, F9, G9, E10, G10, E11, F11 and G11: This 2 already has its 2 mines. The other cells around it are safe.\nThat is not possible, so E8 must be a safe cell.",
-      set: [[102,2]] },
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[116,2]] },
     // 50
-    { hint: "Suppose G8 is a mine.\nThen F7, F9 and G9 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at E9, F9, G9, E10, G10, E11, F11 and G11: This 2 already has its 2 mines. The other cells around it are safe.\nThat is not possible, so G8 must be a safe cell.",
-      set: [[104,2]] },
+    { hint: "Suppose K6 is a safe cell.\nThen I6 and J6 are mines, since this 3 needs a mine in every open cell around it.\nNow a rule is broken at H4, I6 and J6: This 2 already has its 2 mines. The other cells around it are safe. So K6 is a mine.",
+      set: [[80,1]] },
     // 51
-    { hint: "Suppose H5 is a mine.\nThen H6, F7 and H7 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at F6, G6, H6, F7, H7, F8, G8 and H8: This 2 already has its 2 mines. The other cells around it are safe.\nThat is not possible, so H5 must be a safe cell.",
-      set: [[63,2]] },
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[53,2],[81,2]] },
     // 52
-    { hint: "Suppose H7 is a mine.\nThen H6 and F7 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nThen H8 is a mine, since this 2 needs a mine in every open cell around it.\nNow a rule is broken at H7, I7, J7, H8, J8, H9, I9 and J9: This 1 already has its mine. The other cells around it are safe.\nThat is not possible, so H7 must be a safe cell.",
-      set: [[91,2]] },
+    { hint: "This 3 needs a mine in every open cell around it.",
+      set: [[25,1],[40,1]] },
     // 53
-    { hint: "Suppose H8 is a safe cell.\nThen H6 and F7 are mines, since this 2 needs a mine in every open cell around it.\nThen F9 and G9 are safe cells, since this 1 already has its mine. The other cells around it are safe.\nNow a rule is broken at E9, F9, G9, E10, G10, E11, F11 and G11: This 2 already has its 2 mines. The other cells around it are safe.\nThat is not possible, so H8 must be a mine.",
-      set: [[105,1]] },
-    // 54
     { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[92,2],[93,2],[107,2],[120,2]] },
+      set: [[11,2]] },
+    // 54
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[12,2],[13,2],[27,2],[41,2]] },
     // 55
     { hint: "This 2 needs a mine in every open cell around it.",
-      set: [[108,1],[134,1]] },
+      set: [[69,1]] },
     // 56
-    { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[81,2],[95,2]] },
+    { hint: "This 3 needs a mine in every open cell around it.",
+      set: [[79,1]] },
     // 57
-    { hint: "This 3 already has its 3 mines. The other cells around it are safe.",
-      set: [[118,2],[133,2]] },
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[78,2]] },
     // 58
-    { hint: "This 2 needs a mine in every open cell around it.",
-      set: [[117,1]] },
+    { hint: "This 4 needs a mine in every open cell around it.",
+      set: [[62,1],[76,1]] },
     // 59
     { hint: "This 1 already has its mine. The other cells around it are safe.",
-      set: [[89,2]] },
+      set: [[83,2],[95,2]] },
     // 60
-    { hint: "This 1 needs a mine in every open cell around it.",
-      set: [[77,1]] },
+    { hint: "Suppose L11 is a mine.\nThen M11 and N11 are safe cells, since this 2 already has its 2 mines. The other cells around it are safe.\nNow a rule is broken at M11, N11, M12, M13 and N13: This 1 needs a mine in every open cell around it. So L11 is a safe cell.",
+      set: [[151,2]] },
+    // 61
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[150,1]] },
+    // 62
+    { hint: "This 2 already has its 2 mines. The other cells around it are safe.",
+      set: [[152,2]] },
+    // 63
+    { hint: "This 2 needs a mine in every open cell around it.",
+      set: [[153,1]] },
   ],
 });
 

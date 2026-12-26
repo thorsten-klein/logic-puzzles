@@ -42,21 +42,22 @@
     };
     // Colour of room r, or -1 if it is broken: the loop crosses its
     // border twice, and circles of the other colour stay off the loop.
-    function roomColour(s, r) {
+    function roomColour(s, r, log) {
       const cross = border[r].filter((e) => s[e] === LINE).length;
-      if (cross > 2) return -1;
-      if (border[r].every((e) => s[e] !== UNKNOWN) && cross !== 2) return -1;
+      if (cross > 2) return Loop.broken(log, 'the loop enters the room with this cell twice', cellsOf[r][0]);
+      if (border[r].every((e) => s[e] !== UNKNOWN) && cross !== 2) return Loop.broken(log, 'the loop can not enter and leave the room with this cell', cellsOf[r][0]);
       const col = colour(s, r);
-      if (col > 0 && cellsOf[r].some((k) => mark[k] && mark[k] !== col && lines(s, k))) return -1;
+      if (col < 0) return Loop.broken(log, 'the loop can not pass all moons or all suns of the room with this cell', cellsOf[r][0]);
+      if (col > 0 && cellsOf[r].some((k) => mark[k] && mark[k] !== col && lines(s, k))) return Loop.broken(log, 'the loop passes moons and suns in the room with this cell', cellsOf[r][0]);
       return col;
     }
-    function rule(s) {
+    function rule(s, log) {
       const col = [];
       for (let r = 0; r < count; r++) {
-        col[r] = roomColour(s, r);
+        col[r] = roomColour(s, r, log);
         if (col[r] < 0) return -1;
       }
-      for (const [e, a, b] of between) if (s[e] === LINE && col[a] && col[a] === col[b]) return -1;
+      for (const [e, a, b] of between) if (s[e] === LINE && col[a] && col[a] === col[b]) return Loop.broken(log, `the loop goes from one room with ${col[a] === 1 ? 'suns' : 'moons'} right into another one`, g.ends[e][0]);
       return 0;
     }
     return { g, must: null, rule };

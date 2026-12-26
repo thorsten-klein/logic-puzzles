@@ -12,19 +12,19 @@ const board = boardSpec('miraringutairu', 4, {
   id: 'eyJ2IjoxLCJnIjoibWlyYXJpbmd1dGFpcnUiLCJkIjp7InIiOjcsImMiOjcsImciOiIwLDMsMCwwLDAsMSwwLDEsMCwwLDEsMCwwLDIsMywwLDAsMSwxLDAsMCwwLDAsMCwwLDUsMCwwLDMsMSwwLDAsMCwxLDAsMCwwLDEsMCw1LDEsMCwwLDAsMywwLDEsMCwwIn19',
   steps: [
     // 1
-    { hint: "Suppose A1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be a white cell.",
+    { hint: "Suppose A1 is a shaded cell.\nNow the shaded area at A1 does not fit its number. So A1 is a white cell.",
       set: [[0,2]] },
     // 2
-    { hint: "Suppose D1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a white cell.",
+    { hint: "Suppose D1 is a shaded cell.\nNow the shaded area at D1 does not fit its number. So D1 is a white cell.",
       set: [[3,2]] },
     // 3
-    { hint: "Suppose G1 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G1 must be a white cell.",
+    { hint: "Suppose G1 is a shaded cell.\nNow the shaded area at F1 does not fit its number. So G1 is a white cell.",
       set: [[6,2]] },
     // 4
-    { hint: "Suppose B2 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a white cell.",
+    { hint: "Suppose B2 is a shaded cell.\nNow the shaded area at B1 does not fit its number. So B2 is a white cell.",
       set: [[8,2]] },
     // 5
-    { hint: "Suppose C1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
+    { hint: "Suppose C1 is a white cell.\nNow the shaded area at B1 does not fit its number. So C1 is a shaded cell.",
       set: [[2,1]] },
   ],
 });

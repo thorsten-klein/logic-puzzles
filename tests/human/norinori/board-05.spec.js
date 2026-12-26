@@ -9,68 +9,65 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('norinori', 5, {
   size: 6,
-  id: 'eyJ2IjoxLCJnIjoibm9yaW5vcmkiLCJkIjp7InIiOjYsImMiOjYsImciOiIwMTAxMDUwNTA1MDUwMTA1MDUwNTA0MDQwMTAxMDIwMjAyMDIwMDAwMDAwMjAyMDIwNzA3MDAwMzA2MDYwNzA3MDcwMzA2MDYifX0',
+  id: 'eyJ2IjoxLCJnIjoibm9yaW5vcmkiLCJkIjp7InIiOjYsImMiOjYsImciOiIwNjA2MDYwNjA2MDYwNjA0MDYwNjAzMDYwNDA0MDQwMjAzMDIwMDA0MDIwMjAyMDIwMDAwMDIwMjA1MDIwMDAxMDEwNTA1MDIifX0',
   steps: [
     // 1
     { hint: "This room needs two shaded cells.",
-      set: [[27,1],[33,1]] },
+      set: [[31,1],[32,1]] },
     // 2
     { hint: "This room needs two shaded cells.",
-      set: [[10,1],[11,1]] },
+      set: [[10,1],[16,1]] },
     // 3
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[4,2],[16,2],[9,2]] },
+      set: [[4,2],[9,2],[11,2]] },
     // 4
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[5,2],[17,2]] },
+      set: [[22,2],[15,2],[17,2]] },
     // 5
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[21,2],[26,2],[28,2]] },
+      set: [[25,2],[30,2]] },
     // 6
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[32,2],[34,2]] },
-    // 7
     { hint: "This room needs two shaded cells.",
-      set: [[29,1],[35,1]] },
+      set: [[18,1],[24,1]] },
+    // 7
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[12,2],[19,2]] },
     // 8
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[23,2]] },
+      set: [[26,2],[33,2]] },
     // 9
-    { hint: "Suppose E4 is a shaded cell.\nNow a rule is broken.\nThat is not possible, so E4 must be a white cell.",
-      set: [[22,2]] },
-    // 10
     { hint: "This room needs two shaded cells.",
-      set: [[14,1],[15,1]] },
+      set: [[28,1],[34,1]] },
+    // 10
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[27,2],[29,2]] },
     // 11
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[8,2],[20,2],[13,2]] },
+      set: [[35,2]] },
     // 12
-    { hint: "This room needs two shaded cells.",
-      set: [[18,1],[19,1]] },
+    { hint: "Suppose F1 is a shaded cell.\nNow F1 can not get a partner. So F1 is a white cell.",
+      set: [[5,2]] },
     // 13
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[12,2],[24,2]] },
+    { hint: "Suppose F4 is a shaded cell.\nNow F4 can not get a partner. So F4 is a white cell.",
+      set: [[23,2]] },
     // 14
-    { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[25,2]] },
+    { hint: "This room needs two shaded cells.",
+      set: [[20,1],[21,1]] },
     // 15
-    { hint: "This room needs two shaded cells.",
-      set: [[30,1],[31,1]] },
-    // 16
-    { hint: "Suppose C1 is a white cell.\nThen D1 and B2 are shaded cells, since the room at C1 needs two shaded cells.\nNow a rule is broken.\nThat is not possible, so C1 must be a shaded cell.",
-      set: [[2,1]] },
-    // 17
-    { hint: "Suppose D1 is a white cell.\nThen B2 is a shaded cell, since the room at C1 needs two shaded cells.\nThen B1 is a shaded cell, since a shaded cell needs a partner, and only this neighbour is left.\nNow a rule is broken.\nThat is not possible, so D1 must be a shaded cell.",
-      set: [[3,1]] },
-    // 18
-    { hint: "This room already has its two shaded cells.",
-      set: [[7,2]] },
-    // 19
     { hint: "This domino is complete. Dominoes never touch by a side.",
-      set: [[1,2]] },
-    // 20
+      set: [[14,2]] },
+    // 16
     { hint: "This room needs two shaded cells.",
-      set: [[0,1],[6,1]] },
+      set: [[7,1],[13,1]] },
+    // 17
+    { hint: "This domino is complete. Dominoes never touch by a side.",
+      set: [[1,2],[6,2],[8,2]] },
+    // 18
+    { hint: "Suppose A1 is a shaded cell.\nNow A1 can not get a partner. So A1 is a white cell.",
+      set: [[0,2]] },
+    // 19
+    { hint: "This room needs two shaded cells.",
+      set: [[2,1],[3,1]] },
   ],
 });
 

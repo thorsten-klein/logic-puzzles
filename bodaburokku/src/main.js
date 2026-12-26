@@ -70,12 +70,13 @@
       // A wall end inside the grid without a dot is a loose end.
       for (const { k, es, frame } of points) {
         if (frame || dot[k]) continue;
-        if (es.every((e) => s[e] !== UNKNOWN) && es.filter((e) => s[e] === YES).length === 1) return false;
+        if (es.every((e) => s[e] !== UNKNOWN) && es.filter((e) => s[e] === YES).length === 1) return Binary.fail('a wall ends in the middle of the grid without a dot');
       }
       const { id, seen } = regions(s);
-      if (seen.some((r) => r.nums.size > 1)) return false;
+      const mixed = seen.find((r) => r.nums.size > 1);
+      if (mixed) return Binary.fail(`the numbers ${[...mixed.nums].slice(0, 2).join(' and ')} are in one region`);
       // A wall between two cells of one sure region is not allowed.
-      for (let i = 0; i < edges.length; i++) if (s[i] === YES && id[edges[i][0]] === id[edges[i][1]]) return false;
+      for (let i = 0; i < edges.length; i++) if (s[i] === YES && id[edges[i][0]] === id[edges[i][1]]) return Binary.fail('a wall ends inside one region');
       if (!done) return true;
       // Every region has one number, each number one region.
       const nums = seen.map((r) => [...r.nums][0]);

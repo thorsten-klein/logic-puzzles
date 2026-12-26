@@ -1,7 +1,7 @@
 // Sukrokuro: a person can deduce every step, in both versions.
 
 const { test, expect } = require('@playwright/test');
-const { loadGame, clone, HONEST, isHard } = require('../lib/games');
+const { loadGame, clone, isIndirect } = require('../lib/games');
 
 // Solves a new board with hints. Returns the hint texts.
 function solve(cfg, size, diag) {
@@ -22,7 +22,7 @@ for (const diag of [false, true]) {
       for (let i = 0; i < 3; i++) {
         const texts = solve(cfg, size, diag);
         // No reveal, nothing to try out, short hints.
-        expect(texts.filter((t) => HONEST.test(t) || isHard(t))).toEqual([]);
+        expect(texts.filter(isIndirect)).toEqual([]);
       }
     });
   }

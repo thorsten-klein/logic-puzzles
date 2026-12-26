@@ -9,104 +9,92 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('circles-and-squares', 3, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoiY2lyY2xlcy1hbmQtc3F1YXJlcyIsImQiOnsiciI6NywiYyI6NywiZyI6IjIxMDExMDAwMDAwMTAwMDAwMTAyMDAwMjEwMjIyMDIwMDAwMDIyMDEwMDAxMDAwMDAifX0',
+  id: 'eyJ2IjoxLCJnIjoiY2lyY2xlcy1hbmQtc3F1YXJlcyIsImQiOnsiciI6NywiYyI6NywiZyI6IjAxMDAxMDEwMDAyMDAxMDEwMjAxMTAwMDAxMDAwMDIyMDExMTIyMDAwMDAyMDAxMTEifX0',
   steps: [
     // 1
     { hint: "No 2×2 block may be all shaded.",
-      set: [[10,2]] },
+      set: [[12,2]] },
     // 2
     { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[20,2]] },
+      set: [[29,2]] },
     // 3
     { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[29,2]] },
+      set: [[38,2]] },
     // 4
     { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[22,2]] },
+      set: [[44,2]] },
     // 5
     { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[21,2]] },
+      set: [[45,2]] },
     // 6
-    { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[35,2]] },
+    { hint: "Suppose E2 is a white cell.\nNow the white area at D2 can not become a square. So E2 is a shaded cell.",
+      set: [[11,1]] },
     // 7
-    { hint: "Suppose A7 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A7 must be a shaded cell.",
-      set: [[42,1]] },
+    { hint: "Suppose F1 is a white cell.\nNow the white area at F1 is closed, but it is not a square. So F1 is a shaded cell.",
+      set: [[5,1]] },
     // 8
-    { hint: "Suppose C7 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C7 must be a shaded cell.",
-      set: [[44,1]] },
+    { hint: "Suppose E3 is a white cell.\nNow the white area at D2 can not become a square. So E3 is a shaded cell.",
+      set: [[18,1]] },
     // 9
-    { hint: "Suppose D7 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D7 must be a shaded cell.",
-      set: [[45,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[26,2]] },
     // 10
-    { hint: "Suppose E3 is a shaded cell.\nThen E4 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a white cell.",
-      set: [[18,2]] },
+    { hint: "Suppose A4 is a white cell.\nNow B1 and A6 can no longer connect. So A4 is a shaded cell.",
+      set: [[21,1]] },
     // 11
-    { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[25,2]] },
+    { hint: "Suppose D4 is a white cell.\nNow the white area at D2 can not become a square. So D4 is a shaded cell.",
+      set: [[24,1]] },
     // 12
-    { hint: "Suppose C1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a shaded cell.",
-      set: [[2,1]] },
+    { hint: "Suppose B4 is a white cell.\nNow the white area at B4 can not become a square. So B4 is a shaded cell.",
+      set: [[22,1]] },
     // 13
-    { hint: "Suppose F2 is a white cell.\nThen G2 is a white cell, since white areas are squares. Three white cells in a 2×2 block need the fourth.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2 must be a shaded cell.",
-      set: [[12,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[14,2]] },
     // 14
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[5,2]] },
+    { hint: "Suppose C4 is a white cell.\nNow the white area at C4 can not become a square. So C4 is a shaded cell.",
+      set: [[23,1]] },
     // 15
-    { hint: "Suppose G2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G2 must be a shaded cell.",
-      set: [[13,1]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[16,2]] },
     // 16
-    { hint: "Suppose G1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G1 must be a shaded cell.",
-      set: [[6,1]] },
+    { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
+      set: [[9,2]] },
     // 17
-    { hint: "Suppose D5 is a white cell.\nThen D6 is a white cell, since white areas are squares. Three white cells in a 2×2 block need the fourth.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a shaded cell.",
-      set: [[31,1]] },
+    { hint: "Suppose B2 is a white cell.\nNow the white area at B2 can not become a square. So B2 is a shaded cell.",
+      set: [[8,1]] },
     // 18
-    { hint: "Suppose D6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D6 must be a shaded cell.",
-      set: [[38,1]] },
+    { hint: "Suppose G4 is a white cell.\nNow the white area at F4 is closed, but it is not a square. So G4 is a shaded cell.",
+      set: [[27,1]] },
     // 19
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[32,2]] },
+    { hint: "Suppose A5 is a white cell.\nNow the white area at A5 can not become a square. So A5 is a shaded cell.",
+      set: [[28,1]] },
     // 20
-    { hint: "No 2×2 block may be all shaded.",
-      set: [[46,2]] },
+    { hint: "Suppose E5 is a white cell.\nNow the white area at B5 can not become a square. So E5 is a shaded cell.",
+      set: [[32,1]] },
     // 21
-    { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[33,2]] },
+    { hint: "Suppose E6 is a white cell.\nNow the white area at B5 can not become a square. So E6 is a shaded cell.",
+      set: [[39,1]] },
     // 22
-    { hint: "White areas are squares. Three white cells in a 2×2 block need the fourth.",
-      set: [[34,2]] },
+    { hint: "No 2×2 block may be all shaded.",
+      set: [[40,2]] },
     // 23
-    { hint: "Suppose F6 is a white cell.\nThen G6 is a white cell, since white areas are squares. Three white cells in a 2×2 block need the fourth.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F6 must be a shaded cell.",
-      set: [[40,1]] },
-    // 24
-    { hint: "Suppose G6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G6 must be a shaded cell.",
+    { hint: "Suppose G6 is a white cell.\nNow the white area at F6 is closed, but it is not a square. So G6 is a shaded cell.",
       set: [[41,1]] },
+    // 24
+    { hint: "Suppose A7 is a white cell.\nNow the white area at B5 can not become a square. So A7 is a shaded cell.",
+      set: [[42,1]] },
     // 25
-    { hint: "Suppose G7 is a shaded cell.\nThen F7 is a white cell, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so G7 must be a white cell.",
-      set: [[48,2]] },
+    { hint: "Suppose A1 is a shaded cell.\nThen A2 is a white cell, since no 2×2 block may be all shaded.\nNow the white area at A2 is closed, but it is not a square. So A1 is a white cell.",
+      set: [[0,2]] },
     // 26
-    { hint: "Suppose F7 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F7 must be a shaded cell.",
-      set: [[47,1]] },
-    // 27
-    { hint: "Suppose A3 is a white cell.\nThen B3 and C3 are white cells, since white areas are squares. Three white cells in a 2×2 block need the fourth.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be a shaded cell.",
-      set: [[14,1]] },
-    // 28
-    { hint: "Suppose B3 is a white cell.\nThen C3 is a white cell, since white areas are squares. Three white cells in a 2×2 block need the fourth.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be a shaded cell.",
-      set: [[15,1]] },
-    // 29
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
-      set: [[16,1]] },
-    // 30
-    { hint: "Suppose B2 is a shaded cell.\nThen C2 and A2 are white cells, since no 2×2 block may be all shaded.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a white cell.",
-      set: [[8,2]] },
-    // 31
-    { hint: "Suppose A2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be a shaded cell.",
+    { hint: "Suppose A2 is a white cell.\nNow the white area at A1 is closed, but it is not a square. So A2 is a shaded cell.",
       set: [[7,1]] },
-    // 32
-    { hint: "Suppose C2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C2 must be a shaded cell.",
-      set: [[9,1]] },
+    // 27
+    { hint: "Suppose C1 is a white cell.\nThen D1 is a white cell, since white areas are squares. Three white cells in a 2×2 block need the fourth.\nNow the white area at C1 is closed, but it is not a square. So C1 is a shaded cell.",
+      set: [[2,1]] },
+    // 28
+    { hint: "Suppose D1 is a white cell.\nNow the white area at D1 can not become a square. So D1 is a shaded cell.",
+      set: [[3,1]] },
   ],
 });
 

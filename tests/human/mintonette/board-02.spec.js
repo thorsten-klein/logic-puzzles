@@ -9,173 +9,152 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('mintonette', 2, {
   size: 3,
-  id: 'eyJ2IjoxLCJnIjoibWludG9uZXR0ZSIsImQiOnsibiI6NiwiZyI6Ii4zMS4uMC4uMC4uMzIwMC4zMS4uLi4uLi4xMC4uLi4uLi4wMCJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibWludG9uZXR0ZSIsImQiOnsibiI6NiwiZyI6IjAwLi4uLi4xMDAwLjAwLi4yMzIyLi4uLi4uLjAxMC4uLi4uMCJ9fQ',
   steps: [
     // 1
     { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[0,1],[30,1]] },
+      set: [[4,1],[35,1]] },
     // 2
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[1,2],[31,2]] },
-    // 3
     { hint: "Every cell is used, and this cell has only these two sides open.",
       set: [[25,1],[54,1]] },
-    // 4
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[2,1]] },
-    // 5
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[32,2]] },
-    // 6
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[3,1]] },
-    // 7
-    { hint: "This cell already has two lines.",
-      set: [[33,2]] },
-    // 8
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[4,1]] },
-    // 9
-    { hint: "This cell already has two lines.",
-      set: [[34,2]] },
-    // 10
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[35,2]] },
-    // 11
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[5,1]] },
-    // 12
-    { hint: "This cell already has two lines.",
-      set: [[36,2]] },
-    // 13
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[6,1]] },
-    // 14
-    { hint: "This cell already has two lines.",
-      set: [[37,2]] },
-    // 15
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[7,2],[38,2]] },
-    // 16
-    { hint: "Every cell is used, and this cell has only these two sides open.",
-      set: [[8,1],[39,1]] },
-    // 17
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[9,1]] },
-    // 18
-    { hint: "This cell already has two lines.",
-      set: [[40,2]] },
-    // 19
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[41,2]] },
-    // 20
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[10,2]] },
-    // 21
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[42,1]] },
-    // 22
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 3
+    { hint: "Suppose E3–F3 gets a line.\nNow the line from the circle at E3 is done with 0 turns, not 1. So E3–F3 gets a cross.",
       set: [[14,2]] },
-    // 23
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[47,1]] },
-    // 24
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
+    // 4
+    { hint: "Suppose A4–B4 gets a line.\nNow the line from the circle at A4 is done with 0 turns, not 1. So A4–B4 gets a cross.",
       set: [[15,2]] },
-    // 25
-    { hint: "The line must go on, and this is its only way out.",
+    // 5
+    { hint: "Suppose E2–E3 gets a line.\nNow the line from the circle at E3 is done with 0 turns, not 1. So E2–E3 gets a cross.",
+      set: [[40,2]] },
+    // 6
+    { hint: "Suppose A3–A4 gets a line.\nNow the line from the circle at A4 is done with 0 turns, not 1. So A3–A4 gets a cross.",
+      set: [[42,2]] },
+    // 7
+    { hint: "An end cell needs one line, and only this side is open.",
       set: [[48,1]] },
-    // 26
+    // 8
     { hint: "This cell already has two lines.",
       set: [[20,2]] },
-    // 27
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[11,2]] },
-    // 28
+    // 9
+    { hint: "Suppose B3–B4 gets a line.\nNow the line from the circle at B4 is done with 0 turns, not 1. So B3–B4 gets a cross.",
+      set: [[43,2]] },
+    // 10
+    { hint: "Suppose B5–B6 gets a line.\nNow the line from the circle at A4 turns more than 1 times. So B5–B6 gets a cross.",
+      set: [[55,2]] },
+    // 11
+    { hint: "Every cell is used, and this cell has only these two sides open.",
+      set: [[21,1],[49,1]] },
+    // 12
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[16,2]] },
+    // 13
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[26,1]] },
+    // 14
+    { hint: "Suppose C4–C5 gets a line.\nNow the line from the circle at B4 turns more than 1 times. So C4–C5 gets a cross.",
+      set: [[50,2]] },
+    // 15
+    { hint: "Every cell is used, and this cell has only these two sides open.",
+      set: [[17,1],[44,1]] },
+    // 16
+    { hint: "Suppose C5–C6 gets a line.\nNow the line from the circle at A4 turns more than 1 times. So C5–C6 gets a cross.",
+      set: [[56,2]] },
+    // 17
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[22,1]] },
+    // 18
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[23,2],[51,2],[57,2]] },
+    // 19
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[27,1]] },
+    // 20
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[28,1]] },
+    // 21
+    { hint: "Suppose E5–E6 gets a line.\nNow the line from the circle at A4 turns more than 1 times. So E5–E6 gets a cross.",
+      set: [[58,2]] },
+    // 22
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[29,1]] },
+    // 23
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[59,2]] },
+    // 24
+    { hint: "Suppose E4–F4 gets a cross.\nThen F3–F4 and F4–F5 get a line: every cell is used, and the cell at F4 has only these two sides open.\nNow the line from the circle at F3 is done with 0 turns, not 2. So E4–F4 gets a line.",
+      set: [[19,1]] },
+    // 25
+    { hint: "Suppose E4–E5 gets a line.\nNow the line from the circle at E5 turns more than 0 times. So E4–E5 gets a cross.",
+      set: [[52,2]] },
+    // 26
     { hint: "An end cell needs one line, and only this side is open.",
-      set: [[43,1]] },
+      set: [[24,1]] },
+    // 27
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[53,2]] },
+    // 28
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[47,1]] },
     // 29
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[19,2]] },
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[41,2]] },
     // 30
     { hint: "The line must go on, and this is its only way out.",
-      set: [[53,1]] },
+      set: [[9,1]] },
     // 31
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[24,2]] },
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[8,2],[34,2]] },
     // 32
     { hint: "The line must go on, and this is its only way out.",
-      set: [[59,1]] },
+      set: [[3,1]] },
     // 33
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[29,2]] },
-    // 34
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[26,1]] },
-    // 35
-    { hint: "This cell already has two lines.",
-      set: [[55,2]] },
-    // 36
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[23,1]] },
-    // 37
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[27,1]] },
-    // 38
-    { hint: "This cell already has two lines.",
-      set: [[56,2]] },
-    // 39
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[28,1]] },
-    // 40
-    { hint: "This cell already has two lines.",
-      set: [[57,2]] },
-    // 41
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[58,2]] },
-    // 42
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[52,1]] },
-    // 43
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[12,2]] },
-    // 44
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[44,1]] },
-    // 45
-    { hint: "A line here leads to a dead end, so this edge gets a cross.",
-      set: [[16,2]] },
-    // 46
-    { hint: "The line must go on, and this is its only way out.",
-      set: [[49,1]] },
-    // 47
-    { hint: "An end cell has exactly one line, and it has it.",
-      set: [[21,2]] },
-    // 48
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[17,1]] },
-    // 49
-    { hint: "This cell already has two lines.",
-      set: [[50,2]] },
-    // 50
-    { hint: "An end cell needs one line, and only this side is open.",
-      set: [[22,1]] },
-    // 51
-    { hint: "This cell already has two lines.",
-      set: [[51,2]] },
-    // 52
-    { hint: "Leaving this edge empty leads to a dead end, so a line goes here.",
-      set: [[13,1]] },
-    // 53
-    { hint: "This cell already has two lines.",
-      set: [[45,2]] },
-    // 54
-    { hint: "An end cell has exactly one line, and it has it.",
+    { hint: "Suppose E3–E4 gets a line.\nNow the line from the circle at E3 turns more than 1 times. So E3–E4 gets a cross.",
       set: [[46,2]] },
-    // 55
+    // 34
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[13,1]] },
+    // 35
     { hint: "The line must go on, and this is its only way out.",
       set: [[18,1]] },
+    // 36
+    { hint: "This cell already has two lines.",
+      set: [[45,2]] },
+    // 37
+    { hint: "Suppose B3–C3 gets a line.\nNow the line from the circle at F3 turns more than 2 times. So B3–C3 gets a cross.",
+      set: [[11,2]] },
+    // 38
+    { hint: "Suppose C3–D3 gets a line.\nNow the line from the circle at E3 turns more than 1 times. So C3–D3 gets a cross.",
+      set: [[12,2]] },
+    // 39
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[38,1]] },
+    // 40
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[6,2],[7,2],[32,2]] },
+    // 41
+    { hint: "Every cell is used, and this cell has only these two sides open.",
+      set: [[1,1],[2,1]] },
+    // 42
+    { hint: "An end cell has exactly one line, and it has it.",
+      set: [[0,2],[31,2]] },
+    // 43
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[30,1]] },
+    // 44
+    { hint: "This cell already has two lines.",
+      set: [[33,2]] },
+    // 45
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[39,1]] },
+    // 46
+    { hint: "Suppose A2–B2 gets a line.\nNow the line from the circle at B2 turns more than 0 times. So A2–B2 gets a cross.",
+      set: [[5,2]] },
+    // 47
+    { hint: "The line must go on, and this is its only way out.",
+      set: [[36,1]] },
+    // 48
+    { hint: "An end cell needs one line, and only this side is open.",
+      set: [[37,1]] },
   ],
 });
 

@@ -9,29 +9,26 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('walls', 1, {
   size: 4,
-  id: 'eyJ2IjoxLCJnIjoid2FsbHMiLCJkIjp7InIiOjQsImMiOjQsImciOiIwMS4uMDIwMjAxLi4uLi4uMDAwMS4uLi4uLi4uMDIwMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoid2FsbHMiLCJkIjp7InIiOjQsImMiOjQsImciOiIuLjA0Li4wMy4uLi4uLi4uMDIuLi4uLi4uLi4uMDMwMiJ9fQ',
   steps: [
     // 1
-    { hint: "This 1 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[1,1]] },
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[5,2],[9,2]] },
     // 2
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[6,2]] },
+    { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[2,1]] },
     // 3
-    { hint: "This 2 already has enough length this way. The next cell turns the other way.",
-      set: [[10,1]] },
+    { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[7,2],[11,2]] },
     // 4
     { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[7,2],[11,2]] },
+      set: [[4,2]] },
     // 5
-    { hint: "This 1 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[5,1]] },
-    // 6
-    { hint: "This 0 already has enough length this way. The next cell turns the other way.",
-      set: [[12,1]] },
-    // 7
-    { hint: "This 1 already has enough length this way. The next cell turns the other way.",
+    { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
       set: [[13,1]] },
+    // 6
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[0,1]] },
   ],
 });
 

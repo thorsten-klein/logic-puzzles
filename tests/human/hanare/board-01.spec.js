@@ -15,47 +15,50 @@ const board = boardSpec('hanare', 1, {
     { hint: "This region needs its number, and only this cell is left.",
       set: [[12,1]] },
     // 2
-    { hint: "Suppose A2 is a number.\nThen B2, A3, B3 and C3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A2 must be an empty cell.",
-      set: [[4,2]] },
-    // 3
-    { hint: "Suppose A3 is a number.\nThen B2, B3 and C3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A3 must be an empty cell.",
+    { hint: "Suppose A3 is a number.\nNow the numbers at A3 and A4 have the wrong distance. So A3 is an empty cell.",
       set: [[8,2]] },
+    // 3
+    { hint: "Suppose A2 is a number.\nNow the numbers at A2 and A4 have the wrong distance. So A2 is an empty cell.",
+      set: [[4,2]] },
     // 4
-    { hint: "Suppose A1 is a number.\nThen B1 is an empty cell, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A1 must be an empty cell.",
+    { hint: "Suppose A1 is a number.\nNow the numbers at A1 and A4 have the wrong distance. So A1 is an empty cell.",
       set: [[0,2]] },
     // 5
     { hint: "This region needs its number, and only this cell is left.",
       set: [[1,1]] },
     // 6
-    { hint: "Suppose D1 is a number.\nThen C1 and C2 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be an empty cell.",
-      set: [[3,2]] },
-    // 7
-    { hint: "Suppose B2 is a number.\nThen B3 and C3 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be an empty cell.",
+    { hint: "Suppose B2 is a number.\nNow the numbers at B1 and B2 have the wrong distance. So B2 is an empty cell.",
       set: [[5,2]] },
-    // 8
-    { hint: "Suppose B3 is a number.\nThen C3 is an empty cell, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B3 must be an empty cell.",
+    // 7
+    { hint: "Suppose B3 is a number.\nNow the numbers at B1 and B3 have the wrong distance. So B3 is an empty cell.",
       set: [[9,2]] },
-    // 9
+    // 8
     { hint: "This region needs its number, and only this cell is left.",
       set: [[10,1]] },
-    // 10
-    { hint: "Suppose C1 is an empty cell.\nThen C2 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C1 must be a number.",
-      set: [[2,1]] },
-    // 11
-    { hint: "This region already has its number.",
+    // 9
+    { hint: "Suppose C2 is a number.\nNow the numbers at C2 and C3 have the wrong distance. So C2 is an empty cell.",
       set: [[6,2]] },
-    // 12
-    { hint: "Suppose D3 is a number.\nThen D2, B4, C4 and D4 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D3 must be an empty cell.",
+    // 10
+    { hint: "Suppose D3 is a number.\nNow the numbers at C3 and D3 have the wrong distance. So D3 is an empty cell.",
       set: [[11,2]] },
-    // 13
-    { hint: "Suppose B4 is a number.\nThen D2, C4 and D4 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be an empty cell.",
+    // 11
+    { hint: "Suppose B4 is a number.\nNow the numbers at A4 and B4 have the wrong distance. So B4 is an empty cell.",
       set: [[13,2]] },
-    // 14
-    { hint: "Suppose C4 is a number.\nThen D2 and D4 are empty cells, since this region already has its number.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C4 must be an empty cell.",
+    // 12
+    { hint: "Suppose C4 is a number.\nNow the numbers at A4 and C4 have the wrong distance. So C4 is an empty cell.",
       set: [[14,2]] },
-    // 15
-    { hint: "Suppose D2 is an empty cell.\nThen D4 is a number, since this region needs its number, and only this cell is left.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D2 must be a number.",
+    // 13
+    { hint: "Suppose D4 is a number.\nNow the numbers at A4 and D4 have the wrong distance. So D4 is an empty cell.",
+      set: [[15,2]] },
+    // 14
+    { hint: "This region needs its number, and only this cell is left.",
       set: [[7,1]] },
+    // 15
+    { hint: "Suppose D1 is a number.\nNow the numbers at D1 and D2 have the wrong distance. So D1 is an empty cell.",
+      set: [[3,2]] },
+    // 16
+    { hint: "This region needs its number, and only this cell is left.",
+      set: [[2,1]] },
   ],
 });
 

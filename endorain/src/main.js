@@ -50,11 +50,11 @@
         if (deg(s, k) !== 1) continue;
         ends[room[k]]++;
         const o = other(s, k);
-        if (o >= 0 && room[o] === room[k]) return false;
+        if (o >= 0 && room[o] === room[k]) return Binary.fail('a line has both its ends in the room at @', k);
       }
       for (let g = 0; g < clues.length; g++) {
         if (clues[g] < 0) continue;
-        if (ends[g] > clues[g] || ends[g] + maybe[g] < clues[g]) return false;
+        if (ends[g] > clues[g] || ends[g] + maybe[g] < clues[g]) return Binary.fail(ends[g] > clues[g] ? `the room at @ has more than ${clues[g]} line ends` : `the room at @ can not get ${clues[g]} line ends`, room.indexOf(g));
       }
       return true;
     }

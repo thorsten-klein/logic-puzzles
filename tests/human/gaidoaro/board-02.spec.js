@@ -27,7 +27,7 @@ const board = boardSpec('gaidoaro', 2, {
     { hint: "The arrow points the way to the star, so the cell it points at is white.",
       set: [[20,2]] },
     // 6
-    { hint: "Suppose E3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E3 must be a shaded cell.",
+    { hint: "Suppose E3 is a white cell.\nNow the white cells form a loop. So E3 is a shaded cell.",
       set: [[16,1]] },
     // 7
     { hint: "Shaded cells must never touch by a side.",
@@ -36,65 +36,65 @@ const board = boardSpec('gaidoaro', 2, {
     { hint: "Shaded cells must never touch by a side.",
       set: [[15,2]] },
     // 9
-    { hint: "Suppose F2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F2 must be a shaded cell.",
+    { hint: "Suppose F2 is a white cell.\nNow the white cells form a loop. So F2 is a shaded cell.",
       set: [[11,1]] },
     // 10
     { hint: "Shaded cells must never touch by a side.",
       set: [[5,2]] },
     // 11
-    { hint: "Suppose C3 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C3 must be a shaded cell.",
-      set: [[14,1]] },
-    // 12
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[13,2]] },
-    // 13
-    { hint: "Suppose B4 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B4 must be a shaded cell.",
-      set: [[19,1]] },
-    // 14
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[25,2]] },
-    // 15
-    { hint: "Suppose D5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D5 must be a shaded cell.",
-      set: [[27,1]] },
-    // 16
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[33,2]] },
-    // 17
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[28,2]] },
-    // 18
-    { hint: "Suppose F5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so F5 must be a shaded cell.",
-      set: [[29,1]] },
-    // 19
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[35,2]] },
-    // 20
-    { hint: "Suppose E6 is a shaded cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E6 must be a white cell.",
-      set: [[34,2]] },
-    // 21
-    { hint: "Suppose C6 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so C6 must be a shaded cell.",
-      set: [[32,1]] },
-    // 22
-    { hint: "Shaded cells must never touch by a side.",
-      set: [[31,2]] },
-    // 23
-    { hint: "Suppose E1 is a shaded cell.\nThen D1 is a white cell, since shaded cells must never touch by a side.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so E1 must be a white cell.",
+    { hint: "Suppose E1 is a shaded cell.\nNow A1 and F1 can no longer connect. So E1 is a white cell.",
       set: [[4,2]] },
-    // 24
-    { hint: "Suppose D1 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so D1 must be a shaded cell.",
+    // 12
+    { hint: "Suppose D1 is a white cell.\nNow the white cells form a loop. So D1 is a shaded cell.",
       set: [[3,1]] },
-    // 25
+    // 13
     { hint: "Shaded cells must never touch by a side.",
       set: [[2,2]] },
-    // 26
-    { hint: "Suppose B2 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so B2 must be a shaded cell.",
+    // 14
+    { hint: "Suppose B2 is a white cell.\nNow the white cells form a loop. So B2 is a shaded cell.",
       set: [[7,1]] },
-    // 27
+    // 15
     { hint: "Shaded cells must never touch by a side.",
       set: [[6,2]] },
-    // 28
-    { hint: "Suppose A5 is a white cell.\nNow the rules can no longer all be met (for example, the cells can no longer connect).\nThat is not possible, so A5 must be a shaded cell.",
+    // 16
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[13,2]] },
+    // 17
+    { hint: "Suppose C3 is a white cell.\nNow the white cells form a loop. So C3 is a shaded cell.",
+      set: [[14,1]] },
+    // 18
+    { hint: "Suppose B4 is a white cell.\nNow the white cells form a loop. So B4 is a shaded cell.",
+      set: [[19,1]] },
+    // 19
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[25,2]] },
+    // 20
+    { hint: "Suppose A5 is a white cell.\nNow the white cells form a loop. So A5 is a shaded cell.",
       set: [[24,1]] },
+    // 21
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[30,2]] },
+    // 22
+    { hint: "Suppose D5 is a white cell.\nNow the white cells form a loop. So D5 is a shaded cell.",
+      set: [[27,1]] },
+    // 23
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[33,2]] },
+    // 24
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[28,2]] },
+    // 25
+    { hint: "Suppose F5 is a white cell.\nNow the white cells form a loop. So F5 is a shaded cell.",
+      set: [[29,1]] },
+    // 26
+    { hint: "Shaded cells must never touch by a side.",
+      set: [[35,2]] },
+    // 27
+    { hint: "Suppose B6 is a shaded cell.\nNow A1 and A6 can no longer connect. So B6 is a white cell.",
+      set: [[31,2]] },
+    // 28
+    { hint: "Suppose C6 is a white cell.\nNow the white cells form a loop. So C6 is a shaded cell.",
+      set: [[32,1]] },
   ],
 });
 

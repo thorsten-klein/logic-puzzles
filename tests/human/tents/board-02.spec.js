@@ -9,104 +9,104 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('tents', 2, {
   size: 7,
-  id: 'eyJ2IjoxLCJnIjoidGVudHMiLCJkIjp7Im4iOjcsInQiOiIwMDAxMDAwMDEwMDEwMDEwMDAxMTAwMDAwMDAwMDAwMDAwMDAwMTAwMDEwMDAxMDAwIiwiciI6IjIsMSwyLDEsMSwxLDEiLCJjIjoiMiwxLDEsMSwyLDAsMiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoidGVudHMiLCJkIjp7Im4iOjcsInQiOiIwMDAwMDAwMDEwMDAxMDAwMDAwMDAwMTAwMDAxMDAxMDEwMDAwMDAwMDEwMTAwMTAwIiwiciI6IjEsMSwwLDMsMSwxLDIiLCJjIjoiMSwxLDIsMSwxLDEsMiJ9fQ',
   steps: [
     // 1
     { hint: "No tree is next to this cell, so no tent can go here.",
       set: [[0,2]] },
     // 2
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[5,2]] },
+      set: [[2,2]] },
     // 3
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[6,2]] },
+      set: [[3,2]] },
     // 4
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[13,2]] },
+      set: [[4,2]] },
     // 5
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[16,2]] },
+      set: [[6,2]] },
     // 6
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[22,2]] },
+      set: [[10,2]] },
     // 7
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[23,2]] },
+      set: [[14,2]] },
     // 8
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[24,2]] },
+      set: [[16,2]] },
     // 9
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[27,2]] },
+      set: [[17,2]] },
     // 10
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[28,2]] },
+      set: [[18,2]] },
     // 11
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[29,2]] },
+      set: [[24,2]] },
     // 12
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[31,2]] },
+      set: [[28,2]] },
     // 13
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[32,2]] },
+      set: [[35,2]] },
     // 14
     { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[33,2]] },
+      set: [[38,2]] },
     // 15
-    { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[35,2]] },
+    { hint: "Row 3 has no tents.",
+      set: [[15,2],[19,2],[20,2]] },
     // 16
-    { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[39,2]] },
+    { hint: "Suppose A4 is an empty cell.\nThen C4, E4 and F4 are tents, since row 4 needs 3 tents. They must go in the open cells.\nNow a rule is broken at E4 and F4: Tents may not touch, not even at a corner. So A4 is a tent.",
+      set: [[21,1]] },
     // 17
-    { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[42,2]] },
+    { hint: "Column 1 already has its 1 tent. The rest is grass.",
+      set: [[7,2],[42,2]] },
     // 18
-    { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[43,2]] },
-    // 19
-    { hint: "No tree is next to this cell, so no tent can go here.",
-      set: [[47,2]] },
-    // 20
-    { hint: "Column 1 needs 2 tents. They must go in the open cells.",
-      set: [[7,1],[21,1]] },
-    // 21
-    { hint: "Row 2 already has its 1 tent. The rest is grass.",
-      set: [[9,2],[10,2],[12,2]] },
-    // 22
-    { hint: "Row 4 already has its 1 tent. The rest is grass.",
-      set: [[25,2],[26,2]] },
-    // 23
-    { hint: "Column 5 needs 2 tents. They must go in the open cells.",
-      set: [[4,1],[46,1]] },
-    // 24
-    { hint: "Column 6 has no tents.",
-      set: [[40,2]] },
-    // 25
-    { hint: "Row 7 already has its 1 tent. The rest is grass.",
-      set: [[44,2],[48,2]] },
-    // 26
-    { hint: "Column 7 needs 2 tents. They must go in the open cells.",
-      set: [[20,1],[34,1]] },
-    // 27
-    { hint: "Row 5 already has its 1 tent. The rest is grass.",
-      set: [[30,2]] },
-    // 28
-    { hint: "Column 3 needs 1 tent. They must go in the open cells.",
-      set: [[2,1]] },
-    // 29
-    { hint: "Row 1 already has its 2 tents. The rest is grass.",
-      set: [[1,2]] },
-    // 30
     { hint: "Tents may not touch, not even at a corner.",
-      set: [[15,2]] },
-    // 31
+      set: [[29,2]] },
+    // 19
+    { hint: "Suppose C4 is an empty cell.\nThen E4 and F4 are tents, since row 4 needs 3 tents. They must go in the open cells.\nNow a rule is broken at E4 and F4: Tents may not touch, not even at a corner. So C4 is a tent.",
+      set: [[23,1]] },
+    // 20
+    { hint: "Tents may not touch, not even at a corner.",
+      set: [[31,2]] },
+    // 21
+    { hint: "Column 4 needs 1 tent. They must go in the open cells.",
+      set: [[45,1]] },
+    // 22
+    { hint: "Tents may not touch, not even at a corner.",
+      set: [[37,2],[44,2]] },
+    // 23
+    { hint: "Column 3 needs 2 tents. They must go in the open cells.",
+      set: [[9,1]] },
+    // 24
+    { hint: "Row 2 already has its 1 tent. The rest is grass.",
+      set: [[11,2],[13,2]] },
+    // 25
+    { hint: "Column 7 needs 2 tents. They must go in the open cells.",
+      set: [[34,1],[48,1]] },
+    // 26
+    { hint: "Row 5 already has its 1 tent. The rest is grass.",
+      set: [[33,2]] },
+    // 27
+    { hint: "Row 7 already has its 2 tents. The rest is grass.",
+      set: [[47,2]] },
+    // 28
+    { hint: "Tents may not touch, not even at a corner.",
+      set: [[1,2]] },
+    // 29
+    { hint: "Row 1 needs 1 tent. They must go in the open cells.",
+      set: [[5,1]] },
+    // 30
     { hint: "Column 2 needs 1 tent. They must go in the open cells.",
       set: [[36,1]] },
+    // 31
+    { hint: "Row 6 already has its 1 tent. The rest is grass.",
+      set: [[39,2],[40,2]] },
     // 32
-    { hint: "Row 3 needs 2 tents. They must go in the open cells.",
-      set: [[17,1]] },
+    { hint: "Column 5 needs 1 tent. They must go in the open cells.",
+      set: [[25,1]] },
   ],
 });
 

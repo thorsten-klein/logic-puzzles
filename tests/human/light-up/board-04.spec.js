@@ -9,251 +9,146 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('light-up', 4, {
   size: 12,
-  id: 'eyJ2IjoxLCJnIjoibGlnaHQtdXAiLCJkIjp7InIiOjEyLCJjIjoxMiwiZyI6Ii4uIy4xLi4uLiMuLi4uLi4uLi4jIy4uLi4uMS4uMC4uLi4uMDEuMC4uLiMwLi4uLi4uLi4zLi4uIzAuLjAuLi4uLi4xLiMuLi4uMS4jLi4uLi4uMS4uMDIuLi4xLi4uLi4uLi4jMS4uLiMuMTEuLi4uLjIuLjEuLi4uLiMxLi4uLi4uLi4uMC4uLi4xLjAuLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoibGlnaHQtdXAiLCJkIjp7InIiOjEyLCJjIjoxMiwiZyI6Ii4uLi4uLi4uLi4uLi4uLjIuLiMuIy4uLi4uLi4uIy4uMi4jLjEuIy4uLiMuMS4uMS4uMjAjLi4uLiMjLi4uLi4uLi4jMS4uLi4uLiMjLi4uLi4uLi4jMC4uLi4wIzAuLjIuLiMuIy4uLjMuIy40LiMuLiMuLi4uLi4uLiMuMi4uMi4uLi4uLi4uLi4uLi4uLiJ9fQ',
   steps: [
     // 1
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[17,2],[41,2],[28,2],[30,2]] },
+    { hint: "This 2 needs a bulb on every open side.",
+      set: [[31,1],[33,1]] },
     // 2
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[23,2],[47,2],[34,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[19,2],[7,2],[43,2],[55,2],[30,2]] },
     // 3
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[50,2],[37,2],[39,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[21,2],[9,2],[45,2]] },
     // 4
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[31,2],[55,2],[44,2]] },
-    // 5
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[45,2],[58,2]] },
-    // 6
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[48,2],[72,2],[61,2]] },
-    // 7
     { hint: "This 1 needs a bulb on every open side.",
-      set: [[24,1]] },
+      set: [[56,1]] },
+    // 5
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[54,2],[53,2]] },
+    // 6
+    { hint: "This 2 needs a bulb on every open side.",
+      set: [[62,1],[49,1]] },
+    // 7
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[37,2],[25,2],[13,2],[1,2],[61,2],[73,2],[48,2]] },
     // 8
     { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[12,2],[0,2],[25,2]] },
+      set: [[74,2],[60,2],[63,2],[64,2],[65,2],[66,2]] },
     // 9
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[98,2],[85,2]] },
+    { hint: "This 1 needs a bulb on every open side.",
+      set: [[24,1]] },
     // 10
-    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[122,2],[133,2],[135,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[12,2],[0,2],[26,2],[27,2],[28,2]] },
     // 11
     { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
-      set: [[129,2],[140,2],[142,2]] },
+      set: [[39,2]] },
     // 12
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[3,2]] },
+    { hint: "This 1 already has 1 bulb next to it. The other sides get no bulb.",
+      set: [[80,2],[69,2]] },
     // 13
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[6,2]] },
+    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
+      set: [[98,2],[87,2]] },
     // 14
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[7,2]] },
+    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
+      set: [[79,2],[103,2],[90,2]] },
     // 15
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[8,2]] },
+    { hint: "This 0 already has 0 bulbs next to it. The other sides get no bulb.",
+      set: [[81,2],[94,2]] },
     // 16
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[5,1]] },
+    { hint: "This 3 needs a bulb on every open side.",
+      set: [[117,1],[104,1],[106,1]] },
     // 17
-    { hint: "This 1 already has 1 bulb next to it. The other sides get no bulb.",
-      set: [[16,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[116,2],[102,2]] },
     // 18
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[40,1]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[82,2],[70,2],[118,2],[130,2],[142,2]] },
     // 19
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[13,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[129,2],[141,2],[115,2],[119,2]] },
     // 20
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[15,2]] },
+    { hint: "This 4 needs a bulb on every open side.",
+      set: [[97,1],[121,1],[108,1],[110,1]] },
     // 21
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[18,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[120,2],[132,2]] },
     // 22
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[14,1]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[122,2],[134,2]] },
     // 23
-    { hint: "This 1 already has 1 bulb next to it. The other sides get no bulb.",
-      set: [[27,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[133,2]] },
     // 24
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[22,2]] },
+    { hint: "This 2 already has 2 bulbs next to it. The other sides get no bulb.",
+      set: [[84,2]] },
     // 25
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[54,2]] },
+    { hint: "This 2 needs a bulb on every open side.",
+      set: [[140,1],[127,1]] },
     // 26
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[53,1]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[139,2],[126,2]] },
     // 27
     { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[65,2],[77,2],[89,2]] },
+      set: [[138,2],[137,2],[136,2],[135,2],[143,2]] },
     // 28
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[63,2]] },
+    { hint: "This 2 needs a bulb on every open side.",
+      set: [[113,1],[124,1]] },
     // 29
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[66,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[112,2]] },
     // 30
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[10,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[100,2],[88,2]] },
     // 31
     { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[11,1]] },
+      set: [[46,1]] },
     // 32
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[33,2]] },
+    { hint: "This 1 already has 1 bulb next to it. The other sides get no bulb.",
+      set: [[35,2],[59,2]] },
     // 33
     { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[21,1]] },
+      set: [[71,1]] },
     // 34
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[32,1]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[83,2],[95,2]] },
     // 35
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[46,2]] },
+    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
+      set: [[72,1]] },
     // 36
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[70,2]] },
+    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
+      set: [[89,1]] },
     // 37
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[73,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[77,2],[41,2]] },
     // 38
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[78,2]] },
+    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
+      set: [[40,1]] },
     // 39
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[80,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[16,2],[4,2]] },
     // 40
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[82,2]] },
+    { hint: "This 2 needs a bulb on every open side.",
+      set: [[3,1],[14,1]] },
     // 41
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[90,2]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[2,2],[5,2],[6,2],[8,2],[10,2],[11,2]] },
     // 42
     { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[88,1]] },
+      set: [[17,1]] },
     // 43
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[68,2]] },
+    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
+      set: [[23,1]] },
     // 44
-    { hint: "This 1 needs a bulb on every open side.",
-      set: [[79,1]] },
+    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
+      set: [[22,2]] },
     // 45
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[81,2]] },
+    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
+      set: [[78,1]] },
     // 46
-    { hint: "This 1 already has 1 bulb next to it. The other sides get no bulb.",
-      set: [[103,2],[92,2]] },
-    // 47
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[94,2]] },
-    // 48
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[97,2]] },
-    // 49
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[104,2]] },
-    // 50
     { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[102,1]] },
-    // 51
-    { hint: "This 1 already has 1 bulb next to it. The other sides get no bulb.",
-      set: [[113,2]] },
-    // 52
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[106,2]] },
-    // 53
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[71,2]] },
-    // 54
-    { hint: "This 1 needs a bulb on every open side.",
-      set: [[95,1]] },
-    // 55
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[93,2]] },
-    // 56
-    { hint: "This 1 already has 1 bulb next to it. The other sides get no bulb.",
-      set: [[119,2]] },
-    // 57
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[59,1]] },
-    // 58
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[109,2]] },
-    // 59
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[111,2]] },
-    // 60
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[116,2]] },
-    // 61
-    { hint: "This 1 needs a bulb on every open side.",
-      set: [[118,1]] },
-    // 62
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[130,2]] },
-    // 63
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[128,1]] },
-    // 64
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[127,2],[126,2],[125,2],[131,2]] },
-    // 65
-    { hint: "This 2 needs a bulb on every open side.",
-      set: [[115,1]] },
-    // 66
-    { hint: "This 1 needs a bulb on every open side.",
-      set: [[138,1]] },
-    // 67
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[137,2],[136,2]] },
-    // 68
-    { hint: "This 1 needs a bulb on every open side.",
-      set: [[112,1]] },
-    // 69
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[110,2]] },
-    // 70
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[143,1]] },
-    // 71
-    { hint: "A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.",
-      set: [[49,2]] },
-    // 72
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[51,1]] },
-    // 73
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[75,2]] },
-    // 74
-    { hint: "This 3 already has 3 bulbs next to it. The other sides get no bulb.",
-      set: [[64,2]] },
-    // 75
-    { hint: "This 1 needs a bulb on every open side.",
-      set: [[62,1]] },
-    // 76
-    { hint: "This 2 needs a bulb on every open side.",
-      set: [[99,1]] },
-    // 77
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[96,2]] },
-    // 78
-    { hint: "This 1 needs a bulb on every open side.",
-      set: [[120,1]] },
-    // 79
-    { hint: "This bulb lights these cells. No other bulb may go where it shines.",
-      set: [[132,2],[121,2]] },
-    // 80
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[1,1]] },
-    // 81
-    { hint: "This dark cell can only be lit from one place. A bulb goes there.",
-      set: [[84,1]] },
+      set: [[131,1]] },
   ],
 });
 

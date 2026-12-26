@@ -35,9 +35,9 @@
 
   // True when the shaded area is ok: at most 2 rooms; if closed, mirrors across border.
   function areaOk(cells, R, C, room, s, done) {
-    if (new Set(cells.map((x) => room[x])).size > 2) return false;
+    if (new Set(cells.map((x) => room[x])).size > 2) return Binary.fail('the shaded area at @ is in more than two rooms', cells[0]);
     const closed = done || cells.every((x) => Binary.sideNeighbours(R, C, x).every((j) => s[j] !== UNKNOWN));
-    return !closed || mirrored(C, room, cells);
+    return !closed || mirrored(C, room, cells) || Binary.fail('the shaded area at @ is closed, but a room border does not mirror it', cells[0]);
   }
 
   function model(p) {

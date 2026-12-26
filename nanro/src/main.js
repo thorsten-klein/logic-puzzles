@@ -44,7 +44,7 @@
     for (const [a, b] of pairs) {
       if (s[a] !== YES || s[b] !== YES) continue;
       const ca = countOf(s, room[a]), cb = countOf(s, room[b]);
-      if (ca >= 0 && ca === cb) return false;
+      if (ca >= 0 && ca === cb) return Binary.fail('@ and @ touch across a room border and have the same number', a, b);
     }
     return true;
   }

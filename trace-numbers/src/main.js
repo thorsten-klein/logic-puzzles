@@ -29,13 +29,13 @@
       }
       return { x, want };
     }
-    function rule(s) {
+    function rule(s, log) {
       for (let k = 0; k < R * C; k++) {
         if (num[k] !== 1) continue;
         const { x, want } = walkFrom(s, k);
-        if (want < 0) return -1;
+        if (want < 0) return Loop.broken(log, 'the line from this cell meets the numbers in the wrong order', k);
         // A line that reached an end must have met every number.
-        if (x !== k && num[x] === top && want !== top + 1) return -1;
+        if (x !== k && num[x] === top && want !== top + 1) return Loop.broken(log, 'the line from this cell ends without all numbers', k);
       }
       return 0;
     }

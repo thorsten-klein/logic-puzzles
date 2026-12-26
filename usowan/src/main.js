@@ -45,7 +45,7 @@
       for (const list of clueCells) {
         const st = list.map((k) => status(s, k));
         const wrong = st.filter((x) => x === 0).length, right = st.filter((x) => x === 1).length;
-        if (wrong > 1 || right > list.length - 1) return false;
+        if (wrong > 1 || right > list.length - 1) return Binary.fail(wrong > 1 ? 'the region with the number at @ has two wrong numbers' : 'the region with the number at @ has no wrong number', list[0]);
         if (done && wrong !== 1) return false;
       }
       return true;

@@ -37,8 +37,8 @@
       for (let k = 0; k < R * C; k++) {
         if (s[k] !== YES || !known(s, k)) continue;
         const v = value(s, k);
-        if (v === 0 && s.some((x, j) => j !== k && x === YES)) return false;
-        for (const j of nb[k]) if (s[j] === YES && known(s, j) && value(s, j) === v) return false;
+        if (v === 0 && s.some((x, j) => j !== k && x === YES)) return Binary.fail('@ has no numbered neighbour, so it is cut off', k);
+        for (const j of nb[k]) if (s[j] === YES && known(s, j) && value(s, j) === v) return Binary.fail('@ and @ are neighbours with the same number', k, j);
       }
       return true;
     }

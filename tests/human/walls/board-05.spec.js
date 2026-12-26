@@ -9,104 +9,92 @@ const { test, boardSpec } = require('../../lib/human');
 
 const board = boardSpec('walls', 5, {
   size: 8,
-  id: 'eyJ2IjoxLCJnIjoid2FsbHMiLCJkIjp7InIiOjgsImMiOjgsImciOiIuLi4uMDUuLi4uLi4uLi4uMDcuLi4uLi4uLi4uLi4uLjAyLi4uLi4uMDEuLi4uMDIwMC4uLi4uLi4uLi4wNS4uLi4wMzAyMDUuLi4uLi4wMi4uLi4uLi4uLi4uLjAzLi4wMjA2Li4uLi4uLi4wNC4uLi4uLi4uLi4uLjA1Li4uLiJ9fQ',
+  id: 'eyJ2IjoxLCJnIjoid2FsbHMiLCJkIjp7InIiOjgsImMiOjgsImciOiIwNC4uLi4wNS4uLi4uLi4uLi4wNS4uLi4uLi4uLi4uLi4uMDMuLi4uLi4uLi4uMDUuLi4uMDQuLi4uMDQuLi4uMDMuLjAwMDIuLi4uMDIuLi4uMDIuLjA1Li4uLi4uLi4uLjA3Li4uLi4uLi4uLi4uLi4uLi4uLi4uLjA1Li4uLiJ9fQ',
   steps: [
     // 1
-    { hint: "This 7 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[9,1],[10,1],[11,1],[12,1],[13,1],[14,1]] },
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[1,1]] },
     // 2
-    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[3,1],[4,1],[5,1]] },
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[8,2],[16,2]] },
     // 3
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[17,1],[18,1]] },
+    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[10,1],[11,1],[12,1],[13,1],[14,1]] },
     // 4
-    { hint: "This 2 already has enough length this way. The next cell turns the other way.",
-      set: [[19,2]] },
+    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[2,1]] },
     // 5
-    { hint: "This 0 already has enough length this way. The next cell turns the other way.",
-      set: [[25,2]] },
+    { hint: "This 4 already has enough length this way. The next cell turns the other way.",
+      set: [[24,1]] },
     // 6
-    { hint: "This 0 already has enough length this way. The next cell turns the other way.",
-      set: [[32,1]] },
+    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[4,1],[5,1],[6,1]] },
     // 7
-    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[29,1],[28,1]] },
+    { hint: "This 5 already has enough length this way. The next cell turns the other way.",
+      set: [[7,2]] },
     // 8
-    { hint: "This 1 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[21,1]] },
-    // 9
-    { hint: "This 1 already has enough length this way. The next cell turns the other way.",
-      set: [[22,2]] },
-    // 10
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
+    { hint: "This 5 already has enough length this way. The next cell turns the other way.",
       set: [[15,2]] },
-    // 11
-    { hint: "This 7 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[0,2]] },
-    // 12
-    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[6,1]] },
-    // 13
+    // 9
     { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[41,2]] },
+      set: [[18,1]] },
+    // 10
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[25,1]] },
+    // 11
+    { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[19,1],[20,1]] },
+    // 12
+    { hint: "This 3 already has enough length this way. The next cell turns the other way.",
+      set: [[21,2]] },
+    // 13
+    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[31,2],[39,2]] },
     // 14
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[42,2]] },
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[27,1],[28,1]] },
     // 15
     { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[45,1]] },
+      set: [[40,2],[48,2]] },
     // 16
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[40,2]] },
+    { hint: "This 0 already has enough length this way. The next cell turns the other way.",
+      set: [[33,2]] },
     // 17
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
+    { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
       set: [[56,2]] },
     // 18
-    { hint: "This 6 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[50,1],[51,1],[52,1],[53,1]] },
+    { hint: "This 0 already has enough length this way. The next cell turns the other way.",
+      set: [[42,1]] },
     // 19
     { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[26,2]] },
-    // 20
-    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
       set: [[36,1],[37,1]] },
+    // 20
+    { hint: "This 4 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[30,1]] },
     // 21
-    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[27,2]] },
+    { hint: "This 2 already has enough length this way. The next cell turns the other way.",
+      set: [[46,1]] },
     // 22
     { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[31,1]] },
+      set: [[44,1],[45,1]] },
     // 23
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[7,2]] },
+    { hint: "This 7 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[50,1],[51,1],[52,1],[53,1],[54,1],[55,1]] },
     // 24
     { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[1,1]] },
+      set: [[47,1]] },
     // 25
     { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[38,2]] },
+      set: [[22,1]] },
     // 26
-    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[43,2]] },
-    // 27
-    { hint: "This 2 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[47,2],[55,2]] },
-    // 28
-    { hint: "This 2 already has enough length this way. The next cell turns the other way.",
-      set: [[63,1]] },
-    // 29
-    { hint: "This 3 can not reach its total in the other directions. These lines must run out from it.",
-      set: [[44,1]] },
-    // 30
-    { hint: "This 6 can not reach its total in the other directions. These lines must run out from it.",
+    { hint: "This 7 can not reach its total in the other directions. These lines must run out from it.",
       set: [[57,2]] },
-    // 31
-    { hint: "This 4 already has enough length this way. The next cell turns the other way.",
-      set: [[62,1]] },
-    // 32
+    // 27
     { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
       set: [[60,1],[59,1],[58,1]] },
+    // 28
+    { hint: "This 5 can not reach its total in the other directions. These lines must run out from it.",
+      set: [[62,1],[63,1]] },
   ],
 });
 

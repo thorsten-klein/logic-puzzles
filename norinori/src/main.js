@@ -26,7 +26,7 @@
     function partnerStep(s, log, k) {
       const n = nb(k);
       const yes = n.filter((j) => s[j] === YES), open = n.filter((j) => s[j] === UNKNOWN);
-      if (yes.length > 1 || (!yes.length && !open.length)) return -1;
+      if (yes.length > 1 || (!yes.length && !open.length)) return Binary.failStep(yes.length ? '@ touches more than one shaded cell' : '@ can not get a partner', k);
       if (yes.length === 1 && open.length) {
         open.forEach((j) => { s[j] = NO; });
         if (log) log.push({ cells: open, v: NO, reason: 'This domino is complete. Dominoes never touch by a side.' });
@@ -49,7 +49,7 @@
       for (let k = 0; k < N; k++) {
         if (s[k] !== YES) continue;
         const yes = nb(k).filter((j) => s[j] === YES).length;
-        if (yes > 1) return false;
+        if (yes > 1) return Binary.fail('@ touches more than one shaded cell', k);
       }
       return true;
     };

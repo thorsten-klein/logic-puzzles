@@ -15,13 +15,13 @@
     label[start] = 1;
     label[goal] = 1;
     const step = [-C, C, -1, 1];
-    function rule(s) {
+    function rule(s, log) {
       // Walk from S: count entries per room, check the numbers met.
       const visits = new Int32Array(count.length);
       let x = start, from = -1, prev = -1;
       for (let guard = 0; guard <= R * C; guard++) {
         if (room[x] !== prev) { visits[room[x]]++; prev = room[x]; }
-        if (entry[x] && entry[x] !== visits[room[x]]) return -1;
+        if (entry[x] && entry[x] !== visits[room[x]]) return Loop.broken(log, `the line comes to this cell on visit ${visits[room[x]]} of the room, not on visit ${entry[x]}`, x);
         const d = [0, 1, 2, 3].find((q) => q !== from && g.cellEdges[x][q] >= 0 && s[g.cellEdges[x][q]] === LINE);
         if (d === undefined) break;
         x += step[d];
@@ -36,7 +36,7 @@
         }
         return true;
       };
-      return countOk() ? 0 : -1;
+      return countOk() ? 0 : Loop.broken(log, 'the line enters a room the wrong number of times');
     }
     return { g, label, fill: true, rule };
   }

@@ -78,11 +78,11 @@
         if (seen[k] || s[k] !== NO) continue;
         const cells = islandAt(s, seen, k);
         const nums = cells.filter((x) => clues[x]);
-        if (nums.length > 1) return false;
+        if (nums.length > 1) return Binary.fail('@ and @ are two numbers in one white area', nums[0], nums[1]);
         if (!nums.length) continue;
         const closed = done || cells.every((x) => nb[x].every((j) => s[j] !== UNKNOWN));
         const want = clues[nums[0]];
-        if (cells.length > want || (closed && cells.length !== want)) return false;
+        if (cells.length > want || (closed && cells.length !== want)) return Binary.fail(cells.length > want ? `the white area of the ${want} at @ has too many cells` : `the white area of the ${want} at @ is closed too early`, nums[0]);
       }
       return true;
     }
@@ -90,10 +90,10 @@
       if (!islandsOk(s, done)) return false;
       // Snake body cells need two shaded neighbours.
       for (let k = 0; k < N; k++) {
-        if (s[k] === YES && !ring[k] && nb[k].filter((j) => s[j] !== NO).length < 2) return false;
+        if (s[k] === YES && !ring[k] && nb[k].filter((j) => s[j] !== NO).length < 2) return Binary.fail('@ is not a snake end, but it can not have two shaded neighbours', k);
       }
       if (!Binary.canConnect(R, C, s, YES)) return false;
-      if (done) return snakesFit(nb, Uint8Array.from(s, (v) => (v === YES ? 1 : 0)), ring);
+      if (done) return snakesFit(nb, Uint8Array.from(s, (v) => (v === YES ? 1 : 0)), ring) || Binary.fail('the shaded cells can not be split into snakes');
       return true;
     }
     return { N, cons, check };

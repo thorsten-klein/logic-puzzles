@@ -37,7 +37,7 @@
         const known = cells.find((k) => s[k] !== UNKNOWN);
         if (known === undefined) continue;
         const v = s[known];
-        if (cells.some((k) => s[k] !== UNKNOWN && s[k] !== v)) return false;
+        if (cells.some((k) => s[k] !== UNKNOWN && s[k] !== v)) return Binary.fail('the room at @ has two colours', cells[0]);
         const open = cells.filter((k) => s[k] === UNKNOWN);
         if (!open.length) continue;
         open.forEach((k) => { s[k] = v; });
