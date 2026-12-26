@@ -100,24 +100,21 @@ const Binary = (() => {
 
   // Tries both values of each open cell. If one fails, the other is
   // forced. Sets the first such cell and returns { k, v }, else null.
-  // Tries that a person can follow come first; PuzzleShell.level.easy:
-  // only those.
+  // PuzzleShell.level.easy: only tries that a person can follow.
   function lookahead(model, s) {
-    const easy = easyTry(model, s, true);
-    if (easy) {
-      s[easy.k] = easy.v;
-      return { k: easy.k, v: easy.v, tried: easy.tried };
-    }
-    if (PuzzleShell.level.easy) return null;
+    const x = PuzzleShell.level.easy ? easyTry(model, s, true) : longTry(model, s);
+    if (!x) return null;
+    s[x.k] = x.v;
+    return { k: x.k, v: x.v, tried: x.tried };
+  }
+
+  function longTry(model, s) {
     for (let k = 0; k < model.N; k++) {
       if (s[k] !== UNKNOWN) continue;
       for (const v of [YES, NO]) {
         const t = Uint8Array.from(s);
         t[k] = v;
-        if (!settle(model, t)) {
-          s[k] = v === YES ? NO : YES;
-          return { k, v: s[k], tried: v };
-        }
+        if (!settle(model, t)) return { k, v: v === YES ? NO : YES, tried: v };
       }
     }
     return null;
@@ -1079,7 +1076,7 @@ const Binary = (() => {
   }
 
   function generateWalls(n) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const p = tryBuildWallCandidate(n);
       if (p) return p;

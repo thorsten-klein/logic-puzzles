@@ -127,7 +127,7 @@
 
   function generate(half) {
     const R = 2 * half, C = 2 * half;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       // Stones tile the bottom half; then each is lifted at random.
       const tiles = Pieces.randomTiling(half, C, () => 1 + Math.floor(Math.random() * 4));

@@ -110,7 +110,7 @@
 
   function generate(half) {
     const n = 2 * half;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const loop = Loop.randomTour(n);
       const circle = circlesOf(n, loop);

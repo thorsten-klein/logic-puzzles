@@ -35,7 +35,7 @@
 
   function generate(half) {
     const n = 2 * half;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const sol = Loop.randomTour(n);
       const g = Loop.grid(n, n);

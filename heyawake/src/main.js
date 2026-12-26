@@ -52,7 +52,7 @@
     options: [{ id: 'sym', label: 'Special rule: each room is shaded point symmetric', def: false }],
     ruleNotes: (p) => (p.sym ? ['The shaded cells of each room are point symmetric about its centre (Ayeheya).'] : []),
     generate(n, opts = {}) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       while (Date.now() < deadline) { const p = tryOnce(n, opts.sym); if (p) return p; }
       return null;
     },

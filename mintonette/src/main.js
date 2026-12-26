@@ -50,7 +50,7 @@
 
   function generate(half) {
     const n = 2 * half;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const { paths, state } = Links.randomPaths(n, 2, n + 2);
       const circle = new Int8Array(n * n).fill(-1);

@@ -121,7 +121,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + (n > 6 ? 14000 : 8000);
+    const deadline = PuzzleShell.makeUntil((n > 6 ? 14000 : 8000));
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const { shade, dominoes } = placeDominoes(R, C);

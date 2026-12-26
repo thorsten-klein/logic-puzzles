@@ -298,6 +298,10 @@ const PuzzleShell = (() => {
     try { return raw(n, opts); } finally { level.easy = false; }
   }
 
+  // Until when a generator may work: `ms` from now. The try for an easy
+  // board gets half the time, so a second, normal try is not too late.
+  const makeUntil = (ms) => Date.now() + (level.easy ? ms / 2 : ms);
+
   // For generators that drop clues: can a person still solve board p
   // (with p.solution set)? Always true once a harder board is allowed.
   function staysEasy(p) {
@@ -327,12 +331,18 @@ const PuzzleShell = (() => {
   // Boards that count as solved while still empty are skipped.
   function fairBoard(cfg, raw, n, opts) {
     const until = Date.now() + (cfg.logicTime ?? 3000);
+    let p = null;
+    // Null: the hard steps alone solved the board. Then another one.
+    do p = bestBoard(cfg, raw, n, opts, until); while (!p && Date.now() < until);
+    return p;
+  }
+
+  function bestBoard(cfg, raw, n, opts, until) {
     let best = null;
-    for (let i = 0; i < 20 && (!best || Date.now() < until); i++) {
+    for (let i = 0; i < 20 && (i === 0 || Date.now() < until); i++) {
       // If no easy board is found, a harder one starts with steps done.
       const p = makeEasy(cfg, raw, n, opts) || raw(n, opts);
-      if (!p) break;
-      const r = playable(cfg, p, best ? until : Infinity);
+      const r = p && playable(cfg, p, best ? until : Infinity);
       if (!r) continue;
       if (!r.hard.length) return p;
       if (!best || r.hard.length < best.hard.length) best = { p, hard: r.hard };
@@ -2299,5 +2309,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, level, staysEasy, plural, unitHint, unitWays, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

@@ -210,7 +210,7 @@ const Generator = (() => {
 
   function generate(size, deadlineMs = 6000) {
     const density = 0.16;
-    const deadline = Date.now() + deadlineMs;
+    const deadline = PuzzleShell.makeUntil(deadlineMs);
     const goodEnoughGivens = Math.max(5, 2 * size - 6);
     let best = null;
 

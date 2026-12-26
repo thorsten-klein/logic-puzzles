@@ -24,7 +24,7 @@
   }
 
   function generate(n) {
-    const deadline = Date.now() + 6000;
+    const deadline = PuzzleShell.makeUntil(6000);
     while (Date.now() < deadline) {
       const loop = Loop.randomLoop(n, n, 0.7, true);
       if (!loop) continue;

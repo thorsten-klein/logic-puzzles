@@ -97,7 +97,7 @@
   }
 
   function generate(n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     const [R, C] = opts.full ? Loop.fullSize(n) : [n, n];
     while (Date.now() < deadline) {
       const loop = opts.full ? Loop.fullLoop(R, C) : Loop.randomLoop(n, n, 0.5);

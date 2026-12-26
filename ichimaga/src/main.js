@@ -214,7 +214,7 @@
   }
 
   function generate(n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const made = randomCircles(n, n);
       if (!made) continue;

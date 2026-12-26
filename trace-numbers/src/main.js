@@ -45,7 +45,7 @@
   // The menu size is half the board side (random tours need an even side).
   function generate(half) {
     const n = 2 * half;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const top = 3 + Math.floor(Math.random() * 2);
       const { paths, state } = Links.randomPaths(n, top + 1, n + 3);

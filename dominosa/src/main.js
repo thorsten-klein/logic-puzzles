@@ -216,7 +216,7 @@
     size: { min: 3, max: 7, def: 5, text: (n) => `0–${n}` },
     solvedText: 'Every domino found — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

@@ -96,7 +96,7 @@ const Fillo = (() => {
   }
 
   function generate(cfg, n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const p = emptyBoard(cfg, n, opts);
       const fill = solve(p, 1, 3000, true);

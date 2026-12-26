@@ -51,7 +51,7 @@
     size: { min: 4, max: 9, def: 6 },
     solvedText: 'All sums match — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 6000;
+      const deadline = PuzzleShell.makeUntil(6000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

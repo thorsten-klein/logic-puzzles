@@ -58,7 +58,7 @@
     size: { min: 4, max: 6, def: 6 },
     solvedText: 'Every block in place — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

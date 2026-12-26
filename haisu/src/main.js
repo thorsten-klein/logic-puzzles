@@ -44,7 +44,7 @@
   // The menu size is half the board side (random tours need an even side).
   function generate(half) {
     const n = 2 * half, N = n * n;
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       // A tour through every cell, cut open into a path.
       const tour = Loop.randomTour(n);

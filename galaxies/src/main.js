@@ -373,7 +373,7 @@
     size: { min: 5, max: 10, def: 7 },
     solvedText: 'Every galaxy is in balance — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 8000;
+      const deadline = PuzzleShell.makeUntil(8000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

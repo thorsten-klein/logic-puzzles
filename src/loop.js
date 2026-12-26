@@ -191,14 +191,14 @@ const Loop = (() => {
   });
 
   // Tries both values of each open edge; if one fails, sets the other and
-  // returns { e, v, tried }, else null. Tries that a person can follow
-  // come first; PuzzleShell.level.easy: only those.
+  // returns { e, v, tried }, else null. PuzzleShell.level.easy: only tries
+  // that a person can follow.
   const lookahead = (m, s) => tryEdges(m, s, rulesOf(m), settle);
 
   // The same with other rules (see Links): follow(m, s) is false when a
   // rule breaks.
   function tryEdges(m, s, rules, follow) {
-    const x = shortTry(m.g, rules, s, true) || (PuzzleShell.level.easy ? null : longTry(m, s, follow));
+    const x = PuzzleShell.level.easy ? shortTry(m.g, rules, s, true) : longTry(m, s, follow);
     if (!x) return null;
     s[x.e] = x.v === LINE ? CROSS : LINE;
     return { e: x.e, v: s[x.e], tried: x.v };

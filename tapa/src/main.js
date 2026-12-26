@@ -146,7 +146,7 @@
   }
 
   function generate(n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       const base = { R, C, clues: new Array(N).fill(null), line: opts.line, squares: opts.squares, diag: opts.diag };

@@ -122,7 +122,7 @@
     size: { min: 5, max: 10, def: 7 },
     solvedText: 'Clear forecast — nicely done.',
     generate(n) {
-      const deadline = Date.now() + 6000;
+      const deadline = PuzzleShell.makeUntil(6000);
       while (Date.now() < deadline) { const p = tryOnce(n); if (p) return p; }
       return null;
     },

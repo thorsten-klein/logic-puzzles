@@ -167,7 +167,7 @@ const Parts = (() => {
   }
 
   function generate(cfg, n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     const flags = (cfg.options || []).filter((o) => opts[o.id]).map((o) => o.id);
     while (Date.now() < deadline) {
       const p = generateOnce(cfg, n, deadline, flags);

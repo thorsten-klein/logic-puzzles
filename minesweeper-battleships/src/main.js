@@ -112,7 +112,7 @@
 
   function generate(n) {
     const fleet = fleetFor(n);
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const ship = placeFleet(n, fleet);
       if (!ship) continue;

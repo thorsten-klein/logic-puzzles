@@ -55,7 +55,7 @@ const LegLoop = (() => {
   }
 
   function generate(cfg, n, opts = {}) {
-    const deadline = Date.now() + 8000;
+    const deadline = PuzzleShell.makeUntil(8000);
     const full = Boolean(cfg.full && opts.full);
     const [R, C] = full ? Loop.fullSize(n) : [n, n];
     while (Date.now() < deadline) {
