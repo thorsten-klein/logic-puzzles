@@ -916,6 +916,8 @@ circle.hint-ring { fill: none; stroke: var(--hint-ring); stroke-width: 2; pointe
   font: inherit;
   color: var(--accent);
 }
+/* Keyboardless mode: a long tap selects nothing. */
+.no-keys { -webkit-user-select: none; user-select: none; cursor: pointer; }
 .digit-input:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: rgba(25, 118, 210, 0.06); }
 .pz-board .cell.given { color: var(--fg); }
 .pz-board .cell.show { color: var(--muted); }

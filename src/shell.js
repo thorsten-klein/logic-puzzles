@@ -1616,11 +1616,16 @@ const PuzzleShell = (() => {
   function pickInput(input, list) {
     const on = () => Boolean(window.keyboardless?.());
     // "none": the phone shows no keyboard. A real one still works.
-    const mode = () => { input.inputMode = on() ? 'none' : input.dataset.mode; };
+    const mode = () => {
+      input.inputMode = on() ? 'none' : input.dataset.mode;
+      input.classList.toggle('no-keys', on());
+    };
     input.dataset.mode = input.inputMode || 'text';
     mode();
     // The setting may have changed since the board was drawn.
     input.addEventListener('pointerdown', mode);
+    // No focus by a tap: the phone would mark the number as selected text.
+    input.addEventListener('mousedown', (ev) => { if (on()) ev.preventDefault(); });
     input.addEventListener('click', () => { if (on()) openPicker(input, list()); });
   }
 
@@ -1681,7 +1686,8 @@ const PuzzleShell = (() => {
       onSet(v);
     });
     pickInput(input, () => [...(values || oneTo(max)).map((v) => ({ text: String(v) })), ...extra]);
-    input.addEventListener('focus', () => input.select());
+    // Select the number, to type over it.
+    input.addEventListener('focus', () => { if (input.inputMode !== 'none') input.select(); });
     input.addEventListener('keydown', (ev) => {
       const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
       if (!d) return;
