@@ -22,7 +22,8 @@ const Hint = (() => {
     const cons = Solver.constraints(p);
     const log = [];
     const s = Uint8Array.from(state);
-    if (Solver.step(cons, s, log) === 0) Solver.pairStep(cons, s, log);
+    Solver.step(cons, s, log);
+    if (!log.length) Solver.pairStep(cons, s, log);
     for (const st of log) {
       const n = clues[st.con.k];
       let reason;
