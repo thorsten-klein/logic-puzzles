@@ -125,8 +125,8 @@
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
       // The fullest of some tries: it has fewer other answers.
-      const { shade, dominoes } = Array.from({ length: 30 }, () => placeDominoes(R, C))
-        .reduce((a, b) => (b.dominoes.length > a.dominoes.length ? b : a));
+      const [{ shade, dominoes }] = Array.from({ length: 30 }, () => placeDominoes(R, C))
+        .sort((a, b) => b.dominoes.length - a.dominoes.length);
       // Rooms: each domino seeds a room; the rest of the cells join rooms.
       const room = new Int32Array(N).fill(-1);
       dominoes.forEach(([a, b], i) => { room[a] = room[b] = i; });

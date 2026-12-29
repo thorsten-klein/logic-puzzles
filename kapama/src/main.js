@@ -85,10 +85,11 @@
   function solve(p, stopAt = 2, maxNodes = 200000) {
     const { n, rows, cols, line, fixed } = p, N = n * n, pairs = pairsOf(p), lines = lineCells(p);
     const val = new Uint8Array(N), solutions = [];
-    for (let k = 0; k < N; k++) if (line[k]) val[k] = WHITE; else if (fixed[k]) val[k] = fixed[k];
+    // A given black cell stays open here: a pair must cover it.
+    for (let k = 0; k < N; k++) if (line[k] || fixed[k] === WHITE) val[k] = WHITE;
     const rowB = new Int16Array(n), colB = new Int16Array(n);
     let nodes = 0;
-    const ok = (j, v) => !val[j] || val[j] === v;
+    const ok = (j, v) => (!val[j] || val[j] === v) && (v !== WHITE || fixed[j] !== BLACK);
     const done = new Set();
     const finish = () => {
       for (let k = 0; k < N; k++) if (val[k] !== BLACK && fixed[k] === BLACK) return;
