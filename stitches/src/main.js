@@ -150,6 +150,7 @@
     const s = Math.max(26, Math.min(44, Math.floor((Math.min(window.innerWidth, 900) - 40) / (n + 1))));
     const W = (n + 1) * s;
     const svg = el('svg', { width: W + 4, height: W + 4, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
+    svg.hintGrid = { R: n, C: n, s, x: 2 + s, y: 2 + s };
     const g = el('g', { transform: 'translate(2 2)' }, svg);
     const ox = s, oy = s;
     el('rect', { x: ox, y: oy, width: n * s, height: n * s, class: 'gx-bg' }, g);

@@ -7,6 +7,9 @@
 // heights you see, not their count.
 
 const Rules = (() => {
+  // The sides in clue order.
+  const SIDES = ['top', 'bottom', 'left', 'right'];
+
   // Lines as [clue index, cells in viewing order].
   function lines(n) {
     const out = [];
@@ -46,6 +49,48 @@ const Rules = (() => {
     };
   }
 
+  // Names the view clues a hint needs, for Latin.hints:
+  // "the view clues for column D (top 3) and row 3 (right 2)".
+  // `holds(prune)` tells if the hint still works with fewer clues.
+  function clueNames(p) {
+    const n = p.n;
+    const pruneOf = (ids) => makePrune({ ...p, clues: p.clues.map((c, i) => (ids.includes(i) ? c : 0)) });
+    return (k, holds) => {
+      const all = [...p.clues.keys()].filter((i) => p.clues[i]);
+      // The clues of the cell's own row and column are often enough.
+      const own = all.filter((i) => i % n === (i < 2 * n ? k % n : Math.floor(k / n)));
+      let need = holds(pruneOf(own)) ? own : all;
+      for (const i of need) {
+        const fewer = need.filter((x) => x !== i);
+        if (holds(pruneOf(fewer))) need = fewer;
+      }
+      return describe(p, need);
+    };
+  }
+
+  // Clues of the same row or column share one name.
+  function describe(p, ids) {
+    const n = p.n, parts = new Map();
+    for (const i of ids) {
+      const name = i < 2 * n ? `column ${PuzzleShell.colName(i % n)}` : `row ${(i % n) + 1}`;
+      const side = SIDES[Math.floor(i / n)];
+      parts.set(name, [...(parts.get(name) || []), `${side} ${p.clues[i]}`]);
+    }
+    const names = [...parts].map(([name, sides]) => `${name} (${sides.join(', ')})`);
+    return `the view clue${ids.length > 1 ? 's' : ''} for ${Latin.joinNames(names)}`;
+  }
+
+  // The clues that a hint text names (a set of indexes), from the texts
+  // of describe(): "column D (top 3)", "row 3 (left 3, right 2)".
+  function namedClues(p, reason) {
+    const out = new Set();
+    for (const [, line, name, sides] of reason.matchAll(/\b(column|row) (\w) \(([^)]*)\)/g)) {
+      const i = line === 'row' ? name - 1 : name.codePointAt(0) - 65;
+      for (const [side] of sides.matchAll(/top|bottom|left|right/g)) out.add(SIDES.indexOf(side) * p.n + i);
+    }
+    return out;
+  }
+
   function merged(p, entries) {
     return Int8Array.from(entries, (v, k) => p.given[k] || v);
   }
@@ -61,5 +106,5 @@ const Rules = (() => {
     return p.clues.every((c, i) => !c || c === real[i]);
   }
 
-  return { lines, visible, cluesFor, makePrune, merged, isSolved };
+  return { lines, visible, cluesFor, makePrune, clueNames, namedClues, merged, isSolved };
 })();

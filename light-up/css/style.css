@@ -10,4 +10,3 @@
   box-shadow: 0 0 6px rgba(251, 192, 45, 0.8);
 }
 .lu-board .cell.bulb.clash::before { background: #e53935; box-shadow: none; }
-.lu-board .cell.hint-clue { box-shadow: inset 0 0 0 3px #ff9800; }

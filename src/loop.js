@@ -577,6 +577,7 @@ const Loop = (() => {
     const fixedSet = new Set(fixed || []);
     const s = Math.max(26, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
     const svg = el('svg', { width: C * s + 4, height: R * s + 4, class: 'loop-board' + (readonly ? ' readonly' : '') });
+    svg.hintGrid = { R, C, s, x: 2, y: 2 };
     const g0 = el('g', { transform: 'translate(2 2)' }, svg);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'lp-bg' }, g0);
     for (let r = 1; r < R; r++) el('line', { x1: 0, y1: r * s, x2: C * s, y2: r * s, class: 'lp-grid' }, g0);

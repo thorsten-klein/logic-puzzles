@@ -201,6 +201,7 @@
     const svg = el('svg', { width: W, height: W, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
     const g = el('g', {}, svg);
     const o = s;
+    svg.hintGrid = { R: n, C: n, s, x: o, y: o };
     const hintSet = new Set(hint ? hint.cells : []);
     for (let k = 0; k < n * n; k++) {
       const x = o + (k % n) * s, y = o + Math.floor(k / n) * s;

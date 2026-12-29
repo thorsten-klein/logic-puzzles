@@ -7,7 +7,7 @@
 .sq-dot { fill: #fff; stroke: #bbb; stroke-width: 1.5; pointer-events: none; }
 .sq-dot.black { fill: #263238; stroke: #263238; }
 .sq-dot.white { stroke: #546e7a; stroke-width: 2.5; }
-.sq-dot.hint { stroke: #ff9800; stroke-width: 3.5; }
+.sq-dot.hint { stroke: var(--hint); stroke-width: 3.5; }
 .sq-dot.ok { stroke: #43a047; stroke-width: 3; }
 .sq-dot.bad { stroke: #e53935; stroke-width: 3; }
 .sq-hit { fill: transparent; cursor: pointer; }

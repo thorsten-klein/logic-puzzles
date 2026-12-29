@@ -2,7 +2,7 @@
 .kg-line { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
 .kg-line.ok { stroke: #43a047; }
 .kg-line.bad { stroke: #e53935; }
-.kg-line.hint { stroke: #ff9800; }
+.kg-line.hint { stroke: var(--hint); }
 .kg-c1 { fill: #fff; stroke: #37474f; stroke-width: 2; }
 .kg-c2 { fill: #37474f; stroke: #37474f; stroke-width: 2; }
 .kg-c3 { fill: #b0bec5; stroke: #37474f; stroke-width: 2; }

@@ -1,5 +1,5 @@
 /* Kabingurodo board. Shared styles live in ../css/style.css. */
-.pt-board .kb-cell.hint { fill: #fff3e0; stroke: #ff9800; stroke-width: 3; }
+.pt-board .kb-cell.hint { fill: var(--hint-fill); stroke: var(--hint); stroke-width: 3; }
 .pt-board .kb-cell.ok { fill: #e8f5e9; }
 .pt-board .kb-cell.bad { fill: #ffebee; }
 .pt-board .kb-cell.show { fill: #fffde7; }

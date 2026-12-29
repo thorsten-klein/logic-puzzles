@@ -176,11 +176,16 @@ const Latin = (() => {
     if (out.length) return out;
     if (prune) {
       const t = Int32Array.from(ctx.cand);
-      // `what` may name the rule per cell (e.g. its cage).
+      // `what` may name the rule per cell (e.g. its cage). It also gets
+      // `holds(prune)`: does the hint still work with this smaller rule?
       const whatOf = typeof what === 'function' ? what : () => what;
-      const ruleReason = (k, v) => `Only ${v} fits here. Look at ${whatOf(k)}: with the numbers its row and column already hold, no other number works.`;
+      const holdsIf = (test) => (rule) => {
+        const c = Int32Array.from(ctx.cand);
+        return rule(c) !== false && test(c);
+      };
+      const ruleReason = (k, v) => `Only ${v} fits here. Look at ${whatOf(k, holdsIf((c) => c[k] === 1 << v))}: with the numbers its row and column already hold, no other number works.`;
       if (prune(t) !== false) {
-        const viaRule = singleHints(ctx, t, ruleReason, whatOf);
+        const viaRule = singleHints(ctx, t, ruleReason, (k, test) => whatOf(k, holdsIf(test)));
         if (viaRule.length) return viaRule;
       }
     }
@@ -257,11 +262,12 @@ const Latin = (() => {
       if (line < n) return colName(k % n);
       return Math.floor(k / n) + 1;
     };
+    const onlyHere = (c) => open.every((k) => k === at || !(c[k] & (1 << v)));
     let kind = 'rows';
     if (lettered) kind = 'cells';
     else if (line < n) kind = 'columns';
     return `${head}. By row and column alone it could go in ${kind} ${joinNames(open.map(spot), 'or')}. ` +
-      `Using ${rule(at)}, ${kind} ` +
+      `Using ${rule(at, onlyHere)}, ${kind} ` +
       `${joinNames(open.filter((k) => k !== at).map(spot))} drop out. So it must go here.`;
   }
 
@@ -541,5 +547,5 @@ const Latin = (() => {
     });
   }
 
-  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, hints, makeGivens, startGame, startStretchGame };
+  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, joinNames, hints, makeGivens, startGame, startStretchGame };
 })();

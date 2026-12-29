@@ -204,6 +204,7 @@
     const s = Math.max(26, Math.min(48, Math.floor((Math.min(window.innerWidth, 900) - 40) / n)));
     const W = n * s;
     const svg = el('svg', { width: W + 4, height: W + 4, class: 'gx-board pt-board' + (readonly ? ' readonly' : '') });
+    svg.hintGrid = { R: n, C: n, s, x: 2, y: 2 };
     const g = el('g', { transform: 'translate(2 2)' }, svg);
     el('rect', { x: 0, y: 0, width: W, height: W, class: 'gx-bg' }, g);
     drawWalls(g, n, room, s);

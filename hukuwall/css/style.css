@@ -1,5 +1,5 @@
 /* Hukuwall board. Shared styles live in ../css/style.css. */
-.pt-board .hw-cell.hint { fill: #fff3e0; stroke: #ff9800; stroke-width: 3; }
+.pt-board .hw-cell.hint { fill: var(--hint-fill); stroke: var(--hint); stroke-width: 3; }
 .pt-board .hw-cell.ok { fill: #e8f5e9; }
 .pt-board .hw-cell.bad { fill: #ffebee; }
 .pt-board .hw-cell.show { fill: #fffde7; }

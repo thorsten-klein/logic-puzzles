@@ -303,6 +303,7 @@ const Moves = (() => {
     const { readonly, result, hint, onChange } = opts;
     const s = Math.max(28, Math.min(48, Math.floor((Math.min(window.innerWidth, 900) - 40) / C)));
     const svg = el('svg', { width: C * s + 4, height: R * s + 4, class: 'gx-board pt-board mv-board' + (readonly ? ' readonly' : '') });
+    svg.hintGrid = { R, C, s, x: 2, y: 2 };
     const g = el('g', { transform: 'translate(2 2)' }, svg);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'gx-bg' }, g);
     drawGrid(cfg, p, g, s);

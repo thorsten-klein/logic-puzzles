@@ -3,7 +3,8 @@
 .ck-cell { fill: #fff; stroke: #ccc; cursor: pointer; }
 .ck-cell.shaded { fill: #37474f; }
 .ck-board.readonly .ck-cell { cursor: default; }
-.ck-cell.hint { stroke: #ff9800; stroke-width: 3; }
+.ck-cell.hint:not(.shaded) { fill: var(--hint-fill); }
+.ck-cell.hint { stroke: var(--hint); stroke-width: 3; }
 .ck-cell.ok { stroke: #43a047; stroke-width: 3; }
 .ck-cell.bad { stroke: #e53935; stroke-width: 3; }
 .ck-dot { fill: #90a4ae; pointer-events: none; }

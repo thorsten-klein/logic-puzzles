@@ -81,6 +81,8 @@
     const s = Math.max(30, Math.min(50, Math.floor((Math.min(window.innerWidth, 900) - 60) / C)));
     const m = 16;
     const svg = el('svg', { width: C * s + 2 * m, height: R * s + 2 * m, class: 'sq-board' + (readonly ? ' readonly' : '') });
+    // The hints name the dots at the corners.
+    svg.hintGrid = { R: R + 1, C: C + 1, s, x: m - s / 2, y: m - s / 2 };
     const g = el('g', { transform: `translate(${m} ${m})` }, svg);
     el('rect', { x: 0, y: 0, width: C * s, height: R * s, class: 'sq-bg' }, g);
     for (let r = 1; r < R; r++) el('line', { x1: 0, y1: r * s, x2: C * s, y2: r * s, class: 'sq-grid' }, g);

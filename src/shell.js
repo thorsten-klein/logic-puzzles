@@ -1277,6 +1277,7 @@ const PuzzleShell = (() => {
       // Several lines: a step-by-step list.
       $('hint-reason').classList.toggle('steps', h.reason.includes('\n'));
       $('hint-board').replaceChildren(cfg.render(st.puzzle, hintedState(h), { readonly: true, hint: h }));
+      markHint($('hint-board'), h.reason);
       $('btn-hint-prev').disabled = hintIndex === 0;
       $('btn-hint-next').disabled = hintIndex === hintList.length - 1;
     }
@@ -1427,10 +1428,66 @@ const PuzzleShell = (() => {
     return board;
   }
 
+  // A cell name in a hint text.
+  const CELL_REF = /\b([A-Z]{1,2}[1-9]\d?)\b/;
+
+  // The [row, column] pairs (from 0) of the cells a hint text names.
+  function namedCells(text) {
+    return [...new Set(text.split(CELL_REF).filter((_, i) => i % 2))].map((name) => {
+      const [, letters, row] = /^([A-Z]+)(\d+)$/.exec(name);
+      const col = [...letters].reduce((a, x) => a * 26 + x.codePointAt(0) - 64, 0) - 1;
+      return [row - 1, col];
+    });
+  }
+
+  // Marks the hint board: the hinted cell turns green, the other cells
+  // that the text names get a circle.
+  function markHint(root, text) {
+    const names = namedCells(text);
+    root.querySelectorAll('.cell.hint').forEach(fillHint);
+    const ringed = new Set(root.querySelectorAll('.hint-clue'));
+    for (const board of root.querySelectorAll('[data-labels]')) {
+      const { rows, cols, n } = board.lbl;
+      for (const [r, c] of names) {
+        const el = board.children[rows[r] * n + cols[c]];
+        if (el && !el.classList.contains('hint')) ringed.add(el);
+      }
+    }
+    for (const el of ringed) {
+      const ring = document.createElement('span');
+      ring.className = 'hint-ring';
+      el.append(ring);
+    }
+    for (const svg of root.querySelectorAll('svg')) if (svg.hintGrid) ringSvg(svg, names);
+  }
+
+  // Green fill for plain cells. Shaded cells and the like keep their
+  // colour, as it shows the new value; they only have the green frame.
+  function fillHint(el) {
+    const plain = getComputedStyle(el).backgroundColor === 'rgb(255, 255, 255)';
+    if (plain || el.matches('.slot, .num, .nr-num')) el.classList.add('hint-fill');
+  }
+
+  // Circles on an SVG board. svg.hintGrid: { R, C, s, x, y }, with the
+  // cell size s and the top left corner x, y of cell A1.
+  function ringSvg(svg, names) {
+    const { R, C, s, x, y } = svg.hintGrid;
+    // Boards with one rect per cell, in order: skip the hinted cells.
+    const rects = [...svg.querySelectorAll('rect[class*="-cell"]')];
+    const hinted = (k) => rects.length === R * C && rects[k].classList.contains('hint');
+    for (const [r, c] of names) {
+      if (r >= R || c >= C || hinted(r * C + c)) continue;
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const at = { cx: x + (c + 0.5) * s, cy: y + (r + 0.5) * s, r: s * 0.42, class: 'hint-ring' };
+      for (const [a, v] of Object.entries(at)) ring.setAttribute(a, v);
+      svg.append(ring);
+    }
+  }
+
   // Splits text into text nodes and boxed cell names ("F1", "AB12"),
   // so a cell name in a hint reads as a board cell.
   function withCellRefs(text) {
-    return text.split(/\b([A-Z]{1,2}[1-9]\d?)\b/).map((part, i) => {
+    return text.split(CELL_REF).map((part, i) => {
       if (i % 2 === 0) return document.createTextNode(part);
       const el = document.createElement('span');
       el.className = 'cell-ref';
@@ -1461,6 +1518,7 @@ const PuzzleShell = (() => {
   // SVG_LABEL px on the top and left for them. s: cell size in px.
   const SVG_LABEL = 18;
   function svgLabels(svg, R, C, s, pad = 2) {
+    svg.hintGrid = { R, C, s, x: SVG_LABEL + pad, y: SVG_LABEL + pad };
     const add = (x, y, text) => {
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       for (const [a, v] of Object.entries({ x, y, class: 'svg-label', 'text-anchor': 'middle' })) t.setAttribute(a, v);
