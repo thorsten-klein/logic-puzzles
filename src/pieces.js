@@ -377,7 +377,7 @@ const Pieces = (() => {
     const at = st.clueCells[m.i], name = (k) => PuzzleShell.cellName(k, p.C);
     const others = options(cfg, p, at).filter((x) => key(x) !== key(m.cells));
     const why = (x) => {
-      const taken = x.find((k) => st.chosen.some((c) => c && c.includes(k)));
+      const taken = x.find((k) => st.chosen.some((c) => c?.includes(k)));
       if (taken !== undefined) return `${name(taken)} is already taken`;
       if (m.cell !== undefined && !x.includes(m.cell)) return `then nothing can cover ${name(m.cell)}`;
       return st.notes?.get(`${m.i}:${key(x)}`) ?? '';
