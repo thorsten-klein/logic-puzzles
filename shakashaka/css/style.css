@@ -4,5 +4,5 @@
 .sk-tri.ok { fill: #2e7d32; }
 .sk-tri.bad { fill: #c62828; }
 .sk-tri.show { fill: var(--accent); }
-.sk-cell.hint { fill: #ffe0b2; }
+.sk-cell.hint { fill: var(--hint-fill); }
 .pt-board text.sk-num { fill: #fff; }

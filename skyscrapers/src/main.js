@@ -37,7 +37,7 @@ PuzzleShell.start({
   },
   render: (p, s, opts) => UI.render(p, s, opts),
   check: (p, s) => Rules.isSolved(p, s),
-  hints: (p, s) => Latin.hints(p.n, Rules.merged(p, s), p.solution, Rules.makePrune(p), 'the view clues'),
+  hints: (p, s) => Latin.hints(p.n, Rules.merged(p, s), p.solution, Rules.makePrune(p), Rules.clueNames(p)),
   applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   solvedText: 'Every view adds up — nicely done.',
 });

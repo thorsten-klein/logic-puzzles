@@ -7,6 +7,10 @@
   --accent: #1976d2;
   --accent-hover: #115ca0;
   --topbar-h: 48px;
+  /* Hints: the hinted cell or line, and the circle on other named cells. */
+  --hint: #43a047;
+  --hint-fill: #a5d6a7;
+  --hint-ring: #ff9800;
 }
 
 * { box-sizing: border-box; }
@@ -861,10 +865,23 @@ a.btn:hover {
 }
 
 .pz-board .cell.hint {
-  outline: 3px solid #ff9800;
+  outline: 3px solid var(--hint);
   outline-offset: -3px;
   z-index: 1;
 }
+
+.pz-board .cell.hint-fill { background: var(--hint-fill) !important; }
+/* A circle on the other cells a hint names (see markHint in src/shell.js). */
+#hint-board :is(.cell, .clue) { position: relative; }
+span.hint-ring {
+  position: absolute;
+  inset: 8%;
+  z-index: 2;
+  border: 2px solid var(--hint-ring);
+  border-radius: 50%;
+  pointer-events: none;
+}
+circle.hint-ring { fill: none; stroke: var(--hint-ring); stroke-width: 2; pointer-events: none; }
 
 .pz-board .cell.ok { box-shadow: inset 0 0 0 3px rgba(76, 175, 80, 0.9); }
 .pz-board .cell.bad { box-shadow: inset 0 0 0 3px rgba(229, 57, 53, 0.9); }
@@ -931,7 +948,7 @@ a.btn:hover {
 .loop-board .lp-grid { stroke: #e0e0e0; }
 .loop-board .lp-line { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
 .loop-board .lp-cross { stroke: #c62828; stroke-width: 1.8; }
-.loop-board .lp-ghost { stroke: #ff9800; stroke-width: 4; stroke-dasharray: 4 3; }
+.loop-board .lp-ghost { stroke: var(--hint); stroke-width: 4; stroke-dasharray: 4 3; }
 .loop-board .lp-hit { stroke: transparent; cursor: pointer; }
 .loop-board .lp-hit:hover { stroke: rgba(25, 118, 210, 0.12); }
 .loop-board .lp-line.ok { stroke: #43a047; }
@@ -942,7 +959,7 @@ a.btn:hover {
 .wrong-x path { fill: none; stroke-linecap: round; }
 .wrong-x .wx-halo { stroke: #fff; stroke-width: 5; }
 .wrong-x .wx-mark { stroke: #c62828; stroke-width: 2.2; }
-.loop-board .lp-line.hint, .loop-board .lp-cross.hint { stroke: #ff9800; }
+.loop-board .lp-line.hint, .loop-board .lp-cross.hint { stroke: var(--hint); }
 .loop-board .lp-cell { fill: transparent; cursor: pointer; }
 .loop-board .lp-cell:hover { fill: rgba(25, 118, 210, 0.12); }
 .loop-board.readonly .lp-hit { cursor: default; }
@@ -960,12 +977,10 @@ a.btn:hover {
 /* Rectangle boards (src/rects.js) */
 .rc-board { touch-action: none; }
 .rc-board .cell.drag { background: rgba(25, 118, 210, 0.25) !important; }
-.rc-board .cell.hint-clue { box-shadow: inset 0 0 0 3px #1976d2; }
 
 /* Piece boards (src/pieces.js) */
 .pc-board { touch-action: none; }
 .pc-board .cell.drag { background: rgba(25, 118, 210, 0.25) !important; }
-.pc-board .cell.hint-clue { box-shadow: inset 0 0 0 3px #1976d2; }
 .fl-board .cell .digit-input, .fl-board .cell.entry { color: var(--accent); }
 .loop-board .lp-black { fill: #37474f; }
 .loop-board .lp-wall { stroke: #333; stroke-width: 2.5; }
@@ -1093,7 +1108,7 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .pt-board .pt-clue { text-anchor: middle; dominant-baseline: central; font-weight: 700; fill: #263238; pointer-events: none; }
 .pt-board .pt-out { fill: #cfd8dc; }
 .pt-board .pt-link { stroke: #90a4ae; stroke-width: 3; stroke-linecap: round; }
-.pt-board .pt-link.hint { stroke: #ff9800; }
+.pt-board .pt-link.hint { stroke: var(--hint); }
 .pt-board { display: block; margin: 0 auto; user-select: none; }
 .pt-board .gx-bg { fill: #fff; }
 .pt-board .gx-frame { fill: none; stroke: #333; stroke-width: 3; }
@@ -1101,7 +1116,7 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .pt-board .gx-wall { stroke: #333; stroke-width: 3; stroke-linecap: round; }
 .pt-board .gx-wall.ok { stroke: #43a047; }
 .pt-board .gx-wall.bad { stroke: #e53935; }
-.pt-board .gx-wall.hint, .pt-board .gx-grid.hint { stroke: #ff9800; stroke-width: 4; }
+.pt-board .gx-wall.hint, .pt-board .gx-grid.hint { stroke: var(--hint); stroke-width: 4; }
 .pt-board .gx-hit { stroke: transparent; cursor: pointer; }
 .pt-board .gx-hit:hover { stroke: rgba(25, 118, 210, 0.15); }
 .pt-board .gx-tap { fill: transparent; cursor: pointer; }
@@ -1120,7 +1135,7 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 .mv-board .mv-piece.sel { stroke: var(--accent); stroke-width: 4; }
 .mv-board .mv-piece.ok { stroke: #43a047; stroke-width: 3; }
 .mv-board .mv-piece.bad { stroke: #e53935; stroke-width: 3; }
-.mv-board .mv-piece.hint { stroke: #ff9800; stroke-width: 4; }
+.mv-board .mv-piece.hint { stroke: var(--hint); stroke-width: 4; }
 .mv-board .mv-piece.dark { fill: #37474f; }
 .mv-board .mv-text { pointer-events: none; }
 .mv-board .mv-piece.show { stroke: var(--accent); stroke-width: 3; }

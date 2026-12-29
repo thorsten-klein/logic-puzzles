@@ -3,6 +3,6 @@
 .kk-mirror.ok { stroke: #43a047; }
 .kk-mirror.bad { stroke: #e53935; }
 .kk-mirror.show { stroke: var(--accent); }
-.kk-cell.hint { fill: #ffe0b2; }
+.kk-cell.hint { fill: var(--hint-fill); }
 .kk-dot { fill: #b0bec5; }
 .kk-dot.bad { fill: #e53935; }

@@ -7,13 +7,15 @@ const UI = (() => {
     const { readonly, result, hint, onChange } = opts;
     const s = PuzzleShell.fitCell(n + 2, 46);
     const hintCells = new Set(hint ? hint.cells : []);
-    // Map border positions to clue indexes.
+    // The clues that the hint names get a circle (see markHint in src/shell.js).
+    const named = Rules.namedClues(p, hint?.reason ?? '');
+    // Map border positions to clue indexes (-1: a corner).
     const clueAt = (r, c) => {
-      if (r === 0 && c >= 1 && c <= n) return clues[c - 1];
-      if (r === n + 1 && c >= 1 && c <= n) return clues[n + c - 1];
-      if (c === 0 && r >= 1 && r <= n) return clues[2 * n + r - 1];
-      if (c === n + 1 && r >= 1 && r <= n) return clues[3 * n + r - 1];
-      return 0;
+      if (r === 0 && c >= 1 && c <= n) return c - 1;
+      if (r === n + 1 && c >= 1 && c <= n) return n + c - 1;
+      if (c === 0 && r >= 1 && r <= n) return 2 * n + r - 1;
+      if (c === n + 1 && r >= 1 && r <= n) return 3 * n + r - 1;
+      return -1;
     };
     return PuzzleShell.gridBoard({
       rows: n + 2, cols: n + 2, cellPx: s, className: 'pz-board sk-board', readonly,
@@ -21,7 +23,9 @@ const UI = (() => {
         const R = Math.floor(K / (n + 2)), C = K % (n + 2);
         if (R === 0 || C === 0 || R === n + 1 || C === n + 1) {
           el.className = 'clue';
-          el.textContent = clueAt(R, C) || '';
+          const i = clueAt(R, C);
+          el.textContent = clues[i] || '';
+          if (named.has(i)) el.classList.add('hint-clue');
           return;
         }
         const r = R - 1, c = C - 1, k = r * n + c;

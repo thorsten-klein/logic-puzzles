@@ -95,6 +95,7 @@
     const s = Math.max(28, Math.min(46, Math.floor((Math.min(window.innerWidth, 900) - 60) / C)));
     const m = 14;
     const svg = el('svg', { width: C * s + 2 * m, height: R * s + 2 * m, class: 'ck-board' + (opts.readonly ? ' readonly' : '') });
+    svg.hintGrid = { R, C, s, x: m, y: m };
     const g = el('g', { transform: `translate(${m} ${m})` }, svg);
     const hintCells = new Set(opts.hint ? opts.hint.cells : []);
     for (let k = 0; k < R * C; k++) renderCell(g, k, p, state, opts, s, hintCells);

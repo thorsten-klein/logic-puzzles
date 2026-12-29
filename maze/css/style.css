@@ -8,6 +8,6 @@
 .mz-cell.marked.start, .mz-cell.marked.goal { fill: #64b5f6; }
 .mz-cell.ok { fill: #a5d6a7; }
 .mz-cell.bad { fill: #ef9a9a; }
-.mz-cell.hint { fill: #ffcc80; }
+.mz-cell.hint { fill: var(--hint); }
 .mz-wall { stroke: #263238; stroke-width: 2.5; stroke-linecap: square; }
 .mz-frame { fill: none; stroke: #263238; stroke-width: 3; }

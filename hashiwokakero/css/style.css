@@ -4,7 +4,7 @@
 .hs-bridge { stroke: #37474f; stroke-width: 3; }
 .hs-bridge.ok { stroke: #43a047; }
 .hs-bridge.bad { stroke: #e53935; }
-.hs-bridge.hint, .hs-ghost { stroke: #ff9800; }
+.hs-bridge.hint, .hs-ghost { stroke: var(--hint); }
 .hs-ghost { stroke-width: 3; stroke-dasharray: 4 3; }
 .hs-hit { stroke: transparent; cursor: pointer; }
 .hs-hit:hover { stroke: rgba(25, 118, 210, 0.15); }

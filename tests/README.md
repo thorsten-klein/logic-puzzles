@@ -27,6 +27,8 @@ Run one test command at a time: each browser is heavy.
   coverage steps (`extra.workout`).
 - `arofuro/arofuro.spec.js`: position (Chrome and WebKit) and color of the
   arrows.
+- `hint-marks.spec.js`: the hint popup fills the hinted cell green and
+  circles the other cells it names.
 - `hub/hub.spec.js`: the main page (search, tags, sort, views, random).
 - `human/<slug>/board-NN.spec.js`: one fixed board (its game ID and the
   steps of its solution) that a person plays with a mouse and on a phone. `human/make-boards.js` makes
