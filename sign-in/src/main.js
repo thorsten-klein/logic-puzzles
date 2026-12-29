@@ -13,10 +13,17 @@
     return out;
   }
 
+  // What each sign asks for (see Latin.pairWhy).
+  const SIGNS = {
+    '+': { ok: (x, y) => y - x === 1, must: (v, isA) => String(isA ? v + 1 : v - 1) },
+    '-': { ok: (x, y) => x - y === 1, must: (v, isA) => String(isA ? v - 1 : v + 1) },
+  };
+  const NO_SIGN = { ok: (x, y) => Math.abs(x - y) !== 1, must: (v) => `a number that does not differ from ${v} by 1` };
+
   function prune(p) {
     const list = pairs(p);
     const full = Latin.full(p.n);
-    return (cand) => {
+    const run = (cand) => {
       for (const [a, b, sg] of list) {
         if (sg === '+') { cand[b] &= (cand[a] << 1) & full; cand[a] &= cand[b] >> 1; }
         else if (sg === '-') { cand[b] &= cand[a] >> 1; cand[a] &= (cand[b] << 1) & full; }
@@ -28,6 +35,8 @@
       }
       return true;
     };
+    run.why = Latin.pairWhy(p.n, list.map(([a, b, sg]) => ({ a, b, ...SIGNS[sg] ?? NO_SIGN })));
+    return run;
   }
 
   function generate(n) {

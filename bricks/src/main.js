@@ -6,7 +6,7 @@
   const ODD = 0b1010101010, EVEN = 0b0101010100;
 
   function prune(p) {
-    return (cand) => {
+    const run = (cand) => {
       for (let k = 0; k < p.n * p.n; k++) {
         const j = p.mate[k];
         if (j < k) continue;
@@ -19,6 +19,9 @@
       }
       return true;
     };
+    const ok = (x, y) => (x + y) % 2 === 1, must = (v) => (v % 2 ? 'even' : 'odd');
+    run.why = Latin.pairWhy(p.n, [...p.mate].map((b, a) => ({ a, b, ok, must })).filter(({ a, b }) => b > a));
+    return run;
   }
 
   // Bricks: pairs of cells side by side in a row, one odd and one even

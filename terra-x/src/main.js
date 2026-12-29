@@ -163,7 +163,7 @@
     for (let r = 0; r < count; r++) if (s[r] && s[r] !== sol[r]) return [{ region: r, v: 0, reason: 'This digit is wrong.' }];
     const o = hintSetup(p, s);
     const step = PuzzleShell.unitHint({ ...o, want: (r, c) => c.length === 1 && !given[r] && !s[r] });
-    if (step) return [{ region: step.k, v: step.v, reason: step.reason }];
+    if (step) return [{ region: step.k, v: step.v, reason: step.reason, details: step.details }];
     const r = [...sol.keys()].find((x) => !given[x] && !s[x]);
     return r === undefined ? [] : [{ region: r, v: sol[r], reason: `No simple step is left. ${o.name(r)} is ${sol[r] - 1}.` }];
   }

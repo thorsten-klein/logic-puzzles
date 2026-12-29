@@ -17,7 +17,8 @@
 //       opts.readonly, opts.onChange(), opts.result (show solution),
 //       opts.hint (one hint object), opts.mode (id of the chosen mode)
 //   check(puzzle, state)      -> true if solved
-//   hints(puzzle, state)      -> [{ reason, ... }]
+//   hints(puzzle, state)      -> [{ reason, details?, ... }]
+//                             details: a longer text, closed at first
 //   solvedText                optional success line
 //   options                   optional toggles [{ id, label, def, excludes }];
 //                             generate gets them as generate(size, opts);
@@ -221,7 +222,9 @@ const PuzzleShell = (() => {
   <div class="hint-nav"><button id="btn-hint-prev" type="button" title="Previous deduction">−</button>
     <span id="hint-counter">Hint 1/1</span>
     <button id="btn-hint-next" type="button" title="Next deduction">+</button></div>
-  <p id="hint-reason"></p><div id="hint-board"></div>
+  <p id="hint-reason"></p>
+  <details id="hint-more" class="coll" hidden><summary>Detailed explanation</summary><p id="hint-details"></p></details>
+  <div id="hint-board"></div>
   <div class="actions sticky-actions"><button id="btn-hint-apply" type="button">Apply</button>
     <button id="btn-hint-close" class="primary" type="button">Close</button></div>
 </div></div>
@@ -1267,6 +1270,7 @@ const PuzzleShell = (() => {
         $('hint-counter').textContent = '0/0';
         $('hint-reason').textContent = I18n.t('No simple deduction found from the current board. Check your marks for mistakes.');
         $('hint-board').replaceChildren();
+        $('hint-more').hidden = true;
         $('btn-hint-prev').disabled = true;
         $('btn-hint-next').disabled = true;
         return;
@@ -1276,14 +1280,28 @@ const PuzzleShell = (() => {
       $('hint-reason').replaceChildren(...withCellRefs(h.reason));
       // Several lines: a step-by-step list.
       $('hint-reason').classList.toggle('steps', h.reason.includes('\n'));
-      $('hint-board').replaceChildren(cfg.render(st.puzzle, hintedState(h), { readonly: true, hint: h }));
-      markHint($('hint-board'), h.reason);
+      const { details } = h;
+      $('hint-more').hidden = !details;
+      $('hint-details').replaceChildren(...withCellRefs(details || ''));
+      renderHintBoard();
       $('btn-hint-prev').disabled = hintIndex === 0;
       $('btn-hint-next').disabled = hintIndex === hintList.length - 1;
     }
+    // The board marks what the player can read: the text above, and the
+    // details only while they are open.
+    function renderHintBoard() {
+      const h = hintList[hintIndex];
+      if (!h) return;
+      const more = $('hint-more').open && h.details;
+      const reason = more ? `${h.reason}\n${more}` : h.reason;
+      $('hint-board').replaceChildren(cfg.render(st.puzzle, hintedState(h), { readonly: true, hint: { ...h, reason } }));
+      markHint($('hint-board'), reason);
+    }
+    $('hint-more').addEventListener('toggle', renderHintBoard);
     $('btn-topbar-hint').addEventListener('click', () => {
       hintList = cfg.hints(st.puzzle, st.state);
       hintIndex = 0;
+      $('hint-more').open = false;
       renderHint();
       showModal('modal-hint');
     });
@@ -2111,7 +2129,7 @@ const PuzzleShell = (() => {
   //    want(k, cand) (true if cell k with these candidates is a step to
   //    show: one value left that the player still has to enter),
   //    maxWays (per unit, default 20000), ms (time limit, default 2000).
-  // Returns { k, v, reason } or null.
+  // Returns { k, v, reason, details } or null.
   function unitHint(setup) {
     const o = { ...setup, kept: new Map() };
     const plain = shortUnitHint(o);
@@ -2137,7 +2155,77 @@ const PuzzleShell = (() => {
     if (!best) return null;
     const { k, units } = best, steps = [];
     const v = replay(o, units, steps)[k][0];
-    return { k, v, reason: unitReason(o, steps, k, v) };
+    return { k, v, reason: unitReason(o, steps, k, v), details: unitDetails(o, units, k, v) };
+  }
+
+  // The long text for a unit hint: per unit, every way that is left to
+  // fill it. Undefined if a unit has too many ways to show.
+  function unitDetails(o, units, k, v) {
+    const cand = o.cand.map((c) => c.slice()), parts = [];
+    for (const unit of units) {
+      const text = waysText(o, cand, unit);
+      if (!text) return undefined;
+      parts.push(text);
+      narrowUnit(o, cand, unit, []);
+    }
+    return shortEnough([...parts, `So ${o.name(k)} is ${o.say(v)}.`].join('\n'));
+  }
+
+  // Details longer than this help nobody.
+  const MAX_WAYS = 8, MAX_DETAILS = 20;
+  const shortEnough = (text) => (text.split('\n').length > MAX_DETAILS ? undefined : text);
+
+  // "Row 1 can be filled in only these ways (A1, B1, C1):" and the ways,
+  // or '' if there are too many.
+  function waysText(o, cand, unit) {
+    const { cells } = unit;
+    if (unit.ways || cells.length > 10) return '';
+    const val = new Map();
+    const get = (k) => {
+      if (val.has(k)) return val.get(k);
+      return !cells.includes(k) && cand[k].length === 1 ? cand[k][0] : 0;
+    };
+    const differ = () => new Set(val.values()).size === val.size;
+    const ok = unit.distinct ? differ : (full) => unit.ok(get, full);
+    const ways = listWays(cells, (k) => cand[k], val, ok);
+    if (!ways) return '';
+    const name = unit.name.charAt(0).toUpperCase() + unit.name.slice(1);
+    return waysLines(name, cells.map(o.name), ways.map((w) => w.map(o.say)));
+  }
+
+  // Every way to give the cells a value, at most MAX_WAYS; null if there
+  // are more, or if the search takes too long. val: Map of the values so
+  // far; ok(full) checks them.
+  function listWays(cells, valuesOf, val, ok) {
+    const ways = [];
+    let nodes = 0;
+    const rec = (i) => {
+      if (++nodes > 20000 || ways.length > MAX_WAYS) return;
+      if (i === cells.length) {
+        if (ok(true)) ways.push(cells.map((k) => val.get(k)));
+        return;
+      }
+      for (const v of valuesOf(cells[i])) {
+        val.set(cells[i], v);
+        if (ok(false)) rec(i + 1);
+      }
+      val.delete(cells[i]);
+    };
+    rec(0);
+    return ways.length && ways.length <= MAX_WAYS && nodes <= 20000 ? ways : null;
+  }
+
+  function waysLines(name, cellNames, ways) {
+    const how = ways.length === 1 ? 'this way' : 'these ways';
+    return [`${name} can be filled in only ${how} (${cellNames.join(', ')}):`, ...ways.map((w) => `• ${w.join(', ')}`)].join('\n');
+  }
+
+  // Details for a clue that fits in one place only (Rects, Pieces).
+  // others: [text of the place, why it fails or ''] of the other places.
+  function placeDetails(clue, one, others) {
+    if (others.length > MAX_WAYS || others.some(([, why]) => !why)) return undefined;
+    if (!others.length) return `By its own rule, the clue at ${clue} has no other place on the board.`;
+    return [`The clue at ${clue} has no other place:`, ...others.map(([text, why]) => `• ${text}: ${why}.`), `Only ${one} is left.`].join('\n');
   }
 
   // Works through these units in order. Returns the candidates left.
@@ -2367,5 +2455,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

@@ -87,7 +87,7 @@ const Cells = (() => {
     const sol = p.solution;
     for (let k = 0; k < s.length; k++) if (open(cfg, p, k) && s[k] && s[k] !== sol[k]) return [{ cells: [k], v: 0, reason: cfg.wrong }];
     const step = PuzzleShell.unitHint({ ...cfg.setup(p, s), want: (k, c) => c.length === 1 && open(cfg, p, k) && !s[k] });
-    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason, details: step.details }];
     const k = [...sol.keys()].find((x) => open(cfg, p, x) && !s[x]);
     return k === undefined ? [] : [{ cells: [k], v: sol[k], reason: `No simple step is left. This cell is ${cfg.say[sol[k]]}.` }];
   }

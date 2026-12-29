@@ -80,6 +80,13 @@ const Pieces = (() => {
     return onlyCover(p, st) || sharedCells(st);
   }
 
+  // Notes why the options of clue i that are not in keep go (for the
+  // details of a hint).
+  function note(st, i, keep, why) {
+    st.notes ??= new Map();
+    for (const x of st.opts[i]) if (!keep.includes(x)) st.notes.set(`${i}:${key(x)}`, why);
+  }
+
   // Every piece left for a clue covers some cell: that cell is the clue's,
   // so other clues lose their pieces that use it.
   function sharedCells(st) {
@@ -90,7 +97,7 @@ const Pieces = (() => {
       for (let j = 0; j < st.opts.length; j++) {
         if (j === i) continue;
         const keep = st.opts[j].filter((cells) => !clash(cells, shared));
-        if (keep.length < st.opts[j].length) { st.opts[j] = keep; cut = true; }
+        if (keep.length < st.opts[j].length) { note(st, j, keep, 'another clue needs one of these cells'); st.opts[j] = keep; cut = true; }
       }
       if (cut) return { i, narrowed: true };
     }
@@ -111,6 +118,7 @@ const Pieces = (() => {
       const keep = st.opts[i].filter((cells) => cells.includes(j));
       if (keep.length < st.opts[i].length) {
         if (keep.length === 1) return { i, cells: keep[0], why: 'cell', cell: j };
+        note(st, i, keep, `then nothing can cover ${PuzzleShell.cellName(j, p.C)}`);
         st.opts[i] = keep;
         return { i, narrowed: true };
       }
@@ -210,7 +218,9 @@ const Pieces = (() => {
       choose(copy, i, cells);
       const why = settleWhy(cfg, p, copy);
       if (!why) continue;
-      st.opts[i] = st.opts[i].filter((c) => c !== cells);
+      const keep = st.opts[i].filter((c) => c !== cells);
+      note(st, i, keep, `then ${why}`);
+      st.opts[i] = keep;
       const list = cells.slice().sort((a, b) => a - b).map(name).join(', ');
       return `Suppose the piece of the clue at ${name(st.clueCells[i])} is ${list}. Then ${why}. So it is not.`;
     }
@@ -232,7 +242,9 @@ const Pieces = (() => {
         copy.opts[j] = copy.opts[j].filter((cells) => !cells.includes(k));
         const why = settleWhy(cfg, p, copy);
         if (!why) continue;
-        st.opts[i] = st.opts[i].filter((cells) => !cells.includes(k));
+        const keep = st.opts[i].filter((cells) => !cells.includes(k));
+        note(st, i, keep, `${name(k)} belongs to another clue`);
+        st.opts[i] = keep;
         return `Suppose ${name(k)} belongs to the clue at ${name(st.clueCells[i])}. Then ${why}. So it does not.`;
       }
     }
@@ -360,6 +372,19 @@ const Pieces = (() => {
     return seen.size === cells.length;
   }
 
+  // The long text for a move: why the other places of the clue fail.
+  function moveDetails(cfg, p, st, m) {
+    const at = st.clueCells[m.i], name = (k) => PuzzleShell.cellName(k, p.C);
+    const others = options(cfg, p, at).filter((x) => key(x) !== key(m.cells));
+    const why = (x) => {
+      const taken = x.find((k) => st.chosen.some((c) => c?.includes(k)));
+      if (taken !== undefined) return `${name(taken)} is already taken`;
+      if (m.cell !== undefined && !x.includes(m.cell)) return `then nothing can cover ${name(m.cell)}`;
+      return st.notes?.get(`${m.i}:${key(x)}`) ?? '';
+    };
+    return PuzzleShell.placeDetails(name(at), m.cells.map(name).join(' '), others.map((x) => [x.map(name).join(' '), why(x)]));
+  }
+
   function hints(cfg, p, pieces) {
     const good = new Set(p.solution.map(key));
     for (let i = 0; i < pieces.length; i++) {
@@ -369,7 +394,7 @@ const Pieces = (() => {
     const placed = new Set(pieces.map(key));
     p.solution.forEach((cells, i) => { if (placed.has(key(cells))) choose(st, i, cells); });
     const m = logicMove(cfg, p, st);
-    if (m) return [{ add: m.cells, cells: m.cells, mark: m.cell, reason: m.reason }];
+    if (m) return [{ add: m.cells, cells: m.cells, mark: m.cell, reason: m.reason, details: moveDetails(cfg, p, st, m) }];
     const missing = p.solution.find((c) => !placed.has(key(c)));
     return missing ? [{ add: missing, cells: missing, reason: 'No simple step is left. Here is one piece.' }] : [];
   }

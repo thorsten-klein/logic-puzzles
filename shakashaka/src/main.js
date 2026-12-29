@@ -265,7 +265,7 @@
   function hints(p, state) {
     for (let k = 0; k < state.length; k++) if (state[k] && state[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: p.solution[k] ? 'This triangle points the wrong way.' : 'This cell stays white.' }];
     const step = logicStep(p, state);
-    if (step) return [{ cells: [step.k], v: step.v - 1, reason: step.reason }];
+    if (step) return [{ cells: [step.k], v: step.v - 1, reason: step.reason, details: step.details }];
     const k = p.solution.findIndex((v, i) => v && !state[i]);
     return k < 0 ? [] : [{ cells: [k], v: p.solution[k], reason: 'No simple step is shown here. A triangle goes in this cell.' }];
   }

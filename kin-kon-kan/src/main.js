@@ -223,7 +223,7 @@
       if (state[k] && state[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This mirror is wrong.' }];
     }
     const step = logicStep(p, state);
-    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason, details: step.details }];
     const k = p.solution.findIndex((v, i) => v && !state[i]);
     return k < 0 ? [] : [{ cells: [k], v: p.solution[k], reason: 'No simple step is left. This room\'s mirror is here.' }];
   }

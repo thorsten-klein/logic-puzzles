@@ -160,7 +160,7 @@
   function hints(p, s) {
     for (let k = 0; k < s.length; k++) if (s[k] && !p.given[k] && s[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This figure is wrong.' }];
     const step = logicStep(p, s);
-    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason, details: step.details }];
     const k = p.order.find((i) => !p.given[i] && !s[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. A ${['', 'square', 'circle', 'triangle'][p.solution[k]]} goes here.` }];
   }

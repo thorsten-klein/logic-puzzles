@@ -216,7 +216,7 @@
     }
     if (out.length) return out;
     const st = logicStep(p, val);
-    if (st) out.push({ cells: [st.k], v: st.v, reason: st.reason });
+    if (st) out.push({ cells: [st.k], v: st.v, reason: st.reason, details: st.details });
     if (!out.length) {
       const k = [...val.keys()].find((i) => !val[i]);
       if (k !== undefined) out.push({ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${p.solution[k] - 1}.` });

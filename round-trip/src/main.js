@@ -275,7 +275,7 @@
     const step = PuzzleShell.unitHint({ ...o, want: (k, c) => c.length === 1 && open(k, c[0]) });
     if (step) {
       const set = cellEdges(p, step.k, step.v).filter(([e, x]) => s[e] !== x);
-      return [{ edges: set.map(([e]) => e), set, reason: step.reason }];
+      return [{ edges: set.map(([e]) => e), set, reason: step.reason, details: step.details }];
     }
     const e = [...s.keys()].find((x) => !s[x]);
     return e === undefined ? [] : [{ edges: [e], set: [[e, p.solution[e]]], reason: `No simple step is left. This edge ${p.solution[e] === LINE ? 'has a line' : 'has no line'}.` }];

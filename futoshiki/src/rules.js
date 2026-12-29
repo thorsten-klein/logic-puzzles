@@ -20,7 +20,7 @@ const Rules = (() => {
   // Prune for Latin.propagate: small < big.
   function makePrune(p) {
     const list = pairs(p.n, p.h, p.v);
-    return (cand) => {
+    const prune = (cand) => {
       for (const [a, b] of list) {
         const maxB = 31 - Math.clz32(cand[b]);
         const minA = 31 - Math.clz32(cand[a] & -cand[a]);
@@ -30,6 +30,9 @@ const Rules = (() => {
       }
       return true;
     };
+    const must = (v, isA) => (isA ? `larger than ${v}` : `smaller than ${v}`);
+    prune.why = Latin.pairWhy(p.n, list.map(([a, b]) => ({ a, b, ok: (x, y) => x < y, must })));
+    return prune;
   }
 
   function merged(p, entries) {
@@ -98,7 +101,7 @@ const Rules = (() => {
     const out = Latin.hints(p.n, val, known, makePrune(p), 'the signs');
     if (out.length) return out;
     const st = logicStep(p, val);
-    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason, details: st.details }];
     return Latin.hints(p.n, val, p.solution, makePrune(p), 'the signs');
   }
 

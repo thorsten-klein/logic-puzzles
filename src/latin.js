@@ -137,9 +137,13 @@ const Latin = (() => {
     return cand;
   }
 
+  // While set, filterGroup notes the groups it looks at (see groupWhy).
+  let watch = null;
+
   // Keeps only values that appear in some arrangement of `cells` that
   // fits the candidates, has no repeats (if distinct) and passes ok().
   function filterGroup(cells, cand, ok, distinct = true) {
+    watch?.push({ cells, ok, distinct });
     const keep = new Int32Array(cells.length);
     const vals = new Array(cells.length);
     let found = false, count = 0;
@@ -183,6 +187,10 @@ const Latin = (() => {
         const c = Int32Array.from(ctx.cand);
         return rule(c) !== false && test(c);
       };
+      // `what.why(cand, spots)`, if there, tells what goes wrong with each
+      // [cell, value] of spots, or null if it can not say it shortly.
+      // It is the hint's `details`.
+      ctx.why = what.why ?? prune.why ?? groupWhy(prune);
       const ruleReason = (k, v) => `Only ${v} fits here. Look at ${whatOf(k, holdsIf((c) => c[k] === 1 << v))}: with the numbers its row and column already hold, no other number works.`;
       if (prune(t) !== false) {
         const viaRule = singleHints(ctx, t, ruleReason, (k, test) => whatOf(k, holdsIf(test)));
@@ -192,6 +200,72 @@ const Latin = (() => {
     const k = entries.findIndex((v, i) => !v && solution[i]);
     if (k < 0) return [];
     return [{ cells: [k], v: solution[k], reason: `No one-step deduction is left from what is on the board; this needs a longer chain of steps. This cell is ${solution[k]}.` }];
+  }
+
+  // Details for games whose rule looks at groups of cells: every way that
+  // is left to fill the group that rules out the spots. Null if one
+  // group alone is not enough, or if there are too many ways.
+  function groupWhy(prune) {
+    return (cand, spots) => {
+      if (!spots.length) return null;
+      watch = [];
+      prune(Int32Array.from(cand));
+      const groups = watch;
+      watch = null;
+      const texts = new Set();
+      for (const [k, v] of spots) {
+        const text = groups.filter((g) => g.cells.includes(k)).map((g) => groupText(cand, g, k, v)).find(Boolean);
+        if (!text) return null;
+        texts.add(text);
+      }
+      return [...texts].join('\n');
+    };
+  }
+
+  // The ways to fill group g, or '' if one of them has v in cell k.
+  function groupText(cand, { cells, ok, distinct }, k, v) {
+    const n = Math.sqrt(cand.length), val = new Map();
+    const fits = (full) => {
+      const vals = [...val.values()];
+      if (distinct && new Set(vals).size !== vals.length) return false;
+      return full ? ok(vals) : !ok.partial || ok.partial(vals, vals.length - 1);
+    };
+    const ways = PuzzleShell.listWays(cells, (j) => values(cand[j]), val, fits);
+    if (!ways || ways.some((w) => w[cells.indexOf(k)] === v)) return '';
+    const names = cells.map((j) => PuzzleShell.cellName(j, n));
+    return PuzzleShell.waysLines(cells.length === 1 ? 'The cell' : 'The group', names, ways);
+  }
+
+  // Details for games whose rule is about pairs of cells.
+  // pairs: { a, b, ok(x, y), must(v, isA) }, where must() tells what the
+  // other cell has to be, e.g. "larger".
+  function pairWhy(n, pairs) {
+    const name = (k) => PuzzleShell.cellName(k, n);
+    const broken = (cand, k, v) => {
+      for (const { a, b, ok, must } of pairs) {
+        if (a !== k && b !== k) continue;
+        const j = a === k ? b : a, left = values(cand[j]);
+        if (left.some((x) => (a === k ? ok(v, x) : ok(x, v)))) continue;
+        return `With ${v} at ${name(k)}, ${name(j)} must be ${must(v, a === k)}. But it can only be ${joinNames(left, 'or')}.`;
+      }
+      return '';
+    };
+    return (cand, spots) => {
+      const texts = spots.map(([k, v]) => broken(cand, k, v));
+      return texts.length && texts.every(Boolean) ? texts.join('\n') : null;
+    };
+  }
+
+  // A hint of the game rule: v in cell k, as the other spots do not work.
+  // The details are only made when the popup asks for them.
+  function ruleHint(ctx, k, v, reason, spots) {
+    return {
+      cells: [k], v, reason,
+      get details() {
+        const why = ctx.why?.(ctx.cand, spots());
+        return why ? `${why}\nSo ${PuzzleShell.cellName(k, ctx.n)} is ${v}.` : undefined;
+      },
+    };
   }
 
   // Entries that differ from the answer.
@@ -227,7 +301,9 @@ const Latin = (() => {
     const out = [];
     for (let k = 0; k < n * n; k++) {
       if (entries[k] || bitCount(cnd[k]) !== 1) continue;
-      out.push({ cells: [k], v: lowBit(cnd[k]), reason: reason(k, lowBit(cnd[k])) });
+      const v = lowBit(cnd[k]);
+      const others = () => values(ctx.cand[k]).filter((x) => x !== v).map((x) => [k, x]);
+      out.push(ruleHint(ctx, k, v, reason(k, v), others));
     }
     // Hidden singles: a number that fits only one cell of a row or column.
     for (let line = 0; line < 2 * n && !out.length; line++) out.push(...hiddenSingleHints(ctx, cnd, line, rule));
@@ -242,7 +318,10 @@ const Latin = (() => {
     for (let v = 1; v <= n; v++) {
       if (cells.some((k) => entries[k] === v)) continue;
       const where = cells.filter((k) => !entries[k] && cnd[k] & (1 << v));
-      if (where.length === 1) out.push({ cells: where, v, reason: hiddenReason(ctx, line, v, where[0], rule) });
+      if (where.length !== 1) continue;
+      const at = where[0];
+      const others = () => cells.filter((k) => k !== at && !entries[k] && ctx.cand[k] & (1 << v)).map((k) => [k, v]);
+      out.push(ruleHint(ctx, at, v, hiddenReason(ctx, line, v, at, rule), others));
     }
     return out;
   }
@@ -547,5 +626,5 @@ const Latin = (() => {
     });
   }
 
-  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, joinNames, hints, makeGivens, startGame, startStretchGame };
+  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, joinNames, pairWhy, hints, makeGivens, startGame, startStretchGame };
 })();
