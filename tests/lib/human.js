@@ -181,18 +181,33 @@ class Player {
   }
 
   // Taps board element j (at `aim`, see spotOf); types `text` into it
-  // when it is an input.
-  async tapTarget(j, text, aim) {
+  // when it is an input, or picks it in the popup of the keyboardless mode
+  // (on a phone). `any`: another value will do if `text` is not offered.
+  async tapTarget(j, text, aim, any = false) {
     const s = await this.ev((x) => window.__human.spot(x), [j, aim]);
     expect(s.ok, `board element ${j} can be tapped (covered by ${s.at})`).toBe(true);
     await this.tapAt(s);
-    if (s.input && text !== undefined) {
+    if (s.input && await this.ev(() => document.getElementById('modal-pick')?.hidden === false)) await this.pick(text, any);
+    else if (s.input && text !== undefined) {
       // Like a person: select what is in the box, then type over it.
       await this.page.keyboard.press('ControlOrMeta+A');
       if (text === '') await this.page.keyboard.press('Backspace');
       else await this.page.keyboard.type(text);
     }
     return s.input;
+  }
+
+  // Picks a value in the popup ('' clears the cell). A value that is not
+  // offered is not set: the popup is closed.
+  async pick(text, any) {
+    const value = this.page.locator(`#pick-values button[data-value="${text}"]`);
+    const clear = this.page.locator('#pick-clear');
+    this.taps++;
+    if (text === '' && await clear.isEnabled()) await clear.tap();
+    else if (text && await value.count()) await value.tap();
+    else if (text && any) await this.page.locator('#pick-values button').first().tap();
+    else await this.page.locator('#pick-close').tap();
+    await expect(this.page.locator('#modal-pick')).toBeHidden();
   }
 
   async targets() {
@@ -247,7 +262,7 @@ class Player {
     await this.tapTarget(j, '1');
     let after = await this.flat();
     if (!same(after)) return after;
-    await this.tapTarget(j, '2');
+    await this.tapTarget(j, '2', undefined, true);
     after = await this.flat();
     if (!same(after)) return after;
     const text = await this.ev((x) => window.__human.sampleText(x), j);

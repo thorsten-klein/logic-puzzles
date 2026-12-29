@@ -208,7 +208,7 @@
           // Left empty is right when the answer is the printed digit.
           el.classList.add(PuzzleShell.resultClass(s[k] || base[k], solution[k], Boolean(s[k])));
         } else {
-          const input = PuzzleShell.digitInput({ r: Math.floor(k / n), c: k % n, value: s[k], max: 99,
+          const input = PuzzleShell.digitInput({ r: Math.floor(k / n), c: k % n, value: s[k], max: 99, values: options(base[k], 0).filter(Boolean).sort((x, y) => x - y),
             onSet: (v) => { s[k] = v; onChange(false); } });
           input.placeholder = base[k];
           el.appendChild(input);

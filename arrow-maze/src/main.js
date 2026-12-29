@@ -220,6 +220,7 @@
           el.append(label);
         } else {
           const inp = PuzzleShell.digitInput({ r: Math.floor(k / n), c: k % n, value: entries[k], max: n * n,
+            values: PuzzleShell.oneTo(n * n).filter((v) => !given.includes(v)),
             onSet: (v) => { entries[k] = v; onChange(false); } });
           inp.classList.add('am-input');
           el.append(inp);

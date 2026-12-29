@@ -254,6 +254,7 @@ const NumberPath = (() => {
           el.classList.add('entry');
         } else {
           el.appendChild(PuzzleShell.digitInput({ r: Math.floor(k / C), c: k % C, value: entries[k], max: N,
+            values: PuzzleShell.oneTo(N).filter((v) => !given.includes(v)),
             onSet: (v) => { entries[k] = v; onChange(false); } }));
         }
       },

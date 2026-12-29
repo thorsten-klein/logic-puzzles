@@ -139,6 +139,7 @@
           const v = parse(n, inp.value);
           if (v >= 0 || !inp.value) { entries[k] = inp.value ? v : -1; onChange(false); }
         });
+        PuzzleShell.pickInput(inp, () => Array.from({ length: n * n }, (_, v) => ({ text: text(n, v) })));
         el.appendChild(inp);
       },
     });

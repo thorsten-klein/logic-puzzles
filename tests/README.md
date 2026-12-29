@@ -27,6 +27,9 @@ Run one test command at a time: each browser is heavy.
   coverage steps (`extra.workout`).
 - `arofuro/arofuro.spec.js`: position (Chrome and WebKit) and color of the
   arrows.
+- `keyboardless.spec.js`: the switch for the keyboardless mode and its
+  popup with the values of a cell. The phone runs in `human` use the
+  popup in every number game.
 - `hint-marks.spec.js`: the hint popup fills the hinted cell green and
   circles the other cells it names.
 - `hint-details.spec.js`: the "Detailed explanation" of the hints, for the
