@@ -24,8 +24,8 @@ const Hint = (() => {
 
     const log = [];
     const s = Uint8Array.from(state);
-    const r = Solver.step(p, s, log);
-    if (r === 0) Solver.lookahead(p, s, log);
+    Solver.step(p, s, log);
+    if (!log.length) Solver.lookahead(p, s, log);
     for (const st of log) {
       out.push({ cells: st.cells, at: st.at, v: st.v, reason: REASONS[st.why](walls[st.at]) });
     }
