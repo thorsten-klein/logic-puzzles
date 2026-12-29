@@ -17,7 +17,8 @@
 //       opts.readonly, opts.onChange(), opts.result (show solution),
 //       opts.hint (one hint object), opts.mode (id of the chosen mode)
 //   check(puzzle, state)      -> true if solved
-//   hints(puzzle, state)      -> [{ reason, ... }]
+//   hints(puzzle, state)      -> [{ reason, details?, ... }]
+//                             details: a longer text, closed at first
 //   solvedText                optional success line
 //   options                   optional toggles [{ id, label, def, excludes }];
 //                             generate gets them as generate(size, opts);
@@ -221,7 +222,9 @@ const PuzzleShell = (() => {
   <div class="hint-nav"><button id="btn-hint-prev" type="button" title="Previous deduction">−</button>
     <span id="hint-counter">Hint 1/1</span>
     <button id="btn-hint-next" type="button" title="Next deduction">+</button></div>
-  <p id="hint-reason"></p><div id="hint-board"></div>
+  <p id="hint-reason"></p>
+  <details id="hint-more" class="coll" hidden><summary>Detailed explanation</summary><p id="hint-details"></p></details>
+  <div id="hint-board"></div>
   <div class="actions sticky-actions"><button id="btn-hint-apply" type="button">Apply</button>
     <button id="btn-hint-close" class="primary" type="button">Close</button></div>
 </div></div>
@@ -1267,6 +1270,7 @@ const PuzzleShell = (() => {
         $('hint-counter').textContent = '0/0';
         $('hint-reason').textContent = I18n.t('No simple deduction found from the current board. Check your marks for mistakes.');
         $('hint-board').replaceChildren();
+        $('hint-more').hidden = true;
         $('btn-hint-prev').disabled = true;
         $('btn-hint-next').disabled = true;
         return;
@@ -1276,14 +1280,28 @@ const PuzzleShell = (() => {
       $('hint-reason').replaceChildren(...withCellRefs(h.reason));
       // Several lines: a step-by-step list.
       $('hint-reason').classList.toggle('steps', h.reason.includes('\n'));
-      $('hint-board').replaceChildren(cfg.render(st.puzzle, hintedState(h), { readonly: true, hint: h }));
-      markHint($('hint-board'), h.reason);
+      const { details } = h;
+      $('hint-more').hidden = !details;
+      $('hint-details').replaceChildren(...withCellRefs(details || ''));
+      renderHintBoard();
       $('btn-hint-prev').disabled = hintIndex === 0;
       $('btn-hint-next').disabled = hintIndex === hintList.length - 1;
     }
+    // The board marks what the player can read: the text above, and the
+    // details only while they are open.
+    function renderHintBoard() {
+      const h = hintList[hintIndex];
+      if (!h) return;
+      const more = $('hint-more').open && h.details;
+      const reason = more ? `${h.reason}\n${more}` : h.reason;
+      $('hint-board').replaceChildren(cfg.render(st.puzzle, hintedState(h), { readonly: true, hint: { ...h, reason } }));
+      markHint($('hint-board'), reason);
+    }
+    $('hint-more').addEventListener('toggle', renderHintBoard);
     $('btn-topbar-hint').addEventListener('click', () => {
       hintList = cfg.hints(st.puzzle, st.state);
       hintIndex = 0;
+      $('hint-more').open = false;
       renderHint();
       showModal('modal-hint');
     });

@@ -28,6 +28,33 @@ test('skyscrapers: green cell, circles on named cells and clues @ui', async ({ p
   expect(ringed).toEqual([4, 11, 25, 27, 39]);
 });
 
+test('open details mark the cells they name, closed ones do not @ui', async ({ page }) => {
+  const d = { n: 5, c: '00031200003000300200', g: '0000000003000000001020000' };
+  const s = '3,0,0,2,5,1,0,0,4,0,4,0,0,5,0,5,0,0,0,0,0,0,0,3,0';
+  const id = Buffer.from(JSON.stringify({ v: 1, g: 'skyscrapers', d, s })).toString('base64url');
+  await openHint(page, 'skyscrapers', id);
+  const more = page.locator('#hint-more'), text = page.locator('#hint-details');
+  await expect(page.locator('#hint-reason')).toContainText('row 5 (left 3)');
+  await expect(text).toBeHidden();
+  await more.locator('summary').click();
+  await expect(text).toContainText('With 1 at B5, row 5 is 2 1 5 3 4: from the left you see only 2 and 5.');
+  await page.click('#btn-hint-close');
+
+  // A hint whose details name one more cell than its text.
+  await page.evaluate(() => {
+    window.__puzzleTest.cfg.hints = () => [{ cells: [21], v: 4, reason: 'B5 is 4, see C5.', details: 'Look at D1.' }];
+  });
+  await page.click('#btn-topbar-hint');
+  // Cells count with the clue border: 7 per row.
+  const ringed = () => page.locator('#hint-board .cell:has(> .hint-ring)').evaluateAll((l) => l.map((el) => Number(el.dataset.k)));
+  await expect(text).toBeHidden();
+  expect(await ringed()).toEqual([38]);
+  await more.locator('summary').click();
+  await expect.poll(ringed).toEqual([11, 38]);
+  await more.locator('summary').click();
+  await expect.poll(ringed).toEqual([38]);
+});
+
 // Boards made of lines: one circle per named cell, on the board.
 for (const slug of ['slitherlink', 'kanjo', 'mirukuti', 'galaxies', 'satogaeri']) {
   test(`${slug}: circles on the named cells @ui`, async ({ page }) => {

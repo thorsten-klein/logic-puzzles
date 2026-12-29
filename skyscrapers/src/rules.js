@@ -55,7 +55,7 @@ const Rules = (() => {
   function clueNames(p) {
     const n = p.n;
     const pruneOf = (ids) => makePrune({ ...p, clues: p.clues.map((c, i) => (ids.includes(i) ? c : 0)) });
-    return (k, holds) => {
+    const what = (k, holds) => {
       const all = [...p.clues.keys()].filter((i) => p.clues[i]);
       // The clues of the cell's own row and column are often enough.
       const own = all.filter((i) => i % n === (i < 2 * n ? k % n : Math.floor(k / n)));
@@ -66,13 +66,80 @@ const Rules = (() => {
       }
       return describe(p, need);
     };
+    what.why = (cand, spots) => explain(p, cand, spots);
+    return what;
   }
+
+  // Tells for each [cell, value] of spots which view clue it breaks and
+  // what you would see. Null if one clue alone is not enough.
+  function explain(p, cand, spots) {
+    const views = lines(p.n).filter(([i]) => p.clues[i]);
+    const used = new Set(), texts = new Map();
+    if (!spots.length) return null;
+    for (const [k, v] of spots) {
+      const found = brokenView(p, cand, views, k, v);
+      if (!found) return null;
+      used.add(found.clue);
+      const at = `at ${PuzzleShell.cellName(k, p.n)}, ${found.text}`;
+      texts.set(at, [...(texts.get(at) || []), v]);
+    }
+    const all = [...texts].map(([at, vals]) => `With ${Latin.joinNames(vals, 'or')} ${at}.`);
+    return `Look at ${describe(p, [...used].sort((a, b) => a - b))}.\n${all.join('\n')}`;
+  }
+
+  // The first view that no filling of its line can meet with v in cell k.
+  function brokenView(p, cand, views, k, v) {
+    for (const [clue, cells] of views) {
+      if (!cells.includes(k)) continue;
+      const ways = fillings(cells, cand, k, v);
+      if (ways.length && ways.every((w) => visible(w, p.sum) !== p.clues[clue])) return { clue, text: viewText(p, clue, ways) };
+    }
+    return null;
+  }
+
+  // All ways to fill a line with v in cell k, in viewing order.
+  function fillings(cells, cand, k, v) {
+    let ways = [[]];
+    for (const c of cells) {
+      const vals = c === k ? [v] : Latin.values(cand[c]);
+      ways = ways.flatMap((w) => vals.filter((x) => !w.includes(x)).map((x) => [...w, x]));
+    }
+    return ways;
+  }
+
+  // "row 5 is 2 1 5 3 4: from the left you see only 2 and 5".
+  function viewText(p, clue, ways) {
+    const side = SIDES[Math.floor(clue / p.n)], name = lineName(p.n, clue), want = p.clues[clue];
+    const from = ways.length > 1 ? `from the ${side} of ${name} you` : `from the ${side} you`;
+    // The line as it is on the board, not as it is seen.
+    const back = side === 'bottom' || side === 'right';
+    const board = ways.length > 1 ? '' : `${name} is ${(back ? ways[0].toReversed() : ways[0]).join(' ')}: `;
+    const seen = seenText(p, ways, want);
+    return `${board}${from} ${seen.startsWith('never') ? seen.replace('never', 'never see') : `see ${seen}`}`;
+  }
+
+  // What you see over all the ways: the heights, or how many (or their sum).
+  function seenText(p, ways, want) {
+    const seen = new Set(ways.map((w) => Latin.joinNames(w.filter((x, i) => w.slice(0, i).every((y) => y < x)))));
+    const nums = ways.map((w) => visible(w, p.sum));
+    const low = Math.min(...nums), high = Math.max(...nums);
+    const sum = p.sum ? `, a sum of ${low}` : '';
+    if (seen.size === 1) return `${high < want ? 'only ' : ''}${[...seen][0]}${sum}`;
+    const unit = (x) => (p.sum ? `a sum of ${x}` : PuzzleShell.plural(x, 'building'));
+    if (low === high) return unit(low);
+    if (high < want) return `at most ${unit(high)}`;
+    if (low > want) return `at least ${unit(low)}`;
+    return `never ${unit(want)}`;
+  }
+
+  // "column D" or "row 3" for a clue.
+  const lineName = (n, i) => (i < 2 * n ? `column ${PuzzleShell.colName(i % n)}` : `row ${(i % n) + 1}`);
 
   // Clues of the same row or column share one name.
   function describe(p, ids) {
     const n = p.n, parts = new Map();
     for (const i of ids) {
-      const name = i < 2 * n ? `column ${PuzzleShell.colName(i % n)}` : `row ${(i % n) + 1}`;
+      const name = lineName(n, i);
       const side = SIDES[Math.floor(i / n)];
       parts.set(name, [...(parts.get(name) || []), `${side} ${p.clues[i]}`]);
     }

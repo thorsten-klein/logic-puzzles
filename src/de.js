@@ -234,6 +234,7 @@ const DE_TEXTS = {
   // Hint, rules and leave popups
   'Next deduction': 'Nächster Schritt',
   'Previous deduction': 'Vorheriger Schritt',
+  'Detailed explanation': 'Ausführliche Erklärung',
   'Hint {n}/{all}': 'Tipp {n}/{all}',
   'Apply': 'Anwenden',
   'No simple deduction found from the current board. Check your marks for mistakes.': 'Auf diesem Brett gibt es keinen einfachen nächsten Schritt. Prüfe deine Einträge auf Fehler.',

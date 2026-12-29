@@ -183,6 +183,10 @@ const Latin = (() => {
         const c = Int32Array.from(ctx.cand);
         return rule(c) !== false && test(c);
       };
+      // `what.why(cand, spots)`, if there, tells what goes wrong with each
+      // [cell, value] of spots, or null if it can not say it shortly.
+      // It is the hint's `details`.
+      ctx.why = what.why;
       const ruleReason = (k, v) => `Only ${v} fits here. Look at ${whatOf(k, holdsIf((c) => c[k] === 1 << v))}: with the numbers its row and column already hold, no other number works.`;
       if (prune(t) !== false) {
         const viaRule = singleHints(ctx, t, ruleReason, (k, test) => whatOf(k, holdsIf(test)));
@@ -192,6 +196,18 @@ const Latin = (() => {
     const k = entries.findIndex((v, i) => !v && solution[i]);
     if (k < 0) return [];
     return [{ cells: [k], v: solution[k], reason: `No one-step deduction is left from what is on the board; this needs a longer chain of steps. This cell is ${solution[k]}.` }];
+  }
+
+  // A hint of the game rule: v in cell k, as the other spots do not work.
+  // The details are only made when the popup asks for them.
+  function ruleHint(ctx, k, v, reason, spots) {
+    return {
+      cells: [k], v, reason,
+      get details() {
+        const why = ctx.why?.(ctx.cand, spots());
+        return why ? `${why}\nSo ${PuzzleShell.cellName(k, ctx.n)} is ${v}.` : undefined;
+      },
+    };
   }
 
   // Entries that differ from the answer.
@@ -227,7 +243,9 @@ const Latin = (() => {
     const out = [];
     for (let k = 0; k < n * n; k++) {
       if (entries[k] || bitCount(cnd[k]) !== 1) continue;
-      out.push({ cells: [k], v: lowBit(cnd[k]), reason: reason(k, lowBit(cnd[k])) });
+      const v = lowBit(cnd[k]);
+      const others = () => values(ctx.cand[k]).filter((x) => x !== v).map((x) => [k, x]);
+      out.push(ruleHint(ctx, k, v, reason(k, v), others));
     }
     // Hidden singles: a number that fits only one cell of a row or column.
     for (let line = 0; line < 2 * n && !out.length; line++) out.push(...hiddenSingleHints(ctx, cnd, line, rule));
@@ -242,7 +260,10 @@ const Latin = (() => {
     for (let v = 1; v <= n; v++) {
       if (cells.some((k) => entries[k] === v)) continue;
       const where = cells.filter((k) => !entries[k] && cnd[k] & (1 << v));
-      if (where.length === 1) out.push({ cells: where, v, reason: hiddenReason(ctx, line, v, where[0], rule) });
+      if (where.length !== 1) continue;
+      const at = where[0];
+      const others = () => cells.filter((k) => k !== at && !entries[k] && ctx.cand[k] & (1 << v)).map((k) => [k, v]);
+      out.push(ruleHint(ctx, at, v, hiddenReason(ctx, line, v, at, rule), others));
     }
     return out;
   }
