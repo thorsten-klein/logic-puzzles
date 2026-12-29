@@ -109,13 +109,14 @@ const Rules = (() => {
 
   // "row 5 is 2 1 5 3 4: from the left you see only 2 and 5".
   function viewText(p, clue, ways) {
-    const side = SIDES[Math.floor(clue / p.n)], name = lineName(p.n, clue), want = p.clues[clue];
-    const from = ways.length > 1 ? `from the ${side} of ${name} you` : `from the ${side} you`;
+    const side = SIDES[Math.floor(clue / p.n)], name = lineName(p.n, clue);
+    const seen = seenText(p, ways, p.clues[clue]);
+    const see = seen.startsWith('never') ? seen.replace('never', 'never see') : `see ${seen}`;
+    if (ways.length > 1) return `from the ${side} of ${name} you ${see}`;
     // The line as it is on the board, not as it is seen.
     const back = side === 'bottom' || side === 'right';
-    const board = ways.length > 1 ? '' : `${name} is ${(back ? ways[0].toReversed() : ways[0]).join(' ')}: `;
-    const seen = seenText(p, ways, want);
-    return `${board}${from} ${seen.startsWith('never') ? seen.replace('never', 'never see') : `see ${seen}`}`;
+    const board = back ? ways[0].toReversed() : ways[0];
+    return `${name} is ${board.join(' ')}: from the ${side} you ${see}`;
   }
 
   // What you see over all the ways: the heights, or how many (or their sum).
