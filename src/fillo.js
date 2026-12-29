@@ -393,7 +393,7 @@ const Fillo = (() => {
               onChange();
               // Redraw borders, then keep typing in the same cell.
               const again = document.querySelector(`#board-wrap input[data-r="${Math.floor(k / C)}"][data-c="${k % C}"]`);
-              if (again) { again.focus(); again.setSelectionRange(1, 1); }
+              if (again && again.inputMode !== 'none') { again.focus(); again.setSelectionRange(1, 1); }
             } }));
         }
       },

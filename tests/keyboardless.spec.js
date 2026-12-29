@@ -68,5 +68,11 @@ test.describe('phone', () => {
     await expect(page.locator('#modal-pick')).toBeVisible();
     await page.locator('#pick-values button').first().tap();
     await expect(cell(page)).toHaveValue('1');
+    // A tap on a number does not select its text.
+    await cell(page).tap();
+    await expect(page.locator('#modal-pick')).toBeVisible();
+    await expect(cell(page)).not.toBeFocused();
+    await expect(cell(page)).toHaveCSS('user-select', 'none');
+    expect(await cell(page).evaluate((el) => el.selectionEnd - el.selectionStart)).toBe(0);
   });
 });
