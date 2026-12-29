@@ -1456,3 +1456,14 @@ html[data-theme="dark"] :is(#board-wrap > *, #hint-board, #modal-board, #solutio
 .lang-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px; border-width: 2px; }
 .lang-btn svg { width: 84px; height: 54px; border: 1px solid var(--line); border-radius: 4px; }
 .lang-btn[aria-pressed="true"] { border-color: var(--accent); font-weight: 600; }
+/* On/off switch: a knob that slides. */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; }
+.switch small { display: block; color: var(--muted); }
+.switch i { position: relative; flex: none; width: 44px; height: 24px; border-radius: 12px; background: #757575; transition: background 0.2s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.switch[aria-checked="true"] i { background: var(--accent); }
+.switch[aria-checked="true"] i::after { transform: translateX(20px); }
+/* Keyboardless mode: the values to pick from. */
+#pick-values { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(48px, 72px)); gap: 8px; justify-content: center; }
+#pick-values button { min-height: 52px; padding: 4px; font-size: 22px; }
+#pick-values button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }

@@ -387,7 +387,7 @@ const Fillo = (() => {
           el.append(entries[k] ? String(entries[k]) : '');
           el.classList.add('entry');
         } else {
-          el.appendChild(PuzzleShell.digitInput({ r: Math.floor(k / C), c: k % C, value: entries[k], max,
+          el.appendChild(PuzzleShell.digitInput({ r: Math.floor(k / C), c: k % C, value: entries[k], max, values: p.sizes,
             onSet: (v) => {
               entries[k] = v;
               onChange();

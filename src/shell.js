@@ -1603,9 +1603,63 @@ const PuzzleShell = (() => {
     scan(document.body);
   }
 
+  // The numbers 1..n.
+  const oneTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
+
+  // Keyboardless mode (settings popup, site.js): a tap on an input opens
+  // a popup with its values. `list()` gives them: { text }, or
+  // { text, key, value } for a value that is set with a key press.
+  function pickInput(input, list) {
+    const on = () => Boolean(window.keyboardless?.());
+    // "none": the phone shows no keyboard. A real one still works.
+    const mode = () => { input.inputMode = on() ? 'none' : input.dataset.mode; };
+    input.dataset.mode = input.inputMode || 'text';
+    mode();
+    // The setting may have changed since the board was drawn.
+    input.addEventListener('pointerdown', mode);
+    input.addEventListener('click', () => { if (on()) openPicker(input, list()); });
+  }
+
+  function openPicker(input, values) {
+    let modal = document.getElementById('modal-pick');
+    if (!modal) {
+      document.body.insertAdjacentHTML('beforeend', `<div id="modal-pick" class="modal" hidden><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="pick-title">
+  <h2 id="pick-title">${I18n.t('Pick a value')}</h2><div id="pick-values"></div>
+  <div class="actions"><button id="pick-clear" class="danger" type="button">${I18n.t('Clear cell')}</button>
+    <button id="pick-close" type="button">${I18n.t('Close')}</button></div>
+</div></div>`);
+      modal = document.getElementById('modal-pick');
+      modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.hidden = true; });
+      document.getElementById('pick-close').addEventListener('click', () => { modal.hidden = true; });
+    }
+    const set = ({ text, key }) => {
+      modal.hidden = true;
+      if (key) { input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); return; }
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const box = document.getElementById('pick-values');
+    box.style.setProperty('--cols', values.length > 9 ? 5 : 3);
+    box.replaceChildren(...values.map((v) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = v.text;
+      b.dataset.value = v.value ?? v.text;
+      b.setAttribute('aria-pressed', String(v.text === input.value));
+      b.addEventListener('click', () => set(v));
+      return b;
+    }));
+    const clear = document.getElementById('pick-clear');
+    clear.disabled = !input.value;
+    clear.onclick = () => set({ text: '' });
+    modal.hidden = false;
+  }
+
   // Text input for one digit (1..max). Arrow keys move between inputs
-  // of the same board (inputs carry data-r / data-c).
-  function digitInput({ r, c, value, max, onSet }) {
+  // of the same board (inputs carry data-r / data-c). The popup of the
+  // keyboardless mode offers 1..max, or only `values`; `extra` adds more
+  // (see pickInput).
+  function digitInput({ r, c, value, max, onSet, values, extra = [] }) {
     const input = document.createElement('input');
     input.type = 'text';
     input.inputMode = 'numeric';
@@ -1622,6 +1676,7 @@ const PuzzleShell = (() => {
       input.value = v || '';
       onSet(v);
     });
+    pickInput(input, () => [...(values || oneTo(max)).map((v) => ({ text: String(v) })), ...extra]);
     input.addEventListener('focus', () => input.select());
     input.addEventListener('keydown', (ev) => {
       const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
@@ -2455,5 +2510,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, pickInput, oneTo, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

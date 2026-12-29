@@ -135,7 +135,7 @@
           el.classList.add(PuzzleShell.resultClass(entries[k], solution[k]));
         } else if (readonly) el.textContent = entries[k] || '';
         else {
-          el.appendChild(PuzzleShell.digitInput({ r: Math.floor(k / C), c: k % C, value: entries[k], max: 9,
+          el.appendChild(PuzzleShell.digitInput({ r: Math.floor(k / C), c: k % C, value: entries[k], max: 9, values: PuzzleShell.oneTo(p.limit[k]),
             onSet: (v) => { entries[k] = v; onChange(false); } }));
         }
       },

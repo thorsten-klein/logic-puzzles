@@ -204,7 +204,7 @@
         }
         if (readonly) { el.textContent = entries[k] && entries[k] < 10 ? entries[k] : ''; if (entries[k] === 10) { el.classList.add('gr-empty'); } return; }
         if (entries[k] === 10) el.classList.add('gr-empty');
-        const input = PuzzleShell.digitInput({ r, c, value: entries[k] < 10 ? entries[k] : 0, max: 9,
+        const input = PuzzleShell.digitInput({ r, c, value: entries[k] < 10 ? entries[k] : 0, max: 9, extra: [{ text: '×', key: 'x', value: 10 }],
           onSet: (v) => { entries[k] = v; onChange(false); } });
         // 0 or x marks the cell as empty (again: clears the mark).
         input.addEventListener('keydown', (ev) => {

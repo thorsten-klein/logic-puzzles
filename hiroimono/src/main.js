@@ -237,6 +237,7 @@
         } else if (readonly) label(entries[k] || '');
         else {
           el.appendChild(PuzzleShell.digitInput({ r: Math.floor(k / n), c: k % n, value: entries[k], max: 99,
+            values: PuzzleShell.oneTo(stone.reduce((a, b) => a + b, 0)).filter((v) => v !== entries[p.first]),
             onSet: (v) => { entries[k] = v; onChange(false); } }));
         }
       },

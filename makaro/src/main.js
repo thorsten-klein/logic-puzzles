@@ -174,6 +174,7 @@
         } else if (readonly) el.textContent = entries[k] || '';
         else {
           el.appendChild(PuzzleShell.digitInput({ r: Math.floor(k / n), c: k % n, value: entries[k], max: 5,
+            values: PuzzleShell.oneTo(room.filter((g) => g === room[k]).length),
             onSet: (v) => { entries[k] = v; onChange(false); } }));
         }
       },

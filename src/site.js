@@ -74,8 +74,17 @@
     else actions.appendChild(btn);
   }
 
+  // Keyboardless mode: numbers are picked in a popup, not typed (see
+  // pickInput in shell.js). On by default on touch devices.
+  const NO_KEYS = 'logic-puzzles:keyboardless';
+  window.keyboardless = () => {
+    let v = null;
+    try { v = localStorage.getItem(NO_KEYS); } catch { /* no storage */ }
+    return v ? v === 'on' : Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  };
+
   // Settings: a button before the dark mode button opens a popup to pick
-  // the language, one flag each. Drawn flags: Windows has no flag emoji.
+  // the language, one flag each, and to switch the keyboardless mode. Drawn flags: Windows has no flag emoji.
   // On the main page it also has "Clear saved data" (clear.js).
   const STRIPES = [0, 2, 4, 6, 8, 10, 12].map((y) => `<rect y="${y}" width="24" height="1"/>`).join('');
   const STARS = [1, 2.5, 4, 5.5].flatMap((y) => [1.5, 3.5, 5.5, 7.5].map((x) => `<circle cx="${x}" cy="${y}" r="0.4"/>`)).join('');
@@ -100,11 +109,19 @@
   <h2>${I18n.t('Settings')}</h2>
   <fieldset class="lang-pick"><legend>${I18n.t('Language')}</legend>${FLAGS.map(flag).join('')}</fieldset>
   ${I18n.lang === 'en' ? '' : `<p>${I18n.t('Hints in the games are in English for now.')}</p>`}
+  <button id="keyboardless-btn" class="switch" type="button" role="switch"><span>${I18n.t('Keyboardless mode')}<small>${I18n.t('Tap a cell to pick its value')}</small></span><i aria-hidden="true"></i></button>
   ${window.openClearData ? `<button id="clear-btn" class="icon-btn" type="button">${TRASH}${I18n.t('Clear saved data')}</button>` : ''}
   <div class="actions"><button id="btn-settings-close" class="primary" type="button">${I18n.t('Close')}</button></div>
 </div></div>`);
     const modal = document.getElementById('modal-settings');
-    btn.addEventListener('click', () => { modal.hidden = false; });
+    const keys = document.getElementById('keyboardless-btn');
+    const showKeys = () => keys.setAttribute('aria-checked', String(window.keyboardless()));
+    keys.addEventListener('click', () => {
+      try { localStorage.setItem(NO_KEYS, window.keyboardless() ? 'off' : 'on'); } catch { /* no storage */ }
+      showKeys();
+    });
+    btn.addEventListener('click', () => { showKeys(); modal.hidden = false; });
+    showKeys();
     document.getElementById('btn-settings-close').addEventListener('click', () => { modal.hidden = true; });
     document.getElementById('clear-btn')?.addEventListener('click', () => { modal.hidden = true; window.openClearData(); });
     modal.addEventListener('click', (ev) => {
