@@ -128,7 +128,7 @@
   }
 
   function generate(n) {
-    const deadline = PuzzleShell.makeUntil(8000, 1500);
+    const deadline = PuzzleShell.makeUntil(8000, 0);
     while (Date.now() < deadline) {
       const N = n * n;
       const { id, blocks } = makeAnswer(n);
@@ -138,7 +138,7 @@
       const p = { R: n, C: n, clues };
       if (!model(p).check(sol, true)) continue;
       // Unique: by logic alone, else proven by the full solver.
-      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
+      const unique = () => Binary.isUnique(model(p), 3000);
       if (!unique()) continue;
       hideNumbers(clues, unique, deadline + 3000);
       p.solution = sol;

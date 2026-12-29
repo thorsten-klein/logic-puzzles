@@ -231,7 +231,7 @@
   }
 
   function growPiecesGrid(ctx, N, C) {
-    for (let t = 0; t < 600 && ctx.pieces.length * 4 < N * 0.6; t++) {
+    for (let t = 0; t < 100 && ctx.pieces.length * 4 < N * 0.6; t++) {
       const edge = findPieceEdge(ctx, N, C);
       if (!edge.length) break;
       tryAddPiece(ctx, edge[Math.floor(Math.random() * edge.length)]);
@@ -248,6 +248,8 @@
       const ctx = { R, C, N, black, owner, pieces };
       if (!tryAddPiece(ctx, Math.floor(Math.random() * N))) continue;
       growPiecesGrid(ctx, N, C);
+      // A full board has fewer other answers.
+      if (pieces.length * 4 < N * 0.6) continue;
       const room = PuzzleShell.growRegions(R, C, pieces);
       if (!room) continue;
       const p = { R, C, room };
@@ -255,7 +257,8 @@
       if (model(p).check(sol, true) === false) continue;
       if (!repairRooms({ p, N, C, sol }, deadline)) continue;
       // The hints must reach the answer by logic.
-      if (!Binary.isUnique(model(p))) continue;
+      p.room = Binary.tuneRooms(R, C, p.room, sol, (x) => model({ R, C, room: x }), deadline);
+      if (!p.room) continue;
       p.solution = sol;
       return p;
     }

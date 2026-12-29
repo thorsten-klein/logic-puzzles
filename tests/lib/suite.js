@@ -247,6 +247,7 @@ function uiTests(slug) {
         for (let i = 0; i < s.length; i++) {
           for (const v of vals) {
             if (v === s[i] || v === empty[i]) continue; // a change, not an emptied cell
+            if (v === 0 && empty[i]) continue; // a given number can not be emptied
             const w = copy(s);
             w[i] = v;
             if (!cfg.check(p, w)) return { wrongAt: i, wrong: bad(w), change: `${s[i]} -> ${v}` };

@@ -25,22 +25,42 @@
     return { N, cons, check };
   }
 
+  // Clue per room: its number of shaded cells.
+  function roomCounts(room, fill) {
+    const clues = new Int8Array(Math.max(...room) + 1);
+    fill.forEach((v, k) => { if (v === YES) clues[room[k]]++; });
+    return clues;
+  }
+
+  // Rooms for a shading, so that logic alone finds it: starts with big
+  // rooms and splits the room where most cells stay open. Null if that
+  // takes too many rooms.
+  function roomsFor(n, fill) {
+    const N = n * n;
+    const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 6));
+    const room = PuzzleShell.growRegions(n, n, seeds.map((k) => [k]));
+    for (let count = seeds.length; count <= N / 3; count++) {
+      const p = { R: n, C: n, room, clues: roomCounts(room, fill) };
+      const s = Binary.logicSolve(model(p));
+      if (!s) return null;
+      const open = new Int32Array(count);
+      s.forEach((v, k) => { if (!v) open[room[k]]++; });
+      const most = open.indexOf(Math.max(...open));
+      if (!open[most]) return p;
+      if (!PuzzleShell.splitRegion(n, n, room, most, count)) return null;
+    }
+    return null;
+  }
+
   function generate(n) {
     const deadline = PuzzleShell.makeUntil(8000);
+    const blank = { R: n, C: n, room: new Int32Array(n * n), clues: new Int8Array([-1]) };
     while (Date.now() < deadline) {
-      const R = n, C = n, N = R * C;
-      const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));
-      const room = PuzzleShell.growRegions(R, C, seeds.map((k) => [k]));
-      const count = Math.max(...room) + 1;
-      const p = { R, C, room, clues: new Int8Array(count).fill(-1) };
-      const fill = Binary.randomFill(model(p), 0.5, 10);
-      if (!fill) continue;
-      p.clues = new Int8Array(count);
-      fill.forEach((v, k) => { if (v === YES) p.clues[room[k]]++; });
-      // Unique: by logic alone, else proven by the full solver.
-      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
-      if (!unique()) continue;
-      for (const g of PuzzleShell.shuffle([...new Array(count).keys()])) {
+      const fill = Binary.randomFill(model(blank), 0.5, 10);
+      const p = fill && roomsFor(n, fill);
+      const unique = () => Binary.isUnique(model(p));
+      if (!p || !unique()) continue;
+      for (const g of PuzzleShell.shuffle([...p.clues.keys()])) {
         const keep = p.clues[g];
         p.clues[g] = -1;
         if (!unique()) p.clues[g] = keep;

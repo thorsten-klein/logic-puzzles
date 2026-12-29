@@ -27,9 +27,13 @@
       return nums.length === 1 && outline(p, cells) === p.clues[nums[0]];
     },
     split: (R, C) => Pieces.randomTiling(R, C, () => 1 + Math.floor(Math.random() * 6)),
-    clues(p, regions) { for (const cells of regions) p.clues[cells[Math.floor(Math.random() * cells.length)]] = outline(p, cells); },
+    clues(p, regions) {
+      for (const cells of regions) p.clues[cells[Math.floor(Math.random() * cells.length)]] = outline(p, cells);
+      // Longer outlines fit too many rooms: slow to make.
+      return Math.max(...p.clues) <= 10;
+    },
+    climb: true,
     thin: false,
-    moveClues: true,
     cellText: (p, k) => String(p.clues[k]),
   });
 })();

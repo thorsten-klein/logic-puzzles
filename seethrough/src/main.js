@@ -64,7 +64,7 @@
   }
 
   function generate(n) {
-    const deadline = PuzzleShell.makeUntil(8000);
+    const deadline = PuzzleShell.makeUntil(8000, 0);
     while (Date.now() < deadline) {
       const R = n, C = n;
       const E = R * (C - 1) + (R - 1) * C;

@@ -327,12 +327,26 @@ const Parts = (() => {
   // changes of the clues. Null when there are too many.
   function shapeModel(cfg, p) {
     const N = p.R * p.C, max = cfg.maxSize(p);
-    const rooms = allRooms({ maxSize: () => max, region: () => true }, p, [], 200000);
+    const shapes = shapeList(p.R, p.C, max);
+    return shapes && { N, max, ...shapes, live: () => true, fits: Uint8Array.from(shapes.rooms, (rm) => (cfg.region(p, rm.cells) ? 1 : 0)) };
+  }
+
+  // The list for a board size and room size. The last one is kept: the
+  // next board mostly needs the same.
+  let lastList = { key: '', shapes: null };
+  function shapeList(R, C, max) {
+    const key = [R, C, max].join();
+    if (lastList.key !== key) lastList = { key, shapes: listShapes(R, C, max) };
+    return lastList.shapes;
+  }
+  function listShapes(R, C, max) {
+    const N = R * C;
+    const rooms = allRooms({ maxSize: () => max, region: () => true }, { R, C }, [], 200000);
     if (!rooms) return null;
     const W = Math.ceil(N / 32), bits = new Uint32Array(rooms.length * W);
     const byCell = Array.from({ length: N }, () => []);
     rooms.forEach((rm, i) => { for (const x of rm.cells) { setBit(bits, W, i, x); byCell[x].push(i); } });
-    return { N, W, max, bits, byCell, rooms, live: () => true, fits: Uint8Array.from(rooms, (rm) => (cfg.region(p, rm.cells) ? 1 : 0)) };
+    return { W, bits, byCell, rooms };
   }
 
   // The cells that simple logic leaves open: more than one room fits.

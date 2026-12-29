@@ -124,7 +124,9 @@
     const deadline = PuzzleShell.makeUntil((n > 6 ? 14000 : 8000));
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
-      const { shade, dominoes } = placeDominoes(R, C);
+      // The fullest of some tries: it has fewer other answers.
+      const [{ shade, dominoes }] = Array.from({ length: 30 }, () => placeDominoes(R, C))
+        .sort((a, b) => b.dominoes.length - a.dominoes.length);
       // Rooms: each domino seeds a room; the rest of the cells join rooms.
       const room = new Int32Array(N).fill(-1);
       dominoes.forEach(([a, b], i) => { room[a] = room[b] = i; });
@@ -136,6 +138,9 @@
       // cells (white in ours) into a neighbouring room (see LITS).
       const side = (k) => [k - C, k + C, k % C ? k - 1 : -1, (k + 1) % C ? k + 1 : -1].filter((j) => j >= 0 && j < N);
       if (!repairDominoRooms({ p, N, sol, side }, deadline)) continue;
+      // The hints must reach the answer by logic.
+      p.room = Binary.tuneRooms(R, C, p.room, sol, (x) => model({ R, C, room: x }), deadline);
+      if (!p.room) continue;
       p.solution = sol;
       return p;
     }

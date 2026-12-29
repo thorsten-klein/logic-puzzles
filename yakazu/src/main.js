@@ -84,17 +84,25 @@
     }
   }
 
+  // Random black cells. More are added until every white cell lies in a
+  // stretch of two or more, and no stretch is longer than 9.
+  function randomBlack(n) {
+    const black = Uint8Array.from({ length: n * n }, () => (Math.random() < 0.28 ? 1 : 0));
+    for (;;) {
+      const { runs } = prepare({ R: n, C: n, black });
+      const inRun = new Set(runs.flat());
+      const alone = [...black.keys()].filter((k) => !black[k] && !inRun.has(k));
+      const cut = runs.filter((run) => run.length > 9).map((run) => run[2 + Math.floor(Math.random() * (run.length - 4))]);
+      if (!alone.length && !cut.length) return black;
+      for (const k of [...alone, ...cut]) black[k] = 1;
+    }
+  }
+
   function generate(n) {
     const deadline = PuzzleShell.makeUntil(8000);
     while (Date.now() < deadline) {
       const R = n, C = n, N = R * C;
-      const black = Uint8Array.from({ length: N }, () => (Math.random() < 0.28 ? 1 : 0));
-      const p = prepare({ R, C, black });
-      // Every white cell must lie in a stretch of two or more.
-      const inRun = new Uint8Array(N);
-      for (const run of p.runs) for (const k of run) inRun[k] = 1;
-      if ([...black].some((b, k) => !b && !inRun[k])) continue;
-      if (p.runs.some((run) => run.length > 9)) continue;
+      const p = prepare({ R, C, black: randomBlack(n) });
       const fill = solve(p, startCand(p, new Int8Array(N)), 1, 3000, true);
       if (!fill.solutions.length) continue;
       const sol = fill.solutions[0];

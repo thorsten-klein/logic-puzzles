@@ -823,6 +823,18 @@ const Binary = (() => {
 
   // For generators: search nodes for isUnique, 0 (logic only) until the
   // last 3 s before the deadline.
+  // Cells that logic leaves open, or Infinity if there is no answer.
+  function openCount(model) {
+    const s = logicSolve(model);
+    return s ? s.filter((v) => v === UNKNOWN).length : Infinity;
+  }
+  // Moves white cells of the answer to other rooms, until logic alone
+  // solves the board makeModel(room). Null if that does not work.
+  const tuneRooms = (R, C, room, sol, makeModel, until) => PuzzleShell.climb(room, (x) => {
+    const k = Math.floor(Math.random() * R * C);
+    return sol[k] === YES ? null : PuzzleShell.moveCell(R, C, x, k);
+  }, (x) => openCount(makeModel(x)), { tries: 100, until });
+
   const lastResort = (deadline) => (Date.now() > deadline - 3000 ? 3000 : 0);
 
   // For share links: logic first (generated boards need no more), then a
@@ -1124,7 +1136,7 @@ const Binary = (() => {
   }
 
   return {
-    UNKNOWN, YES, NO, fail, failStep, step, settle, lookahead, solve, solveFull, logicSolve, isUnique, lastResort,
+    UNKNOWN, YES, NO, fail, failStep, step, settle, lookahead, solve, solveFull, logicSolve, isUnique, openCount, tuneRooms, lastResort,
     hints, startGame, thinClues, randomFill, openConnected, canConnect, sideNeighbours,
     cornerNeighbours, whiteBorders, areas, cornerGroups, cornerBuilder,
     encodeRoomClues, decodeRoomClues, drawRoomClues, generateRoomClues,

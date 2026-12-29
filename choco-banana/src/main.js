@@ -138,7 +138,7 @@
   }
 
   function generate(n) {
-    const deadline = PuzzleShell.makeUntil(8000);
+    const deadline = PuzzleShell.makeUntil(8000, 0);
     while (Date.now() < deadline) {
       const N = n * n;
       const shade = makeAnswer(n);
