@@ -67,6 +67,13 @@ const Rects = (() => {
     return onlyCover(p, st);
   }
 
+  // Notes why the options of clue i that are not in keep go (for the
+  // details of a hint).
+  function note(st, i, keep, why) {
+    st.notes ??= new Map();
+    for (const x of st.opts[i]) if (!keep.includes(x)) st.notes.set(`${i}:${key(x)}`, why);
+  }
+
   // A cell that only one clue can cover: that clue's rectangle covers it.
   function onlyCover(p, st) {
     const N = p.R * p.C;
@@ -80,6 +87,7 @@ const Rects = (() => {
       const keep = st.opts[i].filter((rect) => cellsOf(rect, p.C).includes(j));
       if (keep.length < st.opts[i].length) {
         if (keep.length === 1) return { i, rect: keep[0], why: 'cell', cell: j };
+        note(st, i, keep, `then nothing can cover ${PuzzleShell.cellName(j, p.C)}`);
         st.opts[i] = keep;
         return { i, narrowed: true };
       }
@@ -127,7 +135,9 @@ const Rects = (() => {
           choose(copy, i, rect);
           const why = settleWhy(p, copy, cfg);
           if (!why) continue;
-          st.opts[i] = st.opts[i].filter((r) => r !== rect);
+          const keep = st.opts[i].filter((r) => r !== rect);
+          note(st, i, keep, `then ${why}`);
+          st.opts[i] = keep;
           return `Suppose the clue at ${PuzzleShell.cellName(st.clueCells[i], p.C)} uses ${rectName(rect, p.C)}. Then ${why}. So it does not.`;
         }
       }
@@ -233,6 +243,19 @@ const Rects = (() => {
     return !cfg.final || cfg.final(p, rects);
   }
 
+  // The long text for a move: why the other places of the clue fail.
+  function moveDetails(cfg, p, st, m) {
+    const at = st.clueCells[m.i], name = (k) => PuzzleShell.cellName(k, p.C);
+    const others = options(cfg, p, at).filter((x) => key(x) !== key(m.rect));
+    const why = (x) => {
+      const taken = cellsOf(x, p.C).find((k) => st.chosen.some((c) => c && cellsOf(c, p.C).includes(k)));
+      if (taken !== undefined) return `${name(taken)} is already taken`;
+      if (m.cell !== undefined && !cellsOf(x, p.C).includes(m.cell)) return `then nothing can cover ${name(m.cell)}`;
+      return st.notes?.get(`${m.i}:${key(x)}`) ?? '';
+    };
+    return PuzzleShell.placeDetails(name(at), rectName(m.rect, p.C), others.map((x) => [rectName(x, p.C), why(x)]));
+  }
+
   function hints(cfg, p, rects) {
     const good = new Set(p.solution.map(key));
     const out = [];
@@ -242,7 +265,7 @@ const Rects = (() => {
     const placed = new Set(rects.map(key));
     p.solution.forEach((rect, i) => { if (placed.has(key(rect))) choose(st, i, rect); });
     const m = logicMove(cfg, p, st);
-    if (m) return [{ add: m.rect, cells: cellsOf(m.rect, p.C), mark: m.cell, reason: m.reason }];
+    if (m) return [{ add: m.rect, cells: cellsOf(m.rect, p.C), mark: m.cell, reason: m.reason, details: moveDetails(cfg, p, st, m) }];
     const missing = p.solution.find((r) => !placed.has(key(r)));
     if (missing) out.push({ add: missing, cells: cellsOf(missing, p.C), reason: 'No simple step is left. Here is one rectangle.' });
     return out;

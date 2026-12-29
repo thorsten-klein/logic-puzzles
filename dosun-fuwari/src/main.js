@@ -160,7 +160,7 @@
       if (e && p.room[k] >= 0 && e !== p.solution[k]) return [{ cells: [k], v: 0, reason: e === 1 ? 'This cell is not empty.' : 'This is wrong here.' }];
     }
     const st = logicStep(p, entries, ms);
-    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason, details: st.details }];
     const k = [...entries.keys()].find((i) => !entries[i] && p.room[i] >= 0);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${NAME[p.solution[k]]}.` }];
   }

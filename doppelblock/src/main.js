@@ -193,7 +193,7 @@
       if (entries[k] && entries[k] !== solution[k]) return [{ cells: [k], v: 0, reason: 'This cell is wrong.' }];
     }
     const st = logicStep(p, entries, ms);
-    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason, details: st.details }];
     const k = [...entries.keys()].find((i) => !entries[i]);
     return k === undefined ? [] : [{ cells: [k], v: solution[k], reason: 'No simple step is left. Here is one cell.' }];
   }

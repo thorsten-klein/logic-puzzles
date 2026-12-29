@@ -111,7 +111,7 @@
     const forced = partnerHint(p, s);
     if (forced) return [forced];
     const step = logicStep(p, s);
-    if (step) return [{ slot: step.k, v: step.v, reason: step.reason }];
+    if (step) return [{ slot: step.k, v: step.v, reason: step.reason, details: step.details }];
     const i = [...s.keys()].find((j) => !s[j]);
     return i === undefined ? [] : [{ slot: i, v: p.solution[i], reason: `No simple step is left. This number is ${p.solution[i]}.` }];
   }

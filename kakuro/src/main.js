@@ -77,7 +77,7 @@
     for (const h of Hint.findAll(p, filled)) out.push({ cells: [h.idx], v: h.digit, reason: h.reason });
     if (out.length) return out;
     const st = Hint.logicStep(p, filled);
-    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason, details: st.details }];
     const k = [...new Array(N).keys()].find((j) => !p.layout[j] && !valueAt(p, s, j));
     if (k !== undefined) out.push({ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${p.solution[k]}.` });
     return out;

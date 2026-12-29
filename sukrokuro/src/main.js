@@ -333,7 +333,7 @@
     const o = hintSetup(p, s);
     const open = (k) => !p.black[k] && !p.given[k] && !s[k];
     const step = PuzzleShell.unitHint({ ...o, want: (k, c) => c.length === 1 && open(k) });
-    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason }];
+    if (step) return [{ cells: [step.k], v: step.v, reason: step.reason, details: step.details }];
     const k = [...sol.keys()].find((j) => open(j));
     return k === undefined ? [] : [{ cells: [k], v: sol[k], reason: `No simple step is left. ${o.name(k)} is ${sol[k]}.` }];
   }

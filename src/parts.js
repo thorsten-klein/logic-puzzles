@@ -926,7 +926,7 @@ const Parts = (() => {
   // "A1 has only these rooms left: A1–A2, or A1–B1–B2."
   function roomsText(m, k, left) {
     const name = PuzzleShell.cellName(k, m.C);
-    const rooms = left.map((i) => (m.rooms[i].out ? 'none (it stays outside)' : cellNames(m, m.rooms[i].cells).join(' ')));
+    const rooms = left.map((i) => roomName(m, i));
     return rooms.length === 1 ? `${name} has only this room left: ${rooms[0]}.` : `${name} has only these rooms left: ${rooms.join(', or ')}.`;
   }
 
@@ -940,19 +940,55 @@ const Parts = (() => {
     const alive = new Uint8Array(m.rooms.length).fill(1);
     const start = settleRooms(m, facts, alive, 1);
     if (start.bad !== null) return null;
-    if (start.log.length) return factStep(m, alive, start);
+    if (start.log.length) return factStep(m, alive, start, alive);
     // A copy: the tries start from the marks on the board.
     const swept = Uint8Array.from(alive);
     const known = settleRooms(m, facts, swept, 2);
-    return known.log.length ? factStep(m, swept, known) : tryStep(m, Uint8Array.from(state), alive);
+    return known.log.length ? factStep(m, swept, known, alive) : tryStep(m, Uint8Array.from(state), alive);
   }
 
   // The easiest new fact: with named rooms first, then walls before links.
-  function factStep(m, alive, { log, round }) {
+  // before: the rooms before some were left out.
+  function factStep(m, alive, { log, round }, before) {
     const steps = log.map(([e, v]) => ({ e, v, ...factText(m, alive, [e, v], round > 0) }));
     const { e, v, text } = steps.sort((x, y) => (y.few - x.few) || (x.v - y.v))[0];
-    return { edges: [e], v, reason: text };
+    return { edges: [e], v, reason: text, get details() { return factDetails(m, alive, before, [e, v]); } };
   }
+
+  // The long text: why rooms were left out, and the rooms that are left
+  // if the short text does not list them. Undefined if there are too many.
+  const MANY = 10;
+  function factDetails(m, alive, before, [e, f]) {
+    const ends = f === WALL ? m.ends[e] : m.ends[e].slice(0, 1);
+    const lists = ends.map((k) => ({ k, left: m.byCell[k].filter((i) => alive[i]) }));
+    const { k, left } = lists.sort((x, y) => x.left.length - y.left.length)[0];
+    const out = m.byCell[k].filter((i) => before[i] && !alive[i]);
+    const why = out.map((i) => outText(m, before, i));
+    if (left.length > MANY || out.length > MANY || !why.every(Boolean)) return undefined;
+    const name = PuzzleShell.cellName(k, m.C);
+    const lines = why.length ? [`These rooms for ${name} are left out:`, ...why.map((t) => `• ${t}`)] : [];
+    if (left.length > FEW) lines.push(`${name} has only these rooms left:`, ...left.map((i) => `• ${roomName(m, i)}`));
+    if (!lines.length) return undefined;
+    const other = PuzzleShell.cellName(m.ends[e].find((x) => x !== k), m.C);
+    const all = f === WALL ? `None of the rooms left holds ${other}, so a wall goes between ${name} and ${other}.` : `Every room left also holds ${other}, so they share a room.`;
+    return [...lines, all].join('\n');
+  }
+
+  // Why room i was left out: a cell next to it would get no room, or the
+  // room takes a cell away from another one. '' if it is not that simple.
+  function outText(m, before, i) {
+    const name = (k) => PuzzleShell.cellName(k, m.C);
+    const y = m.side[i].find((c) => !m.byCell[c].some((j) => before[j] && apart(m, i, j) && pairOk(m, i, j)));
+    if (y !== undefined) return `${roomName(m, i)}: then ${name(y)} has no room left.`;
+    const { cells } = m.rooms[i], masks = cellMasks(m, before);
+    for (const c of cells) {
+      const owner = m.side[i].find((x) => masks.core(x, c));
+      if (owner !== undefined) return `${roomName(m, i)}: every room for ${name(owner)} needs ${name(c)} too.`;
+    }
+    return '';
+  }
+
+  const roomName = (m, i) => (m.rooms[i].out ? 'none (it stays outside)' : cellNames(m, m.rooms[i].cells).join(' '));
 
   // Supposes a link or a wall on each open edge, until a cell has no room
   // left at once. Null when no such try fails.
