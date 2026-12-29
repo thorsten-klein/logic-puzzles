@@ -42,6 +42,8 @@
         if (full2x2({ R, C }, id, cells)) cells.forEach((k) => { id[k] = -2; });
         else blocks.push(cells);
       }
+      // Too few blocks make a dull board.
+      if (blocks.length < R - 1) return null;
       blocks.singles = [...id.keys()].filter((k) => id[k] < 0);
       return blocks;
     },
