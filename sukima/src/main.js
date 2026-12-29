@@ -32,17 +32,18 @@
     grow: (p, cells) => cells.filter((k) => p.clues[k]).length <= 1,
     region: (p, cells, id) => cells.length === 3 && cells.filter((k) => p.clues[k]).length === 1 && !full2x2(p, id, cells),
     split(R, C) {
-      for (let t = 0; t < 20; t++) {
-        const pieces = Pieces.randomTiling(R, C, () => (Math.random() < 0.4 ? 1 : 3));
-        if (!pieces) continue;
-        const blocks = pieces.filter((c) => c.length === 3);
-        const id = new Int32Array(R * C).fill(-2);
-        blocks.forEach((cells, i) => cells.forEach((k) => { id[k] = i; }));
-        if (blocks.some((cells) => full2x2({ R, C }, id, cells))) continue;
-        blocks.singles = pieces.filter((c) => c.length === 1).map((c) => c[0]);
-        return blocks;
+      const pieces = Pieces.randomTiling(R, C, () => (Math.random() < 0.4 ? 1 : 3));
+      if (!pieces) return null;
+      const id = new Int32Array(R * C).fill(-2);
+      const blocks = [];
+      for (const cells of PuzzleShell.shuffle(pieces.filter((c) => c.length === 3))) {
+        cells.forEach((k) => { id[k] = blocks.length; });
+        // A block that fills a 2×2 square is left out.
+        if (full2x2({ R, C }, id, cells)) cells.forEach((k) => { id[k] = -2; });
+        else blocks.push(cells);
       }
-      return null;
+      blocks.singles = [...id.keys()].filter((k) => id[k] < 0);
+      return blocks;
     },
     clues(p, regions) {
       p.black = new Uint8Array(p.R * p.C);

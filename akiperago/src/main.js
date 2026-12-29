@@ -119,7 +119,7 @@
   }
 
   function generate(n) {
-    const deadline = PuzzleShell.makeUntil(8000);
+    const deadline = PuzzleShell.makeUntil(8000, 0);
     while (Date.now() < deadline) {
       const N = n * n;
       const { id, blocks } = makeAnswer(n);
@@ -130,7 +130,7 @@
       for (const cells of blocks) clues[cells[Math.floor(Math.random() * cells.length)]] = cells.length;
       const p = { R: n, C: n, clues };
       if (!model(p).check(sol, true)) continue;
-      const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
+      const unique = () => Binary.isUnique(model(p), 3000);
       if (!unique()) continue;
       thin(clues, unique, deadline + 3000);
       p.solution = sol;

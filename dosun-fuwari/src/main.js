@@ -97,10 +97,11 @@
   }
 
   function generate(n) {
-    const deadline = PuzzleShell.makeUntil(8000);
+    // The first 1.5 s look for the best board, the rest for any board.
+    const deadline = PuzzleShell.makeUntil(8000, 0), soon = Date.now() + 1500;
     // A unique board kept in case none a person can solve comes in time.
     let spare = null;
-    while (Date.now() < deadline) {
+    while (Date.now() < (spare ? Math.min(soon, deadline) : deadline)) {
       const N = n * n;
       const black = new Uint8Array(N);
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N * 0.12))) black[k] = 1;

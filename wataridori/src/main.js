@@ -60,20 +60,43 @@
     return { circle, state };
   }
 
+  // Every line may enter a room only once.
+  const roomsOk = (lines, room) => lines.every((path) => { const seq = roomSeq(path, room); return new Set(seq).size === seq.length; });
+
+  // How many edges logic leaves open with these rooms.
+  function openEdges(n, lines, room) {
+    if (!roomsOk(lines, room)) return Infinity;
+    const p = { R: n, C: n, room, circle: drawLines(n, lines, room).circle };
+    const s = Links.logicSolve(model(p));
+    return s ? s.filter((v) => !v).length : Infinity;
+  }
+
+  // A small change of the rooms: a room is split, or a cell goes to the
+  // room next to it.
+  function changed(n, room) {
+    const N = n * n, count = Math.max(...room) + 1;
+    if (Math.random() >= 0.3) return PuzzleShell.moveCell(n, n, room, Math.floor(Math.random() * N));
+    const next = room.slice(), id = room[Math.floor(Math.random() * N)];
+    return count < N / 3 && PuzzleShell.splitRegion(n, n, next, id, count) ? next : null;
+  }
+
+  // Rooms for the lines, so that logic alone finds them.
+  function roomsFor(n, lines, until) {
+    const seeds = PuzzleShell.shuffle([...new Array(n * n).keys()]).slice(0, Math.round((n * n) / 5));
+    const room = PuzzleShell.growRegions(n, n, seeds.map((k) => [k]));
+    return PuzzleShell.climb(room, (x) => changed(n, x), (x) => openEdges(n, lines, x), { tries: 600, until });
+  }
+
   function generate(n) {
     const deadline = PuzzleShell.makeUntil(8000);
+    const even = n % 2 ? n - 1 : n;
+    const remap = (k) => Math.floor(k / even) * n + (k % even);
     while (Date.now() < deadline) {
-      const N = n * n;
-      const even = n % 2 ? n - 1 : n;
-      // Paths from a random tour on the even part of the grid; keep some.
-      const { paths } = Links.randomPaths(even, 3, n + 2);
-      const keep = PuzzleShell.shuffle(paths).slice(0, Math.max(2, Math.round(paths.length * 0.8)));
-      const remap = (k) => Math.floor(k / even) * n + (k % even);
-      const lines = keep.map((path) => path.map(remap));
-      const seeds = PuzzleShell.shuffle([...new Array(N).keys()]).slice(0, Math.round(N / 5));
-      const room = PuzzleShell.growRegions(n, n, seeds.map((k) => [k]));
-      // Every line may enter a room only once.
-      if (!lines.every((path) => { const seq = roomSeq(path, room); return new Set(seq).size === seq.length; })) continue;
+      // Short paths from a random tour on the even part of the grid. All
+      // stay: with gaps, logic alone hardly ever finds the lines.
+      const lines = Links.randomPaths(even, 3, 5).paths.map((path) => path.map(remap));
+      const room = roomsFor(n, lines, deadline);
+      if (!room) continue;
       const { circle, state } = drawLines(n, lines, room);
       const p = { R: n, C: n, room, circle };
       const unique = () => Links.unique(model(p));

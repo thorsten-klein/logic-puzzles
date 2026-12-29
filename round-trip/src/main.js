@@ -172,11 +172,11 @@
   // Null when it takes too long.
   function generate(n) {
     let found = null;
-    for (const stop = Date.now() + 30000; !found && Date.now() < stop;) {
+    for (const stop = PuzzleShell.makeUntil(20000, 0); !found && Date.now() < stop;) {
       const t = randomLoop(n);
       const p = { n, R: n, C: n, clues: cluesOf(n, t), shapes: t, g: Loop.grid(n, n) };
       p.solution = edgesOf(p, t);
-      if (logicSolve(p)) { thinClues(p); found = p; }
+      if (logicSolve(p, 800)) { thinClues(p); found = p; }
     }
     return found;
   }
@@ -184,11 +184,12 @@
   // Fewer clues while the hints still solve the board. A slow check
   // counts as a fail: the clue stays.
   function thinClues(p) {
-    const { clues } = p;
+    const { clues } = p, until = Date.now() + 2000;
     for (const [side, i] of PuzzleShell.shuffle(['l', 'r', 't', 'b'].flatMap((x) => clues[x].map((_, j) => [x, j])))) {
+      if (Date.now() > until) return;
       const keep = clues[side][i];
       clues[side][i] = -1;
-      if (!logicSolve(p, 500)) clues[side][i] = keep;
+      if (!logicSolve(p, 300)) clues[side][i] = keep;
     }
   }
 

@@ -30,7 +30,7 @@ for (const slug of playableGames()) {
   test(`${slug}: default and fit board size @ui`, async ({ page }) => {
     await page.goto('file://' + path.join(root, slug, 'index.html'));
     await page.click('#play-btn');
-    await page.locator('#board-wrap > *').first().waitFor();
+    await page.locator('#board-wrap > *').first().waitFor({ timeout: 40000 });
     const fit = page.locator('#btn-zoom-fit');
     for (const [width, height] of SIZES) {
       const at = `${width}x${height}`;

@@ -303,6 +303,7 @@ const PuzzleShell = (() => {
 
   // Until when a generator may work: `ms` from now. The try for an easy
   // board gets less time (easyMs), so a second, normal try is not too late.
+  // 0: no easy try, for games where it never finds a board.
   const makeUntil = (ms, easyMs = ms / 2) => Date.now() + (level.easy ? easyMs : ms);
 
   // For generators that drop clues: can a person still solve board p
@@ -342,13 +343,16 @@ const PuzzleShell = (() => {
 
   function bestBoard(cfg, raw, n, opts, until) {
     let best = null;
-    for (let i = 0; i < 20 && (i === 0 || Date.now() < until); i++) {
+    // After a second, a board with few hard steps is good enough.
+    const soon = Date.now() + 1000;
+    const done = () => Date.now() > until || (best && Date.now() > soon && 10 * best.hard.length <= best.steps);
+    for (let i = 0; i < 20 && (i === 0 || !done()); i++) {
       // If no easy board is found, a harder one starts with steps done.
       const p = makeEasy(cfg, raw, n, opts) || raw(n, opts);
       const r = p && playable(cfg, p, best ? until : Infinity);
       if (!r) continue;
       if (!r.hard.length) return p;
-      if (!best || r.hard.length < best.hard.length) best = { p, hard: r.hard };
+      if (!best || r.hard.length < best.hard.length) best = { p, ...r };
       // Mostly hard steps: another board will not be better.
       if (3 * r.hard.length > r.steps) break;
     }
@@ -1852,6 +1856,59 @@ const PuzzleShell = (() => {
   // Generator helper: drops givens in random order while `unique()`
   // holds. `keep(k)` marks givens that stay. `empty` is the value of a
   // cell without a given. Stops at the time `until`.
+  // Splits region `id` in two connected parts. The part around a cell far
+  // from the first one gets the number `fresh`. False for a single cell.
+  function splitRegion(R, C, region, id, fresh) {
+    const cells = [...region.keys()].filter((k) => region[k] === id);
+    if (cells.length < 2) return false;
+    const inside = new Set(cells);
+    const far = (from) => {
+      const seen = new Set([from]);
+      for (const k of seen) for (const j of sides(R, C, k)) if (inside.has(j)) seen.add(j);
+      return [...seen].at(-1);
+    };
+    const a = far(shuffle(cells.slice())[0]), b = far(a);
+    // Both parts grow in turn.
+    const parts = [[a], [b]], taken = new Set([a, b]);
+    const grow = (part) => {
+      const next = shuffle(part.flatMap((k) => sides(R, C, k)).filter((j) => inside.has(j) && !taken.has(j)))[0];
+      if (next === undefined) return false;
+      taken.add(next);
+      part.push(next);
+      return true;
+    };
+    for (let more = true; more;) more = parts.map(grow).some(Boolean);
+    for (const k of parts[1]) region[k] = fresh;
+    return true;
+  }
+
+  // Gives cell k to a region next to it. Returns the new regions, or null
+  // if the old region would fall apart.
+  function moveCell(R, C, region, k) {
+    const id = region[k];
+    const to = shuffle(sides(R, C, k).filter((j) => region[j] !== id))[0];
+    if (to === undefined) return null;
+    const next = region.slice();
+    next[k] = region[to];
+    const left = [...next.keys()].filter((j) => next[j] === id);
+    const seen = new Set(left.slice(0, 1));
+    for (const j of seen) for (const i of sides(R, C, j)) if (next[i] === id) seen.add(i);
+    return left.length && seen.size === left.length ? next : null;
+  }
+
+  // Improves a board by small changes until logic alone solves it.
+  // change(x) gives a changed copy or null. open(x) tells how much logic
+  // leaves open (Infinity: not allowed). Null if that does not work.
+  function climb(x, change, open, { tries, until }) {
+    let left = open(x);
+    for (let t = 0; t < tries && left && left < Infinity && Date.now() < until; t++) {
+      const next = change(x);
+      const now = next ? open(next) : Infinity;
+      if (now <= left) { x = next; left = now; }
+    }
+    return left ? null : x;
+  }
+
   function dropGivens(given, unique, { keep = () => false, until = Infinity, empty = 0 } = {}) {
     for (const k of shuffle([...given.keys()])) {
       if (given[k] === empty || (!empty && !given[k]) || keep(k)) continue;
@@ -2510,5 +2567,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, pickInput, oneTo, regionBorders, growRegions, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, pickInput, oneTo, regionBorders, growRegions, splitRegion, moveCell, climb, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

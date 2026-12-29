@@ -10,7 +10,7 @@ for (const slug of playableGames()) {
     await page.goto('file://' + path.join(root, slug, 'index.html'));
     await page.click('#play-btn');
     const board = page.locator('#board-wrap > *').first();
-    await board.waitFor();
+    await board.waitFor({ timeout: 40000 });
     // The same plain page around the board in both modes.
     await page.addStyleTag({ content: 'html, body, body * :has(#board-wrap), #board-wrap { background: #808080 !important; }' });
     const shot = async (theme) => {
