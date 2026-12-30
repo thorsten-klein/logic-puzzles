@@ -978,11 +978,10 @@ const Parts = (() => {
     const { k, left } = lists.sort((x, y) => x.left.length - y.left.length)[0];
     const out = m.byCell[k].filter((i) => before[i] && !alive[i]);
     const why = out.map((i) => outText(m, before, i));
-    if (left.length > MANY || out.length > MANY || !why.every(Boolean)) return undefined;
     const name = PuzzleShell.cellName(k, m.C);
-    const lines = why.length ? [`These rooms for ${name} are left out:`, ...why.map((t) => `• ${t}`)] : [];
-    if (left.length > FEW) lines.push(`${name} has only these rooms left:`, ...left.map((i) => `• ${roomName(m, i)}`));
-    if (!lines.length) return undefined;
+    const some = (list) => (list.length > MANY ? [...list.slice(0, MANY), `• and ${list.length - MANY} more`] : list);
+    const lines = why.length ? [`These rooms for ${name} are left out:`, ...some(why.map((t, x) => `• ${t || `${roomName(m, out[x])}: it leaves no good rooms around it.`}`))] : [`These are all rooms for ${name} that go with the clues and with the walls and links on the board now.`];
+    lines.push(`${name} has only ${left.length > 1 ? 'these rooms' : 'this room'} left:`, ...some(left.map((i) => `• ${roomName(m, i)}`)));
     const other = PuzzleShell.cellName(m.ends[e].find((x) => x !== k), m.C);
     const all = f === WALL ? `None of the rooms left holds ${other}, so a wall goes between ${name} and ${other}.` : `Every room left also holds ${other}, so they share a room.`;
     return [...lines, all].join('\n');
@@ -1013,17 +1012,33 @@ const Parts = (() => {
         const t = Uint8Array.from(facts);
         t[e] = f;
         const { bad } = settleRooms(m, t, Uint8Array.from(alive), 1);
-        if (bad !== null) return tryText(m, e, f, bad);
+        if (bad !== null) return tryText(m, alive, [e, f], bad);
       }
     }
     return null;
   }
 
-  function tryText(m, e, f, bad) {
+  // The long text of a try: the rooms each cell still has, and what the
+  // supposed wall or link takes away.
+  function tryDetails(m, alive, [e, f], bad) {
+    const [a, b] = m.ends[e], has = (i, k) => m.rooms[i].cells.includes(k);
+    const fits = (i) => (f === LINK ? has(i, a) === has(i, b) : !(has(i, a) && has(i, b)));
+    const lines = [];
+    for (const k of new Set(bad >= 0 ? [a, b, bad] : [a, b])) {
+      const rooms = m.byCell[k].filter((i) => alive[i]), left = rooms.filter(fits), name = PuzzleShell.cellName(k, m.C);
+      const list = left.length <= 5 ? `: ${left.map((i) => roomName(m, i)).join(', or ')}` : '';
+      lines.push(left.length ? `${name} has ${PuzzleShell.plural(rooms.length, 'room')} on the board now. With this, ${left.length} ${left.length > 1 ? 'are' : 'is'} left${list}.` : `${name} has no room at all with this.`);
+    }
+    const [x, y] = cellNames(m, [a, b]);
+    if (bad >= 0) lines.push(`These rooms take cells from each other, so nothing is left for ${PuzzleShell.cellName(bad, m.C)}.`);
+    return [`Suppose ${f === LINK ? `${x} and ${y} share a room` : `a wall goes between ${x} and ${y}`}.`, ...lines, `So ${f === LINK ? `a wall goes between ${x} and ${y}` : `${x} and ${y} share a room`}.`].join('\n');
+  }
+
+  function tryText(m, alive, [e, f], bad) {
     const [a, b] = cellNames(m, m.ends[e]);
     const link = `${a} and ${b} share a room`, wall = `a wall goes between ${a} and ${b}`;
     const now = bad >= 0 ? `${PuzzleShell.cellName(bad, m.C)} has no room left that follows the rules` : 'the rooms are all fixed, but they break the rules';
-    return { edges: [e], v: f === LINK ? WALL : LINK, reason: `Suppose ${f === LINK ? link : wall}.\nNow ${now}. So ${f === LINK ? wall : link}.` };
+    return { edges: [e], v: f === LINK ? WALL : LINK, get details() { return tryDetails(m, alive, [e, f], bad); }, reason: `Suppose ${f === LINK ? link : wall}.\nNow ${now}. So ${f === LINK ? wall : link}.` };
   }
 
   function hints(cfg, p, state) {

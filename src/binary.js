@@ -223,12 +223,12 @@ const Binary = (() => {
   // `noun` names a YES cell, like "tent" or "star". `noNoun` names a NO
   // cell when it is a real value (like "0"); by default NO means empty.
   // `name(k)` names a cell like the board labels ("D2").
-  function hints(model, state, solution, noun, noNoun = null, name = null) {
-    const w = hintWords(noun, noNoun, name);
+  function hints(model, state, solution, noun, noNoun = null, name = null, size = null) {
+    const w = hintWords(noun, noNoun, name, size);
     const wrong = wrongMarks(model, state, solution, w);
     if (wrong.length) return wrong;
     const steps = ruleStepHints(model, state, w);
-    if (steps.length) return steps;
+    if (steps.length) return steps.map((h, i) => explained(h, () => stepDetails(model, state, w, steps, i)));
     const dead = deadEndHint(model, state, w);
     if (dead) return [dead];
     const k = solution.findIndex((v, i) => state[i] === UNKNOWN && v === YES);
@@ -237,7 +237,9 @@ const Binary = (() => {
   }
 
   // Words for hint texts.
-  function hintWords(noun, noNoun, name) {
+  // `size` ({ R, C }): the grid, if the cells are its cells.
+  function hintWords(noun, noNoun, name, size = null) {
+    const near = (k) => (size && k < size.R * size.C ? neighbourLists(size.R, size.C)[k] : []);
     const a = (x) => (/^[aeiou8]/i.test(x) ? `an ${x}` : `a ${x}`);
     const names = (ks) => (ks.length > 1 ? `${ks.slice(0, -1).map(name).join(', ')} and ${name(ks.at(-1))}` : name(ks[0]));
     // "F2 is a white cell" / "E1 and G1 are white cells".
@@ -255,7 +257,7 @@ const Binary = (() => {
       if (at != null) t = t.replace(/^this ((?:[a-z]+ )?(?:clue|room|number|cell|arrow))/, `the $1 at ${name(at)}`);
       return `, since ${t}`;
     };
-    return { noun, noNoun, name, a, names, becomes, why, since };
+    return { noun, noNoun, name, a, names, near, becomes, why, since };
   }
 
   // Marks that differ from the answer.
@@ -278,11 +280,11 @@ const Binary = (() => {
     step(model, s, log);
     if (!log.length && model.propagate) model.propagate(s, log);
     return log.map((st) => {
-      if (st.reason) return st;
+      if (st.reason) return { ...st };
       let why = `No ${w.noun} can go here.`;
       if (st.con.why) why = st.con.why(st.v);
       else if (st.v === YES) why = `These cells need ${w.a(w.noun)}.`;
-      return { cells: st.cells, v: st.v, area: st.con.area, at: st.con.at, reason: why };
+      return { cells: st.cells, v: st.v, area: st.con.area, at: st.con.at, reason: why, con: st.con };
     });
   }
 
@@ -302,7 +304,130 @@ const Binary = (() => {
     const merge = { last: null };  // last step, to merge steps with the same reason
     for (const st of chain.steps) chainStepLines(st, lines, merge, w);
     lines.push(`Now ${brokenText(chain.end, w)}. So ${w.becomes([d.k], d.v)}.`);
-    return { cells: [d.k], v: d.v, area: chain.steps.flatMap((st) => st.cells), reason: lines.join('\n') };
+    const hint = { cells: [d.k], v: d.v, area: chain.steps.flatMap((st) => st.cells), reason: lines.join('\n') };
+    return explained(hint, () => tryDetails(state, d, chain, w));
+  }
+
+  // --- The long text of a hint ("Detailed explanation") ---
+
+  // Adds details that are made when they are read.
+  const explained = (hint, make) => Object.defineProperty(hint, 'details', { get: make, enumerable: true, configurable: true });
+
+  const other = (v) => (v === YES ? NO : YES);
+  const SHOWN = 16;
+  // "A1, B2 and C3", cut if the list is long.
+  const some = (ks, w) => (ks.length > SHOWN ? `${ks.slice(0, SHOWN).map(w.name).join(', ')} and ${ks.length - SHOWN} more` : w.names(ks));
+  // "Shaded cell: A1 and B2." for the cells with one value.
+  function valueLine(cells, s, v, w) {
+    const ks = cells.filter((k) => s[k] === v);
+    if (!ks.length) return '';
+    const label = { [YES]: w.noun, [NO]: w.noNoun || 'empty cell', [UNKNOWN]: 'open cell' }[v];
+    return `${label[0].toUpperCase()}${label.slice(1)}${ks.length > 1 ? 's' : ''}: ${some(ks, w)}.`;
+  }
+
+  // Step i of the list: the marks it rests on, and what goes wrong
+  // otherwise. Marks from the hints before it count too.
+  function stepDetails(model, state, w, steps, i) {
+    const s = Uint8Array.from(state);
+    for (const st of steps.slice(0, i)) for (const k of st.cells) s[k] = st.v;
+    const st = steps[i];
+    const lines = [];
+    const before = steps.slice(0, i).flatMap((x) => x.cells).filter((k) => st.con?.cells.includes(k));
+    if (before.length) lines.push(`Do the hints before this one first: they settle ${some(before, w)}.`);
+    lines.push(...(st.con ? countLines(st.con, s, w, st) : otherwise(model, s, st, w)));
+    return [...lines, `So ${w.becomes(st.cells, st.v)}.`].join('\n');
+  }
+
+  // A count rule: what is there, what is open, and what the rule allows.
+  function countLines(con, s, w, st = null) {
+    const lines = [con.cells.length > 1 ? `Look at ${some(con.cells, w)} together.` : `Look at ${w.name(con.cells[0])}.`,
+      ...[YES, NO, UNKNOWN].map((v) => valueLine(con.cells, s, v, w))].filter(Boolean);
+    if (con.w) return [...lines, ...weightLines(con, s, w, st)];
+    const yes = con.cells.filter((k) => s[k] === YES).length, open = con.cells.filter((k) => s[k] === UNKNOWN).length;
+    const many = (n) => PuzzleShell.plural(n, w.noun);
+    if (yes === con.max && yes + open >= con.min) lines.push(yes ? `At most ${many(con.max)} may be there. That is already reached.` : `No ${w.noun} may be there.`);
+    else if (yes > con.max) lines.push(`At most ${many(con.max)} may be there. Now there would be ${yes}.`);
+    else if (yes + open < con.min) lines.push(`At least ${many(con.min)} must be there. Only ${yes + open} would be possible.`);
+    else lines.push(`At least ${many(con.min)} must be there. ${yes} set and ${open} open make ${yes + open}, so each open one is needed.`);
+    return lines;
+  }
+
+  // A rule with weights: the smallest and largest total still possible.
+  function weightLines(con, s, w, st) {
+    let lo = 0, hi = 0;
+    con.cells.forEach((k, i) => {
+      if (s[k] === YES || (s[k] === UNKNOWN && con.w[i] < 0)) lo += con.w[i];
+      if (s[k] === YES || (s[k] === UNKNOWN && con.w[i] > 0)) hi += con.w[i];
+    });
+    const range = con.min === con.max ? `exactly ${con.min}` : `from ${con.min} to ${con.max}`;
+    const lines = [
+      `Each cell has its own weight: ${con.cells.slice(0, SHOWN).map((k, i) => `${w.name(k)} ${con.w[i]}`).join(', ')}.`,
+      `The total must be ${range}. The marks allow totals from ${lo} to ${hi}.`,
+    ];
+    for (const k of st?.cells.slice(0, 4) || []) {
+      const x = con.w[con.cells.indexOf(k)], yes = st.v === NO;  // tried: the other value
+      const low = yes === x > 0 ? lo + Math.abs(x) : lo, high = yes === x > 0 ? hi : hi - Math.abs(x);
+      lines.push(`If ${w.becomes([k], other(st.v))}, the totals go from ${low} to ${high}. That does not fit.`);
+    }
+    return lines;
+  }
+
+  // The game's own rule: the opposite is tried, for a few of the cells.
+  function otherwise(model, s, st, w) {
+    const lines = [`The rule: ${st.at == null ? st.reason : st.reason.replace(/^This ((?:[a-z]+ )?(?:clue|room|number|cell|arrow|\d+))/, `The $1 at ${w.name(st.at)}`)}`];
+    for (const k of st.cells.slice(0, 3)) {
+      const d = { k, tried: other(st.v), v: st.v };
+      const x = easyTryAt(model, s, k, d.tried);
+      if (x) lines.push(...tryLines(s, d, x.chain, w));
+    }
+    if (lines.length === 1) lines.push(`Try it the other way: if ${w.becomes([st.cells[0]], other(st.v))}, this rule can not be met any more.`, ...around(st, s, w));
+    return lines;
+  }
+
+  // The marks at the clue of a step and at its cells.
+  function around(st, s, w) {
+    const near = [...new Set([...(st.at == null ? [] : [st.at]), ...st.cells])].flatMap((k) => [k, ...w.near(k)]);
+    const cells = [...new Set(near)];
+    const lines = [YES, NO].map((v) => valueLine(cells, s, v, w)).filter(Boolean);
+    return lines.length ? ['On the board around it:', ...lines] : [];
+  }
+
+  // "Suppose A1 is ...", each step with its counts, and what breaks.
+  function tryLines(state, d, chain, w) {
+    const s = Uint8Array.from(state);
+    s[d.k] = d.tried;
+    const lines = [`Suppose ${w.becomes([d.k], d.tried)}.`];
+    for (const st of chain.steps.slice(0, 5)) {
+      if (st.con) lines.push(...countLines(st.con, s, w, st));
+      lines.push(`Then ${w.becomes(st.cells, st.v)}${w.since(w.why(st), clueAt(st))}.`);
+      for (const k of st.cells) s[k] = st.v;
+    }
+    if (chain.steps.length > 5) lines.push(`${chain.steps.length - 5} more steps like this follow.`);
+    else if (chain.end.con) lines.push(...countLines(chain.end.con, chain.end.s || s, w));
+    else lines.push(...areaLines(chain.end, s, w));
+    lines.push(`Now ${brokenText(chain.end, w)}.`);
+    return lines;
+  }
+
+  const tryDetails = (state, d, chain, w) => [...tryLines(state, d, chain, w), `That can not be. So ${w.becomes([d.k], d.v)}.`].join('\n');
+
+  // For the cells a broken rule names: which cells of the same kind are
+  // joined to them, and which open cells they could still use.
+  function areaLines(end, s, w) {
+    const lines = [], done = new Set();
+    for (const k of (end.cells || []).slice(0, 2)) {
+      const nb = w.near(k);
+      if (!nb.length) continue;
+      if (s[k] === UNKNOWN) { lines.push(`${w.name(k)} is still open.`); continue; }
+      if (done.has(k)) continue;
+      const area = [k], seen = new Set(area);
+      for (const x of area) for (const y of w.near(x)) if (!seen.has(y) && s[y] === s[k]) { seen.add(y); area.push(y); }
+      for (const x of area) done.add(x);
+      const exits = [...new Set(area.flatMap((x) => w.near(x)))].filter((x) => s[x] === UNKNOWN);
+      const kind = s[k] === YES ? w.noun : w.noNoun || 'empty cell';
+      lines.push(`The ${kind} at ${w.name(k)} ${area.length > 1 ? `is joined to ${some(area.slice(1).sort((x, y) => x - y), w)}` : 'has no other one next to it'}. ${exits.length ? `Open cells next to that: ${some(exits.sort((x, y) => x - y), w)}.` : 'No open cell is next to that.'}`);
+    }
+    return lines;
   }
 
   // The steps of try d up to the broken rule, without the ones it does not
@@ -531,7 +656,7 @@ const Binary = (() => {
       loadState: (p, v) => (typeof v === 'string' && v.length === p.R * p.C ? Uint8Array.from(v, (x) => Number(x) % 3) : new Uint8Array(p.R * p.C)),
       render,
       check: isSolved,
-      hints: (p, s) => hints(cfg.model(p), full(p, s), p.solution, cfg.noun, cfg.noNoun, (k) => PuzzleShell.cellName(k, p.C)),
+      hints: (p, s) => hints(cfg.model(p), full(p, s), p.solution, cfg.noun, cfg.noNoun, (k) => PuzzleShell.cellName(k, p.C), p),
       applyHint(p, s, h) { for (const k of h.cells) if (!fixed(p, k)) s[k] = h.v; },
       // For tests: the rules model and the full state (givens filled in).
       binary: { model: cfg.model, full, logicSolve, settle },

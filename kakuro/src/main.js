@@ -74,7 +74,7 @@
     if (out.length) return out;
     const filled = new Map();
     for (let k = 0; k < N; k++) if (!p.layout[k] && valueAt(p, s, k)) filled.set(k, valueAt(p, s, k));
-    for (const h of Hint.findAll(p, filled)) out.push({ cells: [h.idx], v: h.digit, reason: h.reason });
+    for (const h of Hint.findAll(p, filled)) out.push({ cells: [h.idx], v: h.digit, reason: h.reason, get details() { return h.details(); } });
     if (out.length) return out;
     const st = Hint.logicStep(p, filled);
     if (st) return [{ cells: [st.k], v: st.v, reason: st.reason, details: st.details }];
@@ -136,6 +136,7 @@
     },
     render,
     check: (p, s) => p.solution.every((v, k) => p.layout[k] || valueAt(p, s, k) === v),
+    look: (p, s, k) => (p.layout[k] ? '' : String(valueAt(p, s, k) || 'open')),
     hints,
     applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   });

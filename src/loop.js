@@ -447,9 +447,9 @@ const Loop = (() => {
     const s = Uint8Array.from(state);
     const log = [];
     settle(m, s, log);
-    if (log.length && !log[0].fail) return log.slice(0, 1);
+    if (log.length && !log[0].fail) return [explained(m.g, rulesOf(m), state, log[0])];
     const easy = shortTry(m.g, rulesOf(m), state);
-    if (easy) return [tryHint(m.g, easy)];
+    if (easy) return [explained(m.g, rulesOf(m), state, tryHint(m.g, easy), easy)];
     const deep = lookahead(m, Uint8Array.from(state));
     if (deep) return [deepTry(deep)];
     const e = solution.findIndex((v, i) => v === LINE && state[i] !== LINE);
@@ -542,6 +542,48 @@ const Loop = (() => {
     const other = v === LINE ? CROSS : LINE;
     lines.push(`Now ${told(broken.fail, broken.at)}. So ${edge(e)} gets ${mark(other)}.`);
     return { edges: [e], v: other, reason: lines.join('\n') };
+  }
+
+  // --- The long text of a hint ("Detailed explanation") ---
+
+  // Adds details to a hint (made when they are read). x: its try, if the
+  // hint is one (see shortTryAt).
+  function explained(g, rules, state, hint, x = null) {
+    const make = () => {
+      const e = hint.edges[0], t = x || shortTryAt(g, rules, state, e, hint.v === LINE ? CROSS : LINE);
+      const s = Uint8Array.from(state), lines = [];
+      const cells = new Set(hint.at == null ? g.ends[e] : [hint.at]);
+      if (!x) lines.push(...[...cells].map((k) => sidesText(g, s, k)), ...pathText(g, s, e));
+      if (!t) return [...lines, `The rule: ${hint.reason}`].join('\n');
+      // The try, with the sides of the cell where it breaks.
+      s[e] = t.v;
+      for (const st of t.steps) for (const y of st.edges) s[y] = st.v;
+      const told = tryHint(g, t).reason.split('\n');
+      const at = new Set(t.broken.at == null ? g.ends[e] : [t.broken.at]);
+      return [...lines, ...told.slice(0, -1), ...[...at].map((k) => `With this, ${sidesText(g, s, k)}`), ...(x ? pathText(g, state, e) : []), told.at(-1)].join('\n');
+    };
+    return Object.defineProperty({ ...hint }, 'details', { get: make, enumerable: true, configurable: true });
+  }
+
+  // "C3: line up, cross left, open right, edge of the board down."
+  function sidesText(g, s, k) {
+    const SIDES = ['up', 'down', 'left', 'right'], what = { [LINE]: 'line', [CROSS]: 'cross', [UNKNOWN]: 'open' };
+    return `${PuzzleShell.cellName(k, g.C)}: ${g.cellEdges[k].map((e, d) => `${e < 0 ? 'edge of the board' : what[s[e]]} ${SIDES[d]}`).join(', ')}.`;
+  }
+
+  // If lines already join the two cells of edge e: the way between them.
+  function pathText(g, s, e) {
+    const [a, b] = g.ends[e], from = new Map([[a, -1]]), queue = [a];
+    for (const k of queue) for (const x of g.cellEdges[k]) {
+      if (x < 0 || x === e || s[x] !== LINE) continue;
+      const j = g.ends[x][0] === k ? g.ends[x][1] : g.ends[x][0];
+      if (!from.has(j)) { from.set(j, k); queue.push(j); }
+    }
+    if (!from.has(b)) return [];
+    const way = [];
+    for (let k = b; k >= 0; k = from.get(k)) way.unshift(PuzzleShell.cellName(k, g.C));
+    const text = way.length > 14 ? [...way.slice(0, 6), '…', ...way.slice(-6)] : way;
+    return [`Lines already join ${text.join('–')}. A line between ${way[0]} and ${way.at(-1)} would close that ring.`];
   }
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -747,5 +789,5 @@ const Loop = (() => {
     return 0;
   }
 
-  return { UNKNOWN, LINE, CROSS, broken, gameRule, wrongEdges, shortTry, tryHint, deepTry, fullLoop, fullSize, mustOf, grid, randomTour, legs, settle, firstChange, lookahead, tryEdges, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
+  return { UNKNOWN, LINE, CROSS, broken, gameRule, wrongEdges, shortTry, tryHint, deepTry, explained, sidesText, fullLoop, fullSize, mustOf, grid, randomTour, legs, settle, firstChange, lookahead, tryEdges, solve, logicSolve, solvedBy, randomLoop, paths, complete, hints, render, startGame, tourOrder, stepBorder };
 })();

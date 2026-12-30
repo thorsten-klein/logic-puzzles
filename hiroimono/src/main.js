@@ -278,6 +278,7 @@
     },
     render,
     check: (p, s) => s.every((v, k) => !p.stone[k] || v === p.solution[k]),
+    look: (p, s, k) => (p.stone[k] ? String(s[k] || 'stone') : ''),
     hints,
     applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   });

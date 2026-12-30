@@ -60,7 +60,9 @@
       }
       return count === R * C;
     }
-    return { N: E, cons: [], check };
+    // The clue that board s breaks (-1: the rooms are cut apart).
+    const broken = (s) => clues.findIndex((v, k) => { if (v < 0) return false; const [low, high] = view(s, k); return low > v || high < v; });
+    return { N: E, cons: [], check, view, broken, p };
   }
 
   function generate(n) {
@@ -150,13 +152,30 @@
   }
 
   // An edge where one value breaks the rules at once, so the other is forced.
+  // The long text: t is the board with door e the other way.
+  function doorText(m, t, e, v) {
+    const { R, C, clues } = m.p, name = (k) => PuzzleShell.cellName(k, C), side = R * (C - 1);
+    const a = e < side ? Math.floor(e / (C - 1)) * C + (e % (C - 1)) : e - side, b = e < side ? a + 1 : a + C;
+    const k = m.broken(t), door = `the door between ${name(a)} and ${name(b)}`;
+    const lines = [`Suppose ${door} is ${v === YES ? 'open' : 'closed'}.`];
+    if (k < 0) lines.push('Then some rooms can not be reached from the others any more.');
+    else {
+      const [low, high] = m.view(t, k);
+      lines.push(low > clues[k]
+        ? `Then ${name(k)} sees at least ${PuzzleShell.plural(low, 'room')} through open doors. Its number is only ${clues[k]}.`
+        : `Then ${name(k)} can see at most ${PuzzleShell.plural(high, 'room')}, even if every door not settled yet is open. Its number is ${clues[k]}.`);
+    }
+    return [...lines, `So ${door} is ${v === YES ? 'closed: a wall goes there' : 'open'}.`].join('\n');
+  }
+
   function forcedEdge(m, state) {
     for (let e = 0; e < state.length; e++) {
       if (state[e] !== UNKNOWN) continue;
       for (const v of [YES, NO]) {
         const t = Uint8Array.from(state);
         t[e] = v === YES ? NO : YES;
-        if (!m.check(t)) return { cells: [e], v, reason: v === YES ? 'A wall goes here: an open door would let a number see too much.' : 'This door must stay open: a wall here would hide too much or cut off a room.' };
+        if (!m.check(t)) return { cells: [e], v, reason: v === YES ? 'A wall goes here: an open door would let a number see too much.' : 'This door must stay open: a wall here would hide too much or cut off a room.',
+          get details() { return doorText(m, t, e, v); } };
       }
     }
     return null;

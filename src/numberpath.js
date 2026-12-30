@@ -165,17 +165,46 @@ const NumberPath = (() => {
     return `${v} must be ${parts.join(' and ')}. Only ${name(k)} is.`;
   }
 
+  // The long text. first: the free cells near enough for each number;
+  // cand: those left by the path rule.
+  function stepDetails(p, st, first, cand, pos, below, above) {
+    const name = (x) => PuzzleShell.cellName(x, p.C), { k, v } = st, N = p.R * p.C;
+    const nb = neighbours(p.R, p.C, p.diag), list = (a) => PuzzleShell.joinList(a);
+    const placed = (x) => (x ? `${x} is at ${name(pos[x])}` : '');
+    const steps = (n) => PuzzleShell.plural(n, 'step');
+    const end = `So ${name(k)} is ${v}.`;
+    const miss = (x) => [v - 1, v + 1].find((w) => w >= 1 && w <= N && !touches(nb, x, w, cand, pos));
+    if (st.by === 'number') {
+      const lines = [[placed(below[v]), placed(above[v])].filter(Boolean).join(', and ')].filter(Boolean).map((x) => `${x}.`);
+      if (below[v]) lines.push(`From ${below[v]} to ${v} is ${steps(v - below[v])}.`);
+      if (above[v]) lines.push(`From ${v} to ${above[v]} is ${steps(above[v] - v)}.`);
+      lines.push(`Free cells near enough: ${list(first[v].map(name))}.`);
+      for (const x of first[v].filter((j) => j !== k).slice(0, 8)) if (miss(x)) lines.push(`${name(x)} does not touch a cell where ${miss(x)} can be.`);
+      return [...lines, end].join('\n');
+    }
+    const open = [...cand.keys()].filter((w) => cand[w]), out = open.filter((w) => w !== v && first[w].includes(k));
+    const cut = (a) => (a.length > 12 ? `${a.slice(0, 12).join(', ')} and more` : list(a));
+    return [
+      `Missing numbers: ${cut(open)}.`,
+      `${name(k)} is near enough for: ${cut(open.filter((w) => first[w].includes(k)))}. The others are too far from their placed numbers.`,
+      ...(out.length ? [`With ${cut(out).replace(' and ', ' or ')} at ${name(k)}, the number before or after has no free cell next to it.`] : []),
+      end,
+    ].join('\n');
+  }
+
   // The next step a person can see, or null.
   function logicStep(p, val) {
     const N = p.R * p.C;
     const pos = new Int32Array(N + 2).fill(-1);
     for (let k = 0; k < N; k++) if (val[k]) pos[val[k]] = k;
     const { nb, cand, below, above, free } = candidates(p, val, pos);
+    const first = cand.map((x) => x);
+    const done = (x, near) => ({ ...x, reason: stepText(p, x, near, below, above, pos), details: () => stepDetails(p, x, first, cand, pos, below, above) });
     let st = single(cand, free, N);
-    if (st?.by === 'number') return { ...st, reason: stepText(p, st, true, below, above, pos) };
+    if (st?.by === 'number') return done(st, true);
     narrowPath(nb, cand, pos, N);
     st = single(cand, free, N);
-    return st && { ...st, reason: stepText(p, st, false, below, above, pos) };
+    return st && done(st, false);
   }
 
   // The grid filled by logic steps alone, or null if they get stuck.
@@ -229,7 +258,7 @@ const NumberPath = (() => {
     if (wrong.length) return wrong;
     const val = Int32Array.from(entries, (v, k) => given[k] || v);
     const st = logicStep(p, val);
-    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason }];
+    if (st) return [{ cells: [st.k], v: st.v, reason: st.reason, get details() { return st.details(); } }];
     const k = val.findIndex((v) => !v);
     return k < 0 ? [] : [{ cells: [k], v: solution[k], reason: `No single step is left. ${solution[k]} goes here.` }];
   }

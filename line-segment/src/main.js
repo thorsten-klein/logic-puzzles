@@ -250,6 +250,7 @@
     },
     render,
     check: (p, s) => s.every((v, k) => v === p.solution[k]),
+    look: (p, s, k) => (s[k] ? `runs ${WAY[s[k]]}` : 'open'),
     hints,
     applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   });

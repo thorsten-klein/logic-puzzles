@@ -100,11 +100,13 @@
       if (e && e !== p.solution[k]) return [{ cells: [k], v: 0, reason: e === 1 ? 'This cell is not empty.' : 'This circle is wrong.' }];
     }
     const cand = Int32Array.from(entries, (e) => (e ? 1 << e : ALL));
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.n), say: (v) => name[v] });
     const name = ['', 'empty', 'a white circle', 'a black circle'];
     for (let k = 0; k < cand.length; k++) {
       if (entries[k] || !one(cand[k])) continue;
-      return [{ cells: [k], v: low(cand[k]), reason: `This cell must be ${name[low(cand[k])]}: anything else breaks a row or column clue.` }];
+      return [{ cells: [k], v: low(cand[k]), reason: `This cell must be ${name[low(cand[k])]}: anything else breaks a row or column clue.`, get details() { return why(k, low(cand[k])); } }];
     }
     const k = entries.findIndex((e) => !e);
     return k < 0 ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${name[p.solution[k]]}.` }];

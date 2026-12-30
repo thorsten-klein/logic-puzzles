@@ -41,6 +41,7 @@ PuzzleShell.start({
   },
   render: (p, s, opts) => UI.render(p, s, opts),
   check: (p, s) => Rules.isSolved(p, s),
+  look: (p, s, k) => (p.walls[k] === Rules.WHITE ? ['open', 'bulb', 'no bulb'][s[k]] : `wall${p.walls[k] < 0 ? '' : ` ${p.walls[k]}`}`),
   hints: (p, s) => Hint.findAll(p, s),
   applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   solvedText: 'Every cell is lit — nicely done.',

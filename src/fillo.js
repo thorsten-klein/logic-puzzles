@@ -436,6 +436,7 @@ const Fillo = (() => {
       },
       render,
       check: (p, s) => s.every((v, k) => (p.given[k] || v) === p.solution[k]),
+      look: (p, s, k) => String(p.given[k] || s[k] || 'open'),
       hints,
       applyHint(p, s, h) { for (const k of h.cells) if (!p.given[k]) s[k] = h.v; },
     });

@@ -115,11 +115,13 @@
     }
     if (out.length) return out;
     const cand = startCand(val);
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, N), say: (v) => L[v] });
     for (let k = 0; k < N * N; k++) {
       if (val[k] || Latin.bitCount(cand[k]) !== 1) continue;
       const v = Latin.lowBit(cand[k]);
-      out.push({ cells: [k], v, reason: `Only ${L[v]} fits here. Its row, its column and the shaded cells rule out the rest.` });
+      out.push({ cells: [k], v, reason: `Only ${L[v]} fits here. Its row, its column and the shaded cells rule out the rest.`, get details() { return why(k, v); } });
     }
     if (!out.length) {
       const k = [...val.keys()].find((i) => !val[i]);

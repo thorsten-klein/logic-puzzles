@@ -106,10 +106,12 @@
     const { n } = p;
     for (let k = 0; k < n * n; k++) if (entries[k] >= 0 && p.given[k] < 0 && entries[k] !== p.solution[k]) return [{ cells: [k], v: -1, reason: 'This pair is wrong.' }];
     const cand = startCand(n, Int8Array.from(entries, (v, k) => (p.given[k] >= 0 ? p.given[k] : v)));
+    const start = cand.slice();
     propagate(n, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(n, c), k, v, name: (j) => PuzzleShell.cellName(j, p.n), say: (v) => text(n, v) });
     for (let k = 0; k < n * n; k++) {
       if (entries[k] >= 0 || p.given[k] >= 0 || !one(cand[k])) continue;
-      return [{ cells: [k], v: low(cand[k]), reason: `Only ${text(n, low(cand[k]))} fits here: its letter and digit must be new in its row and column, and every pair is used once.` }];
+      return [{ cells: [k], v: low(cand[k]), reason: `Only ${text(n, low(cand[k]))} fits here: its letter and digit must be new in its row and column, and every pair is used once.`, get details() { return why(k, low(cand[k])); } }];
     }
     const k = [...entries.keys()].find((i) => entries[i] < 0 && p.given[i] < 0);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${text(n, p.solution[k])}.` }];

@@ -199,12 +199,13 @@ const Flow = (() => {
   function hints(cfg, p, entries) {
     const val = Int8Array.from(entries, (v, k) => p.given[k] || v);
     for (let k = 0; k < val.length; k++) if (entries[k] && !p.given[k] && entries[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This arrow is wrong.' }];
-    const cand = startCand(p, val);
+    const cand = startCand(p, val), start = cand.slice();
     propagate(cfg, p, cand);
     const open = (k) => !p.circle[k] && !val[k];
     for (let k = 0; k < val.length; k++) {
       if (open(k) && one(cand[k])) {
-        return [{ cells: [k], v: low(cand[k]), reason: `Only ${GLYPH[low(cand[k])]} fits here: ${cfg.why}, and arrows may not leave the grid or run in a loop.` }];
+        return [{ cells: [k], v: low(cand[k]), reason: `Only ${GLYPH[low(cand[k])]} fits here: ${cfg.why}, and arrows may not leave the grid or run in a loop.`,
+          get details() { return PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(cfg, p, c), k, v: low(cand[k]), name: (j) => PuzzleShell.cellName(j, p.C), say: (v) => GLYPH[v] }); } }];
       }
     }
     for (let k = 0; k < val.length; k++) {

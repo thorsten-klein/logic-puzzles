@@ -144,11 +144,13 @@
     const wrong = wrongEntry(p, entries);
     if (wrong) return [wrong];
     const cand = Int32Array.from(startCand(p, Int8Array.from(val)), (m, k) => (entries[k] === 4 ? 1 : m));
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.C), say: (v) => SHAPES[v] || 'empty' });
     for (let k = 0; k < val.length; k++) {
       if (p.given[k] || entries[k] || !one(cand[k])) continue;
       const v = low(cand[k]);
-      return [{ cells: [k], v: v || 4, reason: v ? `Only ${SHAPES[v]} fits here: each room needs one of each, and equal figures may not touch.` : 'No figure fits here any more. This cell stays empty.' }];
+      return [{ cells: [k], v: v || 4, reason: v ? `Only ${SHAPES[v]} fits here: each room needs one of each, and equal figures may not touch.` : 'No figure fits here any more. This cell stays empty.', get details() { return why(k, low(cand[k])); } }];
     }
     const k = [...val.keys()].find((i) => !p.given[i] && !entries[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k] || 4, reason: p.solution[k] ? `No simple step is left. This cell holds ${SHAPES[p.solution[k]]}.` : 'No simple step is left. This cell stays empty.' }];

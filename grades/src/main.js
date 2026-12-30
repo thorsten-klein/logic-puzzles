@@ -157,11 +157,13 @@
       if (e) return 1 << (val(e) + 1);
       return ALL;
     });
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.n), say: (v) => (v > 1 ? String(v - 1) : 'empty') });
     for (let k = 0; k < cand.length; k++) {
       if (entries[k] || p.given[k] || !one(cand[k])) continue;
       const v = low(cand[k]) - 1;
-      return [{ cells: [k], v: v || 10, reason: v ? `Only ${v} fits here: the counts and sums of its row and column leave no other choice.` : 'This cell stays empty: a digit here breaks a count, a sum or the no-touching rule.' }];
+      return [{ cells: [k], v: v || 10, reason: v ? `Only ${v} fits here: the counts and sums of its row and column leave no other choice.` : 'This cell stays empty: a digit here breaks a count, a sum or the no-touching rule.', get details() { return why(k, low(cand[k])); } }];
     }
     const k = [...entries.keys()].find((i) => !entries[i] && !p.given[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k] || 10, reason: p.solution[k] ? `No simple step is left. This cell holds ${p.solution[k]}.` : 'No simple step is left. This cell stays empty.' }];

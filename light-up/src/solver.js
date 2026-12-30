@@ -128,5 +128,5 @@ const Solver = (() => {
     }
   }
 
-  return { step, lookahead, solve, logicSolve };
+  return { step, settle, lookahead, solve, logicSolve };
 })();

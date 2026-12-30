@@ -130,10 +130,12 @@
       if (e && !p.given[k] && e !== p.solution[k]) return [{ cells: [k], v: 0, reason: e === 1 ? 'This cell is not empty.' : 'This figure is wrong.' }];
     }
     const cand = startCand(p, Int8Array.from(entries, (e, k) => p.given[k] || e));
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.n), say: (v) => NAME[v] });
     for (let k = 0; k < cand.length; k++) {
       if (entries[k] || p.given[k] || !one(cand[k])) continue;
-      return [{ cells: [k], v: low(cand[k]), reason: `This cell must be ${NAME[low(cand[k])]}: anything else breaks a line rule or a clue.` }];
+      return [{ cells: [k], v: low(cand[k]), reason: `This cell must be ${NAME[low(cand[k])]}: anything else breaks a line rule or a clue.`, get details() { return why(k, low(cand[k])); } }];
     }
     const k = [...entries.keys()].find((i) => !entries[i] && !p.given[i]);
     return k === undefined ? [] : [{ cells: [k], v: p.solution[k], reason: `No simple step is left. This cell is ${NAME[p.solution[k]]}.` }];

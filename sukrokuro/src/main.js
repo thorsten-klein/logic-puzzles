@@ -328,7 +328,8 @@
     const { S, solution: sol } = p, N = S * S;
     for (let k = 0; k < N; k++) if (s[k] && s[k] !== sol[k]) return [{ cells: [k], v: 0, reason: 'This number is wrong.' }];
     const [easy] = easySteps(p, s).sort((a, b) => a.facts.length - b.facts.length);
-    if (easy) return [{ cells: [easy.k], v: easy.v, reason: easyReason(p, easy) }];
+    if (easy) return [{ cells: [easy.k], v: easy.v, reason: easyReason(p, easy),
+      get details() { return PuzzleShell.unitHint({ ...hintSetup(p, s), want: (k, c) => k === easy.k && c.length === 1 })?.details; } }];
     // Boards from old links can need harder steps.
     const o = hintSetup(p, s);
     const open = (k) => !p.black[k] && !p.given[k] && !s[k];
@@ -455,6 +456,7 @@
     },
     render,
     check,
+    look: (p, s, k) => (p.black[k] ? '' : String(p.given[k] || s[k] || 'open')),
     hints,
     applyHint(p, s, h) { s[h.cells[0]] = h.v; },
   });

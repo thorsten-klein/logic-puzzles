@@ -160,11 +160,13 @@
       const v = p.given[g] || state[g];
       return v ? 1 << v : ALL;
     });
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => `the region at ${PuzzleShell.cellName(p.groups[j][0], p.C)}`, say: String });
     const out = [];
     cand.forEach((m, g) => {
       if (!p.given[g] && !state[g] && one(m)) {
-        out.push({ region: g, v: low(m), reason: `Only ${low(m)} is left for this region. Its neighbours use the other numbers.` });
+        out.push({ region: g, v: low(m), reason: `Only ${low(m)} is left for this region. Its neighbours use the other numbers.`, get details() { return why(g, low(m)); } });
       }
     });
     if (!out.length) {

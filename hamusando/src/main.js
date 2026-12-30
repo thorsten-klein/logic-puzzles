@@ -115,10 +115,12 @@
       if (e) return 1 << e;
       return ALL;
     });
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.n), say: (v) => NAME[v] });
     for (let i = 0; i < cand.length; i++) {
       if (entries[i] || p.given[i] || !one(cand[i])) continue;
-      return [{ cells: [i], v: low(cand[i]), reason: `This cell must be ${NAME[low(cand[i])]}: anything else breaks a row or column.` }];
+      return [{ cells: [i], v: low(cand[i]), reason: `This cell must be ${NAME[low(cand[i])]}: anything else breaks a row or column.`, get details() { return why(i, low(cand[i])); } }];
     }
     const i = [...entries.keys()].find((x) => !entries[x] && !p.given[x]);
     return i === undefined ? [] : [{ cells: [i], v: p.solution[i], reason: `No simple step is left. This cell is ${NAME[p.solution[i]]}.` }];

@@ -150,6 +150,7 @@
       const sol = solutionSet(p), mine = snakeSet(p, s);
       return mine.size === sol.size && [...mine].every((k) => sol.has(k));
     },
+    look: (p, s, k) => (isEnd(p, k) ? 'end of the snake' : ['open', 'filled', 'X'][s[k]]),
     hints,
     applyHint(p, s, h) { for (const k of h.cells) if (!isEnd(p, k)) s[k] = h.v; },
   });

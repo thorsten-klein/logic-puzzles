@@ -139,6 +139,9 @@ const Latin = (() => {
 
   // While set, filterGroup notes the groups it looks at (see groupWhy).
   let watch = null;
+  // The last group that could not be filled (for the details of a hint).
+  let failed = null;
+  const failedGroup = (reset = false) => { if (reset) failed = null; return failed; };
 
   // Keeps only values that appear in some arrangement of `cells` that
   // fits the candidates, has no repeats (if distinct) and passes ok().
@@ -162,7 +165,7 @@ const Latin = (() => {
         rec(i + 1, used | (1 << v));
       }
     })(0, 0);
-    if (!found) return false;
+    if (!found) { failed = cells; return false; }
     for (let j = 0; j < cells.length; j++) cand[cells[j]] &= keep[j];
     return true;
   }
@@ -187,10 +190,11 @@ const Latin = (() => {
         const c = Int32Array.from(ctx.cand);
         return rule(c) !== false && test(c);
       };
-      // `what.why(cand, spots)`, if there, tells what goes wrong with each
+      // `what.why(cand, spots, k)`, if there, tells what goes wrong with each
       // [cell, value] of spots, or null if it can not say it shortly.
+      // k is the cell of the hint.
       // It is the hint's `details`.
-      ctx.why = what.why ?? prune.why ?? groupWhy(prune);
+      ctx.why = what.why ?? prune.why ?? groupWhy(n, prune);
       const ruleReason = (k, v) => `Only ${v} fits here. Look at ${whatOf(k, holdsIf((c) => c[k] === 1 << v))}: with the numbers its row and column already hold, no other number works.`;
       if (prune(t) !== false) {
         const viaRule = singleHints(ctx, t, ruleReason, (k, test) => whatOf(k, holdsIf(test)));
@@ -202,10 +206,79 @@ const Latin = (() => {
     return [{ cells: [k], v: solution[k], reason: `No one-step deduction is left from what is on the board; this needs a longer chain of steps. This cell is ${solution[k]}.` }];
   }
 
+  // Details of a hint: why each [cell, value] of spots is out, or null.
+  // rules: { cells, narrow(cand), why(cand, k, v) } of the game, in the order
+  // of its prune. narrow() drops what this rule alone rules out. why()
+  // ends the line "With 3 at A1, ...", or is '' if the rule allows v.
+  // head(rules), if there, names rules: "the view clue for row 3 (left 3)".
+  // steps: the rules to try one after the other, if not all.
+  function explain(n, cand, spots, rules, { head, steps = () => rules } = {}) {
+    if (!spots.length) return null;
+    return explainAtOnce(n, cand, spots, rules, head) ?? explainSteps(n, cand, spots, steps(), head);
+  }
+
+  // Every spot is out by one rule alone.
+  function explainAtOnce(n, cand, spots, rules, head) {
+    const used = new Set(), lines = whyLines(n);
+    for (const [k, v] of spots) {
+      let text = '';
+      const rule = rules.find((x) => x.cells.includes(k) && (text = x.why(cand, k, v)));
+      if (!rule) return null;
+      used.add(rule);
+      lines.add(k, v, text);
+    }
+    const look = head ? [`Look at ${head(rules.filter((x) => used.has(x)))}.`] : [];
+    return [...look, ...lines.all()].join('\n');
+  }
+
+  // Several rules, one after the other: what each one leaves in the cells
+  // that a later one needs. Null if that is too long.
+  function explainSteps(n, cand, spots, rules, head) {
+    const settles = (list) => {
+      const c = Int32Array.from(cand);
+      return list.every((x) => x.narrow(c)) && spots.every(([k, v]) => !(c[k] & (1 << v)));
+    };
+    if (!settles(rules)) return null;
+    let need = rules;
+    for (const x of rules) {
+      const fewer = need.filter((y) => y !== x);
+      if (settles(fewer)) need = fewer;
+    }
+    const out = [];
+    let left = Int32Array.from(cand);
+    for (const [i, rule] of need.entries()) {
+      const next = Int32Array.from(left), lines = whyLines(n);
+      rule.narrow(next);
+      const later = rule.cells.filter((k) => next[k] !== left[k] && need.slice(i + 1).some((x) => x.cells.includes(k)));
+      for (const k of rule.cells) {
+        for (const v of values(left[k] & ~next[k])) {
+          if (later.includes(k) || spots.some(([a, b]) => a === k && b === v)) lines.add(k, v, rule.why(left, k, v));
+        }
+      }
+      if (head) out.push(`${i ? 'Then look' : 'Look'} at ${head([rule])}.`);
+      out.push(...lines.all(), ...later.map((k) => `So ${PuzzleShell.cellName(k, n)} can only be ${joinNames(values(next[k]), 'or')}.`));
+      left = next;
+    }
+    return out.length <= MAX_LINES ? out.join('\n') : null;
+  }
+  const MAX_LINES = 20;
+
+  // Lines "With 1 or 2 at C3, ...": values with the same text share one.
+  function whyLines(n) {
+    const texts = new Map();
+    return {
+      add(k, v, text) {
+        const at = `at ${PuzzleShell.cellName(k, n)}, ${text}`;
+        texts.set(at, [...(texts.get(at) || []), v]);
+      },
+      all: () => [...texts].map(([at, vals]) => `With ${joinNames(vals, 'or')} ${at}.`),
+    };
+  }
+
   // Details for games whose rule looks at groups of cells: every way that
-  // is left to fill the group that rules out the spots. Null if one
-  // group alone is not enough, or if there are too many ways.
-  function groupWhy(prune) {
+  // is left to fill the group that rules out the spots. If one group
+  // alone is not enough, or if there are too many ways: see explain().
+  function groupWhy(n, prune) {
     return (cand, spots) => {
       if (!spots.length) return null;
       watch = [];
@@ -215,11 +288,34 @@ const Latin = (() => {
       const texts = new Set();
       for (const [k, v] of spots) {
         const text = groups.filter((g) => g.cells.includes(k)).map((g) => groupText(cand, g, k, v)).find(Boolean);
-        if (!text) return null;
+        if (!text) return explain(n, cand, spots, groups.map((g) => groupRule(n, g)));
         texts.add(text);
       }
       return [...texts].join('\n');
     };
+  }
+
+  // A group as a rule for explain(). It names only the cells that matter.
+  function groupRule(n, { cells, ok, distinct }) {
+    const narrow = (cand) => filterGroup(cells, cand, ok, distinct);
+    const name = (k) => PuzzleShell.cellName(k, n);
+    const why = (cand, k, v) => {
+      const c = Int32Array.from(cand);
+      c[k] = 1 << v;
+      const fails = () => !narrow(Int32Array.from(c));
+      if (!fails()) return '';
+      const matter = cells.filter((j) => {
+        if (j === k) return false;
+        const was = c[j];
+        c[j] = full(n);
+        if (fails()) return false;
+        c[j] = was;
+        return true;
+      });
+      const can = matter.map((j) => `${name(j)} can only be ${joinNames(values(cand[j]), 'or')}`);
+      return `the group ${cells.map(name).join(', ')} can not be filled${can.length ? `: ${joinNames(can)}` : ''}`;
+    };
+    return { cells, narrow, why };
   }
 
   // The ways to fill group g, or '' if one of them has v in cell k.
@@ -240,32 +336,48 @@ const Latin = (() => {
   // pairs: { a, b, ok(x, y), must(v, isA) }, where must() tells what the
   // other cell has to be, e.g. "larger".
   function pairWhy(n, pairs) {
-    const name = (k) => PuzzleShell.cellName(k, n);
-    const broken = (cand, k, v) => {
-      for (const { a, b, ok, must } of pairs) {
-        if (a !== k && b !== k) continue;
-        const j = a === k ? b : a, left = values(cand[j]);
-        if (left.some((x) => (a === k ? ok(v, x) : ok(x, v)))) continue;
-        return `With ${v} at ${name(k)}, ${name(j)} must be ${must(v, a === k)}. But it can only be ${joinNames(left, 'or')}.`;
-      }
-      return '';
-    };
-    return (cand, spots) => {
-      const texts = spots.map(([k, v]) => broken(cand, k, v));
-      return texts.length && texts.every(Boolean) ? texts.join('\n') : null;
-    };
+    const rules = pairs.map(({ a, b, ok, must }) => {
+      const fits = (k, v, x) => (k === a ? ok(v, x) : ok(x, v));
+      // The values of cell k that no value of the other cell allows.
+      const bad = (cand, k) => values(cand[k]).filter((v) => !values(cand[k === a ? b : a]).some((x) => fits(k, v, x)));
+      return {
+        cells: [a, b],
+        narrow(cand) {
+          for (const k of [a, b]) for (const v of bad(cand, k)) cand[k] &= ~(1 << v);
+          return cand[a] !== 0 && cand[b] !== 0;
+        },
+        why(cand, k, v) {
+          const j = k === a ? b : a, left = values(cand[j]);
+          if (left.some((x) => fits(k, v, x))) return '';
+          return `${PuzzleShell.cellName(j, n)} must be ${must(v, k === a)}. But it can only be ${joinNames(left, 'or')}`;
+        },
+      };
+    });
+    return (cand, spots) => explain(n, cand, spots, rules);
   }
 
   // A hint of the game rule: v in cell k, as the other spots do not work.
   // The details are only made when the popup asks for them.
-  function ruleHint(ctx, k, v, reason, spots) {
+  // `line`: the row or column where v has only this cell, if that is why.
+  function ruleHint(ctx, k, v, reason, spots, line = -1) {
     return {
       cells: [k], v, reason,
       get details() {
-        const why = ctx.why?.(ctx.cand, spots());
-        return why ? `${why}\nSo ${PuzzleShell.cellName(k, ctx.n)} is ${v}.` : undefined;
+        const why = ctx.why?.(ctx.cand, spots(), k);
+        return `${why || seenText(ctx, k, v, line)}\nSo ${PuzzleShell.cellName(k, ctx.n)} is ${v}.`;
       },
     };
+  }
+
+  // What rows and columns alone tell: where each other number of cell k
+  // already is, or why v fits in no other cell of the line.
+  function seenText({ n, entries }, k, v, line) {
+    const name = (j) => PuzzleShell.cellName(j, n);
+    const find = (j, x) => [Math.floor(j / n), n + (j % n)].flatMap((l) => lineCells(n, l)).find((i) => entries[i] === x);
+    const at = (j, x) => (find(j, x) === undefined ? 'does not fit here by the rule of the game' : `is already at ${name(find(j, x))}`);
+    if (line < 0) return Array.from({ length: n }, (_, i) => i + 1).filter((x) => x !== v).map((x) => `${x} ${at(k, x)}.`).join('\n');
+    return lineCells(n, line).filter((j) => j !== k)
+      .map((j) => (entries[j] ? `${name(j)} is already ${entries[j]}.` : `${name(j)} can not be ${v}: ${v} ${at(j, v)}.`)).join('\n');
   }
 
   // Entries that differ from the answer.
@@ -321,7 +433,7 @@ const Latin = (() => {
       if (where.length !== 1) continue;
       const at = where[0];
       const others = () => cells.filter((k) => k !== at && !entries[k] && ctx.cand[k] & (1 << v)).map((k) => [k, v]);
-      out.push(ruleHint(ctx, at, v, hiddenReason(ctx, line, v, at, rule), others));
+      out.push(ruleHint(ctx, at, v, hiddenReason(ctx, line, v, at, rule), others, line));
     }
     return out;
   }
@@ -563,10 +675,11 @@ const Latin = (() => {
       const val = Int8Array.from(entries, (v, k) => p.given[k] || v);
       const wrong = [...entries.keys()].find((k) => entries[k] && !p.given[k] && entries[k] !== p.solution[k]);
       if (wrong !== undefined) return [{ cells: [wrong], v: 0, reason: 'This number is wrong.' }];
-      const cand = startCand(p, val);
+      const cand = startCand(p, val), start = cand.slice();
       propagate(p, cand);
       const forced = [...val.keys()].find((k) => !p.black[k] && !val[k] && one(cand[k]));
-      if (forced !== undefined) return [{ cells: [forced], v: low(cand[forced]), reason: cfg.hintReason(low(cand[forced])) }];
+      if (forced !== undefined) return [{ cells: [forced], v: low(cand[forced]), reason: cfg.hintReason(low(cand[forced])),
+        get details() { return PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k: forced, v: low(cand[forced]), name: (k) => PuzzleShell.cellName(k, p.C), say: String }); } }];
       const empty = [...val.keys()].find((i) => !p.black[i] && !val[i]);
       return empty === undefined ? [] : [{ cells: [empty], v: p.solution[empty], reason: `No simple step is left. This cell is ${p.solution[empty]}.` }];
     }
@@ -626,5 +739,5 @@ const Latin = (() => {
     });
   }
 
-  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, joinNames, pairWhy, hints, makeGivens, startGame, startStretchGame };
+  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, joinNames, explain, failedGroup, pairWhy, hints, makeGivens, startGame, startStretchGame };
 })();

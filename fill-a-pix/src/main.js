@@ -31,6 +31,7 @@ PuzzleShell.start({
   },
   render: (p, s, opts) => UI.render(p, s, opts),
   check: (p, s) => Rules.isSolved(p, s),
+  look: (p, s, k) => ['open', 'filled', 'empty'][s[k]] + (p.clues[k] < 0 ? '' : ` (clue ${p.clues[k]})`),
   hints: (p, s) => Hint.findAll(p, s),
   applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   solvedText: 'The picture is complete — nicely done.',

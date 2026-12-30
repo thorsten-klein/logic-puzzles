@@ -18,7 +18,12 @@
 //       opts.hint (one hint object), opts.mode (id of the chosen mode)
 //   check(puzzle, state)      -> true if solved
 //   hints(puzzle, state)      -> [{ reason, details?, ... }]
-//                             details: a longer text, closed at first
+//                             details: a longer text, closed at first.
+//                             A hint without one gets a text made of the
+//                             board, the step and the rules
+//   look(puzzle, state, k)    optional: what cell k shows, in a word or two,
+//                             for that text ('' for nothing to say)
+//   fixedEdges(puzzle)        optional: lines that belong to the puzzle
 //   solvedText                optional success line
 //   options                   optional toggles [{ id, label, def, excludes }];
 //                             generate gets them as generate(size, opts);
@@ -419,7 +424,113 @@ const PuzzleShell = (() => {
     };
     cfg.generate = (n, opts) => fairBoard(cfg, generate, n, opts);
     cfg.generate.prepared = true;
+    if (cfg.hints) {
+      const { hints } = cfg;
+      cfg.hints = (p, state, ...more) => hints(p, state, ...more)?.map((h) => withDetails(cfg, p, state, h));
+    }
     return cfg;
+  }
+
+  // Every hint has details: its own, else plainDetails(). They are made
+  // when they are read, as they can take a moment.
+  function withDetails(cfg, p, state, h) {
+    const own = Object.getOwnPropertyDescriptor(h, 'details');
+    let text = null;
+    return Object.defineProperty(h, 'details', {
+      enumerable: true,
+      configurable: true,
+      get() { return text ??= (own?.get ? own.get.call(h) : own?.value) || plainDetails(cfg, p, state, h); },
+    });
+  }
+
+  // Details for a hint that brings none: the cells it is about, what the
+  // board shows there, the hint itself and the rules it rests on.
+  function plainDetails(cfg, p, state, h) {
+    if (/no (simple|single|one-step) (step|deduction)/i.test(h.reason)) {
+      return 'No rule settles a cell at once here. So the hint shows a part of the answer, and there is no step to explain.';
+    }
+    const at = hintPlace(p, state, h);
+    const about = at ? [`This hint is about ${at}.`] : [];
+    if (/\bwrong\b|is not empty|stays? (empty|white)\.$|No line goes here|Too many/.test(h.reason) && !h.v) {
+      return [...about, 'The puzzle has only one answer, and what is there now does not fit it.', 'Take it away. Then look again at the rules for this place.'].join('\n');
+    }
+    const rules = [cfg.rules, ...(cfg.ruleNotes?.(p) || [])].join(' ').replaceAll(/<[^>]*>/g, '');
+    return [...about, ...boardLines(cfg, p, state, h), `The step: ${h.reason}`, `The rules behind it: ${rules}`].join('\n');
+  }
+
+  // What the board shows at a hint. cfg.look(p, state, k), if there, says
+  // in a word or two what cell k shows ('' for nothing to say): then the
+  // row, the column and the cells around. Line games: the sides of the cells.
+  function boardLines(cfg, p, state, h) {
+    const [R, C] = boardSize(p);
+    if (h.edges?.length && typeof Loop !== 'undefined' && R && C) {
+      const g = Loop.grid(R, C);
+      if (state.length !== g.E) return [];
+      // cfg.fixedEdges(p): lines that belong to the puzzle.
+      const s = Uint8Array.from(state);
+      for (const e of cfg.fixedEdges?.(p) || []) s[e] = Loop.LINE;
+      return [...new Set(h.edges.slice(0, 2).flatMap((e) => g.ends[e]))].slice(0, 3).map((k) => Loop.sidesText(g, s, k));
+    }
+    if (!cfg.look || !hintCells(h).length) return [];
+    const k = h.mark ?? h.clue ?? hintCells(h)[0], r = Math.floor(k / C), c = k % C;
+    const say = (cells) => cells.map((j) => [cellName(j, C), cfg.look(p, state, j)]).filter(([, text]) => text).map((x) => x.join(' ')).join(', ');
+    const near = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => [r + dr, c + dc]))
+      .filter(([y, x]) => y >= 0 && x >= 0 && y < R && x < C && (y !== r || x !== c)).map(([y, x]) => y * C + x);
+    return [
+      [`Row ${r + 1} now`, Array.from({ length: C }, (_, i) => r * C + i)],
+      [`Column ${colName(c)} now`, Array.from({ length: R }, (_, i) => i * C + c)],
+      [`Around ${cellName(k, C)}`, near],
+    ].map(([name, cells]) => [name, say(cells)]).filter(([, text]) => text).map((x) => `${x.join(': ')}.`);
+  }
+
+  // "C3 and D3" for the cells of a hint, or '' if they have no names.
+  function hintPlace(p, state, h) {
+    const [R, C] = boardSize(p), cells = hintCells(h);
+    // Else the hint counts something else than cells (edges, pieces).
+    if (!cells.length || cells.length > 12 || state?.length !== R * C) return '';
+    return joinList(cells.map((k) => cellName(k, C)));
+  }
+  const boardSize = (p) => [p.R || p.rows || p.n || p.size || p.S, p.C || p.cols || p.n || p.size || p.S];
+  const hintCells = (h) => h.cells || (h.k === undefined ? [] : [h.k]);
+
+  // "A1, A2 and A3"
+  const joinList = (a, word = 'and') => (a.length > 1 ? `${a.slice(0, -1).join(', ')} ${word} ${a.at(-1)}` : String(a[0]));
+
+  // Details for games with candidates (bit masks) per cell: every other
+  // value of cell k is tried, and the text tells what goes wrong.
+  // o: cand (what the board shows, before any step), step(cand) (the
+  // rules, until nothing changes; false if they break), k, v, name(k),
+  // say(v). Undefined if a try does not break the rules.
+  function tryOthers(o) {
+    const texts = new Map();
+    for (let x = 0; x < 31; x++) {
+      if (x === o.v || !(o.cand[o.k] & (1 << x))) continue;
+      const text = tryValue(o, x);
+      if (!text) return undefined;
+      texts.set(text, [...(texts.get(text) || []), o.say(x)]);
+    }
+    if (!texts.size) return undefined;
+    const lines = [...texts].map(([text, vals]) => `Suppose ${o.name(o.k)} is ${joinList(vals, 'or')}. ${text}`);
+    return [...lines, `So ${o.name(o.k)} is ${o.say(o.v)}.`].join('\n');
+  }
+
+  function tryValue({ cand, step, k, name, say }, x) {
+    const one = (m) => m && !(m & (m - 1)), low = (m) => 31 - Math.clz32(m & -m);
+    const c = cand.slice();
+    c[k] = 1 << x;
+    const groups = typeof Latin === 'undefined' ? null : Latin.failedGroup;
+    groups?.(true);
+    const ok = step(c) !== false;
+    const group = groups?.();
+    const empty = c.findIndex((m, j) => !m && cand[j]);
+    if (ok && empty < 0) return '';
+    const forced = [...c.keys()].filter((j) => j !== k && j !== empty && one(c[j]) && !one(cand[j]));
+    const then = forced.length && forced.length <= 4 ? `Then ${joinList(forced.map((j) => `${name(j)} is ${say(low(c[j]))}`))}. ` : '';
+    const now = then ? 'Now' : 'Then';
+    if (empty < 0 && group) return `${then}${now} the cells ${joinList(group.map(name))} can not be filled by the rules any more.`;
+    if (empty < 0) return `${then}${now} the rules can not be met any more.`;
+    if (empty === k) return `${then}That does not fit the cells around it.`;
+    return one(cand[empty]) ? `${then}That does not go with ${name(empty)}, which is ${say(low(cand[empty]))}.` : `${then}${now} nothing fits at ${name(empty)} any more.`;
   }
 
   // Wrong lines of a result board: wrong lines are not told by their
@@ -2281,17 +2392,40 @@ const PuzzleShell = (() => {
   function unitDetails(o, units, k, v) {
     const cand = o.cand.map((c) => c.slice()), parts = [];
     for (const unit of units) {
-      const text = waysText(o, cand, unit);
-      if (!text) return undefined;
-      parts.push(text);
+      const text = waysText(o, cand, unit) || leftText(o, cand, unit);
+      const before = cand.map((c) => c.slice());
       narrowUnit(o, cand, unit, []);
+      parts.push([text, ...unit.cells.filter((x) => cand[x].length < before[x].length && !(x === k && cand[x].length === 1)).slice(0, 6).map((x) => `So ${o.name(x)} can only be ${joinList(cand[x].map(o.say), 'or')}.`)].join('\n'));
     }
-    return shortEnough([...parts, `So ${o.name(k)} is ${o.say(v)}.`].join('\n'));
+    const last = `So ${o.name(k)} is ${o.say(v)}.`;
+    return [...parts, last].join('\n').split('\n').length > MAX_DETAILS ? shortDetails(o, units, last) : [...parts, last].join('\n');
   }
 
-  // Details longer than this help nobody.
+  // A unit with too many ways to list: what its cells can still be.
+  function leftText(o, cand, unit) {
+    const open = unit.cells.filter((x) => cand[x].length > 1), known = unit.cells.filter((x) => cand[x].length === 1);
+    const list = (xs) => xs.slice(0, 12).map((x) => `${o.name(x)} ${joinList(cand[x].map(o.say), 'or')}`).join('; ');
+    return [
+      `Look at ${unit.name}. Its ways are not listed one by one here.`,
+      known.length && `Known there: ${list(known)}.`,
+      open.length && `Still possible there: ${list(open)}${open.length > 12 ? '; and so on' : ''}.`,
+    ].filter(Boolean).join('\n');
+  }
+
+  // A chain that is too long to write out: only what each unit leaves.
+  function shortDetails(o, units, last) {
+    const cand = o.cand.map((c) => c.slice()), out = [];
+    for (const unit of units) {
+      const before = cand.map((c) => c.length);
+      narrowUnit(o, cand, unit, []);
+      const less = unit.cells.filter((x) => cand[x].length < before[x]).slice(0, 4);
+      out.push(`Look at ${unit.name}: ${less.map((x) => `${o.name(x)} can only be ${joinList(cand[x].map(o.say), 'or')}`).join('; ')}.`);
+    }
+    return [...out.slice(0, MAX_DETAILS - 1), last].join('\n');
+  }
+
+  // Longer details help nobody.
   const MAX_WAYS = 8, MAX_DETAILS = 20;
-  const shortEnough = (text) => (text.split('\n').length > MAX_DETAILS ? undefined : text);
 
   // "Row 1 can be filled in only these ways (A1, B1, C1):" and the ways,
   // or '' if there are too many.
@@ -2338,12 +2472,13 @@ const PuzzleShell = (() => {
     return [`${name} can be filled in only ${how} (${cellNames.join(', ')}):`, ...ways.map((w) => `• ${w.join(', ')}`)].join('\n');
   }
 
+  const MAX_PLACES = 14;
   // Details for a clue that fits in one place only (Rects, Pieces).
   // others: [text of the place, why it fails or ''] of the other places.
   function placeDetails(clue, one, others) {
-    if (others.length > MAX_WAYS || others.some(([, why]) => !why)) return undefined;
     if (!others.length) return `By its own rule, the clue at ${clue} has no other place on the board.`;
-    return [`The clue at ${clue} has no other place:`, ...others.map(([text, why]) => `• ${text}: ${why}.`), `Only ${one} is left.`].join('\n');
+    return [`The clue at ${clue} has no other place:`, ...others.slice(0, MAX_PLACES).map(([text, why]) => `• ${text}: ${why || 'it does not go with the other clues'}.`),
+      ...(others.length > MAX_PLACES ? [`• ${others.length - MAX_PLACES} more places fail too.`] : []), `Only ${one} is left.`].join('\n');
   }
 
   // Works through these units in order. Returns the candidates left.
@@ -2365,26 +2500,32 @@ const PuzzleShell = (() => {
 
   // A cell with two values left, and one of them breaks a unit at once.
   function unitTryHint(o) {
+    // The long text also names what the cells of that unit can hold.
+    const details = (k, v, other, unit) => {
+      const cells = unit.cells.filter((x) => x !== k).slice(0, MAX_DETAILS - 4)
+        .map((x) => `${o.name(x)} can only be ${joinList(o.cand[x].map(o.say), 'or')}.`);
+      return [`Look at ${unit.name}.`, ...cells, `Suppose ${o.name(k)} is ${o.say(v)}.`, `Now ${unit.name} can not be filled by the rules.`, `So ${o.name(k)} is ${o.say(other)}.`].join('\n');
+    };
     for (const [k, list] of o.cand.entries()) {
       if (list.length !== 2) continue;
       for (const [v, other] of [list, [list[1], list[0]]]) {
-        const bad = o.want(k, [other]) && breaksUnit(o, k, v);
-        if (bad) return { k, v: other, reason: `Suppose ${o.name(k)} is ${o.say(v)}.\n${bad} So ${o.name(k)} is ${o.say(other)}.` };
+        const unit = o.want(k, [other]) && breaksUnit(o, k, v);
+        const bad = unit && `Now ${unit.name} can not be filled by the rules.`;
+        if (bad) return { k, v: other, reason: `Suppose ${o.name(k)} is ${o.say(v)}.\n${bad} So ${o.name(k)} is ${o.say(other)}.`, get details() { return details(k, v, other, unit); } };
       }
     }
     return null;
   }
 
-  // What a unit of cell k says if k has value v and that breaks it, or ''.
+  // The unit of cell k that breaks if k has value v, or null.
   function breaksUnit(o, k, v) {
     for (const unit of o.units) {
       if (!unit.cells.includes(k)) continue;
       const cand = o.cand.map((c) => c.slice());
       cand[k] = [v];
-      const { bad } = narrowUnit(o, cand, unit, []);
-      if (bad) return bad;
+      if (narrowUnit(o, cand, unit, []).bad) return unit;
     }
-    return '';
+    return null;
   }
 
   // The long way: unit steps and tries that follow a value until a rule
@@ -2573,5 +2714,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, pickInput, oneTo, regionBorders, growRegions, splitRegion, moveCell, climb, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, tryOthers, joinList, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, pickInput, oneTo, regionBorders, growRegions, splitRegion, moveCell, climb, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

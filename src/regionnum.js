@@ -176,12 +176,13 @@ const RegionNum = (() => {
       if (entries[k] && !p.given[k] && entries[k] !== p.solution[k]) out.push({ cells: [k], v: 0, reason: 'This number is wrong.' });
     }
     if (out.length) return out;
-    const cand = startCand(p, val);
+    const cand = startCand(p, val), start = cand.slice();
     propagate(p, cand, rule);
     for (let k = 0; k < N; k++) {
       if (val[k] || bitCount(cand[k]) !== 1) continue;
       const v = lowBit(cand[k]);
-      out.push({ cells: [k], v, reason: `Only ${v} fits here, because of its region and ${what}.` });
+      out.push({ cells: [k], v, reason: `Only ${v} fits here, because of its region and ${what}.`,
+        get details() { return PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c, rule), k, v, name: (j) => PuzzleShell.cellName(j, p.C), say: String }); } });
     }
     if (!out.length) {
       const k = [...val.keys()].find((i) => !val[i]);

@@ -260,6 +260,7 @@
     },
     render,
     check: (p, s) => s.every((v, k) => (p.full[k] || v || p.base[k]) === p.solution[k]),
+    look: (p, s, k) => String(s[k] || p.full[k] || `${p.base[k]} (not settled)`),
     hints,
     applyHint(p, s, h) { for (const k of h.cells) if (!p.full[k]) s[k] = h.v; },
   });

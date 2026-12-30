@@ -21,7 +21,7 @@
     return total === 4 && lines === 3 ? LINE : 0;
   }
 
-  function settle(p, g, s) {
+  function settle(p, g, s, log = null) {
     for (const e of p.given) { if (s[e] === CROSS) { return false; } s[e] = LINE; }
     for (let changed = true; changed;) {
       changed = false;
@@ -30,6 +30,7 @@
         if (v < 0) return false;
         if (!v) continue;
         g.cellEdges[k].forEach((e) => { if (e >= 0 && s[e] === UNKNOWN) s[e] = v; });
+        if (log) log.push(k);
         changed = true;
       }
     }
@@ -78,13 +79,40 @@
     if (!settle(p, g, t)) return null;
     const e = [...t.keys()].find((i) => t[i] !== s[i]);
     if (e !== undefined) {
-      return { e, v: t[e], reason: t[e] === LINE ? 'Every cell needs two lines (or four at a crossing), and this side is needed.' : 'This cell already has its two lines.' };
+      return {
+        e, v: t[e],
+        reason: t[e] === LINE ? 'Every cell needs two lines (or four at a crossing), and this side is needed.' : 'This cell already has its two lines.',
+        get details() { return cellSteps(p, g, s, e); },
+      };
     }
     for (let x = 0; x < s.length; x++) {
       const st = s[x] === UNKNOWN && tryEdge(p, g, s, x);
       if (st) return st;
     }
     return null;
+  }
+
+  // The long text: the cells to settle one by one, up to edge e.
+  function cellSteps(p, g, s, e) {
+    const name = (k) => PuzzleShell.cellName(k, p.C), log = [];
+    settle(p, g, Uint8Array.from(s), log);
+    const u = Uint8Array.from(s), steps = [];
+    for (const x of p.given) u[x] = LINE;
+    for (const k of log) {
+      const v = cellNeeds(g, u, k), open = g.cellEdges[k].filter((x) => x >= 0 && u[x] === UNKNOWN);
+      const text = `${Loop.sidesText(g, u, k)}\n${v === LINE ? `${name(k)} needs its open sides: they get a line.` : `${name(k)} has its two lines: its open sides get a cross.`}`;
+      open.forEach((x) => { u[x] = v; });
+      steps.push({ open, text });
+      if (open.includes(e)) break;
+    }
+    // Only the steps the last one rests on.
+    const need = new Set([steps.length - 1]), sides = (i) => g.cellEdges[log[i]];
+    for (let i = steps.length - 1; i > 0; i--) {
+      if (need.has(i)) for (let j = 0; j < i; j++) if (steps[j].open.some((x) => sides(i).includes(x))) need.add(j);
+    }
+    const last = [...need].sort((a, b) => a - b).slice(-8);
+    const [a, b] = g.ends[e];
+    return [...last.map((i) => steps[i].text), `So the side between ${name(a)} and ${name(b)} is a ${u[e] === LINE ? 'line' : 'cross'}.`].join('\n');
   }
 
   // Suppose a line (or a cross) at edge x: if the rules break, the other
@@ -169,7 +197,7 @@
     const s = Uint8Array.from(state);
     for (const e of p.given) s[e] = LINE;
     const st = logicStep(p, g, s);
-    if (st) return [{ edges: [st.e], v: st.v, reason: st.reason }];
+    if (st) return [{ edges: [st.e], v: st.v, reason: st.reason, get details() { return st.details; } }];
     const e = p.solution.findIndex((v, i) => v === LINE && state[i] !== LINE && !p.given.includes(i));
     return e < 0 ? [] : [{ edges: [e], v: LINE, reason: 'No simple step is left. Here is one line of the loop.' }];
   }
@@ -215,6 +243,7 @@
       return settle(p, g, Uint8Array.from(t)) && oneLoop(g, t) &&
         [...new Array(g.R * g.C).keys()].every((k) => [2, 4].includes(g.cellEdges[k].filter((e) => e >= 0 && t[e] === LINE).length));
     },
+    fixedEdges: (p) => p.given,
     hints,
     applyHint(p, s, h) { for (const e of h.edges) { s[e] = h.v; } for (const e of p.given) { s[e] = LINE; } },
   });

@@ -12,6 +12,65 @@ const Hint = (() => {
     trial: () => 'A bulb here would lead to a dead end (a dark cell or a broken number). So no bulb here.',
   };
 
+  // The board when step st was found: the steps before it are done.
+  function boardBefore(state, log, st) {
+    const s = Uint8Array.from(state);
+    for (const x of log.slice(0, log.indexOf(st))) for (const k of x.cells) s[k] = x.v;
+    return s;
+  }
+
+  // The long text of a step. s: the board before it.
+  function details(p, s, { cells, at, v, why }) {
+    const { R, C, walls } = p;
+    const name = (k) => PuzzleShell.cellName(k, C);
+    const names = (a) => (a.length ? PuzzleShell.joinList(a.map(name)) : 'none');
+    const end = `So ${v === BULB ? 'a bulb goes' : 'no bulb goes'} at ${PuzzleShell.joinList(cells.map(name), v === BULB ? 'and' : 'or')}.`;
+    const around = Rules.neighbours(at, R, C).filter((k) => walls[k] === WHITE);
+    const bulbs = around.filter((k) => s[k] === BULB), open = around.filter((k) => s[k] === UNKNOWN);
+    const sight = (k) => Rules.sight(k, R, C, walls);
+    if (why === 'seen') return `The bulb at ${name(at)} shines along its row and column up to the next black cell. It lights ${names(cells)}. Two bulbs may not light each other.\n${end}`;
+    if (why === 'full' || why === 'needs') {
+      return [
+        `The ${walls[at]} is at ${name(at)}. Bulbs that touch it: ${names(bulbs)}. Open cells that touch it: ${names(open)}.`,
+        why === 'full' ? 'It has all its bulbs.' : `It needs ${PuzzleShell.plural(walls[at] - bulbs.length, 'more bulb')}, and there ${open.length === 1 ? 'is one open cell' : `are ${open.length} open cells`}.`,
+        end,
+      ].join('\n');
+    }
+    if (why === 'only') {
+      return `${name(at)} is still dark. It can get light from its own place, its row and its column up to the next black cell.\n` +
+        `No bulb can go at ${PuzzleShell.joinList([at, ...sight(at)].filter((k) => k !== cells[0]).map(name), 'or')}. Only ${name(cells[0])} is left.\n${end}`;
+    }
+    const t = Uint8Array.from(s);
+    t[at] = BULB;
+    Solver.settle(p, t);
+    const then = (x) => [...t.keys()].filter((k) => k !== at && walls[k] === WHITE && t[k] === x && s[k] !== x);
+    return [
+      `Suppose a bulb goes at ${name(at)}.`,
+      ...(then(NONE).length ? [`Then no bulb can go at ${PuzzleShell.joinList(then(NONE).map(name), 'or')}.`] : []),
+      ...(then(BULB).length ? [`Then bulbs must go at ${names(then(BULB))}.`] : []),
+      brokenText(p, t, name),
+      end,
+    ].join('\n');
+  }
+
+  // What is broken on board t.
+  function brokenText(p, t, name) {
+    const { R, C, walls } = p;
+    for (let k = 0; k < R * C; k++) {
+      if (walls[k] >= 0) {
+        const near = Rules.neighbours(k, R, C).filter((j) => walls[j] === WHITE), bulbs = near.filter((j) => t[j] === BULB).length;
+        const open = near.filter((j) => t[j] === UNKNOWN).length;
+        if (bulbs > walls[k]) return `Now the ${walls[k]} at ${name(k)} has too many bulbs.`;
+        if (bulbs + open < walls[k]) return `Now the ${walls[k]} at ${name(k)} can not get enough bulbs.`;
+      } else if (walls[k] === WHITE) {
+        const see = Rules.sight(k, R, C, walls), twin = t[k] === BULB ? see.find((j) => t[j] === BULB) : undefined;
+        if (twin !== undefined) return `Now the bulbs at ${name(k)} and ${name(twin)} light each other.`;
+        if ([k, ...see].every((j) => t[j] === NONE)) return `Now nothing can light ${name(k)}.`;
+      }
+    }
+    return 'Now the rules can not be met any more.';
+  }
+
   function findAll(p, state) {
     const { R, C, walls, solution } = p;
     const out = [];
@@ -27,7 +86,8 @@ const Hint = (() => {
     Solver.step(p, s, log);
     if (!log.length) Solver.lookahead(p, s, log);
     for (const st of log) {
-      out.push({ cells: st.cells, at: st.at, v: st.v, reason: REASONS[st.why](walls[st.at]) });
+      out.push({ cells: st.cells, at: st.at, v: st.v, reason: REASONS[st.why](walls[st.at]),
+        get details() { return details(p, boardBefore(state, log, st), st); } });
     }
     return out;
   }
