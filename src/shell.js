@@ -1725,23 +1725,28 @@ const PuzzleShell = (() => {
   // The numbers 1..n.
   const oneTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
+  // Is the keyboardless mode on? site.js has the switch and reads the same
+  // key. It loads after the board of a link is drawn, so read it here too.
+  function noKeys() {
+    try { return localStorage.getItem('logic-puzzles:keyboardless') !== 'off'; } catch { return true; }
+  }
+
   // Keyboardless mode (settings popup, site.js): a tap on an input opens
   // a popup with its values. `list()` gives them: { text }, or
   // { text, key, value } for a value that is set with a key press.
   function pickInput(input, list) {
-    const on = () => Boolean(window.keyboardless?.());
     // "none": the phone shows no keyboard. A real one still works.
     const mode = () => {
-      input.inputMode = on() ? 'none' : input.dataset.mode;
-      input.classList.toggle('no-keys', on());
+      input.inputMode = noKeys() ? 'none' : input.dataset.mode;
+      input.classList.toggle('no-keys', noKeys());
     };
     input.dataset.mode = input.inputMode || 'text';
     mode();
     // The setting may have changed since the board was drawn.
     input.addEventListener('pointerdown', mode);
     // No focus by a tap: the phone would mark the number as selected text.
-    input.addEventListener('mousedown', (ev) => { if (on()) ev.preventDefault(); });
-    input.addEventListener('click', () => { if (on()) openPicker(input, list()); });
+    input.addEventListener('mousedown', (ev) => { if (noKeys()) ev.preventDefault(); });
+    input.addEventListener('click', () => { if (noKeys()) openPicker(input, list()); });
   }
 
   function openPicker(input, values) {
