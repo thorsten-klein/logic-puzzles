@@ -480,7 +480,7 @@ a.btn:hover {
 }
 #hint-reason.steps { white-space: pre-line; text-align: left; }
 #hint-more { max-width: 460px; }
-#hint-details { margin: 0; padding: 0 12px 10px; white-space: pre-line; }
+#hint-details { margin: 0; padding: 0 12px 10px; white-space: pre-line; text-align: left; }
 /* A cell name in hint text, drawn like a board cell. */
 .cell-ref {
   display: inline-block;
