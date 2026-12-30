@@ -77,7 +77,7 @@
   // Keyboardless mode: numbers are picked in a popup, not typed (see
   // pickInput in shell.js). On by default.
   const NO_KEYS = 'logic-puzzles:keyboardless';
-  window.keyboardless = () => {
+  const keyboardless = () => {
     let v = null;
     try { v = localStorage.getItem(NO_KEYS); } catch { /* no storage */ }
     return v !== 'off';
@@ -158,9 +158,9 @@
 </div></div>`);
     const modal = document.getElementById('modal-settings');
     const keys = document.getElementById('keyboardless-btn');
-    const showKeys = () => keys.setAttribute('aria-checked', String(window.keyboardless()));
+    const showKeys = () => keys.setAttribute('aria-checked', String(keyboardless()));
     keys.addEventListener('click', () => {
-      try { localStorage.setItem(NO_KEYS, window.keyboardless() ? 'off' : 'on'); } catch { /* no storage */ }
+      try { localStorage.setItem(NO_KEYS, keyboardless() ? 'off' : 'on'); } catch { /* no storage */ }
       showKeys();
     });
     btn.addEventListener('click', () => { showKeys(); modal.hidden = false; });
