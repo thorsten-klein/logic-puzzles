@@ -103,7 +103,7 @@ async function steps(page) {
   await recentGames(page);
   await collections(page);
 
-  // "Clear saved data" is in the settings: clear one kind, then all; "Full reload of the page".
+  // "Clear saved data" is in the settings: clear one kind, then all.
   await page.evaluate(() => { localStorage.setItem('logic-puzzles:favourites', '["masyu"]'); localStorage.setItem('zoomstep:masyu', '2'); });
   const openClear = async () => {
     await page.click('#settings-btn');
@@ -122,8 +122,10 @@ async function steps(page) {
   await openClear();
   await Promise.all([page.waitForEvent('load'), page.click('#btn-clear-all')]);
   expect(await page.evaluate(() => localStorage.getItem('zoomstep:masyu'))).toBeNull();
-  await openClear();
-  await Promise.all([page.waitForEvent('load', { timeout: 60000 }), page.click('#btn-clear-files')]);
+  // "Full reload of the page" is in the settings too, not in the clear popup.
+  await expect(page.locator('#modal-clear #reload-btn')).toHaveCount(0);
+  await page.click('#settings-btn');
+  await Promise.all([page.waitForEvent('load', { timeout: 60000 }), page.click('#reload-btn')]);
 
   // "Play random puzzle" opens a playable game.
   await page.click('#random-btn');

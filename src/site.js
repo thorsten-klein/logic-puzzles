@@ -1,6 +1,6 @@
 // Shared parts of every page: a fullscreen button at the right end of
 // the topbar (hidden where the browser has no fullscreen support),
-// settings (language), dark mode, zoom
+// settings (language, full reload), dark mode, zoom
 // buttons for the game board, the author footer with the license link,
 // a wake lock that keeps the screen on, and no animations on e-book
 // readers.
@@ -85,7 +85,8 @@
 
   // Settings: a button before the dark mode button opens a popup to pick
   // the language, one flag each, and to switch the keyboardless mode. Drawn flags: Windows has no flag emoji.
-  // On the main page it also has "Clear saved data" (clear.js).
+  // "Full reload of the page" is there on every page. On the main page it
+  // also has "Clear saved data" (clear.js).
   const STRIPES = [0, 2, 4, 6, 8, 10, 12].map((y) => `<rect y="${y}" width="24" height="1"/>`).join('');
   const STARS = [1, 2.5, 4, 5.5].flatMap((y) => [1.5, 3.5, 5.5, 7.5].map((x) => `<circle cx="${x}" cy="${y}" r="0.4"/>`)).join('');
   const FLAGS = [
@@ -93,6 +94,43 @@
     { lang: 'de', name: 'Deutsch', svg: '<svg viewBox="0 0 24 15" preserveAspectRatio="none" aria-hidden="true"><rect width="24" height="5"/><rect y="5" width="24" height="5" fill="#d00"/><rect y="10" width="24" height="5" fill="#ffce00"/></svg>' },
   ];
   const TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 20 7"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><line x1="10" y1="11" x2="10" y2="16"/><line x1="14" y1="11" x2="14" y2="16"/></svg>';
+  const RELOAD = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><polyline points="20 4 20 9 15 9"/></svg>';
+
+  // "Full reload of the page": a normal reload takes scripts and styles from
+  // the browser cache. Fetch every file of the site again past the cache
+  // (that also updates the cache), then reload. Files: those of this page,
+  // of the main page and of each game page. An open game goes on: its
+  // board is saved.
+  const ROOT = new URL('../', document.currentScript.src).href;
+  const fresh = (url) => fetch(url, { cache: 'reload' });
+  const filesOf = (html, base) => [...html.querySelectorAll('script[src], link[rel="stylesheet"][href], img[src]')]
+    .map((el) => new URL(el.getAttribute('src') || el.getAttribute('href'), base).href);
+  async function loadNewest() {
+    const status = document.getElementById('reload-status');
+    document.getElementById('reload-btn').disabled = true;
+    const games = GAMES.filter((g) => g.status === 'available').map((g) => `${ROOT}${g.slug}/index.html`);
+    const here = location.href.split('#')[0];
+    const pages = [...new Set([here, `${ROOT}index.html`, ...games])];
+    const all = pages.length;
+    const done = new Set();
+    const get = (url) => (done.has(url) ? null : (done.add(url), fresh(url).catch(() => null)));
+    let n = 0;
+    const page = async (url) => {
+      const res = await get(url);
+      if (res?.ok) {
+        const html = new DOMParser().parseFromString(await res.text(), 'text/html');
+        await Promise.all(filesOf(html, url).map(get));
+      }
+      status.textContent = I18n.t('Loading the newest files… {n} of {all} pages', { n: ++n, all });
+    };
+    // This page first. Then a few at a time: each worker takes the next
+    // page when done.
+    await page(pages.shift());
+    const worker = () => (pages.length ? page(pages.shift()).then(worker) : null);
+    await Promise.all(Array.from({ length: 6 }, worker));
+    location.reload();
+  }
+
   function settingsButton() {
     const theme = document.getElementById('theme-btn');
     if (!theme || document.getElementById('settings-btn')) return;
@@ -111,6 +149,11 @@
   ${I18n.lang === 'en' ? '' : `<p>${I18n.t('Hints in the games are in English for now.')}</p>`}
   <button id="keyboardless-btn" class="switch" type="button" role="switch"><span>${I18n.t('Keyboardless mode')}<small>${I18n.t('Tap a cell to pick its value')}</small></span><i aria-hidden="true"></i></button>
   ${window.openClearData ? `<button id="clear-btn" class="icon-btn" type="button">${TRASH}${I18n.t('Clear saved data')}</button>` : ''}
+  <div class="reload">
+    <p><b>${I18n.t('Page looks out of date?')}</b> ${I18n.t('Load the newest files of the site, then reload.')}</p>
+    <button id="reload-btn" class="icon-btn" type="button">${RELOAD}${I18n.t('Full reload of the page')}</button>
+    <p id="reload-status" class="status"></p>
+  </div>
   <div class="actions"><button id="btn-settings-close" class="primary" type="button">${I18n.t('Close')}</button></div>
 </div></div>`);
     const modal = document.getElementById('modal-settings');
@@ -124,6 +167,7 @@
     showKeys();
     document.getElementById('btn-settings-close').addEventListener('click', () => { modal.hidden = true; });
     document.getElementById('clear-btn')?.addEventListener('click', () => { modal.hidden = true; window.openClearData(); });
+    document.getElementById('reload-btn').addEventListener('click', loadNewest);
     modal.addEventListener('click', (ev) => {
       if (ev.target === modal) modal.hidden = true;
       const pick = ev.target.closest('.lang-btn');

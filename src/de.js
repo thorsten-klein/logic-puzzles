@@ -83,15 +83,17 @@ const DE_TEXTS = {
   'No favourites yet. Click the star on a puzzle to add it.': 'Noch keine Favoriten. Klicke auf den Stern eines Rätsels, um es hinzuzufügen.',
   'No puzzles match. Try fewer tags or another search.': 'Kein Rätsel passt. Versuche weniger Filter oder eine andere Suche.',
 
+  // Settings: full reload
+  'Page looks out of date?': 'Die Seite wirkt veraltet?',
+  'Load the newest files of the site, then reload.': 'Lade die neuesten Dateien und dann die Seite neu.',
+  'Full reload of the page': 'Seite ganz neu laden',
+  'Loading the newest files… {n} of {all} pages': 'Neueste Dateien werden geladen… {n} von {all} Seiten',
+
   // Main page: clear saved data
   'Clear saved data': 'Gespeicherte Daten löschen',
   'This browser keeps some data for this site. Choose what to clear.': 'Dieser Browser speichert einige Daten für diese Seite. Wähle, was gelöscht werden soll.',
   'Clear selected': 'Auswahl löschen',
   'Clear all': 'Alles löschen',
-  'Page looks out of date?': 'Die Seite wirkt veraltet?',
-  'Load the newest files of the site, then reload.': 'Lade die neuesten Dateien und dann die Seite neu.',
-  'Full reload of the page': 'Seite ganz neu laden',
-  'Loading the newest files… {n} of {all} pages': 'Neueste Dateien werden geladen… {n} von {all} Seiten',
   '{label}: nothing saved': '{label}: nichts gespeichert',
   '"New" badges (games played)': '„Neu“-Zeichen (gespielte Spiele)',
   'Saved games (the open puzzle of each game)': 'Gespeicherte Spiele (das offene Rätsel jedes Spiels)',
