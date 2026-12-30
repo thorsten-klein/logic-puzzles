@@ -64,6 +64,12 @@ test('settings: pick the language by flag @ui', async ({ page }) => {
   await expect(page.locator('#submit-btn')).toHaveText('Submit');
   await expect(page.locator('#game-screen')).toBeVisible();
   expect(await id()).toBe(before);
+
+  // "Full reload of the page" is in the settings of a game too: the board stays.
+  await page.click('#settings-btn');
+  await Promise.all([page.waitForEvent('load', { timeout: 60000 }), page.click('#reload-btn')]);
+  await expect(page.locator('#game-screen')).toBeVisible();
+  expect(await id()).toBe(before);
   expect(errors).toEqual([]);
 });
 
