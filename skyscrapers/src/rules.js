@@ -49,13 +49,19 @@ const Rules = (() => {
     };
   }
 
+  // True if `prune` takes all spots [cell, value] out of the candidates.
+  function rulesOut(prune, cand, spots) {
+    const c = Int32Array.from(cand);
+    return prune(c) !== false && spots.every(([k, v]) => !(c[k] & (1 << v)));
+  }
+
   // Names the view clues a hint needs, for Latin.hints:
   // "the view clues for column D (top 3) and row 3 (right 2)".
   // `holds(prune)` tells if the hint still works with fewer clues.
   function clueNames(p) {
     const n = p.n;
     const pruneOf = (ids) => makePrune({ ...p, clues: p.clues.map((c, i) => (ids.includes(i) ? c : 0)) });
-    const what = (k, holds) => {
+    const needed = (k, holds) => {
       const all = [...p.clues.keys()].filter((i) => p.clues[i]);
       // The clues of the cell's own row and column are often enough.
       const own = all.filter((i) => i % n === (i < 2 * n ? k % n : Math.floor(k / n)));
@@ -64,37 +70,34 @@ const Rules = (() => {
         const fewer = need.filter((x) => x !== i);
         if (holds(pruneOf(fewer))) need = fewer;
       }
-      return describe(p, need);
+      return need;
     };
-    what.why = (cand, spots) => explain(p, cand, spots);
+    const what = (k, holds) => describe(p, needed(k, holds));
+    what.why = (cand, spots, at) => {
+      const rules = viewRules(p);
+      // Step by step: the same clues as in the hint.
+      const steps = () => {
+        const ids = needed(at, (prune) => rulesOut(prune, cand, spots));
+        return rules.filter((x) => ids.includes(x.clue));
+      };
+      return Latin.explain(n, cand, spots, rules, { steps, head: (list) => describe(p, list.map((x) => x.clue)) });
+    };
     return what;
   }
 
-  // Tells for each [cell, value] of spots which view clue it breaks and
-  // what you would see. Null if one clue alone is not enough.
-  function explain(p, cand, spots) {
-    const views = lines(p.n).filter(([i]) => p.clues[i]);
-    const used = new Set(), texts = new Map();
-    if (!spots.length) return null;
-    for (const [k, v] of spots) {
-      const found = brokenView(p, cand, views, k, v);
-      if (!found) return null;
-      used.add(found.clue);
-      const at = `at ${PuzzleShell.cellName(k, p.n)}, ${found.text}`;
-      texts.set(at, [...(texts.get(at) || []), v]);
-    }
-    const all = [...texts].map(([at, vals]) => `With ${Latin.joinNames(vals, 'or')} ${at}.`);
-    return `Look at ${describe(p, [...used].sort((a, b) => a - b))}.\n${all.join('\n')}`;
-  }
-
-  // The first view that no filling of its line can meet with v in cell k.
-  function brokenView(p, cand, views, k, v) {
-    for (const [clue, cells] of views) {
-      if (!cells.includes(k)) continue;
-      const ways = fillings(cells, cand, k, v);
-      if (ways.length && ways.every((w) => visible(w, p.sum) !== p.clues[clue])) return { clue, text: viewText(p, clue, ways) };
-    }
-    return null;
+  // The view clues as rules for Latin.explain.
+  function viewRules(p) {
+    return lines(p.n).filter(([i]) => p.clues[i]).map(([clue, cells]) => ({
+      clue,
+      cells,
+      narrow: (cand) => Latin.filterGroup(cells, cand, (vals) => visible(vals, p.sum) === p.clues[clue]),
+      // What you would see with v in cell k, if that breaks the clue.
+      why(cand, k, v) {
+        const ways = fillings(cells, cand, k, v);
+        if (!ways.length) return `${lineName(p.n, clue)} can not hold every height once`;
+        return ways.every((w) => visible(w, p.sum) !== p.clues[clue]) ? viewText(p, clue, ways) : '';
+      },
+    }));
   }
 
   // All ways to fill a line with v in cell k, in viewing order.

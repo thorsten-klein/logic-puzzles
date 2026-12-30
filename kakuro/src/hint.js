@@ -30,6 +30,35 @@ const Hint = (() => {
     return rowCand & colCand;
   }
 
+  // Details: which digits each run of cell k still allows, and which are
+  // left for both.
+  function digitsText(puzzle, filled, k) {
+    const name = PuzzleShell.cellName(k, puzzle.cols);
+    const list = (mask) => Rules.digitsOfMask(mask).join(', ') || 'none';
+    const part = (run, way) => {
+      const st = runState(run, filled), len = run.cells.length - st.filledCount, sum = run.sum - st.sum;
+      const can = Rules.comboDigits(len, sum) & ~st.usedMask;
+      const used = st.usedMask ? ` Already there: ${list(st.usedMask)}.` : '';
+      return `The ${way} run of ${name} adds up to ${run.sum}.${used} ${PuzzleShell.plural(len, 'open cell')} must add up to ${sum}: that allows ${list(can)}.`;
+    };
+    return [
+      part(puzzle.rowRuns[puzzle.cellRow[k]], 'across'),
+      part(puzzle.colRuns[puzzle.cellCol[k]], 'down'),
+      `Both allow: ${list(candidatesFor(puzzle, filled, k))}.`,
+    ];
+  }
+
+  // Details: where digit d could go in the run.
+  function placesText(puzzle, run, owner, d, candCache) {
+    const name = (k) => PuzzleShell.cellName(k, puzzle.cols);
+    const open = run.cells.filter((k) => candCache.has(k));
+    return [
+      `The run ${name(run.cells[0])}–${name(run.cells.at(-1))} adds up to ${run.sum}. Every way to fill it needs a ${d}.`,
+      ...open.map((k) => `${name(k)} allows ${Rules.digitsOfMask(candCache.get(k)).join(', ')}.`),
+      `Only ${name(owner)} allows ${d}. So ${name(owner)} is ${d}.`,
+    ].join('\n');
+  }
+
   // Hidden singles in one run: a digit the run surely still needs that
   // fits in exactly one of the run's still-empty cells.
   function hiddenSingles(puzzle, filled, run, candCache, hints) {
@@ -43,7 +72,8 @@ const Hint = (() => {
       const owners = emptyInRun.filter((k) => candCache.get(k) & bit);
       if (owners.length !== 1 || hints.some((h) => h.idx === owners[0])) continue;
       hints.push(makeHint(puzzle, owners[0], d,
-        `Digit ${d} has only one possible cell left in this run.`));
+        `Digit ${d} has only one possible cell left in this run.`,
+        () => placesText(puzzle, run, owners[0], d, candCache)));
     }
   }
 
@@ -63,7 +93,8 @@ const Hint = (() => {
       if (Rules.popcount(cand) === 1) {
         const d = Rules.digitsOfMask(cand)[0];
         hints.push(makeHint(puzzle, k, d,
-          `This cell has only one possible digit left: ${d}.`));
+          `This cell has only one possible digit left: ${d}.`,
+          () => [...digitsText(puzzle, filled, k), `So ${PuzzleShell.cellName(k, puzzle.cols)} is ${d}.`].join('\n')));
       }
     }
 
@@ -84,9 +115,10 @@ const Hint = (() => {
     return found ? all : 0;
   }
 
-  function makeHint(puzzle, k, digit, reason) {
+  // details(): makes the long text.
+  function makeHint(puzzle, k, digit, reason, details) {
     const r = Math.floor(k / puzzle.cols), c = k % puzzle.cols;
-    return { idx: k, r, c, action: 'fill', digit, reason };
+    return { idx: k, r, c, action: 'fill', digit, reason, details };
   }
 
   // A step a person can see when singles run out: each run is a unit

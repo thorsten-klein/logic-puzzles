@@ -66,5 +66,5 @@ const Rules = (() => {
     return true;
   }
 
-  return { UNKNOWN, BULB, NONE, WHITE, BLACK, prepare, litMap, isSolved };
+  return { UNKNOWN, BULB, NONE, WHITE, BLACK, neighbours, sight, prepare, litMap, isSolved };
 })();

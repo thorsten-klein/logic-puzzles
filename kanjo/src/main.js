@@ -282,6 +282,21 @@
     return p.g.cellEdges[k].map((e, i) => [e, v & DIRS[i] ? LINE : CROSS]).filter(([e]) => e >= 0);
   }
 
+  // The long text: which sides of cell k must or can not have a line.
+  function shapeText(p, s, k, v) {
+    const word = ['up', 'down', 'left', 'right'], name = PuzzleShell.cellName(k, p.n);
+    const at = (f) => p.g.cellEdges[k].map((e, i) => (f(e, i) ? word[i] : '')).filter(Boolean);
+    const must = at((e, i) => (e >= 0 && s[e] === LINE) || p.fixed[k] & DIRS[i]), not = at((e) => e < 0 || s[e] === CROSS);
+    const number = p.num[k] ? ` ${name} has a number, so it is not a crossing.` : '';
+    return [
+      Loop.sidesText(p.g, s, k),
+      ...(must.length ? [`A line runs ${PuzzleShell.joinList(must)} from ${name}.`] : []),
+      ...(not.length ? [`No line can run ${PuzzleShell.joinList(not, 'or')}.`] : []),
+      `Every cell has lines on two sides, or on all four at a crossing.${number}`,
+      `So ${name} is ${SHAPE_NAME[v]}.`,
+    ].join('\n');
+  }
+
   function hints(p, s) {
     const wrong = [...s.keys()].find((e) => s[e] && (s[e] === LINE) !== (p.solution[e] === LINE));
     if (wrong !== undefined) return [{ edges: [wrong], set: [[wrong, 0]], reason: s[wrong] === LINE ? 'This line is wrong.' : 'This cross is wrong. A line goes here.' }];
@@ -291,7 +306,8 @@
     const only = o.cand.findIndex((c, k) => c.length === 1 && open(k, c[0]));
     if (only >= 0) {
       const set = cellEdges(p, only, o.cand[only][0]).filter(([e, x]) => s[e] !== x);
-      return [{ edges: set.map(([e]) => e), set, reason: `Every cell is on a loop. Only ${o.say(o.cand[only][0])} fits at ${o.name(only)}.` }];
+      return [{ edges: set.map(([e]) => e), set, reason: `Every cell is on a loop. Only ${o.say(o.cand[only][0])} fits at ${o.name(only)}.`,
+        get details() { return shapeText(p, s, only, o.cand[only][0]); } }];
     }
     const step = PuzzleShell.unitHint({ ...o, want: (k, c) => c.length === 1 && open(k, c[0]) });
     if (step) {

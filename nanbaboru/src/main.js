@@ -147,10 +147,12 @@
   function hints(p, s) {
     for (let x = 0; x < s.length; x++) if (s[x] && !p.given[x] && s[x] !== p.solution[x]) return [{ cells: [x], v: 0, reason: p.solution[x] ? 'This number is wrong.' : 'This cell stays empty.' }];
     const cand = startCand(p, Int8Array.from(s, (v, x) => p.given[x] || v));
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.n), say: (v) => (v ? String(v) : 'empty') });
     for (let x = 0; x < s.length; x++) {
       if (p.given[x] || s[x] || !one(cand[x]) || cand[x] === 1) continue;
-      return [{ cells: [x], v: low(cand[x]), reason: `Only ${low(cand[x])} fits here: its row and column leave no other choice.` }];
+      return [{ cells: [x], v: low(cand[x]), reason: `Only ${low(cand[x])} fits here: its row and column leave no other choice.`, get details() { return why(x, low(cand[x])); } }];
     }
     const x = [...s.keys()].find((i) => !p.given[i] && !s[i] && p.solution[i]);
     return x === undefined ? [] : [{ cells: [x], v: p.solution[x], reason: `No simple step is left. This cell is ${p.solution[x]}.` }];
@@ -215,6 +217,7 @@
     },
     render,
     check: (p, s) => s.every((v, x) => (p.given[x] || v) === p.solution[x]),
+    look: (p, s, k) => String(p.given[k] || s[k] || 'open'),
     hints,
     applyHint(p, s, h) { for (const x of h.cells) if (!p.given[x]) s[x] = h.v; },
   });

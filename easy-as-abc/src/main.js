@@ -114,13 +114,15 @@
     }
     if (out.length) return out;
     const cand = startCand(p, entries);
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.n), say: (v) => letter(v, m) || 'blank' });
     for (let k = 0; k < n * n; k++) {
       if (entries[k] || Latin.bitCount(cand[k]) !== 1) continue;
       const v = Latin.lowBit(cand[k]);
       out.push({ cells: [k], v, reason: v > m
         ? 'This cell must stay blank. Its row, its column and the edge letters leave no letter for it.'
-        : `Only ${letter(v, m)} fits here. Its row, its column and the edge letters rule out the rest.` });
+        : `Only ${letter(v, m)} fits here. Its row, its column and the edge letters rule out the rest.`, get details() { return why(k, v); } });
     }
     if (!out.length) {
       const k = [...entries.keys()].find((i) => !entries[i]);

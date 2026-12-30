@@ -15,6 +15,7 @@ PuzzleShell.start({
   loadState: (p, v) => Game.loadState(p, v),
   render: (p, s, opts) => NumberPath.render(p, s, opts),
   check: (p, s) => NumberPath.isSolved(p, s),
+  look: (p, s, k) => String(p.given[k] || s[k] || 'open'),
   hints: (p, s) => NumberPath.hints(p, s),
   applyHint(p, s, h) { for (const k of h.cells) s[k] = h.v; },
   solvedText: 'One unbroken path — nicely done.',

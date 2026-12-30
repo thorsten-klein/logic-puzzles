@@ -255,9 +255,9 @@ const Links = (() => {
     const s = Uint8Array.from(state);
     const log = [];
     settle(m, s, log);
-    if (log.length && !log[0].fail) return log.slice(0, 1);
+    if (log.length && !log[0].fail) return [Loop.explained(m.g, rulesOf(m), state, log[0])];
     const easy = Loop.shortTry(m.g, rulesOf(m), state);
-    if (easy) return [Loop.tryHint(m.g, easy)];
+    if (easy) return [Loop.explained(m.g, rulesOf(m), state, Loop.tryHint(m.g, easy), easy)];
     const deep = lookahead(m, Uint8Array.from(state));
     if (deep) return [Loop.deepTry(deep)];
     const e = solution.findIndex((v, i) => v === LINE && state[i] !== LINE);

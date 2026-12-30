@@ -98,10 +98,12 @@
     const val = Int8Array.from(entries, (v, k) => p.given[k] || v);
     for (let k = 0; k < val.length; k++) if (entries[k] && !p.given[k] && entries[k] !== p.solution[k]) return [{ cells: [k], v: 0, reason: 'This figure is wrong.' }];
     const cand = startCand(p, val);
+    const start = cand.slice();
     propagate(p, cand);
+    const why = (k, v) => PuzzleShell.tryOthers({ cand: start, step: (c) => propagate(p, c), k, v, name: (j) => PuzzleShell.cellName(j, p.C), say: (v) => SHAPES[v] });
     const out = [];
     for (let k = 0; k < val.length; k++) {
-      if (!val[k] && one(cand[k])) out.push({ cells: [k], v: low(cand[k]), reason: `Only ${SHAPES[low(cand[k])]} fits here: its region must be all the same or all different, and neighbours across borders differ.` });
+      if (!val[k] && one(cand[k])) out.push({ cells: [k], v: low(cand[k]), reason: `Only ${SHAPES[low(cand[k])]} fits here: its region must be all the same or all different, and neighbours across borders differ.`, get details() { return why(k, low(cand[k])); } });
     }
     if (!out.length) {
       const k = [...val.keys()].find((i) => !val[i]);

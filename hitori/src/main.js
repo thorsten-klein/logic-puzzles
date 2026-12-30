@@ -34,6 +34,7 @@ PuzzleShell.start({
   },
   render: (p, s, opts) => UI.render(p, s, opts),
   check: (p, s) => Rules.isSolved(p.nums, p.n, s),
+  look: (p, s, k) => `${p.nums[k]} (${{ [Rules.UNKNOWN]: 'open', [Rules.BLACK]: 'shaded', [Rules.WHITE]: 'white' }[s[k]]})`,
   hints: (p, s) => Hint.findAll(p, s),
   applyHint(p, s, h) { s[h.k] = h.v; },
   solvedText: 'No repeats, no touching shades, one white area — nicely done.',

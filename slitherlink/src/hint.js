@@ -174,7 +174,7 @@ const Hint = (() => {
     let out = Binary.hints(model(p), edges, marked(p, edges), 'line', 'cross', name);
     // No step found: then the answer may show one line (a reveal).
     if (!out.length && edges.includes(UNKNOWN)) out = Binary.hints(model(p), edges, answer(p), 'line', 'cross', name);
-    return out.map((h) => ({ edges: h.cells, v: h.v === YES ? LINE : CROSS, reason: h.reason }));
+    return out.map((h) => ({ edges: h.cells, v: h.v === YES ? LINE : CROSS, reason: h.reason, get details() { return h.details; } }));
   }
 
   return { findAll, model, LINE, CROSS };
