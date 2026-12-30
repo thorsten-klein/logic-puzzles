@@ -27,17 +27,17 @@ const board = boardSpec('skyscrapers', 3, {
     { hint: "Only 5 fits here. Look at the view clues for column E (top 2) and row 1 (right 3): with the numbers its row and column already hold, no other number works.",
       set: [[4,5]] },
     // 6
-    { hint: "Only 5 fits here. Look at the view clues for column C (bottom 2) and row 5 (left 4): with the numbers its row and column already hold, no other number works.",
-      set: [[27,5]] },
+    { hint: "Only 5 fits here. Look at the view clue for column C (bottom 2): with the numbers its row and column already hold, no other number works.",
+      set: [[32,5]] },
     // 7
-    { hint: "Column B still needs a 5, and this is the only cell where it can go.",
-      set: [[19,5]] },
+    { hint: "Only 5 fits here. Look at the view clue for row 5 (left 4): with the numbers its row and column already hold, no other number works.",
+      set: [[27,5]] },
     // 8
-    { hint: "Only 5 fits here. Look at the view clues for column C (bottom 2) and row 3 (right 3): with the numbers its row and column already hold, no other number works.",
+    { hint: "Row 3 still needs a 5, and this is the only cell where it can go.",
       set: [[12,5]] },
     // 9
-    { hint: "Row 6 still needs a 5, and this is the only cell where it can go.",
-      set: [[32,5]] },
+    { hint: "Row 4 still needs a 5, and this is the only cell where it can go.",
+      set: [[19,5]] },
     // 10
     { hint: "Only 3 fits here. Look at the view clue for row 3 (right 3): with the numbers its row and column already hold, no other number works.",
       set: [[14,3]] },

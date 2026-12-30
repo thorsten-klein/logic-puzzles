@@ -37,7 +37,7 @@ test('open details mark the cells they name, closed ones do not @ui', async ({ p
   await expect(page.locator('#hint-reason')).toContainText('row 5 (left 3)');
   await expect(text).toBeHidden();
   await more.locator('summary').click();
-  await expect(text).toContainText('With 1 at B5, row 5 is 2 1 5 3 4: from the left you see only 2 and 5.');
+  await expect(text).toContainText('From the left you see only A5 and the 5. That is 2 buildings.');
   await page.click('#btn-hint-close');
 
   // A hint whose details name one more cell than its text.

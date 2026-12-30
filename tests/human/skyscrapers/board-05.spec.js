@@ -18,26 +18,26 @@ const board = boardSpec('skyscrapers', 5, {
     { hint: "Only 7 fits here. Look at the view clue for column F (bottom 4): with the numbers its row and column already hold, no other number works.",
       set: [[12,7]] },
     // 3
-    { hint: "Only 3 fits here. Look at the view clue for row 3 (left 4): with the numbers its row and column already hold, no other number works.",
-      set: [[14,3]] },
-    // 4
-    { hint: "Only 5 fits here. Look at the view clue for column A (top 4): with the numbers its row and column already hold, no other number works.",
-      set: [[7,5]] },
-    // 5
-    { hint: "Only 4 fits here. Look at the view clue for column C (top 4): with the numbers its row and column already hold, no other number works.",
-      set: [[9,4]] },
-    // 6
-    { hint: "Only 6 fits here. Look at the view clue for row 3 (left 4): with the numbers its row and column already hold, no other number works.",
-      set: [[16,6]] },
-    // 7
-    { hint: "Only 7 fits here. Look at the view clue for row 3 (left 4): with the numbers its row and column already hold, no other number works.",
+    { hint: "Only 7 fits here. Look at the view clue for column E (bottom 4): with the numbers its row and column already hold, no other number works.",
       set: [[18,7]] },
-    // 8
-    { hint: "Only 7 fits here. Look at the view clue for row 6 (left 1): with the numbers its row and column already hold, no other number works.",
-      set: [[35,7]] },
-    // 9
+    // 4
     { hint: "Only 7 fits here. Look at the view clue for column G (bottom 1): with the numbers its row and column already hold, no other number works.",
       set: [[48,7]] },
+    // 5
+    { hint: "Only 3 fits here. Look at the view clue for row 3 (left 4): with the numbers its row and column already hold, no other number works.",
+      set: [[14,3]] },
+    // 6
+    { hint: "Only 5 fits here. Look at the view clue for column A (top 4): with the numbers its row and column already hold, no other number works.",
+      set: [[7,5]] },
+    // 7
+    { hint: "Only 4 fits here. Look at the view clue for column C (top 4): with the numbers its row and column already hold, no other number works.",
+      set: [[9,4]] },
+    // 8
+    { hint: "Only 6 fits here. Look at the view clue for row 3 (left 4): with the numbers its row and column already hold, no other number works.",
+      set: [[16,6]] },
+    // 9
+    { hint: "Only 7 fits here. Look at the view clue for row 6 (left 1): with the numbers its row and column already hold, no other number works.",
+      set: [[35,7]] },
     // 10
     { hint: "Row 5 still needs a 7, and this is the only cell where it can go.",
       set: [[29,7]] },
@@ -48,35 +48,35 @@ const board = boardSpec('skyscrapers', 5, {
     { hint: "Column B still needs a 1, and this is the only cell where it can go.",
       set: [[22,1]] },
     // 13
-    { hint: "Only 6 fits here. Look at the view clues for column E (bottom 4), column F (bottom 4) and row 6 (left 1): with the numbers its row and column already hold, no other number works.",
-      set: [[41,6]] },
-    // 14
-    { hint: "Row 2 has 3, 4, 5, 7. Column G has 2, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
-      set: [[13,1]] },
-    // 15
-    { hint: "Row 7 still needs a 5. By row and column alone it could go in cells C7, D7, E7 or F7. Using the view clues for column D (bottom 4), column E (bottom 4) and column F (bottom 4), cells D7, E7 and F7 drop out. So it must go here.",
-      set: [[44,5]] },
-    // 16
-    { hint: "Row 7 still needs a 1, and this is the only cell where it can go.",
-      set: [[46,1]] },
-    // 17
-    { hint: "Row 5 still needs a 1, and this is the only cell where it can go.",
-      set: [[30,1]] },
-    // 18
     { hint: "Column B still needs a 2. By row and column alone it could go in cells B1 or B6. Using the view clue for row 1 (left 3), cells B1 drop out. So it must go here.",
       set: [[36,2]] },
-    // 19
-    { hint: "Row 6 has 1, 2, 6, 7. Column C has 1, 4, 5, 6, 7. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
+    // 14
+    { hint: "Row 6 still needs a 6. By row and column alone it could go in cells E6, F6 or G6. Using the view clues for column E (bottom 4) and column F (bottom 4), cells E6 and F6 drop out. So it must go here.",
+      set: [[41,6]] },
+    // 15
+    { hint: "Row 2 has 3, 4, 5, 7. Column G has 2, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[13,1]] },
+    // 16
+    { hint: "Row 6 still needs a 4, and this is the only cell where it can go.",
+      set: [[40,4]] },
+    // 17
+    { hint: "Row 7 still needs a 5. By row and column alone it could go in cells C7, D7, E7 or F7. Using the view clues for column D (bottom 4), column E (bottom 4) and column F (bottom 4), cells D7, E7 and F7 drop out. So it must go here.",
+      set: [[44,5]] },
+    // 18
+    { hint: "Row 6 has 1, 2, 4, 6, 7. Column C has 4, 5, 6, 7. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
       set: [[37,3]] },
-    // 20
-    { hint: "Row 1 has 1, 7. Column C has 1, 3, 4, 5, 6, 7. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
+    // 19
+    { hint: "Row 1 has 1, 7. Column C has 3, 4, 5, 6, 7. Together that is 1, 3, 4, 5, 6, 7, so only 2 is left.",
       set: [[2,2]] },
+    // 20
+    { hint: "Row 5 has 7. Column C has 2, 3, 4, 5, 6, 7. Together that is 2, 3, 4, 5, 6, 7, so only 1 is left.",
+      set: [[30,1]] },
     // 21
-    { hint: "Row 6 has 1, 2, 3, 6, 7. Column E has 1, 4, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
+    { hint: "Row 6 has 1, 2, 3, 4, 6, 7. Column E has 4, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
       set: [[39,5]] },
     // 22
-    { hint: "Row 6 has 1, 2, 3, 5, 6, 7. Column F has 1, 7. Together that is 1, 2, 3, 5, 6, 7, so only 4 is left.",
-      set: [[40,4]] },
+    { hint: "Row 7 still needs a 1, and this is the only cell where it can go.",
+      set: [[46,1]] },
     // 23
     { hint: "Only 3 fits here. Look at the view clue for column E (bottom 4): with the numbers its row and column already hold, no other number works.",
       set: [[4,3]] },
@@ -99,17 +99,17 @@ const board = boardSpec('skyscrapers', 5, {
     { hint: "Row 4 has 1, 4, 7. Column A has 1, 2, 3, 4, 5, 7. Together that is 1, 2, 3, 4, 5, 7, so only 6 is left.",
       set: [[21,6]] },
     // 30
-    { hint: "Only 5 fits here. Look at the view clues for column D (bottom 4) and row 3 (left 4): with the numbers its row and column already hold, no other number works.",
-      set: [[15,5]] },
+    { hint: "Only 4 fits here. Look at the view clue for column D (bottom 4): with the numbers its row and column already hold, no other number works.",
+      set: [[17,4]] },
     // 31
+    { hint: "Row 3 has 1, 2, 3, 4, 6, 7. Column B has 1, 2, 3, 6, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
+      set: [[15,5]] },
+    // 32
     { hint: "Row 1 has 1, 2, 3, 6, 7. Column B has 1, 2, 3, 5, 6, 7. Together that is 1, 2, 3, 5, 6, 7, so only 4 is left.",
       set: [[1,4]] },
-    // 32
+    // 33
     { hint: "Row 1 has 1, 2, 3, 4, 6, 7. Column G has 1, 2, 6, 7. Together that is 1, 2, 3, 4, 6, 7, so only 5 is left.",
       set: [[6,5]] },
-    // 33
-    { hint: "Row 3 has 1, 2, 3, 5, 6, 7. Column D has 1, 6, 7. Together that is 1, 2, 3, 5, 6, 7, so only 4 is left.",
-      set: [[17,4]] },
     // 34
     { hint: "Row 4 has 1, 4, 6, 7. Column G has 1, 2, 5, 6, 7. Together that is 1, 2, 4, 5, 6, 7, so only 3 is left.",
       set: [[27,3]] },

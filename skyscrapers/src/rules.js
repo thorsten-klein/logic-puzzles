@@ -73,67 +73,28 @@ const Rules = (() => {
       return need;
     };
     const what = (k, holds) => describe(p, needed(k, holds));
+    // So Latin.hints can start with the hints that need the fewest clues.
+    what.single = [...p.clues.keys()].filter((i) => p.clues[i]).map((i) => ({ clue: i, prune: pruneOf([i]), text: describe(p, [i]) }));
+    what.count = (reason) => namedClues(p, reason).size;
+    // The same clues as in the hint: one alone if that is enough.
     what.why = (cand, spots, at) => {
-      const rules = viewRules(p);
-      // Step by step: the same clues as in the hint.
-      const steps = () => {
-        const ids = needed(at, (prune) => rulesOut(prune, cand, spots));
-        return rules.filter((x) => ids.includes(x.clue));
-      };
-      return Latin.explain(n, cand, spots, rules, { steps, head: (list) => describe(p, list.map((x) => x.clue)) });
+      const one = what.single.find((x) => rulesOut(x.prune, cand, spots));
+      const ids = one ? [one.clue] : needed(at, (prune) => rulesOut(prune, cand, spots));
+      return Explain.text(p, cand, spots, at, viewRules(p).filter((x) => ids.includes(x.clue)));
     };
     return what;
   }
 
-  // The view clues as rules for Latin.explain.
+  // The view clues, for Explain.
   function viewRules(p) {
     return lines(p.n).filter(([i]) => p.clues[i]).map(([clue, cells]) => ({
       clue,
       cells,
+      side: SIDES[Math.floor(clue / p.n)],
+      line: lineName(p.n, clue),
+      want: p.clues[clue],
       narrow: (cand) => Latin.filterGroup(cells, cand, (vals) => visible(vals, p.sum) === p.clues[clue]),
-      // What you would see with v in cell k, if that breaks the clue.
-      why(cand, k, v) {
-        const ways = fillings(cells, cand, k, v);
-        if (!ways.length) return `${lineName(p.n, clue)} can not hold every height once`;
-        return ways.every((w) => visible(w, p.sum) !== p.clues[clue]) ? viewText(p, clue, ways) : '';
-      },
     }));
-  }
-
-  // All ways to fill a line with v in cell k, in viewing order.
-  function fillings(cells, cand, k, v) {
-    let ways = [[]];
-    for (const c of cells) {
-      const vals = c === k ? [v] : Latin.values(cand[c]);
-      ways = ways.flatMap((w) => vals.filter((x) => !w.includes(x)).map((x) => [...w, x]));
-    }
-    return ways;
-  }
-
-  // "row 5 is 2 1 5 3 4: from the left you see only 2 and 5".
-  function viewText(p, clue, ways) {
-    const side = SIDES[Math.floor(clue / p.n)], name = lineName(p.n, clue);
-    const seen = seenText(p, ways, p.clues[clue]);
-    const see = seen.startsWith('never') ? seen.replace('never', 'never see') : `see ${seen}`;
-    if (ways.length > 1) return `from the ${side} of ${name} you ${see}`;
-    // The line as it is on the board, not as it is seen.
-    const back = side === 'bottom' || side === 'right';
-    const board = back ? ways[0].toReversed() : ways[0];
-    return `${name} is ${board.join(' ')}: from the ${side} you ${see}`;
-  }
-
-  // What you see over all the ways: the heights, or how many (or their sum).
-  function seenText(p, ways, want) {
-    const seen = new Set(ways.map((w) => Latin.joinNames(w.filter((x, i) => w.slice(0, i).every((y) => y < x)))));
-    const nums = ways.map((w) => visible(w, p.sum));
-    const low = Math.min(...nums), high = Math.max(...nums);
-    const sum = p.sum ? `, a sum of ${low}` : '';
-    if (seen.size === 1) return `${high < want ? 'only ' : ''}${[...seen][0]}${sum}`;
-    const unit = (x) => (p.sum ? `a sum of ${x}` : PuzzleShell.plural(x, 'building'));
-    if (low === high) return unit(low);
-    if (high < want) return `at most ${unit(high)}`;
-    if (low > want) return `at least ${unit(low)}`;
-    return `never ${unit(want)}`;
   }
 
   // "column D" or "row 3" for a clue.

@@ -198,8 +198,11 @@ const Latin = (() => {
       // k is the cell of the hint.
       // It is the hint's `details`.
       ctx.why = what.why ?? prune.why ?? groupWhy(n, prune);
-      const ruleReason = (k, v) => `Only ${v} fits here. Look at ${whatOf(k, holdsIf((c) => c[k] === 1 << v))}: with the numbers its row and column already hold, no other number works.`;
-      if (prune(t) !== false) {
+      const ruleReason = (k, v) => onlyFits(v, whatOf(k, holdsIf((c) => c[k] === 1 << v)));
+      if (what.single) {
+        const easy = fewestClues(ctx, prune, what, holdsIf);
+        if (easy.length) return easy;
+      } else if (prune(t) !== false) {
         const viaRule = singleHints(ctx, t, ruleReason, (k, test) => whatOf(k, holdsIf(test)));
         if (viaRule.length) return viaRule;
       }
@@ -209,29 +212,51 @@ const Latin = (() => {
     return [{ cells: [k], v: solution[k], reason: `No one-step deduction is left from what is on the board; this needs a longer chain of steps. This cell is ${solution[k]}.` }];
   }
 
+  // Hints of the game rule for games that can count clues: first those that
+  // need one clue only, then the others, fewest clues first.
+  // what.single: { prune, text } per clue.
+  // what.count(reason): how many clues a hint text names.
+  function fewestClues(ctx, prune, what, holdsIf) {
+    const views = what.single.map(({ prune: one, text }) => {
+      const cnd = Int32Array.from(ctx.cand);
+      return { cnd: one(cnd) === false ? ctx.cand : cnd, text: () => text };
+    });
+    const naked = ({ cnd, text }) => onlyNumbers(ctx, cnd, (k, v) => onlyFits(v, text(k, (c) => c[k] === 1 << v)));
+    const hidden = ({ cnd, text }) => onlyPlaces(ctx, cnd, text);
+    const out = [...views.flatMap(naked), ...views.flatMap(hidden)];
+    if (!out.length) {
+      const cnd = Int32Array.from(ctx.cand);
+      if (prune(cnd) === false) return [];
+      const all = { cnd, text: (k, test) => what(k, holdsIf(test)) };
+      out.push(...naked(all), ...hidden(all));
+      const count = new Map(out.map((h) => [h, what.count(h.reason)]));
+      out.sort((a, b) => count.get(a) - count.get(b));
+    }
+    // One hint per cell.
+    return out.filter((h, i) => out.findIndex((x) => x.cells[0] === h.cells[0]) === i);
+  }
+
+  const onlyFits = (v, look) => `Only ${v} fits here. Look at ${look}: with the numbers its row and column already hold, no other number works.`;
+
   // Details of a hint: why each [cell, value] of spots is out, or null.
   // rules: { cells, narrow(cand), why(cand, k, v) } of the game, in the order
   // of its prune. narrow() drops what this rule alone rules out. why()
   // ends the line "With 3 at A1, ...", or is '' if the rule allows v.
-  // head(rules), if there, names rules: "the view clue for row 3 (left 3)".
-  // steps: the rules to try one after the other, if not all.
-  function explain(n, cand, spots, rules, { head, steps = () => rules } = {}) {
+  function explain(n, cand, spots, rules) {
     if (!spots.length) return null;
-    return explainAtOnce(n, cand, spots, rules, head) ?? explainSteps(n, cand, spots, steps(), head);
+    return explainAtOnce(n, cand, spots, rules) ?? explainSteps(n, cand, spots, rules);
   }
 
   // Every spot is out by one rule alone.
-  function explainAtOnce(n, cand, spots, rules, head) {
-    const used = new Set(), lines = whyLines(n);
+  function explainAtOnce(n, cand, spots, rules) {
+    const lines = whyLines(n);
     for (const [k, v] of spots) {
       let text = '';
-      const rule = rules.find((x) => x.cells.includes(k) && (text = x.why(cand, k, v)));
-      if (!rule) return null;
-      used.add(rule);
+      for (const x of rules) if (!text && x.cells.includes(k)) text = x.why(cand, k, v);
+      if (!text) return null;
       lines.add(k, v, text);
     }
-    const look = head ? [`Look at ${head(rules.filter((x) => used.has(x)))}.`] : [];
-    return [...look, ...lines.all()].join('\n');
+    return lines.all().join('\n');
   }
 
   // The rules that are needed to rule out the spots, or null.
@@ -265,14 +290,13 @@ const Latin = (() => {
 
   // Several rules, one after the other: what each one leaves in the cells
   // that a later one needs. Null if that is too long.
-  function explainSteps(n, cand, spots, rules, head) {
+  function explainSteps(n, cand, spots, rules) {
     const need = neededRules(cand, spots, rules);
     if (!need) return null;
     const out = [];
     let left = Int32Array.from(cand);
     for (const [i, rule] of need.entries()) {
       const { next, lines } = ruleStep(n, rule, left, spots, need.slice(i + 1));
-      if (head) out.push(`${i ? 'Then look' : 'Look'} at ${head([rule])}.`);
       out.push(...lines);
       left = next;
     }
@@ -430,6 +454,12 @@ const Latin = (() => {
   // Naked singles, else hidden singles, from the candidates `cnd`.
   // `rule` names what removed the other spots (for the game-rule pass).
   function singleHints(ctx, cnd, reason, rule) {
+    const out = onlyNumbers(ctx, cnd, reason);
+    return out.length ? out : onlyPlaces(ctx, cnd, rule, true);
+  }
+
+  // Cells with one number left.
+  function onlyNumbers(ctx, cnd, reason) {
     const { n, entries } = ctx;
     const out = [];
     for (let k = 0; k < n * n; k++) {
@@ -438,8 +468,17 @@ const Latin = (() => {
       const others = () => values(ctx.cand[k]).filter((x) => x !== v).map((x) => [k, x]);
       out.push(ruleHint(ctx, k, v, reason(k, v), others));
     }
-    // Hidden singles: a number that fits only one cell of a row or column.
-    for (let line = 0; line < 2 * n && !out.length; line++) out.push(...hiddenSingleHints(ctx, cnd, line, rule));
+    return out;
+  }
+
+  // Numbers that fit only one cell of a row or column.
+  // firstOnly: stop at the first row or column that has some.
+  function onlyPlaces(ctx, cnd, rule, firstOnly = false) {
+    const out = [];
+    for (let line = 0; line < 2 * ctx.n; line++) {
+      out.push(...hiddenSingleHints(ctx, cnd, line, rule));
+      if (firstOnly && out.length) break;
+    }
     return out;
   }
 
@@ -760,5 +799,5 @@ const Latin = (() => {
     });
   }
 
-  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, joinNames, explain, failedGroup, pairWhy, hints, makeGivens, startGame, startStretchGame };
+  return { bitCount, lowBit, full, values, randomSquare, propagate, solve, startCand, filterGroup, joinNames, failedGroup, pairWhy, hints, makeGivens, startGame, startStretchGame };
 })();
