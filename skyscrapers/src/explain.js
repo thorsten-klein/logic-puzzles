@@ -32,7 +32,8 @@ const Explain = (() => {
     const { name } = ctx, steps = bodyOf === shortBody ? merged(ctx) : ctx.steps;
     const out = steps.map((st, i) => {
       const { k, vs = [st.v], view } = st;
-      const head = `${steps.length > 1 ? `Step ${i + 1}: ` : ''}${name(k)} is not ${join(vs, 'or')} (${view.line}, ${view.side} ${view.want})`;
+      const nr = steps.length > 1 ? `Step ${i + 1}: ` : '';
+      const head = `${nr}${name(k)} is not ${join(vs, 'or')} (${view.line}, ${view.side} ${view.want})`;
       const lines = bodyOf(ctx, st, i);
       // The last step of a cell that a later step needs: what is left there.
       const last = !steps.slice(i + 1).some((x) => x.k === k);
@@ -106,12 +107,14 @@ const Explain = (() => {
       if (!more && !seen.has(v)) seen.set(v, j);
     }
     const nums = uniq(seen.keys());
-    return nums.length ? `${name(k)} is also not ${join(nums, 'or')}, because ${join(nums.map((v) => `${name(seen.get(v))} is ${v}`))}.` : '';
+    if (!nums.length) return '';
+    const why = nums.map((v) => `${name(seen.get(v))} is ${v}`);
+    return `${name(k)} is also not ${join(nums, 'or')}, because ${join(why)}.`;
   }
 
   function leftText(ctx, k) {
-    const gone = ctx.steps.filter((x) => x.k === k).map((x) => x.v);
-    const left = values(ctx.start[k]).filter((v) => !gone.includes(v));
+    const gone = new Set(ctx.steps.filter((x) => x.k === k).map((x) => x.v));
+    const left = values(ctx.start[k]).filter((v) => !gone.has(v));
     return `${alsoNot(ctx, k)} So ${ctx.name(k)} is ${join(left, 'or')}.`.trim();
   }
 
@@ -148,36 +151,55 @@ const Explain = (() => {
     }
     const tops = [...cells.keys()].filter((j) => ways.some((w) => w[j] === n)).sort((a, b) => cells[a] - cells[b]);
     if (v !== n) out.push(topText(ctx, st, tops, i));
-    for (const top of tops) {
-      const list = ways.filter((w) => w[top] === n);
-      const facts = factsText(ctx, st, top, list);
-      const see = seenText(ctx, view, list);
-      if (tops.length > 1) out.push(`${n} at ${name(cells[top])}: ${facts ? `${facts} ` : ''}You see ${see}`);
-      else out.push(...(facts ? [facts] : []), `From the ${side} you see ${see}`);
-    }
+    out.push(...tops.flatMap((top) => caseLines(ctx, st, top, ways, tops.length > 1)));
     return [...out, endText(ctx, st)];
   }
 
+  // One case: the tallest building is at place `top` of the line.
+  // many: there are more cases, so this one gets one line with a name.
+  function caseLines(ctx, st, top, ways, many) {
+    const { view } = st, list = ways.filter((w) => w[top] === ctx.n);
+    const facts = factsText(ctx, st, top, list), see = seenText(ctx, view, list);
+    const first = facts ? [facts] : [];
+    if (!many) return [...first, `From the ${view.side} you see ${see}`];
+    const rest = [...first, `You see ${see}`].join(' ');
+    return [`${ctx.n} at ${ctx.name(view.cells[top])}: ${rest}`];
+  }
+
   // Where the tallest building of the line can be, and why not elsewhere.
-  function topText({ n, name, start, steps }, { view, left, k }, tops, i) {
-    const { cells, line } = view;
-    const fixed = cells.find((c) => values(left[c]).length === 1 && left[c] === 1 << n);
+  function topText(ctx, st, tops, i) {
+    const { n, name } = ctx, { cells, line } = st.view;
+    const fixed = cells.find((c) => st.left[c] === 1 << n);
     if (fixed !== undefined) return `The ${n} of ${line} is already at ${name(fixed)}.`;
-    const across = [], other = [], full = [];
-    for (const [j, c] of cells.entries()) {
-      if (c === k || tops.includes(j) || values(start[c]).length === 1) continue;
+    const why = notThere(ctx, st, tops, i);
+    const be = tops.length > 1 ? 'is' : 'must be';
+    const at = join(tops.map((j) => name(cells[j])), 'or');
+    return [...why, `${why.length ? 'So the' : 'The'} ${n} of ${line} ${be} at ${at}.`].join(' ');
+  }
+
+  // Why the tallest building can not be in the other cells of the line.
+  function notThere({ n, name, start, steps }, { view, left, k }, tops, i) {
+    const { cells, line } = view, has = (cand, c) => (cand[c] & (1 << n)) !== 0;
+    const rest = cells.filter((c, j) => c !== k && !tops.includes(j) && values(start[c]).length > 1).sort((a, b) => a - b);
+    const across = rest.filter((c) => !has(start, c));
+    // An earlier step took it out.
+    const gone = rest.filter((c) => has(start, c) && !has(left, c));
+    const full = rest.filter((c) => has(left, c));
+    const out = across.length ? [acrossText(n, line, across)] : [];
+    for (const c of gone) {
       const step = steps.findIndex((x, s) => s < i && x.k === c && x.v === n);
-      if (!(start[c] & (1 << n))) across.push(c);
-      else if (step >= 0 && !(left[c] & (1 << n))) other.push(`${name(c)} is not ${n} (step ${step + 1}).`);
-      else full.push(c);
+      out.push(`${name(c)} is not ${n} (step ${step + 1}).`);
     }
-    if (full.length) other.push(`With ${n} at ${join(uniq(full).map(name), 'or')}, ${line} can not hold every height once.`);
+    if (full.length) out.push(`With ${n} at ${join(full.map((c) => name(c)), 'or')}, ${line} can not hold every height once.`);
+    return out;
+  }
+
+  // "Columns A and E already have a 5."
+  function acrossText(n, line, cells) {
     const row = line.startsWith('row');
-    const names = uniq(across).map((c) => (row ? PuzzleShell.colName(c % n) : Math.floor(c / n) + 1));
-    const why = names.length ? [`${row ? 'Column' : 'Row'}${names.length > 1 ? 's' : ''} ${join(names)} already ${names.length > 1 ? 'have' : 'has'} a ${n}.`] : [];
-    const where = `${n} of ${line} ${tops.length > 1 ? 'is' : 'must be'} at ${join(tops.map((j) => name(cells[j])), 'or')}.`;
-    const all = [...why, ...other];
-    return [...all, `${all.length ? 'So the' : 'The'} ${where}`].join(' ');
+    const names = cells.map((c) => (row ? PuzzleShell.colName(c % n) : Math.floor(c / n) + 1));
+    const many = names.length > 1;
+    return `${row ? 'Column' : 'Row'}${many ? 's' : ''} ${join(names)} already ${many ? 'have' : 'has'} a ${n}.`;
   }
 
   const isSeen = (w, j) => w.slice(0, j).every((x) => x < w[j]);

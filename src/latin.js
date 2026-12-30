@@ -252,8 +252,8 @@ const Latin = (() => {
     const lines = whyLines(n);
     for (const [k, v] of spots) {
       let text = '';
-      const rule = rules.find((x) => x.cells.includes(k) && (text = x.why(cand, k, v)));
-      if (!rule) return null;
+      for (const x of rules) if (!text && x.cells.includes(k)) text = x.why(cand, k, v);
+      if (!text) return null;
       lines.add(k, v, text);
     }
     return lines.all().join('\n');
@@ -475,7 +475,10 @@ const Latin = (() => {
   // firstOnly: stop at the first row or column that has some.
   function onlyPlaces(ctx, cnd, rule, firstOnly = false) {
     const out = [];
-    for (let line = 0; line < 2 * ctx.n && !(firstOnly && out.length); line++) out.push(...hiddenSingleHints(ctx, cnd, line, rule));
+    for (let line = 0; line < 2 * ctx.n; line++) {
+      out.push(...hiddenSingleHints(ctx, cnd, line, rule));
+      if (firstOnly && out.length) break;
+    }
     return out;
   }
 
