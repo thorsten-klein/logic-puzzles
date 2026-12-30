@@ -92,6 +92,18 @@
     return null;
   }
 
+  // Only the steps the last one rests on. sides(i): the edges of the cell
+  // of step i.
+  function neededSteps(steps, sides) {
+    const need = new Set([steps.length - 1]);
+    for (let i = steps.length - 1; i > 0; i--) {
+      if (!need.has(i)) continue;
+      const own = sides(i);
+      steps.slice(0, i).forEach(({ open }, j) => { if (open.some((x) => own.includes(x))) need.add(j); });
+    }
+    return [...need].sort((a, b) => a - b);
+  }
+
   // The long text: the cells to settle one by one, up to edge e.
   function cellSteps(p, g, s, e) {
     const name = (k) => PuzzleShell.cellName(k, p.C), log = [];
@@ -100,17 +112,13 @@
     for (const x of p.given) u[x] = LINE;
     for (const k of log) {
       const v = cellNeeds(g, u, k), open = g.cellEdges[k].filter((x) => x >= 0 && u[x] === UNKNOWN);
-      const text = `${Loop.sidesText(g, u, k)}\n${v === LINE ? `${name(k)} needs its open sides: they get a line.` : `${name(k)} has its two lines: its open sides get a cross.`}`;
+      const what = v === LINE ? 'needs its open sides: they get a line.' : 'has its two lines: its open sides get a cross.';
+      const text = `${Loop.sidesText(g, u, k)}\n${name(k)} ${what}`;
       open.forEach((x) => { u[x] = v; });
       steps.push({ open, text });
       if (open.includes(e)) break;
     }
-    // Only the steps the last one rests on.
-    const need = new Set([steps.length - 1]), sides = (i) => g.cellEdges[log[i]];
-    for (let i = steps.length - 1; i > 0; i--) {
-      if (need.has(i)) for (let j = 0; j < i; j++) if (steps[j].open.some((x) => sides(i).includes(x))) need.add(j);
-    }
-    const last = [...need].sort((a, b) => a - b).slice(-8);
+    const last = neededSteps(steps, (i) => g.cellEdges[log[i]]).slice(-8);
     const [a, b] = g.ends[e];
     return [...last.map((i) => steps[i].text), `So the side between ${name(a)} and ${name(b)} is a ${u[e] === LINE ? 'line' : 'cross'}.`].join('\n');
   }

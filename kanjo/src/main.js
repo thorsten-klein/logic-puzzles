@@ -287,11 +287,12 @@
     const word = ['up', 'down', 'left', 'right'], name = PuzzleShell.cellName(k, p.n);
     const at = (f) => p.g.cellEdges[k].map((e, i) => (f(e, i) ? word[i] : '')).filter(Boolean);
     const must = at((e, i) => (e >= 0 && s[e] === LINE) || p.fixed[k] & DIRS[i]), not = at((e) => e < 0 || s[e] === CROSS);
+    const number = p.num[k] ? ` ${name} has a number, so it is not a crossing.` : '';
     return [
       Loop.sidesText(p.g, s, k),
       ...(must.length ? [`A line runs ${PuzzleShell.joinList(must)} from ${name}.`] : []),
       ...(not.length ? [`No line can run ${PuzzleShell.joinList(not, 'or')}.`] : []),
-      `Every cell has lines on two sides, or on all four at a crossing.${p.num[k] ? ` ${name} has a number, so it is not a crossing.` : ''}`,
+      `Every cell has lines on two sides, or on all four at a crossing.${number}`,
       `So ${name} is ${SHAPE_NAME[v]}.`,
     ].join('\n');
   }

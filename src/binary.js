@@ -360,8 +360,9 @@ const Binary = (() => {
       if (s[k] === YES || (s[k] === UNKNOWN && con.w[i] > 0)) hi += con.w[i];
     });
     const range = con.min === con.max ? `exactly ${con.min}` : `from ${con.min} to ${con.max}`;
+    const weights = con.cells.slice(0, SHOWN).map((k, i) => `${w.name(k)} ${con.w[i]}`);
     const lines = [
-      `Each cell has its own weight: ${con.cells.slice(0, SHOWN).map((k, i) => `${w.name(k)} ${con.w[i]}`).join(', ')}.`,
+      `Each cell has its own weight: ${weights.join(', ')}.`,
       `The total must be ${range}. The marks allow totals from ${lo} to ${hi}.`,
     ];
     for (const k of st?.cells.slice(0, 4) || []) {
@@ -374,7 +375,9 @@ const Binary = (() => {
 
   // The game's own rule: the opposite is tried, for a few of the cells.
   function otherwise(model, s, st, w) {
-    const lines = [`The rule: ${st.at == null ? st.reason : st.reason.replace(/^This ((?:[a-z]+ )?(?:clue|room|number|cell|arrow|\d+))/, `The $1 at ${w.name(st.at)}`)}`];
+    const at = st.at == null ? 'This $1' : `The $1 at ${w.name(st.at)}`;
+    const rule = st.reason.replace(/^This ((?:[a-z]+ )?(?:clue|room|number|cell|arrow|\d+))/, at);
+    const lines = [`The rule: ${rule}`];
     for (const k of st.cells.slice(0, 3)) {
       const d = { k, tried: other(st.v), v: st.v };
       const x = easyTryAt(model, s, k, d.tried);
@@ -411,21 +414,36 @@ const Binary = (() => {
 
   const tryDetails = (state, d, chain, w) => [...tryLines(state, d, chain, w), `That can not be. So ${w.becomes([d.k], d.v)}.`].join('\n');
 
+  // Cell k and all cells of the same kind joined to it.
+  function areaOf(k, s, w) {
+    const area = [k], seen = new Set(area);
+    for (const x of area) {
+      for (const y of w.near(x).filter((j) => !seen.has(j) && s[j] === s[k])) { seen.add(y); area.push(y); }
+    }
+    return area;
+  }
+
+  function areaLine(area, s, w) {
+    const [k] = area, up = (x, y) => x - y;
+    const joined = area.slice(1).sort(up);
+    const exits = [...new Set(area.flatMap((x) => w.near(x)))].filter((x) => s[x] === UNKNOWN);
+    exits.sort(up);
+    const kind = s[k] === YES ? w.noun : w.noNoun || 'empty cell';
+    const size = joined.length ? `is joined to ${some(joined, w)}` : 'has no other one next to it';
+    const open = exits.length ? `Open cells next to that: ${some(exits, w)}.` : 'No open cell is next to that.';
+    return `The ${kind} at ${w.name(k)} ${size}. ${open}`;
+  }
+
   // For the cells a broken rule names: which cells of the same kind are
   // joined to them, and which open cells they could still use.
   function areaLines(end, s, w) {
     const lines = [], done = new Set();
     for (const k of (end.cells || []).slice(0, 2)) {
-      const nb = w.near(k);
-      if (!nb.length) continue;
+      if (!w.near(k).length || done.has(k)) continue;
       if (s[k] === UNKNOWN) { lines.push(`${w.name(k)} is still open.`); continue; }
-      if (done.has(k)) continue;
-      const area = [k], seen = new Set(area);
-      for (const x of area) for (const y of w.near(x)) if (!seen.has(y) && s[y] === s[k]) { seen.add(y); area.push(y); }
+      const area = areaOf(k, s, w);
       for (const x of area) done.add(x);
-      const exits = [...new Set(area.flatMap((x) => w.near(x)))].filter((x) => s[x] === UNKNOWN);
-      const kind = s[k] === YES ? w.noun : w.noNoun || 'empty cell';
-      lines.push(`The ${kind} at ${w.name(k)} ${area.length > 1 ? `is joined to ${some(area.slice(1).sort((x, y) => x - y), w)}` : 'has no other one next to it'}. ${exits.length ? `Open cells next to that: ${some(exits.sort((x, y) => x - y), w)}.` : 'No open cell is next to that.'}`);
+      lines.push(areaLine(area, s, w));
     }
     return lines;
   }

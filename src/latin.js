@@ -141,7 +141,10 @@ const Latin = (() => {
   let watch = null;
   // The last group that could not be filled (for the details of a hint).
   let failed = null;
-  const failedGroup = (reset = false) => { if (reset) failed = null; return failed; };
+  function failedGroup(reset = false) {
+    if (reset) failed = null;
+    return failed;
+  }
 
   // Keeps only values that appear in some arrangement of `cells` that
   // fits the candidates, has no repeats (if distinct) and passes ok().
@@ -231,9 +234,8 @@ const Latin = (() => {
     return [...look, ...lines.all()].join('\n');
   }
 
-  // Several rules, one after the other: what each one leaves in the cells
-  // that a later one needs. Null if that is too long.
-  function explainSteps(n, cand, spots, rules, head) {
+  // The rules that are needed to rule out the spots, or null.
+  function neededRules(cand, spots, rules) {
     const settles = (list) => {
       const c = Int32Array.from(cand);
       return list.every((x) => x.narrow(c)) && spots.every(([k, v]) => !(c[k] & (1 << v)));
@@ -244,19 +246,34 @@ const Latin = (() => {
       const fewer = need.filter((y) => y !== x);
       if (settles(fewer)) need = fewer;
     }
+    return need;
+  }
+
+  // What one rule takes out of `left`. Names the values that are spots and
+  // those in the cells a later rule needs. Returns { next, lines }.
+  function ruleStep(n, rule, left, spots, later) {
+    const next = Int32Array.from(left), lines = whyLines(n);
+    rule.narrow(next);
+    const shared = rule.cells.filter((k) => next[k] !== left[k] && later.some((x) => x.cells.includes(k)));
+    const matters = (k, v) => shared.includes(k) || spots.some(([a, b]) => a === k && b === v);
+    for (const k of rule.cells) {
+      for (const v of values(left[k] & ~next[k])) if (matters(k, v)) lines.add(k, v, rule.why(left, k, v));
+    }
+    const rest = shared.map((k) => `So ${PuzzleShell.cellName(k, n)} can only be ${joinNames(values(next[k]), 'or')}.`);
+    return { next, lines: [...lines.all(), ...rest] };
+  }
+
+  // Several rules, one after the other: what each one leaves in the cells
+  // that a later one needs. Null if that is too long.
+  function explainSteps(n, cand, spots, rules, head) {
+    const need = neededRules(cand, spots, rules);
+    if (!need) return null;
     const out = [];
     let left = Int32Array.from(cand);
     for (const [i, rule] of need.entries()) {
-      const next = Int32Array.from(left), lines = whyLines(n);
-      rule.narrow(next);
-      const later = rule.cells.filter((k) => next[k] !== left[k] && need.slice(i + 1).some((x) => x.cells.includes(k)));
-      for (const k of rule.cells) {
-        for (const v of values(left[k] & ~next[k])) {
-          if (later.includes(k) || spots.some(([a, b]) => a === k && b === v)) lines.add(k, v, rule.why(left, k, v));
-        }
-      }
+      const { next, lines } = ruleStep(n, rule, left, spots, need.slice(i + 1));
       if (head) out.push(`${i ? 'Then look' : 'Look'} at ${head([rule])}.`);
-      out.push(...lines.all(), ...later.map((k) => `So ${PuzzleShell.cellName(k, n)} can only be ${joinNames(values(next[k]), 'or')}.`));
+      out.push(...lines);
       left = next;
     }
     return out.length <= MAX_LINES ? out.join('\n') : null;
@@ -313,7 +330,8 @@ const Latin = (() => {
         return true;
       });
       const can = matter.map((j) => `${name(j)} can only be ${joinNames(values(cand[j]), 'or')}`);
-      return `the group ${cells.map(name).join(', ')} can not be filled${can.length ? `: ${joinNames(can)}` : ''}`;
+      const rest = can.length ? `: ${joinNames(can)}` : '';
+      return `the group ${cells.map(name).join(', ')} can not be filled${rest}`;
     };
     return { cells, narrow, why };
   }
@@ -332,14 +350,17 @@ const Latin = (() => {
     return PuzzleShell.waysLines(cells.length === 1 ? 'The cell' : 'The group', names, ways);
   }
 
+  // The values of cell k that no value of cell j allows. fits(v, x): v in
+  // cell k goes with x in cell j.
+  const without = (cand, k, j, fits) => values(cand[k]).filter((v) => !values(cand[j]).some((x) => fits(v, x)));
+
   // Details for games whose rule is about pairs of cells.
   // pairs: { a, b, ok(x, y), must(v, isA) }, where must() tells what the
   // other cell has to be, e.g. "larger".
   function pairWhy(n, pairs) {
     const rules = pairs.map(({ a, b, ok, must }) => {
       const fits = (k, v, x) => (k === a ? ok(v, x) : ok(x, v));
-      // The values of cell k that no value of the other cell allows.
-      const bad = (cand, k) => values(cand[k]).filter((v) => !values(cand[k === a ? b : a]).some((x) => fits(k, v, x)));
+      const bad = (cand, k) => without(cand, k, k === a ? b : a, (v, x) => fits(k, v, x));
       return {
         cells: [a, b],
         narrow(cand) {

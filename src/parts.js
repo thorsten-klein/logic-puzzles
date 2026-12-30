@@ -977,10 +977,10 @@ const Parts = (() => {
     const lists = ends.map((k) => ({ k, left: m.byCell[k].filter((i) => alive[i]) }));
     const { k, left } = lists.sort((x, y) => x.left.length - y.left.length)[0];
     const out = m.byCell[k].filter((i) => before[i] && !alive[i]);
-    const why = out.map((i) => outText(m, before, i));
+    const why = out.map((i) => outText(m, before, i) || `${roomName(m, i)}: it leaves no good rooms around it.`);
     const name = PuzzleShell.cellName(k, m.C);
     const some = (list) => (list.length > MANY ? [...list.slice(0, MANY), `• and ${list.length - MANY} more`] : list);
-    const lines = why.length ? [`These rooms for ${name} are left out:`, ...some(why.map((t, x) => `• ${t || `${roomName(m, out[x])}: it leaves no good rooms around it.`}`))] : [`These are all rooms for ${name} that go with the clues and with the walls and links on the board now.`];
+    const lines = why.length ? [`These rooms for ${name} are left out:`, ...some(why.map((t) => `• ${t}`))] : [`These are all rooms for ${name} that go with the clues and with the walls and links on the board now.`];
     lines.push(`${name} has only ${left.length > 1 ? 'these rooms' : 'this room'} left:`, ...some(left.map((i) => `• ${roomName(m, i)}`)));
     const other = PuzzleShell.cellName(m.ends[e].find((x) => x !== k), m.C);
     const all = f === WALL ? `None of the rooms left holds ${other}, so a wall goes between ${name} and ${other}.` : `Every room left also holds ${other}, so they share a room.`;
@@ -1027,11 +1027,13 @@ const Parts = (() => {
     for (const k of new Set(bad >= 0 ? [a, b, bad] : [a, b])) {
       const rooms = m.byCell[k].filter((i) => alive[i]), left = rooms.filter(fits), name = PuzzleShell.cellName(k, m.C);
       const list = left.length <= 5 ? `: ${left.map((i) => roomName(m, i)).join(', or ')}` : '';
-      lines.push(left.length ? `${name} has ${PuzzleShell.plural(rooms.length, 'room')} on the board now. With this, ${left.length} ${left.length > 1 ? 'are' : 'is'} left${list}.` : `${name} has no room at all with this.`);
+      const rest = `${left.length} ${left.length > 1 ? 'are' : 'is'} left${list}`;
+      lines.push(left.length ? `${name} has ${PuzzleShell.plural(rooms.length, 'room')} on the board now. With this, ${rest}.` : `${name} has no room at all with this.`);
     }
     const [x, y] = cellNames(m, [a, b]);
     if (bad >= 0) lines.push(`These rooms take cells from each other, so nothing is left for ${PuzzleShell.cellName(bad, m.C)}.`);
-    return [`Suppose ${f === LINK ? `${x} and ${y} share a room` : `a wall goes between ${x} and ${y}`}.`, ...lines, `So ${f === LINK ? `a wall goes between ${x} and ${y}` : `${x} and ${y} share a room`}.`].join('\n');
+    const link = `${x} and ${y} share a room`, wall = `a wall goes between ${x} and ${y}`;
+    return [`Suppose ${f === LINK ? link : wall}.`, ...lines, `So ${f === LINK ? wall : link}.`].join('\n');
   }
 
   function tryText(m, alive, [e, f], bad) {

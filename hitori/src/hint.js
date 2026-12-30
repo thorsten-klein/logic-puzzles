@@ -31,7 +31,9 @@ const Hint = (() => {
       for (const x of part) for (const j of neighbours(x, n)) if (t[j] !== BLACK && !seen.has(j)) { seen.add(j); part.push(j); }
       parts.push(part);
     }
-    return parts.length > 1 ? parts.sort((a, b) => a.length - b.length)[0] : [];
+    if (parts.length < 2) return [];
+    parts.sort((a, b) => a.length - b.length);
+    return parts[0];
   }
 
   function cutLine(p, part) {

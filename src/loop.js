@@ -568,7 +568,8 @@ const Loop = (() => {
   // "C3: line up, cross left, open right, edge of the board down."
   function sidesText(g, s, k) {
     const SIDES = ['up', 'down', 'left', 'right'], what = { [LINE]: 'line', [CROSS]: 'cross', [UNKNOWN]: 'open' };
-    return `${PuzzleShell.cellName(k, g.C)}: ${g.cellEdges[k].map((e, d) => `${e < 0 ? 'edge of the board' : what[s[e]]} ${SIDES[d]}`).join(', ')}.`;
+    const sides = g.cellEdges[k].map((e, d) => `${e < 0 ? 'edge of the board' : what[s[e]]} ${SIDES[d]}`);
+    return `${PuzzleShell.cellName(k, g.C)}: ${sides.join(', ')}.`;
   }
 
   // If lines already join the two cells of edge e: the way between them.

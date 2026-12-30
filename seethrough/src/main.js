@@ -61,7 +61,11 @@
       return count === R * C;
     }
     // The clue that board s breaks (-1: the rooms are cut apart).
-    const broken = (s) => clues.findIndex((v, k) => { if (v < 0) return false; const [low, high] = view(s, k); return low > v || high < v; });
+    const broken = (s) => clues.findIndex((v, k) => {
+      if (v < 0) return false;
+      const [low, high] = view(s, k);
+      return low > v || high < v;
+    });
     return { N: E, cons: [], check, view, broken, p };
   }
 

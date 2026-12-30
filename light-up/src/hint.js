@@ -30,9 +30,11 @@ const Hint = (() => {
     const sight = (k) => Rules.sight(k, R, C, walls);
     if (why === 'seen') return `The bulb at ${name(at)} shines along its row and column up to the next black cell. It lights ${names(cells)}. Two bulbs may not light each other.\n${end}`;
     if (why === 'full' || why === 'needs') {
+      const places = open.length === 1 ? 'is one open cell' : `are ${open.length} open cells`;
+      const more = PuzzleShell.plural(walls[at] - bulbs.length, 'more bulb');
       return [
         `The ${walls[at]} is at ${name(at)}. Bulbs that touch it: ${names(bulbs)}. Open cells that touch it: ${names(open)}.`,
-        why === 'full' ? 'It has all its bulbs.' : `It needs ${PuzzleShell.plural(walls[at] - bulbs.length, 'more bulb')}, and there ${open.length === 1 ? 'is one open cell' : `are ${open.length} open cells`}.`,
+        why === 'full' ? 'It has all its bulbs.' : `It needs ${more}, and there ${places}.`,
         end,
       ].join('\n');
     }
@@ -53,20 +55,29 @@ const Hint = (() => {
     ].join('\n');
   }
 
+  // What is broken at the number k, or ''.
+  function brokenNumber({ R, C, walls }, t, k, name) {
+    const near = Rules.neighbours(k, R, C).filter((j) => walls[j] === WHITE);
+    const bulbs = near.filter((j) => t[j] === BULB).length, open = near.filter((j) => t[j] === UNKNOWN).length;
+    if (bulbs > walls[k]) return `Now the ${walls[k]} at ${name(k)} has too many bulbs.`;
+    return bulbs + open < walls[k] ? `Now the ${walls[k]} at ${name(k)} can not get enough bulbs.` : '';
+  }
+
+  // What is broken at the white cell k, or ''.
+  function brokenLight({ R, C, walls }, t, k, name) {
+    const see = Rules.sight(k, R, C, walls), twin = t[k] === BULB ? see.find((j) => t[j] === BULB) : undefined;
+    if (twin !== undefined) return `Now the bulbs at ${name(k)} and ${name(twin)} light each other.`;
+    return [k, ...see].every((j) => t[j] === NONE) ? `Now nothing can light ${name(k)}.` : '';
+  }
+
   // What is broken on board t.
   function brokenText(p, t, name) {
     const { R, C, walls } = p;
     for (let k = 0; k < R * C; k++) {
-      if (walls[k] >= 0) {
-        const near = Rules.neighbours(k, R, C).filter((j) => walls[j] === WHITE), bulbs = near.filter((j) => t[j] === BULB).length;
-        const open = near.filter((j) => t[j] === UNKNOWN).length;
-        if (bulbs > walls[k]) return `Now the ${walls[k]} at ${name(k)} has too many bulbs.`;
-        if (bulbs + open < walls[k]) return `Now the ${walls[k]} at ${name(k)} can not get enough bulbs.`;
-      } else if (walls[k] === WHITE) {
-        const see = Rules.sight(k, R, C, walls), twin = t[k] === BULB ? see.find((j) => t[j] === BULB) : undefined;
-        if (twin !== undefined) return `Now the bulbs at ${name(k)} and ${name(twin)} light each other.`;
-        if ([k, ...see].every((j) => t[j] === NONE)) return `Now nothing can light ${name(k)}.`;
-      }
+      let text = '';
+      if (walls[k] >= 0) text = brokenNumber(p, t, k, name);
+      else if (walls[k] === WHITE) text = brokenLight(p, t, k, name);
+      if (text) return text;
     }
     return 'Now the rules can not be met any more.';
   }

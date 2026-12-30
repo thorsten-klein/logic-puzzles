@@ -439,7 +439,10 @@ const PuzzleShell = (() => {
     return Object.defineProperty(h, 'details', {
       enumerable: true,
       configurable: true,
-      get() { return text ??= (own?.get ? own.get.call(h) : own?.value) || plainDetails(cfg, p, state, h); },
+      get() {
+        text ??= (own?.get ? own.get.call(h) : own?.value) || plainDetails(cfg, p, state, h);
+        return text;
+      },
     });
   }
 
@@ -454,7 +457,7 @@ const PuzzleShell = (() => {
     if (/\bwrong\b|is not empty|stays? (empty|white)\.$|No line goes here|Too many/.test(h.reason) && !h.v) {
       return [...about, 'The puzzle has only one answer, and what is there now does not fit it.', 'Take it away. Then look again at the rules for this place.'].join('\n');
     }
-    const rules = [cfg.rules, ...(cfg.ruleNotes?.(p) || [])].join(' ').replaceAll(/<[^>]*>/g, '');
+    const rules = [cfg.rules, ...(cfg.ruleNotes?.(p) || [])].join(' ').replaceAll(/<[^<>]*>/g, '');
     return [...about, ...boardLines(cfg, p, state, h), `The step: ${h.reason}`, `The rules behind it: ${rules}`].join('\n');
   }
 
@@ -525,7 +528,8 @@ const PuzzleShell = (() => {
     const empty = c.findIndex((m, j) => !m && cand[j]);
     if (ok && empty < 0) return '';
     const forced = [...c.keys()].filter((j) => j !== k && j !== empty && one(c[j]) && !one(cand[j]));
-    const then = forced.length && forced.length <= 4 ? `Then ${joinList(forced.map((j) => `${name(j)} is ${say(low(c[j]))}`))}. ` : '';
+    const list = forced.map((j) => `${name(j)} is ${say(low(c[j]))}`);
+    const then = list.length && list.length <= 4 ? `Then ${joinList(list)}. ` : '';
     const now = then ? 'Now' : 'Then';
     if (empty < 0 && group) return `${then}${now} the cells ${joinList(group.map(name))} can not be filled by the rules any more.`;
     if (empty < 0) return `${then}${now} the rules can not be met any more.`;
@@ -2418,8 +2422,9 @@ const PuzzleShell = (() => {
     for (const unit of units) {
       const before = cand.map((c) => c.length);
       narrowUnit(o, cand, unit, []);
-      const less = unit.cells.filter((x) => cand[x].length < before[x]).slice(0, 4);
-      out.push(`Look at ${unit.name}: ${less.map((x) => `${o.name(x)} can only be ${joinList(cand[x].map(o.say), 'or')}`).join('; ')}.`);
+      const less = unit.cells.filter((x) => cand[x].length < before[x]).slice(0, 4)
+        .map((x) => `${o.name(x)} can only be ${joinList(cand[x].map(o.say), 'or')}`);
+      out.push(`Look at ${unit.name}: ${less.join('; ')}.`);
     }
     return [...out.slice(0, MAX_DETAILS - 1), last].join('\n');
   }

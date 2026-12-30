@@ -49,6 +49,12 @@ const Rules = (() => {
     };
   }
 
+  // True if `prune` takes all spots [cell, value] out of the candidates.
+  function rulesOut(prune, cand, spots) {
+    const c = Int32Array.from(cand);
+    return prune(c) !== false && spots.every(([k, v]) => !(c[k] & (1 << v)));
+  }
+
   // Names the view clues a hint needs, for Latin.hints:
   // "the view clues for column D (top 3) and row 3 (right 2)".
   // `holds(prune)` tells if the hint still works with fewer clues.
@@ -71,10 +77,7 @@ const Rules = (() => {
       const rules = viewRules(p);
       // Step by step: the same clues as in the hint.
       const steps = () => {
-        const ids = needed(at, (prune) => {
-          const c = Int32Array.from(cand);
-          return prune(c) !== false && spots.every(([k, v]) => !(c[k] & (1 << v)));
-        });
+        const ids = needed(at, (prune) => rulesOut(prune, cand, spots));
         return rules.filter((x) => ids.includes(x.clue));
       };
       return Latin.explain(n, cand, spots, rules, { steps, head: (list) => describe(p, list.map((x) => x.clue)) });
