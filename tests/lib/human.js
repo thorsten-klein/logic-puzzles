@@ -505,6 +505,8 @@ function boardRuns(slug, kind, url, board, nr) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(pageHelpers);
+    // Mouse runs type the numbers; phone runs use the popup.
+    if (!touch) await page.addInitScript(() => localStorage.setItem('logic-puzzles:keyboardless', 'off'));
     await page.goto(`${url}?game-id=${board.id}`);
     const r = await playLikeAPerson(page, slug, kind, touch, board.steps);
     test.info().annotations.push({ type: 'play', description: `${board.steps.length} steps, ${r.taps} taps, ${r.reveals.length} reveals; ms: ${JSON.stringify(r.ms)}` });

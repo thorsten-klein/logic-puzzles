@@ -1,5 +1,5 @@
-// Keyboardless mode: a switch in the settings. When it is on, a click on
-// a number cell opens a popup with the values the cell may have.
+// Keyboardless mode: a switch in the settings, on by default. A click on
+// a number cell then opens a popup with the values the cell may have.
 // The phone runs in tests/human use this popup in every game.
 
 const { test, expect } = require('@playwright/test');
@@ -21,14 +21,9 @@ const flip = async (page) => {
   await page.click('#btn-settings-close');
 };
 
-test('mouse: off by default, the switch turns it on @ui', async ({ page }) => {
+test('mouse: on by default, the switch turns it off @ui', async ({ page }) => {
   await open(page, 'skyscrapers');
   const sw = page.locator('#keyboardless-btn');
-  await expect(sw).toHaveAttribute('aria-checked', 'false');
-  await cell(page).click();
-  await expect(page.locator('#modal-pick')).toHaveCount(0);
-
-  await flip(page);
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   await cell(page).click();
   await expect(cell(page)).toHaveAttribute('inputmode', 'none');
@@ -46,16 +41,23 @@ test('mouse: off by default, the switch turns it on @ui', async ({ page }) => {
   await page.click('#pick-clear');
   await expect(cell(page)).toHaveValue('');
 
-  // The choice is kept. Off again: typing as before.
-  await page.reload();
-  await expect(sw).toHaveAttribute('aria-checked', 'true');
-  await cell(page).waitFor({ timeout: 40000 });
+  // Off: typing. The choice is kept.
   await flip(page);
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await page.reload();
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await cell(page).waitFor({ timeout: 40000 });
   await cell(page).click();
   await expect(page.locator('#modal-pick')).toHaveCount(0);
   await expect(cell(page)).toHaveAttribute('inputmode', 'numeric');
   await page.keyboard.type('1');
   await expect(cell(page)).toHaveValue('1');
+
+  // On again: the popup is back.
+  await flip(page);
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await cell(page).click();
+  await expect(page.locator('#modal-pick')).toBeVisible();
 });
 
 test.describe('phone', () => {
