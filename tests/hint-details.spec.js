@@ -18,6 +18,8 @@ const GAMES = {
 };
 
 const MAX_LINES = 26;
+// Skyscrapers goes through every case.
+const maxLines = (slug) => (slug === 'skyscrapers' ? 48 : MAX_LINES);
 
 // The details of all hints of a recorded board. Each hint must have some.
 function detailsOf(cfg, slug, file) {
@@ -44,7 +46,7 @@ for (const [kind, slugs] of Object.entries(GAMES)) {
       expect(all.length, 'hints with details').toBeGreaterThan(0);
       for (const { reason, details } of all) {
         expect(details).not.toMatch(/undefined|null|NaN|\[object/);
-        expect(details.split('\n').length, details).toBeLessThanOrEqual(MAX_LINES);
+        expect(details.split('\n').length, details).toBeLessThanOrEqual(maxLines(slug));
         // Both texts end with the same step: "So A1 is 2."
         const end = /So \S+ is [^\n]+\.$/.exec(reason)?.[0];
         if (end) expect(details.endsWith(end), `${reason}\n${details}`).toBe(true);
@@ -53,19 +55,43 @@ for (const [kind, slugs] of Object.entries(GAMES)) {
   }
 }
 
-// One clue alone is not enough here: the details go through both.
-test('skyscrapers: details of a hint that needs two view clues @logic', () => {
+// The hint with the fewest clues comes first. Its details go through all cases.
+test('skyscrapers: one clue first, then a hint that needs two @logic', () => {
   const cfg = loadGame('skyscrapers');
   const q = cfg.decode({ n: 5, c: '30200000000030001025', g: '0000000000000000200000000' });
   const s = cfg.loadState(q, '0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,5,4,3,2,1');
+  const [first] = cfg.hints(q, s);
+  expect(first).toMatchObject({ cells: [1], v: 5 });
+  expect(first.reason).toContain('the view clue for row 3 (left 3)');
+  expect(first.details.split('\n')).toEqual([
+    'B3 is not 5 (row 3, left 3)',
+    '- Suppose B3 is 5.',
+    '- A3 is then 1, 2, 3 or 4.',
+    '- From the left you see only A3 and the 5. That is 2 buildings.',
+    '- The clue says 3. So B3 can not be 5.',
+    '',
+    'So B1 is 5.',
+  ]);
+  cfg.applyHint(q, s, first);
   const [h] = cfg.hints(q, s);
   expect(h.reason).toContain('column C (top 2) and row 3 (left 3)');
   expect(h.details.split('\n')).toEqual([
-    'Look at the view clue for column C (top 2).',
-    'With 4 at C3, from the top of column C you never see 2 buildings.',
-    'So C3 can only be 1, 2 or 5.',
-    'Then look at the view clue for row 3 (left 3).',
-    'With 1 or 5 at B3, from the left of row 3 you see 2 buildings.',
+    'Step 1: C3 is not 4 (column C, top 2)',
+    '- Suppose C3 is 4.',
+    '- Rows 1 and 2 already have a 5. So the 5 of column C must be at C4.',
+    '- C1 and C2 are then 1 and 2.',
+    '- From the top you see C1, C3 and the 5. That is at least 3 buildings.',
+    '- The clue says 2. So C3 can not be 4.',
+    '- C3 is also not 3, because C5 is 3. So C3 is 1, 2 or 5.',
+    '',
+    'Step 2: B3 is not 1 (row 3, left 3)',
+    '- Suppose B3 is 1.',
+    '- Columns A and E already have a 5. So the 5 of row 3 is at C3 or D3.',
+    '- 5 at C3: A3 is then 2, 3 or 4. A3 hides B3. You see only A3 and the 5. That is 2 buildings.',
+    '- 5 at D3: C3 must be 2, as the 1 is used. A3 is then 3 or 4. A3 hides B3 and C3. You see only A3 and the 5. That is 2 buildings.',
+    '- The clue says 3. So B3 can not be 1.',
+    '',
+    'B3 is also not 2, 4 or 5, because B4 is 2, B5 is 4 and B1 is 5.',
     'So B3 is 3.',
   ]);
 });
@@ -75,7 +101,7 @@ for (const slug of playableGames()) {
   test(`${slug}: every hint has details @logic`, () => {
     for (const { reason, details } of detailsOf(loadGame(slug), slug, 'board-01.spec.js')) {
       expect(details, reason).not.toMatch(/undefined|null|NaN|\[object/);
-      expect(details.split('\n').length, details).toBeLessThanOrEqual(MAX_LINES);
+      expect(details.split('\n').length, details).toBeLessThanOrEqual(maxLines(slug));
     }
   });
 }
