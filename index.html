@@ -26,7 +26,7 @@
 
   <div id="screens">
     <div class="page">
-      <div class="hub-intro">
+      <div class="hub-intro hub-hero">
         <div class="hero-logo-wrap" title="Logic Puzzles">
           <img class="hero-logo" src="img/logo.svg" alt="Logic Puzzles">
         </div>
@@ -38,6 +38,27 @@
         <p class="coffee"><b>You like this work?</b>
           <a class="coffee-badge" href="https://buymeacoffee.com/thorsten.klein" target="_blank" rel="noopener">
             <img src="img/buy-me-a-coffee.svg" alt="Buy me a coffee" height="40"></a></p>
+      </div>
+      <div class="hub-intro hub-quick">
+        <p class="random-pick"><b>You can't decide?</b>
+          <button id="random-btn" class="success icon-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg>
+            Play random puzzle</button></p>
+        <p class="random-pick"><b>You got some link?</b>
+          <button id="shared-btn" class="success icon-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+            Play shared puzzle…</button></p>
+        <p class="random-pick"><b>Want to pick up where you left off?</b>
+          <span class="pick-buttons"><button id="history-btn" class="white icon-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            My recent games</button>
+          <button id="collections-btn" class="warning icon-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v11H4z"/><line x1="4" y1="11" x2="20" y2="11"/></svg>
+            My collections</button></span></p>
+      </div>
+      <div class="hub-intro hub-find">
+        <input id="game-search" type="search" placeholder="Search puzzles…" aria-label="Search puzzles" autocomplete="off">
+        <fieldset id="tag-filter" class="tag-filter" aria-label="Filter by tag"></fieldset>
         <div class="hub-tools">
           <fieldset class="view-switch" aria-label="View">
             <button type="button" data-view="details" title="Details view with an example of each puzzle">
@@ -60,24 +81,7 @@
             </select>
           </label>
         </div>
-        <fieldset id="tag-filter" class="tag-filter" aria-label="Filter by tag"></fieldset>
-        <input id="game-search" type="search" placeholder="Search puzzles…" aria-label="Search puzzles" autocomplete="off">
         <p id="hub-stats" class="hub-stats"></p>
-        <p class="random-pick"><b>You can't decide?</b>
-          <button id="random-btn" class="success icon-btn" type="button">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg>
-            Play random puzzle</button></p>
-        <p class="random-pick"><b>You got some link?</b>
-          <button id="shared-btn" class="success icon-btn" type="button">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
-            Play shared puzzle…</button></p>
-        <p class="random-pick"><b>Want to pick up where you left off?</b>
-          <span class="pick-buttons"><button id="history-btn" class="white icon-btn" type="button">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-            My recent games</button>
-          <button id="collections-btn" class="warning icon-btn" type="button">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v11H4z"/><line x1="4" y1="11" x2="20" y2="11"/></svg>
-            My collections</button></span></p>
       </div>
 
       <div id="game-grid" class="game-grid"></div>

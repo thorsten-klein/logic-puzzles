@@ -997,10 +997,11 @@ const PuzzleShell = (() => {
     const solvedText = () => (I18n.lang === 'en' && cfg.solvedText) || I18n.t('Puzzle solved — nicely done.');
     // Submit: correct or not, with a button to share.
     function showSubmit(correct) {
-      // Title: a big emoji on the left, the text on the right.
-      const face = document.createElement('span');
+      // Title: a painted owl, and the text beside it.
+      const face = document.createElement('img');
       face.className = 'title-emoji';
-      face.textContent = correct ? '🎉' : '😞';
+      face.alt = '';
+      face.src = `../img/art/owl-${correct ? 'solved' : 'think'}.webp`;
       face.classList.add(correct ? 'happy' : 'sad');
       $('modal-title').replaceChildren(face, I18n.t(correct ? 'Correct!' : 'Not solved yet'));
       $('modal-close').textContent = I18n.t(correct ? 'Exit' : 'Quit');

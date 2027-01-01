@@ -24,6 +24,9 @@
   try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') }; } catch (e) { /* defaults */ }
   const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ } };
 
+  // Painted picture of a tag: img/art/tag-<name>.webp. Only an ornament.
+  const tagPic = (tag) => `<img class="tag-pic" src="img/art/tag-${tag.toLowerCase()}.webp" alt="" width="40" height="40">`;
+
   function excerpt(text, max = 140) {
     if (text.length <= max) return text;
     // Cut at the last space, so no word is cut in half.
@@ -45,14 +48,16 @@
       pic = `<div class="card-pic">${part('example', I18n.t('Example'))}${part('solution', I18n.t('Solution'))}</div>`;
     }
     else pic = '<div class="card-pic none"></div>';
+    // The first tag gives the card its color.
+    const kind = TAGS.find((t) => t === game.tags?.[0]);
     return `
-      <a class="game-card${isAvailable ? '' : ' is-placeholder'}" href="${game.slug}/index.html">
+      <a class="game-card${isAvailable ? '' : ' is-placeholder'}"${kind ? ` data-kind="${kind.toLowerCase()}"` : ''} href="${game.slug}/index.html">
         ${pic}
         <h3>${game.name}</h3>
         <p>${excerpt(I18n.rules(game.slug, game.description))}</p>
         <div class="card-foot">
           <span class="badge ${badgeClass}">${badgeText}</span>
-          <span class="card-tags">${(game.tags || []).map((t) => `<span class="tag">${I18n.t(t)}</span>`).join('')}</span>
+          <span class="card-tags">${(game.tags || []).map((t) => `<span class="tag">${TAGS.includes(t) ? tagPic(t) : ''}${I18n.t(t)}</span>`).join('')}</span>
         </div>
         <span class="card-corner">${isAvailable && !Played.has(game.slug) ? `<span class="badge new">${I18n.t('New')}</span>` : ''}${Favs.html(game.slug)}</span>
       </a>`;
@@ -89,7 +94,7 @@
       `<button type="button" class="chip chip-fav" data-fav="1" aria-pressed="${!!prefs.favOnly}"><b class="chip-star">★</b> ${I18n.t('Favourites')} <span>${favs}</span></button>` +
       `<button type="button" class="chip" data-played="new" aria-pressed="${prefs.played === 'new'}">${I18n.t('New')} <span>${nNew}</span></button>` +
       `<button type="button" class="chip" data-played="played" aria-pressed="${prefs.played === 'played'}">${I18n.t('Already played')} <span>${nPlayed}</span></button>` +
-      TAGS.map((t) => `<button type="button" class="chip" data-tag="${t}" aria-pressed="${chosen.has(t)}">${I18n.t(t)} <span>${count(t)}</span></button>`).join('');
+      TAGS.map((t) => `<button type="button" class="chip" data-tag="${t}" aria-pressed="${chosen.has(t)}">${tagPic(t)}${I18n.t(t)} <span>${count(t)}</span></button>`).join('');
   }
 
   function render() {
@@ -122,7 +127,7 @@
       const empty = prefs.favOnly && !favSet.size
         ? 'No favourites yet. Click the star on a puzzle to add it.'
         : 'No puzzles match. Try fewer tags or another search.';
-      grid.innerHTML = `<p class="hub-empty">${I18n.t(empty)}</p>`;
+      grid.innerHTML = `<p class="hub-empty"><img src="img/art/owl-think.webp" alt="" width="200">${I18n.t(empty)}</p>`;
     }
   }
 
