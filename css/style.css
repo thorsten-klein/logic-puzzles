@@ -1083,8 +1083,8 @@ button.orange:hover:not(:disabled) { background: #d45f00; }
 
 /* Result title: big emoji left of the text */
 #modal-title { display: flex; align-items: center; justify-content: center; gap: 12px; }
-#modal-title .title-emoji { font-size: 88px; line-height: 1; }
-/* The emoji moves: 🎉 pops in and wiggles, 😞 sinks in and sways. */
+#modal-title .title-emoji { display: block; width: 150px; height: 130px; object-fit: contain; }
+/* The owl moves: the happy one pops in and wiggles, the other one sinks in and sways. */
 @media (prefers-reduced-motion: no-preference) {
   #modal-title .title-emoji.happy { animation: emoji-pop 0.6s ease-out, emoji-wiggle 1.2s ease-in-out 0.6s infinite; }
   #modal-title .title-emoji.sad { animation: emoji-sink 0.8s ease-out, emoji-sway 3s ease-in-out 0.8s infinite; }
@@ -1436,7 +1436,7 @@ html[data-theme="dark"] :is(#board-wrap > *, #hint-board, #modal-board, #solutio
   --bg: #f5f5f0;
   --surface: #fff;
   --fg: #222;
-  --muted: #888;
+  --muted: #66645e;
   --line: #bbb;
   --accent: #1976d2;
   --accent-hover: #115ca0;
@@ -1467,3 +1467,122 @@ html[data-theme="dark"] :is(#board-wrap > *, #hint-board, #modal-board, #solutio
 #pick-values { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(48px, 72px)); gap: 8px; justify-content: center; }
 #pick-values button { min-height: 52px; padding: 4px; font-size: 22px; }
 #pick-values button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* --- Painted look ---
+   Pictures are in img/art/. E-book readers (html.eink) keep the plain
+   page: no painted ground and no soft shadows. */
+:root {
+  --muted: #66645e;
+  --paper: #fffdf7;
+  --edge: #e2d8c3;
+  --soft: 0 2px 10px rgba(92, 66, 30, 0.14);
+  --serif: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --desk: url("../img/art/desk.webp");
+  --hero: url("../img/art/hero.webp");
+  --hero-veil: 255, 250, 238;
+  --kind: #8d6e4a;
+}
+html[data-theme="dark"] {
+  --paper: #23262c;
+  --edge: #3d424a;
+  --soft: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --desk: url("../img/art/desk-night.webp");
+  --hero: url("../img/art/hero-night.webp");
+  --hero-veil: 18, 22, 32;
+}
+
+/* The desk. The picture is mirrored inside, so it repeats without a seam. */
+html:not(.eink, .preview) body {
+  background-image: var(--desk);
+  background-size: max(100%, 1100px) auto;
+  background-position: top center;
+  /* As high as the whole page, so the desk does not end. */
+  height: auto; min-height: 100%; display: flex; flex-direction: column;
+}
+html:not(.eink, .preview) #app { flex: 1 0 auto; }
+#topbar { background: var(--paper); border-bottom-color: var(--edge); }
+html:not(.eink) #topbar { box-shadow: var(--soft); }
+.hub-intro h1, .game-card h3, #menu-screen h1, .modal-content h2 { font-family: var(--serif); font-weight: 700; letter-spacing: 0; }
+
+/* Main page: the painted banner. The text has its own light ground. */
+html:not(.eink) .hub-hero {
+  position: relative; align-items: flex-start; justify-content: center; text-align: left;
+  min-height: 380px; padding: 28px 32px; gap: 12px; border-radius: 22px; overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(var(--hero-veil), 0.96) 0 34%, rgba(var(--hero-veil), 0.72) 48%, rgba(var(--hero-veil), 0) 66%),
+    var(--hero) right 30% / cover;
+  box-shadow: var(--soft);
+}
+html:not(.eink) .hub-hero > * { max-width: 420px; }
+html:not(.eink) .hub-hero h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.05; color: var(--fg); }
+html:not(.eink) .hub-hero p { color: var(--fg); font-size: 16px; }
+html:not(.eink) .hub-hero .hero-logo-wrap { margin: 0; }
+html:not(.eink) .hub-hero .hero-logo { width: 96px; height: 96px; }
+html:not(.eink) .hub-hero p.coffee { justify-content: flex-start; margin: 4px 0 0; }
+/* Here the "Scroll down" ribbon lies over the corner of the banner. */
+@media (max-width: 1240px) { html:not(.eink) .hub-hero .hero-logo-wrap { margin-left: 70px; } }
+@media (max-width: 700px) {
+  html:not(.eink) .hub-hero {
+    align-items: center; justify-content: flex-start; text-align: center; min-height: 0; padding: 56vw 18px 20px; gap: 8px;
+    background: linear-gradient(0deg, var(--paper) 0 calc(100% - 62vw), transparent calc(100% - 46vw)), var(--hero) top right 12% / auto 62vw no-repeat var(--paper);
+  }
+  html:not(.eink) .hub-hero .hero-logo-wrap { display: none; }
+  html:not(.eink) .hub-hero p.coffee { justify-content: center; }
+}
+
+/* Three quick ways into a puzzle. */
+.hub-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); align-items: stretch; gap: 14px; }
+.hub-intro.hub-quick p.random-pick {
+  flex-direction: column; margin: 0; padding: 16px 12px; gap: 10px;
+  background: var(--paper); border: 1px solid var(--edge); border-radius: 16px;
+}
+html:not(.eink) .hub-quick p.random-pick { box-shadow: var(--soft); }
+.hub-quick .pick-buttons { flex-wrap: wrap; justify-content: center; }
+.hub-quick .pick-buttons > button.icon-btn { padding: 9px 12px; font-size: 15px; }
+.hub-quick b { font-family: var(--serif); font-size: 17px; }
+
+/* Search, tags, view and order. */
+.hub-find { padding: 18px 14px; gap: 14px; background: var(--paper); border: 1px solid var(--edge); border-radius: 16px; }
+html:not(.eink) .hub-find { box-shadow: var(--soft); }
+#game-search { max-width: 560px; padding: 12px 18px; border-radius: 999px; font-size: 16px; }
+.tag-filter { max-width: 900px; gap: 8px; }
+.tag-filter .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 14px; font-size: 14px; }
+.tag-filter .chip .tag-pic { width: 30px; height: 30px; margin-left: -6px; }
+.chip[aria-pressed="true"] .tag-pic { background: #fff; border-radius: 50%; }
+
+/* Cards: a sheet of paper with the color of its kind at the top. */
+.game-card[data-kind="shading"] { --kind: #3d6aa8; }
+.game-card[data-kind="loop"] { --kind: #3f8fc4; }
+.game-card[data-kind="lines"] { --kind: #c4473d; }
+.game-card[data-kind="regions"] { --kind: #6aa35b; }
+.game-card[data-kind="numbers"] { --kind: #c98a3a; }
+.game-card[data-kind="math"] { --kind: #a8592f; }
+.game-card[data-kind="objects"] { --kind: #3f7d4e; }
+.game-card[data-kind="moving"] { --kind: #a47a45; }
+.game-card[data-kind="words"] { --kind: #7d5ba6; }
+.game-grid { gap: 18px; }
+.game-card { background: var(--paper); border-color: var(--edge); border-top: 5px solid var(--kind); border-radius: 14px; }
+html:not(.eink) .game-card { box-shadow: var(--soft); }
+.game-card:hover { border-color: var(--kind); }
+html:not(.eink) .game-card:hover { box-shadow: 0 8px 22px rgba(92, 66, 30, 0.24); }
+@media (prefers-reduced-motion: no-preference) { html:not(.eink) .game-grid:not(.is-list) .game-card:hover { transform: translateY(-3px); } }
+.game-card h3 { font-size: 18px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 5px; font-size: 12px; }
+.tag .tag-pic { flex: none; width: 24px; height: 24px; }
+.card-pic { border-radius: 10px; border-color: var(--edge); background: rgba(160, 130, 80, 0.08); }
+.game-grid.is-list { gap: 8px; }
+.game-grid.is-list .game-card { border-top: 1px solid var(--edge); border-left: 5px solid var(--kind); }
+.hub-empty img { display: block; margin: 0 auto 10px; }
+
+/* Puzzle page: the rules on a sheet of paper. */
+#menu-screen {
+  width: calc(100% - 24px); margin-top: 18px; padding: 24px 16px;
+  background: var(--paper); border: 1px solid var(--edge); border-radius: 18px;
+}
+html:not(.eink) #menu-screen { box-shadow: var(--soft); }
+button, a.btn, button.primary, a.primary { border-radius: 10px; }
+.modal-content { background: var(--paper); border-radius: 18px; }
+.modal-head { background: var(--paper); border-radius: 18px 18px 0 0; }
+/* Bottom bars have the color of the page around them. */
+.modal-content .sticky-actions { background: var(--paper); }
+html:not(.eink, [data-theme="dark"]) #site-footer { background: linear-gradient(transparent, #f6eedb 40%); }
