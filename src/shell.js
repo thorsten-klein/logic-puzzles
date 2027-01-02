@@ -423,10 +423,7 @@ const PuzzleShell = (() => {
     const soon = Date.now() + 1000;
     const done = () => Date.now() > until || (best && Date.now() > soon && 10 * best.hard.length <= best.steps);
     for (let i = 0; i < 20 && (i === 0 || !done()); i++) {
-      // If no easy board is found, a harder one starts with steps done.
-      level.more = [];
-      const p = makeEasy(cfg, raw, n, opts) || raw(n, opts);
-      if (p) spare.set(p, level.more);
+      const p = newBoard(cfg, raw, n, opts);
       const r = p && playable(cfg, p, best ? until : Infinity);
       if (!r) continue;
       if (!r.hard.length) return p;
@@ -435,6 +432,15 @@ const PuzzleShell = (() => {
       if (3 * r.hard.length > r.steps) break;
     }
     return best && startEasy(cfg, best.p, best.hard);
+  }
+
+  // One board, with its extra clues noted. If no easy one is found, a
+  // harder one: that starts with steps done.
+  function newBoard(cfg, raw, n, opts) {
+    level.more = [];
+    const p = makeEasy(cfg, raw, n, opts) || raw(n, opts);
+    if (p) spare.set(p, level.more);
+    return p;
   }
 
   // The extra clues of a board just made: functions (see giveBack).
@@ -544,14 +550,7 @@ const PuzzleShell = (() => {
   // are taken. At least half stay for the player. Returns the new presets.
   function fillSome(cfg, p, count, state) {
     if (count <= 0 || !canAdd(cfg)) return [];
-    const before = p.preset ?? null, all = [];
-    const s = cfg.newState(p), until = Date.now() + 3000;
-    while (all.length < 2000 && !cfg.check(p, s) && Date.now() < until) {
-      const h = cfg.hints(p, s)?.[0];
-      if (!h) break;
-      all.push(h);
-      cfg.applyHint(p, s, h);
-    }
+    const before = p.preset ?? null, all = allSteps(cfg, p, Date.now() + 3000);
     const open = state ? all.filter((h) => changes(cfg, p, state, h)) : all;
     const n = Math.min(count, Math.floor(open.length / 2));
     const picked = new Set(shuffle([...open.keys()]).slice(0, n));
@@ -571,6 +570,18 @@ const PuzzleShell = (() => {
     }
     setPreset(p, before);
     return [];
+  }
+
+  // The steps that solve board p, one hint after the other.
+  function allSteps(cfg, p, until) {
+    const s = cfg.newState(p), all = [];
+    while (all.length < 2000 && !cfg.check(p, s) && Date.now() < until) {
+      const h = cfg.hints(p, s)?.[0];
+      if (!h) break;
+      all.push(h);
+      cfg.applyHint(p, s, h);
+    }
+    return all;
   }
 
   // Does step h still change the player's state?
@@ -1184,6 +1195,8 @@ const PuzzleShell = (() => {
     // from the general one (see levels.js).
     const levelNow = () => st.level ?? Levels.general();
     const levelExtra = (size = st.size) => Math.min(MAX_EXTRA, Levels.extra(levelNow(), size));
+    // The settings popup of site.js.
+    const openSettings = () => $('settings-btn')?.click();
     const extraNow = () => st.extra ?? levelExtra();
     function refreshClues() {
       if (!canAdd(cfg)) return;
@@ -1199,13 +1212,15 @@ const PuzzleShell = (() => {
       refreshStepper();
       saveSettings();
     }
-    if (canAdd(cfg)) {
+    function watchClues() {
+      if (!canAdd(cfg)) return;
       $('clues-dec').addEventListener('click', () => changeClues(-1));
       $('clues-inc').addEventListener('click', () => changeClues(1));
       window.addEventListener('experience-level', () => refreshStepper());
       Levels.onPick($('game-level'), pickLevel);
-      $('level-settings-btn').addEventListener('click', () => $('settings-btn')?.click());
+      $('level-settings-btn').addEventListener('click', openSettings);
     }
+    watchClues();
     // The level of this game. Null if it is the general one: then it follows
     // the settings again. It sets the number of extra clues anew.
     function pickLevel(n) {
@@ -1586,8 +1601,9 @@ const PuzzleShell = (() => {
         findRules(list, opened);
       }, 20);
     }
-    for (const id of ['btn-adapt', 'modal-adapt-btn']) $(id).addEventListener('click', openAdapt);
-    $('btn-adapt-general').addEventListener('click', () => $('settings-btn')?.click());
+    $('btn-adapt').addEventListener('click', openAdapt);
+    $('modal-adapt-btn').addEventListener('click', openAdapt);
+    $('btn-adapt-general').addEventListener('click', openSettings);
     $('btn-adapt-start').addEventListener('click', adaptPuzzle);
     $('btn-adapt-cancel').addEventListener('click', () => {
       endAdapt();

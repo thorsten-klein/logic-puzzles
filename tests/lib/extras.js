@@ -9,7 +9,11 @@ const { inOrder } = require('./steps');
 const fromPage = (cfg, name) => vm.runInContext(name, cfg.__ctx); // NOSONAR: reads a global of the game's own scripts
 
 // Like the page: one more try if the first one runs out of time.
-const make = (cfg, n, opts) => cfg.generate(n, opts) || cfg.generate(n, opts);
+function make(cfg, n, opts) {
+  let p = null;
+  for (let t = 0; t < 2 && !p; t++) p = cfg.generate(n, opts);
+  return p;
+}
 
 // Hints solve the board from `state`, with steps a person can follow.
 function solve(cfg, p, state, what) {
