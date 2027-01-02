@@ -17,7 +17,18 @@ for (const slug of playableGames()) {
       await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
       return board.screenshot();
     };
-    const light = await shot('light');
-    expect((await shot('dark')).equals(light), 'the board is the same in dark mode').toBe(true);
+    // Wait until the page has finished drawing: two equal pictures in a row.
+    let light = await shot('light');
+    await expect.poll(async () => {
+      const before = light;
+      light = await shot('light');
+      return light.equals(before);
+    }, { message: 'the board stands still' }).toBe(true);
+    const dark = await shot('dark');
+    if (!dark.equals(light)) {
+      await test.info().attach('light', { body: light, contentType: 'image/png' });
+      await test.info().attach('dark', { body: dark, contentType: 'image/png' });
+    }
+    expect(dark.equals(light), 'the board is the same in dark mode').toBe(true);
   });
 }
