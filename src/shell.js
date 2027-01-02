@@ -137,7 +137,7 @@ const PuzzleShell = (() => {
       ${(cfg.options || []).map((o) => `<div class="control rule-control"><label class="toggle">
         <input type="checkbox" id="opt-${o.id}"><span>${o.label}</span></label></div>`).join('')}
       ${canAdd(cfg) ? `<fieldset id="game-level" class="level-pick"><legend>${I18n.t('Your level in this game')}</legend>${Levels.cards('../')}
-        <p>Note: You can adapt your general Experience Level in the general settings: <button id="level-settings-btn" type="button">Click here</button></p></fieldset>
+        <p><span>Note: You can adapt your general Experience Level in the general settings:</span> <button id="level-settings-btn" type="button">Click here</button></p></fieldset>
       <div class="control"><label>Extra clues</label>
         <div class="stepper"><button id="clues-dec" type="button" aria-label="Fewer clues">−</button>
           <span id="clues-val"></span><button id="clues-inc" type="button" aria-label="More clues">+</button></div>

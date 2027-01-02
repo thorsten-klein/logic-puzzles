@@ -57,7 +57,14 @@ test('a game can have its own level, also after a reload @ui', async ({ page }) 
   // Other games keep the general level.
   await page.goto(url('futoshiki'));
   await expect(level(page, '#game-level', 4)).toHaveAttribute('aria-pressed', 'true');
-  // The note leads to the general settings.
+  // The note is in the middle, and leads to the general settings.
+  const middle = (sel) => page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return (r.left + r.right) / 2; });
+  expect(Math.abs(await middle('#game-level') - await page.evaluate(() => document.documentElement.clientWidth / 2))).toBeLessThan(3);
+  const [left, right] = await page.locator('#game-level p').evaluate((p) => {
+    const box = p.getBoundingClientRect(), kids = [...p.children].map((x) => x.getBoundingClientRect());
+    return [Math.min(...kids.map((r) => r.left)) - box.left, box.right - Math.max(...kids.map((r) => r.right))];
+  });
+  expect(Math.abs(left - right)).toBeLessThan(3);
   await page.click('#level-settings-btn');
   await expect(page.locator('#modal-settings')).toBeVisible();
   // The general level again: the game follows the settings. Then the number by hand, and Reset.
