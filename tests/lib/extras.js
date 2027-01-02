@@ -16,6 +16,7 @@ function make(cfg, n, opts) {
 }
 
 // Hints solve the board from `state`, with steps a person can follow.
+// Returns the solved state.
 function solve(cfg, p, state, what) {
   let s = state;
   const limit = 4 * (Math.max(ser(s).length, p.R * p.C || 0) + 20), hard = [];
@@ -28,6 +29,7 @@ function solve(cfg, p, state, what) {
   }
   expect(cfg.check(p, s), `${what}: hints solve it`).toBeTruthy();
   expect(hard, `${what}: steps that are too hard`).toEqual([]);
+  return s;
 }
 
 function extraTests(slug) {
@@ -45,16 +47,26 @@ function extraTests(slug) {
   test('Adapt keeps the puzzle and the entries @logic', () => {
     const p = make(cfg, n, { extraClues: 0 });
     expect(p, 'a board').toBeTruthy();
-    const s = cfg.newState(p);
-    for (let i = 0; i < 2; i++) cfg.applyHint(p, s, cfg.hints(p, s)[0]);
-    let now = { puzzle: p, state: cfg.loadState(p, clone(cfg.saveState(s))) };
+    // Up to two steps by the player. Small boards are solved by then: skip those steps.
+    const copy = (s) => cfg.loadState(p, clone(cfg.saveState(s)));
+    let mine = cfg.newState(p);
+    for (let i = 0; i < 2; i++) {
+      const next = copy(mine);
+      cfg.applyHint(p, next, cfg.hints(p, next)[0]);
+      if (cfg.check(p, next)) break;
+      mine = copy(next);
+    }
+    const answer = solve(cfg, p, copy(mine), 'before');
+    let now = { puzzle: p, state: mine };
     // One more each time, until there are no more.
     for (let k = 1; k <= 4; k++) {
       const before = shell.extrasOf(now.puzzle).at;
       now = shell.adapt(cfg, now.puzzle, k, now.state);
       const { at } = shell.extrasOf(now.puzzle);
       expect([before, k], `clues after asking for +${k}`).toContain(at);
-      expect(ser(now.puzzle.solution), 'same answer').toBe(ser(cfg.decode(clone(cfg.encode(p))).solution));
+      const q = now.puzzle;
+      // (An empty cell of the answer can have got a clue: then the lists differ.)
+      expect(ser(q.solution) === ser(p.solution) || cfg.check(q, cfg.loadState(q, clone(cfg.saveState(answer)))), 'same answer').toBeTruthy();
       expect(cfg.check(now.puzzle, now.state), 'not solved by extra clues').toBeFalsy();
     }
     solve(cfg, now.puzzle, now.state, 'adapted');

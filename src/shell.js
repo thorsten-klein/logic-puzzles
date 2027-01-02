@@ -41,6 +41,8 @@
 //   changeRules(puzzle, opts) optional: the same board and answer with these
 //                             options (for the Adapt popup), where more than the
 //                             flags puzzle[id] changes
+//   fitsRules(puzzle, opts)   optional: does the answer fit these options, as
+//                             the only one? For games where decode does not check
 //   ruleNotes(puzzle)         optional texts for the special rules the
 //                             puzzle uses; shown above the board
 
@@ -390,10 +392,11 @@ const PuzzleShell = (() => {
     return Boolean(r) && !r.hard.length;
   }
 
-  // Plays a board with the hints alone. Returns { hard, steps }: the hard
-  // hints, and the number of all hints. Null if time ran out first.
+  // Plays a board with the hints alone. Returns { hard, steps, solved }: the
+  // hard hints, the number of all hints, and if they solve the board. Null if
+  // time ran out first.
   function hardSteps(cfg, p, until) {
-    if (!cfg.hints || !cfg.applyHint) return { hard: [], steps: 0 };
+    if (!cfg.hints || !cfg.applyHint) return { hard: [], steps: 0, solved: true };
     const s = cfg.newState(p), hard = [];
     let steps = 0;
     for (; steps < 2000 && !cfg.check(p, s); steps++) {
@@ -403,7 +406,7 @@ const PuzzleShell = (() => {
       if (tooHard(h)) hard.push(h);
       cfg.applyHint(p, s, h);
     }
-    return { hard, steps };
+    return { hard, steps, solved: cfg.check(p, s) };
   }
 
   // Makes boards until every step is easy, or time runs out. Then the
@@ -477,9 +480,31 @@ const PuzzleShell = (() => {
   }
 
   // Board p with n extra clues instead of its number now. Returns the new
-  // board, and the player's state on it. Fewer clues: cells that were
-  // filled in stay in the state as the player's own.
-  function adapt(cfg, p, n, state = null) {
+  // board, and the player's state on it. It gets fewer than n if more would
+  // make a hint too hard, solve the board, or leave less than `least` steps.
+  function adapt(cfg, p, n, state = null, least = 1) {
+    const now = extras.get(p)?.at ?? 0;
+    if (n < now) return withClues(cfg, p, n, state);
+    const base = n > now ? hardSteps(cfg, p, Date.now() + 3000) : null;
+    for (let k = n; k > now; k -= Math.ceil((k - now) / 4)) {
+      const made = withClues(cfg, p, k, state);
+      const solved = state && cfg.check(made.puzzle, made.state);
+      if (!solved && staysGood(cfg, made.puzzle, base, least)) return made;
+    }
+    return { puzzle: p, state };
+  }
+
+  // Do the hints still solve board p, with no more hard steps than `base`
+  // (see hardSteps) and some steps left? Yes if there is no time to tell.
+  function staysGood(cfg, p, base, least) {
+    const r = hardSteps(cfg, p, Date.now() + 3000);
+    if (!r || !base) return true;
+    return r.solved && r.hard.length <= base.hard.length && r.steps >= Math.min(least, base.steps);
+  }
+
+  // adapt without the checks. Fewer clues: cells that were filled in stay in
+  // the state as the player's own.
+  function withClues(cfg, p, n, state) {
     const old = extras.get(p) || noExtras(cfg, p);
     const kinds = (k) => old.plan.padEnd(k, 'f').slice(0, k);
     const printed = (k) => kinds(k).replaceAll('f', '').length;
@@ -504,6 +529,7 @@ const PuzzleShell = (() => {
       const q = cfg.decode(jsonCopy(stage));
       return bare(cfg, cfg.changeRules ? cfg.changeRules(q, flags) : { ...q, ...flags });
     };
+    if (cfg.fitsRules && !cfg.fitsRules(p, flags)) return null;
     // Some stages can be the same now: a clue that is shown anyway.
     const stages = [turned(old.stages[0])];
     let plan = '', at = 0, i = 0;
@@ -521,7 +547,7 @@ const PuzzleShell = (() => {
       if (JSON.stringify(Array.from(q.solution)) !== answer) return null;
       setPreset(q, old.presets.at(-1));
       const r = hardSteps(cfg, q, until);
-      if (!r || r.hard.length) continue;
+      if (!r?.solved || r.hard.length) continue;
       // Count: the printed clues, and the cells filled in so far.
       extras.set(q, { stages, plan: 'c'.repeat(k) + 'f'.repeat(old.presets.length - 1) + 'c'.repeat(stages.length - 1 - k), presets: old.presets, at: k + old.presets.length - 1 });
       return q;
@@ -586,12 +612,12 @@ const PuzzleShell = (() => {
 
   // Does step h still change the player's state?
   function changes(cfg, p, state, h) {
-    // A piece: it may be there already, drawn in another order.
-    const key = (x) => jsonCopy(x).sort().join();
-    if (h.add && state.some((x) => key(x) === key(h.add))) return false;
     const save = (x) => JSON.stringify(cfg.saveState(x));
     const after = cfg.loadState(p, jsonCopy(cfg.saveState(state)));
     cfg.applyHint(p, after, h);
+    // A piece: it may be there already, drawn in another order.
+    const pieces = Array.isArray(after) ? after.filter(Array.isArray) : [];
+    if (new Set(pieces.map((x) => jsonCopy(x).sort().join())).size < pieces.length) return false;
     return save(after) !== save(state);
   }
 
@@ -658,7 +684,7 @@ const PuzzleShell = (() => {
       const p = fairBoard(cfg, generate, n, opts && rest);
       if (!p) return p;
       const q = withExtras(cfg, p);
-      return extraClues ? adapt(cfg, q, extraClues).puzzle : q;
+      return extraClues ? adapt(cfg, q, extraClues, null, 3).puzzle : q;
     };
     cfg.generate.prepared = true;
     if (cfg.hints) {

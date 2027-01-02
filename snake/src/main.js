@@ -119,6 +119,13 @@
     controls: 'Click a cell to fill it with snake, again to mark it with an X (no snake), again to clear it. Right click marks a cell with an X.',
     size: { min: 5, max: 15, def: 8 },
     options: [{ id: 'noTouch', label: 'Snake may not touch itself (classic rule)', def: true }],
+    // The share data holds the answer, so decode does not check it.
+    fitsRules(p, { noTouch }) {
+      const found = Solver.solve({ ...p, noTouch }, 2, { deadline: Date.now() + 600 });
+      if (found.length !== 1 || found.capped) return false;
+      const mine = solutionSet(p);
+      return found[0].every(([r, c]) => mine.has(r * p.size + c));
+    },
     ruleNotes: (p) => (p.noTouch === false ? ['The snake may touch itself.'] : []),
     solvedText: 'The snake is complete — nicely done.',
     generate: (n, opts = {}) => Generator.generate(n, opts.noTouch !== false),
