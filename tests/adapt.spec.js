@@ -42,6 +42,14 @@ test('general level: five pictures, beginner first @ui', async ({ page }) => {
 test('a game can have its own level, also after a reload @ui', async ({ page }) => {
   await page.goto(url('skyscrapers'));
   await expect(page.locator('#level-general')).toBeHidden();
+  // All pictures are in one line, on phones too.
+  const tops = () => page.locator('#game-level .level-btn').evaluateAll((list) => new Set(list.map((b) => Math.round(b.getBoundingClientRect().top))).size);
+  expect(await tops()).toBe(1);
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await tops()).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize(size);
   await level(page, '#game-level', 0).click();
   await expect(extra(page)).toHaveText('+0');
   await page.reload();

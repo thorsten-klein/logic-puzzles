@@ -1484,12 +1484,20 @@ html[data-theme="dark"] :is(#board-wrap > *, #hint-board, #modal-board, #solutio
 .lang-btn svg { width: 84px; height: 54px; border: 1px solid var(--line); border-radius: 4px; }
 .lang-btn[aria-pressed="true"] { border-color: var(--accent); font-weight: 600; }
 /* Experience level: a picture, a name and a few words per level. */
-.level-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; width: 100%; margin: 0; padding: 0; border: 0; }
+.level-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 620px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .level-pick legend { margin: 0 auto 8px; padding: 0; font-weight: 600; }
 .level-pick p { grid-column: 1 / -1; font-size: 14px; }
 .level-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-width: 2px; text-align: center; }
 .level-btn small { color: var(--muted); font-size: 12px; line-height: 1.3; }
 .level-btn[aria-pressed="true"] { border-color: var(--accent); }
+.level-btn img { max-width: 100%; height: auto; }
+/* Phones: all five still fit in one line. */
+@media (max-width: 600px) {
+  .level-pick { gap: 4px; }
+  .level-btn { padding: 6px 1px; }
+  .level-btn b { font-size: 11px; }
+  .level-btn small { display: none; }
+}
 /* On/off switch: a knob that slides. */
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; }
 .switch small { display: block; color: var(--muted); }
