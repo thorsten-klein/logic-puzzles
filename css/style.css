@@ -339,7 +339,7 @@ button, a.btn {
   display: inline-block;
 }
 
-button:hover:not(:disabled):not(.primary):not(.topbar-btn):not(.copy-btn):not(.success):not(.warning):not(.danger):not(.orange):not(.scroll-hint),
+button:hover:not(:disabled):not(.primary):not(.topbar-btn):not(.copy-btn):not(.success):not(.warning):not(.danger):not(.orange):not(.scroll-hint):not(.text-link),
 a.btn:hover {
   background: #eee;
 }
@@ -1455,7 +1455,7 @@ html[data-theme="dark"] :is(button.primary, a.primary) { background: var(--accen
 html[data-theme="dark"] :is(button.primary:hover:not(:disabled), a.primary:hover) { background: var(--accent-hover); }
 html[data-theme="dark"] :is(.view-switch button[aria-pressed="true"], .tag-filter .chip[aria-pressed="true"],
   #zoom-box button[aria-pressed="true"]) { background: var(--accent); color: #111; }
-html[data-theme="dark"] :is(button:hover:not(:disabled):not(.primary):not(.topbar-btn):not(.copy-btn):not(.success):not(.warning):not(.danger):not(.orange):not(.scroll-hint),
+html[data-theme="dark"] :is(button:hover:not(:disabled):not(.primary):not(.topbar-btn):not(.copy-btn):not(.success):not(.warning):not(.danger):not(.orange):not(.scroll-hint):not(.text-link),
   a.btn:hover, .stepper button:hover:not(:disabled), .modal-x:hover) { background: #31353c; }
 html[data-theme="dark"] :is(button.success, button.danger, button.orange, button.regen-btn) { color: #fff; }
 html[data-theme="dark"] :is(button.warning) { background: #f9c80e; color: #263238; }
