@@ -81,12 +81,14 @@
       const unique = () => { const r = solve(p, 2); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
       p.solution = solve(p, 1).solutions[0];
+      const shown = clue.slice();
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
         const keep = clue[k];
         clue[k] = 0;
         if (!unique() || !PuzzleShell.staysEasy(p)) clue[k] = keep;
         if (Date.now() > deadline + 3000) break;
       }
+      PuzzleShell.addClues(clue, shown);
       p.solution = solve(p, 1).solutions[0];
       return p;
     }

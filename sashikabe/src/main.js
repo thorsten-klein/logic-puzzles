@@ -107,6 +107,7 @@
 
   // Drop clues the answer does not need.
   function dropClues(clues, unique, deadline) {
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...clues.keys()])) {
       if (!clues[k]) continue;
       const keep = clues[k];
@@ -114,6 +115,7 @@
       if (!unique()) clues[k] = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(clues, shown);
   }
 
   function generate(n) {

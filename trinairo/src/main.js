@@ -98,10 +98,12 @@
         const cand = startCand(p.given);
         return propagate(p, cand) && cand.every((m) => Latin.bitCount(m) === 1);
       };
+      const shown = p.given.slice();
       for (const k of PuzzleShell.shuffle([...new Array(N * N).keys()])) {
         p.given[k] = 0;
         if (!unique()) p.given[k] = sol[k];
       }
+      PuzzleShell.addClues(p.given, shown);
       return p;
     }
     return null;

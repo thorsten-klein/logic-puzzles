@@ -185,12 +185,14 @@
   // counts as a fail: the clue stays.
   function thinClues(p) {
     const { clues } = p, until = Date.now() + 2000;
+    const sides = ['l', 'r', 't', 'b'], shown = sides.map((x) => clues[x].slice());
     for (const [side, i] of PuzzleShell.shuffle(['l', 'r', 't', 'b'].flatMap((x) => clues[x].map((_, j) => [x, j])))) {
-      if (Date.now() > until) return;
+      if (Date.now() > until) break;
       const keep = clues[side][i];
       clues[side][i] = -1;
       if (!logicSolve(p, 300)) clues[side][i] = keep;
     }
+    PuzzleShell.addClues(...sides.flatMap((x, i) => [clues[x], shown[i]]), PuzzleShell.FILLED);
   }
 
   // Edge states of an answer given as shapes.

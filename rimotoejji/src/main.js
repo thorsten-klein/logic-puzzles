@@ -124,6 +124,7 @@
       p.clue[f] = 0;
       if (!byLogic(p)) p.clue[f] = v;
     }
+    PuzzleShell.addClues(p.clue, all);
     return true;
   }
 

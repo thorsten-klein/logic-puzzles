@@ -289,6 +289,7 @@
 
   function thinGivens(p, stop, unique) {
     const N = p.n * p.n;
+    const shown = p.num.slice();
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
       if (!p.num[k]) continue;
       const keep = p.num[k];
@@ -296,6 +297,7 @@
       if (!unique()) p.num[k] = keep;
       if (Date.now() > stop) break;
     }
+    PuzzleShell.addClues(p.num, shown);
   }
 
   function generate(half) {

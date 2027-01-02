@@ -27,6 +27,7 @@ Run one test command at a time: each browser is heavy.
   coverage steps (`extra.workout`).
 - `arofuro/arofuro.spec.js`: position (Chrome and WebKit) and color of the
   arrows.
+- `adapt.spec.js`: the level pictures and the Adapt popup on the page.
 - `keyboardless.spec.js`: the switch for the keyboardless mode and its
   popup with the values of a cell. The phone runs in `human` use the
   popup in every number game.
@@ -40,6 +41,7 @@ Run one test command at a time: each browser is heavy.
   them (5 per puzzle, spread over the sizes); the steps are in
   `lib/human.js`.
 - `lib/suite.js`: the tests every puzzle gets.
+- `lib/extras.js`: extra clues and the Adapt popup, for every puzzle.
 - `lib/coverage.js`: the coverage workout per puzzle.
 - `coverage-report.js`: turns the coverage data into line coverage.
 - `lib/kinds.js`: checks per kind of puzzle (the shared engine in

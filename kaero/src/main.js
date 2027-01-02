@@ -101,6 +101,7 @@
       const r = solve2(p);
       if (r.capped || r.solutions.length !== 1) p.pieces[i].num = keep;
     }
+    PuzzleShell.giveBack(p.pieces.flatMap((x, i) => (x.num < 0 ? [() => { x.num = dist(p, ends, i); }] : [])));
     return true;
   }
 

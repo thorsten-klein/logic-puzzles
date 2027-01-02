@@ -38,12 +38,14 @@ const Generator = (() => {
       return s && !s.some((v, k) => !v && walls[k] === WHITE);
     };
     if (!solvedByLogic()) return null;
+    const shown = walls.slice();
     for (const k of shuffle([...new Array(N).keys()])) {
       if (walls[k] < 0) continue;
       const keep = walls[k];
       walls[k] = BLACK;
       if (!solvedByLogic()) walls[k] = keep;
     }
+    PuzzleShell.addClues(walls, shown);
     p.solution = sol;
     return p;
   }

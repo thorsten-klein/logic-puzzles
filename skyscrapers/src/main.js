@@ -9,6 +9,10 @@ PuzzleShell.start({
   size: { min: 4, max: 7, def: 5 },
   options: [{ id: 'sum', label: 'Special rule: clues are sums of the heights seen', def: false }],
   ruleNotes: (p) => (p.sum ? ['A number outside tells the sum of the heights you see from there (Sum Skyscrapers).'] : []),
+  changeRules(p, { sum }) {
+    const all = Rules.cluesFor(p.n, p.solution, sum);
+    return { ...p, sum, clues: p.clues.map((c, i) => (c ? all[i] : 0)) };
+  },
   generate: (n, opts) => Generator.generate(n, opts),
   // Sums can have two digits: then the clues are joined with commas (s: 1).
   encode: (p) => (p.sum ? { n: p.n, s: 1, c: p.clues.join(','), g: Array.from(p.given).join('') } : { n: p.n, c: p.clues.join(''), g: Array.from(p.given).join('') }),

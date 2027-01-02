@@ -43,6 +43,7 @@
       const res = Loop.solve(model(p), 2, 20000);
       if (res.solutions.length !== 1 || res.capped) p.given.push(e);
     }
+    PuzzleShell.addItems(p.given, lines);
     p.given.sort((a, b) => a - b);
     p.solution = sol;
     return p;

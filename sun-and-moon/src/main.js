@@ -110,7 +110,7 @@
   // Drop planets while logic still solves it. Without the planet the
   // cell is empty in the answer; every row keeps a planet.
   function dropPlanets(p, sol, solved) {
-    const n = p.n;
+    const n = p.n, older = [];
     for (const k of PuzzleShell.shuffle([...sol.keys()])) {
       if (p.lit[k] < 0) continue;
       const keep = Int8Array.from(p.lit);
@@ -120,9 +120,10 @@
       if ([...new Array(n).keys()].some((r) => ![...new Array(n).keys()].some((c) => sol2[r * n + c] === 2))) continue;
       p.lit = lightOf(n, test, sol2);
       prepare(p);
-      if (solved()) sol.set(sol2);
+      if (solved()) { older.push([keep]); sol.set(sol2); }
       else { p.lit = keep; prepare(p); }
     }
+    PuzzleShell.goBack(older, ([lit]) => { p.lit = lit; });
   }
 
   function generate(n) {

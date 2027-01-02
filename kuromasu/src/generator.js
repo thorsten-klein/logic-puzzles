@@ -39,12 +39,14 @@ const Generator = (() => {
     const clues = Int8Array.from({ length: N }, (_, k) => (s[k] === YES ? 0 : seenFrom(n, s, k)));
     const p = { n, clues };
     const solved = () => { const t = Binary.logicSolve(Rules.model(p)); return t && !t.includes(UNKNOWN); };
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
       if (!clues[k]) continue;
       const keep = clues[k];
       clues[k] = 0;
       if (!solved()) clues[k] = keep;
     }
+    PuzzleShell.addClues(clues, shown);
     p.solution = s;
     return p;
   }

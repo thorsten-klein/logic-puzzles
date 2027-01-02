@@ -124,6 +124,7 @@
         p.given = p.given.filter((x) => x !== e);
         if (!solved()) p.given.push(e);
       }
+      PuzzleShell.addItems(p.given, [...loop.keys()].filter((e) => loop[e] === LINE));
       p.solution = loop;
       return p;
     }

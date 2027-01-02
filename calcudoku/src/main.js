@@ -9,6 +9,14 @@ PuzzleShell.start({
   controls: 'Click a cell and type a number. Arrow keys move between cells.',
   size: { min: 4, max: 9, def: 5 },
   options: [{ id: 'hidden', label: 'Special rule: operations are hidden', def: false }],
+  changeRules(p, { hidden }) {
+    // A hidden operation: one that gives the target.
+    const shown = (i, t) => ['+', '-', '*', '/'].find((op) => {
+      const vals = [...p.solution].filter((_, k) => p.cage[k] === i).sort((a, b) => b - a);
+      return (vals.length === 2 || op === '+' || op === '*') && Rules.value(op, vals) === t;
+    });
+    return { ...p, hidden, ops: p.ops.map(([op, t], i) => [op && (hidden ? '?' : shown(i, t)), t]) };
+  },
   ruleNotes: (p) => (p.hidden ? ['The cages show no operation. Find one that gives the target: + or × (and − or ÷ in a cage of two).'] : []),
   generate: (n, opts) => Generator.generate(n, opts),
   encode: (p) => ({

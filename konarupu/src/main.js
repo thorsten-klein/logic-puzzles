@@ -47,11 +47,13 @@
       for (let k = 0; k < n * n; k++) p.clues[k] = m.corners(k).filter((d) => m.turnOf(loop, d) === 1).length;
       const unique = () => Loop.solvedBy(Loop.logicSolve(model(p)));
       if (!unique()) continue;
+      const shown = p.clues.slice();
       for (const k of PuzzleShell.shuffle([...p.clues.keys()])) {
         const keep = p.clues[k];
         p.clues[k] = -1;
         if (!unique()) p.clues[k] = keep;
       }
+      PuzzleShell.addClues(p.clues, shown);
       p.solution = loop;
       return p;
     }

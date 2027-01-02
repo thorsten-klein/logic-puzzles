@@ -51,11 +51,13 @@
 
   // --- generator ---
   function thinGivensAndObstacles(p, unique, black) {
+    const shown = p.isl.map((x) => x.n);
     for (const x of PuzzleShell.shuffle(p.isl.slice())) {
       const keep = x.n;
       x.n = -1;
       if (!unique()) x.n = keep;
     }
+    PuzzleShell.giveBack(p.isl.flatMap((x, i) => (x.n === shown[i] ? [] : [() => { x.n = shown[i]; }])));
     for (const k of PuzzleShell.shuffle(black.slice())) {
       p.black = p.black.filter((b) => b !== k);
       prepare(p);

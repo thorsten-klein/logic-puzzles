@@ -108,12 +108,14 @@
       const p = { R, C, room, clues };
       const unique = () => Binary.isUnique(model(p));
       if (!unique()) continue;
+      const shown = clues.slice();
       for (const g of PuzzleShell.shuffle([...new Array(count).keys()])) {
         const keep = clues[g];
         clues[g] = -1;
         if (!unique()) clues[g] = keep;
         if (Date.now() > deadline + 3000) break;
       }
+      PuzzleShell.addClues(clues, shown);
       p.solution = sol;
       return p;
     }

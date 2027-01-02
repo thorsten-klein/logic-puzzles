@@ -95,7 +95,7 @@ const LegLoop = (() => {
 
   // Drop whole circles, then numbers, while the puzzle stays unique.
   function thinCircles(cfg, p, deadline) {
-    const { kind, num } = p;
+    const { kind, num } = p, kinds = kind.slice(), nums = num.slice();
     for (const k of PuzzleShell.shuffle([...new Array(p.R * p.C).keys()])) {
       if (!kind[k]) continue;
       const keep = [kind[k], num[k]];
@@ -105,6 +105,8 @@ const LegLoop = (() => {
       if (!solvedOnce(cfg, p)) num[k] = keep[1];
       if (Date.now() > deadline + 4000) break;
     }
+    const gone = [...kind.keys()].filter((k) => kind[k] !== kinds[k] || num[k] !== nums[k]);
+    PuzzleShell.giveBack(gone.map((k) => () => { kind[k] = kinds[k]; num[k] = nums[k]; }));
   }
 
   function startGame(cfg) {

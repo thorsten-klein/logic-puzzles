@@ -108,6 +108,7 @@
   // Drops numbers (to a plain given cell), then given cells, while the
   // puzzle stays unique.
   function thin(clues, unique, until) {
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...clues.keys()])) {
       if (clues[k] < 0) continue;
       const keep = clues[k];
@@ -116,6 +117,7 @@
       if (clues[k] === 0) { clues[k] = -1; if (!unique()) clues[k] = 0; }
       if (Date.now() > until) break;
     }
+    PuzzleShell.addClues(clues, shown);
   }
 
   function generate(n) {

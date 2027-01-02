@@ -114,6 +114,7 @@
   // Drop numbers (keep the circles) while logic still solves it.
   function dropNumbers(p) {
     const { clues } = p;
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...clues.keys()])) {
       if (clues[k] <= 0) continue;
       const keep = clues[k];
@@ -121,6 +122,7 @@
       const t = Binary.logicSolve(model(p));
       if (!t || t.includes(UNKNOWN)) clues[k] = keep;
     }
+    PuzzleShell.addClues(clues, shown);
   }
 
   function generate(n) {

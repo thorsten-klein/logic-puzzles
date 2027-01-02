@@ -117,6 +117,7 @@ const Generator = (() => {
       const full = clues.slice();
       thinClues(clues, unique, deadline);
       makeHumane(p, full);
+      PuzzleShell.addClues(clues, full);
       return p;
     }
     return null;

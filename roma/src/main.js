@@ -83,6 +83,7 @@
         const p = prepare({ R: n, C: n, region: randomRegions(n, n, circle, arrow), circle });
         if (!Flow.setGivens(cfg, p, arrow, { fixNodes: 5000, nodes: 30000 })) continue;
         p.solution = arrow;
+        Flow.addArrows(p, arrow);
         return p;
       }
       return null;

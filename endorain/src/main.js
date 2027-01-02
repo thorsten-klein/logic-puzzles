@@ -138,12 +138,14 @@
       const sol = fromLines(p, lines);
       const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
       if (!unique()) continue;
+      const shown = p.clues.slice();
       for (const g of PuzzleShell.shuffle([...new Array(count).keys()])) {
         const keep = p.clues[g];
         p.clues[g] = -1;
         if (!unique()) p.clues[g] = keep;
         if (Date.now() > deadline + 3000) break;
       }
+      PuzzleShell.addClues(p.clues, shown);
       p.solution = sol;
       return p;
     }

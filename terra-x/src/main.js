@@ -114,6 +114,7 @@
       p.given[r] = 0;
       if (!byLogic(p)) p.given[r] = sol[r];
     }
+    PuzzleShell.addClues(p.given, sol);
   }
 
   function generate(n) {

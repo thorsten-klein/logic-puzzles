@@ -127,6 +127,7 @@
   function dropMarks(p, deadline) {
     const { room, mark } = p;
     const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
+    const shown = mark.slice();
     for (const k of PuzzleShell.shuffle([...mark.keys()])) {
       if (!mark[k]) continue;
       const keep = mark[k];
@@ -136,6 +137,7 @@
       if (!left || !solved()) mark[k] = keep;
       if (Date.now() > deadline + 4000) break;
     }
+    PuzzleShell.addClues(mark, shown);
   }
 
   function generate(n) {

@@ -96,7 +96,9 @@
         p.given[i] = sol[i];
       }
       if (!solved()) continue;
+      const left = p.left.slice(), top = p.top.slice();
       thinGivensAndClues(p, N, n, solved);
+      PuzzleShell.addClues(p.left, left, p.top, top, p.given, sol);
       p.solution = sol;
       return p;
     }

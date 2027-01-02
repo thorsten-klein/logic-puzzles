@@ -115,6 +115,7 @@ const Fillo = (() => {
         if (Date.now() > deadline + 4000) break;
       }
       addGivensForLogic(p);
+      PuzzleShell.addClues(p.given, sol);
       return p;
     }
     return null;

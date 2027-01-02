@@ -18,6 +18,7 @@ const { root, loadGame, sizesOf, checkBoard, isEmpty, ser, clone } = require('./
 const { kindOf, CHECKS, SKIP, MARKS_STATE } = require('./kinds');
 const { workout } = require('./coverage');
 const { times } = require('./steps');
+const { extraTests } = require('./extras');
 
 const MANIFEST = require('../../games-manifest.json');
 const full = !!process.env.FULL;
@@ -301,6 +302,7 @@ const title = (slug) => `${slug} (${kindOf(slug)})`;
 // Adds the tests of one puzzle (call it inside its test.describe).
 function puzzleTests(slug, extra = {}) {
   logicTests(slug, loadGame(slug), extra);
+  extraTests(slug);
   uiTests(slug);
   // Code coverage: only with COVERAGE=1 (npm run test:coverage).
   if (process.env.COVERAGE) {

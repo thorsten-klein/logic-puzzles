@@ -188,6 +188,7 @@
         p.given = p.given.filter((x) => x !== e);
         if (!byLogic(p)) p.given.push(e);
       }
+      PuzzleShell.addItems(p.given, [...loop.keys()].filter((e) => loop[e] === LINE));
       p.given.sort((a, b) => a - b);
       p.solution = loop;
       return p;

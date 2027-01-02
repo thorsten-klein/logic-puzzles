@@ -86,11 +86,13 @@
     const sol = randomSquare(n);
     const given = Int8Array.from(sol);
     const solved = () => { const c = startCand(n, given); return propagate(n, c) && c.every(one); };
+    const shown = given.slice();
     for (const k of PuzzleShell.shuffle([...new Array(n * n).keys()])) {
       const v = given[k];
       given[k] = -1;
       if (!solved()) given[k] = v;
     }
+    PuzzleShell.addClues(given, shown);
     return { n, given, solution: sol };
   }
 

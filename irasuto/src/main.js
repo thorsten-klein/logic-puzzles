@@ -71,16 +71,18 @@
   // what the others see, so recount.
   function dropNumbers(p, sol) {
     const { R, C, num } = p;
-    const N = R * C;
+    const N = R * C, older = [];
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
       if (num[k] < 0) continue;
-      const keep = num[k];
+      const keep = num[k], all = num.slice();
       num[k] = -1;
       const before = Int8Array.from(num);
       computeSeen(N, C, R, sol, num);
       const t = Binary.logicSolve(model(p));
       if (!t || t.includes(UNKNOWN)) { num.set(before); num[k] = keep; }
+      else older.push(all);
     }
+    PuzzleShell.goBack(older, (x) => num.set(x));
   }
 
   function generate(n) {

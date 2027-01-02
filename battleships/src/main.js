@@ -131,6 +131,7 @@
       p.given[k] = 0;
       if (!Binary.isUnique(model(p))) p.given[k] = sol[k];
     }
+    PuzzleShell.addClues(p.given, sol);
     p.solution = sol;
     return p;
   }

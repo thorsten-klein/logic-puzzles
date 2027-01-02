@@ -144,6 +144,7 @@
       const res = Binary.solve(model(p), 2, 20000);
       if (res.solutions.length !== 1 || res.capped) p.given[k] = sol[k];
     }
+    PuzzleShell.addClues(p.given, sol.map((v, k) => (p.light[k] ? 0 : v)));
     p.solution = sol;
     return p;
   }

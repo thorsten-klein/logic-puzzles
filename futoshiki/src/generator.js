@@ -36,11 +36,16 @@ const Generator = (() => {
     // solutions differ, until unique.
     PuzzleShell.addGivens(p.given, sol, () => solutions(p));
     // Drop signs, then givens, while unique.
+    const all = { h: h.join(''), v: v.join('') };
     dropSigns(p);
     PuzzleShell.dropGivens(p.given, () => unique(p));
     p.h = p.h.join('');
     p.v = p.v.join('');
     Rules.makeHumane(p);
+    // Extra clues: signs and cells, by turns.
+    const signs = ['h', 'v'].flatMap((x) => [...p[x]].flatMap((c, i) => (c === all[x][i] ? [] : [() => { p[x] = p[x].slice(0, i) + all[x][i] + p[x].slice(i + 1); }])));
+    const open = [...sol.keys()].filter((k) => !p.given[k]);
+    PuzzleShell.giveBack(signs, open.map((k) => () => { p.given[k] = sol[k]; }));
     return p;
   }
 

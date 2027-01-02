@@ -91,6 +91,7 @@
     const { black } = p;
     const unique = () => { const r = solve(p, 2, 30000); return r.solutions.length === 1 && !r.capped; };
     if (!unique()) return false;
+    const shown = black.slice();
     for (const k of PuzzleShell.shuffle([...black.keys()])) {
       if (black[k] < 2) continue;
       const keep = black[k];
@@ -98,6 +99,7 @@
       if (!unique()) black[k] = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(black, shown);
     return true;
   }
 

@@ -194,7 +194,7 @@
   }
 
   function thinCounts(p, sol, regions, unique, deadline) {
-    const { clues, shade } = p;
+    const { clues, shade } = p, shown = clues.slice();
     const sizeClue = new Set(regions.map((cells) => cells.find((k) => clues[k] === cells.length)));
     for (const k of PuzzleShell.shuffle([...clues.keys()])) {
       if (!clues[k] || sizeClue.has(k)) continue;
@@ -204,6 +204,8 @@
       if (!unique()) { clues[k] = keep; shade[k] = sol[k]; }
       if (Date.now() > deadline + 3000) break;
     }
+    const gone = [...clues.keys()].filter((k) => clues[k] !== shown[k]);
+    PuzzleShell.giveBack(gone.map((k) => () => { clues[k] = shown[k]; shade[k] = sol[k]; }));
   }
 
   function generate(n) {

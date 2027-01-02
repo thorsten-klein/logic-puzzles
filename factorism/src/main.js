@@ -54,6 +54,7 @@
       p.prod[k] = 0;
       if (solve(p).length !== 1) p.prod[k] = keep;
     }
+    PuzzleShell.addClues(p.prod, full);
     p.solution = Int8Array.from([...top, ...left]);
     return p;
   }

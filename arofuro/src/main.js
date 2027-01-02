@@ -102,6 +102,7 @@
     if (!Flow.setGivens(cfg, p, b.arrow, { fixNodes: 8000, nodes: 8000, until: deadline })) return null;
     p.solution = b.arrow;
     Flow.makeHumane(cfg, p);
+    Flow.addArrows(p, b.arrow);
     return p;
   }
 

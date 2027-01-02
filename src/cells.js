@@ -70,6 +70,7 @@ const Cells = (() => {
       p.fixed[k] = 0;
       if (!logicSolve(cfg, p, 500)) p.fixed[k] = v;
     }
+    PuzzleShell.addClues(p.fixed, Array.from(p.solution, (v, k) => (cfg.clue(p, k) ? p.fixed[k] : v)));
   }
 
   // Null when it takes too long.

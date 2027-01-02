@@ -138,6 +138,8 @@
         p.given = p.given.filter((x) => x !== g);
         if (!isUnique(p)) p.given.push(g);
       }
+      const open = [...arrowsOf(p, fill.solutions[0])].filter(([k]) => !p.given.some((x) => x.k === k));
+      PuzzleShell.giveBack(open.map(([k, d]) => () => p.given.push({ k, d })));
       p.solution = solve(p, 1).solutions[0];
       return p;
     }

@@ -65,11 +65,13 @@
       });
       const unique = () => Binary.isUnique(model(p));
       if (!unique()) continue;
+      const rows = p.rowCnt.slice(), cols = p.colCnt.slice();
       for (const [arr, i] of PuzzleShell.shuffle([...new Array(n).keys()].flatMap((i) => [[p.rowCnt, i], [p.colCnt, i]]))) {
         const keep = arr[i];
         arr[i] = -1;
         if (!unique()) arr[i] = keep;
       }
+      PuzzleShell.addClues(p.rowCnt, rows, p.colCnt, cols, PuzzleShell.FILLED);
       p.solution = sol;
       return p;
     }

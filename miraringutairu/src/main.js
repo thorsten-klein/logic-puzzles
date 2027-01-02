@@ -160,10 +160,12 @@
     const unique = () => Binary.isUnique(model(p));
     const blockOf = new Int32Array(clues.length).fill(-1);
     blocks.forEach((b, i) => b.forEach((k) => { blockOf[k] = i; }));
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...clues.keys()])) {
       if (clues[k]) thinCell(p, blocks, blockOf, k, unique);
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(clues, shown);
   }
 
   function generate(n) {

@@ -55,6 +55,7 @@
       p.prod[k] = 0;
       if (!byLogic(p)) p.prod[k] = keep;
     }
+    PuzzleShell.addClues(p.prod, full);
     return p;
   }
 
