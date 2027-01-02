@@ -73,12 +73,14 @@
     const { clues } = p;
     const solved = () => Loop.solvedBy(Loop.logicSolve(model(p)));
     if (!solved()) return false;
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...clues.keys()])) {
       if (clues[k] < 0) continue;
       const keep = clues[k];
       clues[k] = -1;
       if (!solved()) clues[k] = keep;
     }
+    PuzzleShell.addClues(clues, shown);
     return true;
   }
 

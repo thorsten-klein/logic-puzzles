@@ -196,12 +196,14 @@
   function dropClues(p) {
     const isUnique = () => { const r = Binary.solve(model(p), 2, 4000); return r.solutions.length === 1 && !r.capped; };
     const stop = Date.now() + 1500;
+    const shown = p.clues.slice();
     for (const g of PuzzleShell.shuffle([...p.clues.keys()])) {
       const keep = p.clues[g];
       p.clues[g] = 0;
       if (!isUnique()) p.clues[g] = keep;
       if (Date.now() > stop) break;
     }
+    PuzzleShell.addClues(p.clues, shown);
   }
 
   function generate(n) {

@@ -65,10 +65,13 @@
   // Drop givens, then clues, while the answer stays unique.
   function thin(p, unique) {
     PuzzleShell.dropGivens(p.given, unique);
+    const shown = p.clues.slice();
     for (const cl of PuzzleShell.shuffle(p.clues.slice())) {
       p.clues = p.clues.filter((x) => x !== cl);
       if (!unique()) p.clues.push(cl);
     }
+    const gone = shown.filter((x) => !p.clues.includes(x)), open = [...p.given.keys()].filter((k) => !p.given[k]);
+    PuzzleShell.giveBack(gone.map((x) => () => p.clues.push(x)), open.map((k) => () => { p.given[k] = p.solution[k]; }));
   }
 
   function generate(n) {

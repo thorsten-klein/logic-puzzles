@@ -131,12 +131,14 @@
       const given = Int8Array.from(sol);
       const solved = () => { const c = startCand(p, given); return propagate(p, c) && c.every((m, k) => arrow[k] >= 0 || one(m)); };
       if (!solved()) continue;
+      const shown = given.slice();
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
         if (!given[k]) continue;
         const v = given[k];
         given[k] = 0;
         if (!solved()) given[k] = v;
       }
+      PuzzleShell.addClues(given, shown);
       p.given = given;
       p.solution = sol;
       return p;

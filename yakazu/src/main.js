@@ -76,12 +76,14 @@
   // Drop givens while propagation alone still solves the board.
   function dropGivens(p, given) {
     const solved = () => { const c = startCand(p, given); return propagate(p, c) && c.every((m, k) => p.black[k] || one(m)); };
+    const shown = given.slice();
     for (const k of PuzzleShell.shuffle([...given.keys()])) {
       if (!given[k]) continue;
       const v = given[k];
       given[k] = 0;
       if (!solved()) given[k] = v;
     }
+    PuzzleShell.addClues(given, shown);
   }
 
   // Random black cells. More are added until every white cell lies in a

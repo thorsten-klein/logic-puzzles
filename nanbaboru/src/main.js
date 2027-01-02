@@ -137,6 +137,7 @@
       if (!unique()) continue;
       thin(p, given, unique);
       for (let x = 0; x < N; x++) if (given[x]) p.mark[x] = 0;
+      PuzzleShell.addClues(p.mark, Uint8Array.from(sol, (v, x) => (given[x] ? 0 : 1 + !v)));
       p.given = given;
       p.solution = sol;
       return p;

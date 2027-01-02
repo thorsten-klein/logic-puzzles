@@ -118,13 +118,15 @@
 
   // Turns numbers into "?" while it stays unique.
   function hideNumbers(clues, unique, until) {
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...clues.keys()])) {
       if (clues[k] <= 0) continue;
       const keep = clues[k];
       clues[k] = 0;
       if (!unique()) clues[k] = keep;
-      if (Date.now() > until) return;
+      if (Date.now() > until) break;
     }
+    PuzzleShell.addClues(clues, shown);
   }
 
   function generate(n) {

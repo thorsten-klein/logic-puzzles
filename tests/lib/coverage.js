@@ -580,8 +580,14 @@ async function workout(page, slug, more) {
     await clickIf(page, '#btn-back-confirm');
   }
 
+  // Levels of this game, then Adapt: all special rules, more clues, Cancel.
+  await inOrder(['#game-level [data-level="0"]', '#game-level [data-level="4"]'], (b) => clickIf(page, b));
   // A saved game is resumed after a reload; a state link restores a board.
   await playSize(page, null);
+  await clickIf(page, '#btn-adapt');
+  await page.waitForTimeout(3000);
+  await clickAll(page, '#modal-adapt .fits input');
+  await inOrder(['#clues-inc', '#btn-adapt-start', '#btn-adapt-cancel', '#btn-adapt', '#btn-adapt-cancel'], (b) => clickIf(page, b));
   await page.mouse.click(10, 10);
   await page.reload();
   await page.waitForTimeout(300);

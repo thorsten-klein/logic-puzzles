@@ -121,6 +121,9 @@
       const p = randomBoard(n);
       if (!p.solution.length || !makeUnique(p) || !byLogic(p)) continue;
       for (const k of PuzzleShell.shuffle([...p.circle.keys()])) thinAt(p, k);
+      const all = { ...p, num: p.num.slice() };
+      setNumbers(all);
+      PuzzleShell.addClues(p.num, all.num);
       return p;
     }
   }

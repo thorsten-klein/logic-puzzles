@@ -147,6 +147,8 @@
   <h2>${I18n.t('Settings')}</h2>
   <fieldset class="lang-pick"><legend>${I18n.t('Language')}</legend>${FLAGS.map(flag).join('')}</fieldset>
   ${I18n.lang === 'en' ? '' : `<p>${I18n.t('Hints in the games are in English for now.')}</p>`}
+  <fieldset class="level-pick"><legend>${I18n.t('Experience level')}</legend>${Levels.cards(ROOT)}
+    <p>${I18n.t('New puzzles get extra clues for your level. Each game can have its own level: pick it on its start screen.')}</p></fieldset>
   <button id="keyboardless-btn" class="switch" type="button" role="switch"><span>${I18n.t('Keyboardless mode')}<small>${I18n.t('Tap a cell to pick its value')}</small></span><i aria-hidden="true"></i></button>
   ${window.openClearData ? `<button id="clear-btn" class="icon-btn" type="button">${TRASH}${I18n.t('Clear saved data')}</button>` : ''}
   <div class="reload">
@@ -163,7 +165,9 @@
       try { localStorage.setItem(NO_KEYS, keyboardless() ? 'off' : 'on'); } catch { /* no storage */ }
       showKeys();
     });
-    btn.addEventListener('click', () => { showKeys(); modal.hidden = false; });
+    const showLevel = () => Levels.show(modal, Levels.general());
+    Levels.onPick(modal, (n) => { Levels.setGeneral(n); showLevel(); });
+    btn.addEventListener('click', () => { showKeys(); showLevel(); modal.hidden = false; });
     showKeys();
     document.getElementById('btn-settings-close').addEventListener('click', () => { modal.hidden = true; });
     document.getElementById('clear-btn')?.addEventListener('click', () => { modal.hidden = true; window.openClearData(); });

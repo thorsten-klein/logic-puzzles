@@ -150,6 +150,7 @@
       }
       p.solution = sol;
       makeHumane(p);
+      PuzzleShell.addClues(p.given, sol);
       return p;
     }
     return null;

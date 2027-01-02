@@ -159,6 +159,7 @@
     p.solution = Int8Array.from(sq, (v) => (v === S ? 0 : v));
     const order = PuzzleShell.shuffle([...sq.keys()].filter((k) => !p.black[k]));
     for (let i = 0; i < order.length && !isEasy(p); i++) p.given[order[i]] = sq[order[i]];
+    const allSums = p.sum.slice();
     for (const i of PuzzleShell.shuffle([...p.sum.keys()])) {
       if (p.diag || !p.sum[i]) continue;
       const keep = p.sum[i];
@@ -171,6 +172,7 @@
       p.given[k] = 0;
       if (!isEasy(p)) p.given[k] = keep;
     }
+    PuzzleShell.addClues(p.sum, allSums, p.given, p.solution);
     return p;
   }
 
@@ -408,6 +410,10 @@
         'number more than once. A black cell has at most two sums, in opposite corners. ' +
         'A dot sits between two white cells exactly when their numbers differ by 1.',
     }],
+    changeRules(p, { diag }) {
+      const q = fromSquare(p.S, Array.from(p.solution, (v) => v || p.S), diag);
+      return Object.assign(q, { given: p.given, solution: p.solution });
+    },
     ruleNotes: (p) => (p.diag ? ['Sums run diagonally. A number in a corner of a black cell adds up the diagonal that starts at this corner.'] : []),
     solvedText: 'Every sum and dot checks out — nicely done.',
     generate,

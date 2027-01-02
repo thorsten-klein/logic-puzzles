@@ -114,8 +114,10 @@
       const solved = () => { const c = startCand(p, p.given); return propagate(p, c) && c.every(one); };
       addFigures(p, sol, solved);
       if (!solved()) continue;
+      const rows = p.rowClue.slice(), cols = p.colClue.slice();
       dropClues(p, solved);
       PuzzleShell.dropGivens(p.given, solved);
+      PuzzleShell.addClues(p.rowClue, rows, p.colClue, cols, p.given, sol);
       p.solution = sol;
       return p;
     }

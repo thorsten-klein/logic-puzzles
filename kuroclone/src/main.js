@@ -180,6 +180,7 @@
   function thinClueArrows(p, clues, N, deadline) {
     const unique = () => Binary.isUnique(model(p), Binary.lastResort(deadline));
     if (!unique()) return false;
+    const shown = clues.slice();
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
       if (!clues[k]) continue;
       const keep = clues[k];
@@ -187,6 +188,7 @@
       if (!unique()) clues[k] = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(clues, shown);
     return true;
   }
 

@@ -181,6 +181,9 @@ const Flow = (() => {
     return true;
   }
 
+  // Extra arrows of the answer (circles have none).
+  const addArrows = (p, arrow) => PuzzleShell.addClues(p.given, Array.from(arrow, (v, k) => (p.circle[k] ? 0 : v)));
+
   // Walks the hints. Where one is too hard, its cell becomes a given.
   // Then every hint is a step a person can follow.
   function makeHumane(cfg, p) {
@@ -282,5 +285,5 @@ const Flow = (() => {
     });
   }
 
-  return { makeHumane, one, low, target, sides, solve, startCand, randomGoals, arrowForest, setGivens, startGame };
+  return { makeHumane, addArrows, one, low, target, sides, solve, startCand, randomGoals, arrowForest, setGivens, startGame };
 })();

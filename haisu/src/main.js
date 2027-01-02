@@ -78,7 +78,9 @@
       }
       const p = { R: n, C: n, room, count, entry, start, goal };
       if (!Links.unique(model(p), 8000)) continue;
+      const counts = count.slice(), entries = entry.slice();
       thin(p, deadline);
+      PuzzleShell.addClues(count, counts, entry, entries);
       p.solution = state;
       return p;
     }

@@ -96,15 +96,17 @@
 
   // Drop circles while it stays unique (the other counts change).
   function dropCircles(p, sol, nb, deadline) {
-    const { num } = p;
+    const { num } = p, older = [];
     for (const k of PuzzleShell.shuffle([...num.keys()])) {
       if (num[k] < 0) continue;
       const before = Int8Array.from(num);
       num[k] = -1;
       recount(sol, num, nb);
       if (!Binary.isUnique(model(p))) num.set(before);
+      else older.push(before);
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.goBack(older, (x) => num.set(x));
   }
 
   function generate(n) {

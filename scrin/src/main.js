@@ -188,6 +188,7 @@
 
   // Drop numbers (keep circles), then whole circles where possible.
   function thinCircles(ring, unique, deadline) {
+    const shown = ring.slice();
     for (const k of PuzzleShell.shuffle([...ring.keys()])) {
       if (!ring[k]) continue;
       const keep = ring[k];
@@ -197,6 +198,7 @@
       if (!unique()) ring[k] = 1;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(ring, shown);
   }
 
   function generate(n) {

@@ -93,6 +93,10 @@
       else { p.edot = p.edot.filter((e) => e !== x); if (!solved()) p.edot.push(x); }
       if (Date.now() > deadline + 4000) break;
     }
+    PuzzleShell.giveBack([
+      ...cells.filter((k) => !p.cdot[k]).map((k) => () => { p.cdot[k] = 1; }),
+      ...edges.filter((e) => !p.edot.includes(e)).map((e) => () => p.edot.push(e)),
+    ]);
     p.edot.sort((a, b) => a - b);
   }
 

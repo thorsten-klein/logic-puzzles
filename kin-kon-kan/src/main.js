@@ -130,6 +130,11 @@
       // Letters in reading order around the board.
       list.sort((a, b) => a[0] - b[0]);
       const p = make(list);
+      PuzzleShell.giveBack(pairs.filter((x) => !list.includes(x)).map((x) => () => {
+        list.push(x);
+        list.sort((a, b) => a[0] - b[0]);
+        p.clues = make(list).clues;
+      }));
       p.solution = mir;
       return p;
     }

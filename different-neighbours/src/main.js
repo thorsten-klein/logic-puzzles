@@ -100,6 +100,7 @@
       const res = solve(p, startCand(p), 2);
       if (res.solutions.length !== 1 || res.capped) p.given[g] = sol[g];
     }
+    PuzzleShell.addClues(p.given, sol);
   }
 
   function generate(n) {

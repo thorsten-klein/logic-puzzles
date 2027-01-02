@@ -182,12 +182,14 @@
   }
 
   function thinIchimagaGivens(p, unique, deadline) {
+    const shown = p.isl.map((x) => x.n);
     for (const x of PuzzleShell.shuffle(p.isl.slice())) {
       const keep = x.n;
       x.n = -1;
       if (!unique()) x.n = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.giveBack(p.isl.flatMap((x, i) => (x.n === shown[i] ? [] : [() => { x.n = shown[i]; }])));
   }
 
   // Random circles joined by lines. Returns { isl, joined } or null.

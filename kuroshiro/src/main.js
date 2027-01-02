@@ -204,6 +204,7 @@
   // Drop circles where the answer keeps at most one turn between circles.
   function dropCircles(p, ring, deadline) {
     const { mark } = p;
+    const shown = mark.slice();
     for (const k of PuzzleShell.shuffle([...mark.keys()])) {
       if (!mark[k]) continue;
       const keep = mark[k];
@@ -211,6 +212,7 @@
       if (turnsBetween(ring, mark) > 1 || !isUnique(p, deadline)) mark[k] = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(mark, shown);
   }
 
   function generate(n) {

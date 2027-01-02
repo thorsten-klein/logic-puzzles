@@ -119,12 +119,14 @@
 
   // Drop room numbers the answer does not need.
   function dropClues(p, deadline) {
+    const shown = p.clues.slice();
     for (const r of PuzzleShell.shuffle([...p.clues.keys()])) {
       const keep = p.clues[r];
       p.clues[r] = -1;
       if (!Binary.isUnique(model(p))) p.clues[r] = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(p.clues, shown);
   }
 
   function generate(n) {

@@ -38,6 +38,11 @@
 //   modes                     optional kinds of clicks [{ id, label }]: a
 //                             button for each below the board; the first
 //                             one is on at the start
+//   changeRules(puzzle, opts) optional: the same board and answer with these
+//                             options (for the Adapt popup), where more than the
+//                             flags puzzle[id] changes
+//   fitsRules(puzzle, opts)   optional: does the answer fit these options, as
+//                             the only one? For games where decode does not check
 //   ruleNotes(puzzle)         optional texts for the special rules the
 //                             puzzle uses; shown above the board
 
@@ -91,6 +96,9 @@ const PuzzleShell = (() => {
     return `<p class="aka">${I18n.t('This puzzle is also known as {names}.', { names: g.aka.join(', ') })}</p>`;
   }
 
+  // Can the player ask for extra clues? Games without hints can not fill cells.
+  const canAdd = (cfg) => Boolean(cfg.hints && cfg.applyHint);
+
   function pageHtml(cfg) {
     return `${ICONS}
 <div id="app">
@@ -122,13 +130,21 @@ const PuzzleShell = (() => {
       <p class="rules game-rules">${I18n.rules(cfg.id, cfg.rules)}</p>
       ${akaHtml(cfg)}
       <div id="menu-example" class="info-example"></div>
-      <div class="control"><label>${cfg.size.label || 'Board size'}</label>
+      <div id="level-settings">
+      <div class="control size-control"><label>${cfg.size.label || 'Board size'}</label>
         <div class="stepper"><button id="size-dec" type="button">−</button>
           <span id="size-val"></span><button id="size-inc" type="button">+</button></div>
         <span class="size-default">${I18n.t('Default: {size}', { size: cfg.size.text ? cfg.size.text(cfg.size.def) : cfg.size.def })}</span>
         <button id="size-reset" class="icon-btn" type="button" title="Back to the default settings"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>Reset</button></div>
-      ${(cfg.options || []).map((o) => `<div class="control"><label class="toggle">
+      ${(cfg.options || []).map((o) => `<div class="control rule-control"><label class="toggle">
         <input type="checkbox" id="opt-${o.id}"><span>${o.label}</span></label></div>`).join('')}
+      ${canAdd(cfg) ? `<fieldset id="game-level" class="level-pick"><legend>${I18n.t('Your level in this game')}</legend>${Levels.cards('../')}
+        <p>${I18n.t('Your choice here is only for this game. To change the level for all games, open the {link}.', { link: `<button id="level-settings-btn" class="text-link" type="button">${I18n.t('general settings')}</button>` })}</p></fieldset>
+      <div class="control"><label>Extra clues</label>
+        <div class="stepper"><button id="clues-dec" type="button" aria-label="Fewer clues">−</button>
+          <span id="clues-val"></span><button id="clues-inc" type="button" aria-label="More clues">+</button></div>
+        <span id="clues-default" class="size-default"></span></div>` : ''}
+      </div>
       <button id="play-btn" class="success icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>Play</button>
       <button id="play-shared-btn" type="button">Play shared puzzle…</button>
       <button id="btn-menu-back" class="icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>Go back</button>
@@ -150,6 +166,7 @@ const PuzzleShell = (() => {
         <button id="giveup-btn" class="orange icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg>Show solution</button>
       </div>
       <div class="actions">
+        <button id="btn-adapt" class="icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg>Adapt</button>
         <button id="btn-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg>Next</button>
       </div>
     </div>
@@ -165,6 +182,7 @@ const PuzzleShell = (() => {
   <div class="actions sticky-actions"><button id="modal-continue" class="success" type="button">Continue</button>
     <button id="modal-replay" class="warning" type="button">Restart</button>
     <button id="modal-close" class="danger" type="button">Quit</button>
+    <button id="modal-adapt-btn" class="icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg>Adapt</button>
     <button id="modal-regen-similar" class="regen-btn icon-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg>Next</button></div>
 </div></div>
 <div id="modal-solution" class="modal" hidden><div class="modal-content">
@@ -242,6 +260,16 @@ const PuzzleShell = (() => {
     <button id="btn-info-close" class="primary" type="button">Close</button>
   </div>
 </div></div>
+<div id="modal-adapt" class="modal" hidden><div class="modal-content">
+  <h2>Adapt the level</h2>
+  <div id="adapt-settings"></div>
+  <p>The puzzle and your entries stay.</p>
+  <p class="adapt-note">This is for this puzzle only. Pick your level for this game on its start screen, and for all games in the settings.</p>
+  <button id="btn-adapt-general" type="button">Open the settings</button>
+  <p id="adapt-status" class="status"></p>
+  <div class="actions"><button id="btn-adapt-start" class="success" type="button">Apply</button>
+    <button id="btn-adapt-cancel" type="button">Cancel</button></div>
+</div></div>
 <div id="modal-back-confirm" class="modal" hidden><div class="modal-content">
   <h2>Do you really want to <span class="keep-line">leave the game?</span></h2><p>If you want to continue later, you can find it under “My recent games”.</p>
   <div class="actions"><button id="btn-back-confirm" class="primary" type="button">Leave</button>
@@ -300,10 +328,55 @@ const PuzzleShell = (() => {
 
   // While a board is made, the solvers may use only steps that a person
   // can do (`easy`). So a clue is dropped only if the board stays easy.
-  const level = { easy: false, cfg: null };
+  // more: extra clues of the last board (see giveBack).
+  const level = { easy: false, cfg: null, more: [] };
   function makeEasy(cfg, raw, n, opts) {
     Object.assign(level, { easy: true, cfg });
     try { return raw(n, opts); } finally { level.easy = false; }
+  }
+
+  // Extra clues: a generator drops all clues it does not need. Then it calls
+  // this to say which clues could come back. Nothing changes yet: the player
+  // picks how many, also during a game (see adapt). Each group is a list of
+  // functions that add one clue to the board. The groups take turns, so every
+  // kind gets some. A quarter of each group stays away: the board must not be
+  // solved at the start. The last call for a board counts.
+  const MAX_EXTRA = 30;
+  function giveBack(...groups) {
+    spareClues(groups.map((g) => (g === FILLED ? g : shuffle(g.slice()).slice(0, Math.ceil(g.length * 0.75)))));
+  }
+  function spareClues(groups) {
+    level.more = [];
+    for (let i = 0; level.more.length < MAX_EXTRA && groups.some((g) => i < g.length); i++) {
+      for (const g of groups) if (i < g.length) level.more.push(g[i]);
+    }
+    level.more.length = Math.min(level.more.length, MAX_EXTRA);
+  }
+
+  // A group for games that print clues only outside the grid: some extra
+  // clues are cells filled in instead (null, see fillSome).
+  const FILLED = new Array(MAX_EXTRA).fill(null);
+
+  // giveBack for clue arrays: addClues(clues, full) takes values from `full`
+  // (the clues before any was dropped, or the answer). More pairs are more
+  // kinds of clues: addClues(clues, full, given, answer). FILLED may come last.
+  function addClues(...pairs) {
+    const groups = pairs.length % 2 ? [pairs.pop()] : [];
+    for (let i = pairs.length - 2; i >= 0; i -= 2) {
+      const [now, full] = [pairs[i], pairs[i + 1]];
+      groups.unshift([...now.keys()].filter((k) => now[k] !== full[k]).map((k) => () => { now[k] = full[k]; }));
+    }
+    giveBack(...groups);
+  }
+
+  // giveBack for a list of clues: the items of `full` that are missing.
+  const addItems = (list, full) => giveBack(full.filter((x) => !list.includes(x)).map((x) => () => list.push(x)));
+
+  // For games where a dropped clue changes the others: `older` holds the
+  // board before each drop. Each extra clue takes back one drop, the last
+  // one first. set(board) puts a board in place.
+  function goBack(older, set) {
+    spareClues([older.slice(Math.floor(older.length / 4)).reverse().map((x) => () => set(x))]);
   }
 
   // Until when a generator may work: `ms` from now. The try for an easy
@@ -319,10 +392,11 @@ const PuzzleShell = (() => {
     return Boolean(r) && !r.hard.length;
   }
 
-  // Plays a board with the hints alone. Returns { hard, steps }: the hard
-  // hints, and the number of all hints. Null if time ran out first.
+  // Plays a board with the hints alone. Returns { hard, steps, solved }: the
+  // hard hints, the number of all hints, and if they solve the board. Null if
+  // time ran out first.
   function hardSteps(cfg, p, until) {
-    if (!cfg.hints || !cfg.applyHint) return { hard: [], steps: 0 };
+    if (!cfg.hints || !cfg.applyHint) return { hard: [], steps: 0, solved: true };
     const s = cfg.newState(p), hard = [];
     let steps = 0;
     for (; steps < 2000 && !cfg.check(p, s); steps++) {
@@ -332,7 +406,7 @@ const PuzzleShell = (() => {
       if (tooHard(h)) hard.push(h);
       cfg.applyHint(p, s, h);
     }
-    return { hard, steps };
+    return { hard, steps, solved: cfg.check(p, s) };
   }
 
   // Makes boards until every step is easy, or time runs out. Then the
@@ -352,8 +426,7 @@ const PuzzleShell = (() => {
     const soon = Date.now() + 1000;
     const done = () => Date.now() > until || (best && Date.now() > soon && 10 * best.hard.length <= best.steps);
     for (let i = 0; i < 20 && (i === 0 || !done()); i++) {
-      // If no easy board is found, a harder one starts with steps done.
-      const p = makeEasy(cfg, raw, n, opts) || raw(n, opts);
+      const p = newBoard(cfg, raw, n, opts);
       const r = p && playable(cfg, p, best ? until : Infinity);
       if (!r) continue;
       if (!r.hard.length) return p;
@@ -362,6 +435,190 @@ const PuzzleShell = (() => {
       if (3 * r.hard.length > r.steps) break;
     }
     return best && startEasy(cfg, best.p, best.hard);
+  }
+
+  // One board, with its extra clues noted. If no easy one is found, a
+  // harder one: that starts with steps done.
+  function newBoard(cfg, raw, n, opts) {
+    level.more = [];
+    const p = makeEasy(cfg, raw, n, opts) || raw(n, opts);
+    if (p) spare.set(p, level.more);
+    return p;
+  }
+
+  // The extra clues of a board just made: functions (see giveBack).
+  const spare = new WeakMap();
+  // The same in a form that can be saved: { stages, plan, presets, at }.
+  //   stages    share data of the board with 0, 1, 2, ... printed extra clues
+  //   plan      kind of each extra clue: c (printed) or f (filled in). After
+  //             its end all are filled in
+  //   presets   state at the start with 0, 1, 2, ... filled in (null: empty)
+  //   at        number of extra clues now
+  const extras = new WeakMap();
+  const jsonCopy = (x) => JSON.parse(JSON.stringify(x));  // NOSONAR: share data is JSON
+
+  // Share data without the steps done at the start.
+  function bare(cfg, p) {
+    const d = { ...cfg.encode(p) };
+    delete d.preset;
+    return jsonCopy(d);
+  }
+  const noExtras = (cfg, p) => ({ stages: [bare(cfg, p)], plan: '', presets: [p.preset ?? null], at: 0 });
+
+  // Notes the extra clues of new board p. They are put on p one by one to get
+  // the stages, so the result is a fresh copy without them.
+  function withExtras(cfg, p) {
+    const more = spare.get(p) || [], x = noExtras(cfg, p);
+    let fresh = p;
+    if (more.some(Boolean)) {
+      try { fresh = cfg.decode(jsonCopy(cfg.encode(p))); } catch { extras.set(p, x); return p; }
+      for (const add of more) if (add) { add(); x.stages.push(bare(cfg, p)); }
+    }
+    x.plan = more.map((add) => (add ? 'c' : 'f')).join('');
+    extras.set(fresh, x);
+    return fresh;
+  }
+
+  // Board p with n extra clues instead of its number now. Returns the new
+  // board, and the player's state on it. It gets fewer than n if more would
+  // make a hint too hard, solve the board, or leave less than `least` steps.
+  function adapt(cfg, p, n, state = null, least = 1) {
+    const now = extras.get(p)?.at ?? 0;
+    if (n < now) return withClues(cfg, p, n, state);
+    const base = n > now ? hardSteps(cfg, p, Date.now() + 3000) : null;
+    for (let k = n; k > now; k -= Math.ceil((k - now) / 4)) {
+      const made = withClues(cfg, p, k, state);
+      const solved = state && cfg.check(made.puzzle, made.state);
+      if (!solved && staysGood(cfg, made.puzzle, base, least)) return made;
+    }
+    return { puzzle: p, state };
+  }
+
+  // Do the hints still solve board p, with no more hard steps than `base`
+  // (see hardSteps) and some steps left? Yes if there is no time to tell.
+  function staysGood(cfg, p, base, least) {
+    const r = hardSteps(cfg, p, Date.now() + 3000);
+    if (!r || !base) return true;
+    return r.solved && r.hard.length <= base.hard.length && r.steps >= Math.min(least, base.steps);
+  }
+
+  // adapt without the checks. Fewer clues: cells that were filled in stay in
+  // the state as the player's own.
+  function withClues(cfg, p, n, state) {
+    const old = extras.get(p) || noExtras(cfg, p);
+    const kinds = (k) => old.plan.padEnd(k, 'f').slice(0, k);
+    const printed = (k) => kinds(k).replaceAll('f', '').length;
+    const filled = n - printed(n);
+    const x = { ...old, presets: old.presets.slice(0, filled + 1), at: n };
+    const q = cfg.decode(jsonCopy(x.stages[printed(n)]));
+    setPreset(q, x.presets.at(-1));
+    const s = state && carryOver(cfg, p, q, state);
+    x.presets.push(...fillSome(cfg, q, filled + 1 - x.presets.length, s));
+    x.at = printed(n) + x.presets.length - 1;
+    extras.set(q, x);
+    return { puzzle: q, state: s };
+  }
+
+  // The same board and answer with other special rules (opts). If the clues
+  // are too few for the new rules, it gets some of its extra clues. Null if
+  // the answer breaks a rule, or no number of clues (or no time) is enough.
+  function changeRules(cfg, p, opts, ms = 3000) {
+    const old = extras.get(p) || noExtras(cfg, p), until = Date.now() + ms;
+    const flags = Object.fromEntries((cfg.options || []).map((o) => [o.id, Boolean(opts[o.id])]));
+    const turned = (stage) => {
+      const q = cfg.decode(jsonCopy(stage));
+      return bare(cfg, cfg.changeRules ? cfg.changeRules(q, flags) : { ...q, ...flags });
+    };
+    if (cfg.fitsRules && !cfg.fitsRules(p, flags)) return null;
+    // Some stages can be the same now: a clue that is shown anyway.
+    const stages = [turned(old.stages[0])];
+    let plan = '', at = 0, i = 0;
+    [...old.plan.padEnd(old.at, 'f')].forEach((kind, n) => {
+      const next = kind === 'c' ? turned(old.stages[++i]) : null;
+      if (next && JSON.stringify(next) === JSON.stringify(stages.at(-1))) return;
+      if (next) stages.push(next);
+      plan += kind;
+      if (n < old.at) at++;
+    });
+    const answer = JSON.stringify(Array.from(p.solution));
+    for (let k = plan.slice(0, at).replaceAll('f', '').length; k < stages.length && Date.now() < until; k++) {
+      let q = null;
+      try { q = cfg.decode(jsonCopy(stages[k])); } catch { continue; }  // more than one answer
+      if (JSON.stringify(Array.from(q.solution)) !== answer) return null;
+      setPreset(q, old.presets.at(-1));
+      const r = hardSteps(cfg, q, until);
+      if (!r?.solved || r.hard.length) continue;
+      // Count: the printed clues, and the cells filled in so far.
+      extras.set(q, { stages, plan: 'c'.repeat(k) + 'f'.repeat(old.presets.length - 1) + 'c'.repeat(stages.length - 1 - k), presets: old.presets, at: k + old.presets.length - 1 });
+      return q;
+    }
+    return null;
+  }
+
+  function setPreset(p, v) {
+    if (v === null) delete p.preset; else p.preset = v;
+  }
+
+  // The player's state for the same board with other clues. What was entered
+  // in a cell that is given now goes.
+  function carryOver(cfg, p, q, state) {
+    const s = cfg.loadState(q, jsonCopy(cfg.saveState(state)));
+    const fresh = cfg.newState(q);
+    if (q.given && s.length === q.given.length) {
+      for (let k = 0; k < s.length; k++) if (q.given[k] && !p.given[k]) s[k] = fresh[k];
+    }
+    return s;
+  }
+
+  // Extra clues that can not be printed: `count` steps are done at the start
+  // (p.preset, see startEasy), and in the player's state if there is one.
+  // Random steps help most. Where the steps need their order, the first ones
+  // are taken. At least half stay for the player. Returns the new presets.
+  function fillSome(cfg, p, count, state) {
+    if (count <= 0 || !canAdd(cfg)) return [];
+    const before = p.preset ?? null, all = allSteps(cfg, p, Date.now() + 3000);
+    const open = state ? all.filter((h) => changes(cfg, p, state, h)) : all;
+    const n = Math.min(count, Math.floor(open.length / 2));
+    const picked = new Set(shuffle([...open.keys()]).slice(0, n));
+    for (const list of n ? [open.filter((_, i) => picked.has(i)), open.slice(0, n)] : []) {
+      setPreset(p, before);
+      const start = cfg.newState(p), presets = [];
+      for (const h of list) {
+        cfg.applyHint(p, start, h);
+        presets.push(jsonCopy(cfg.saveState(start)));
+      }
+      setPreset(p, presets.at(-1));
+      // Good if the rest is easy and gets shorter.
+      const r = playable(cfg, p, Date.now() + 3000);
+      if (!r || r.hard.length || r.steps >= all.length) continue;
+      if (state) for (const h of list) cfg.applyHint(p, state, h);
+      return presets;
+    }
+    setPreset(p, before);
+    return [];
+  }
+
+  // The steps that solve board p, one hint after the other.
+  function allSteps(cfg, p, until) {
+    const s = cfg.newState(p), all = [];
+    while (all.length < 2000 && !cfg.check(p, s) && Date.now() < until) {
+      const h = cfg.hints(p, s)?.[0];
+      if (!h) break;
+      all.push(h);
+      cfg.applyHint(p, s, h);
+    }
+    return all;
+  }
+
+  // Does step h still change the player's state?
+  function changes(cfg, p, state, h) {
+    const save = (x) => JSON.stringify(cfg.saveState(x));
+    const after = cfg.loadState(p, jsonCopy(cfg.saveState(state)));
+    cfg.applyHint(p, after, h);
+    // A piece: it may be there already, drawn in another order.
+    const pieces = Array.isArray(after) ? after.filter(Array.isArray) : [];
+    if (new Set(pieces.map((x) => jsonCopy(x).sort().join())).size < pieces.length) return false;
+    return save(after) !== save(state);
   }
 
   // hardSteps of a new board, or null if it can not be used: solved while
@@ -422,7 +679,13 @@ const PuzzleShell = (() => {
       if (d.preset !== undefined) p.preset = d.preset;
       return p;
     };
-    cfg.generate = (n, opts) => fairBoard(cfg, generate, n, opts);
+    cfg.generate = (n, opts) => {
+      const { extraClues = 0, ...rest } = opts || {};
+      const p = fairBoard(cfg, generate, n, opts && rest);
+      if (!p) return p;
+      const q = withExtras(cfg, p);
+      return extraClues ? adapt(cfg, q, extraClues, null, 3).puzzle : q;
+    };
     cfg.generate.prepared = true;
     if (cfg.hints) {
       const { hints } = cfg;
@@ -807,7 +1070,10 @@ const PuzzleShell = (() => {
     const SETTINGS_KEY = `${cfg.id}.settings`;
 
     // opts: the menu options (cfg.options), passed to cfg.generate.
-    const st = { size: cfg.size.def, opts: {}, puzzle: null, state: null };
+    // extra: chosen extra clues, null for the default of the experience level.
+    // The settings before the Adapt popup opened, null while it is closed.
+    let oldLevel = null;
+    const st = { size: cfg.size.def, opts: {}, extra: null, level: null, puzzle: null, state: null };
     const defaultOpts = () => Object.fromEntries((cfg.options || []).map((o) => [o.id, o.def]));
     st.opts = defaultOpts();
 
@@ -859,7 +1125,8 @@ const PuzzleShell = (() => {
     };
     // "My recent games" on the main page: the last boards played, newest
     // first. Entry: game (g), name, puzzle ID (id), ID with the board
-    // (sid), created and played (ms), solved (a correct Submit).
+    // (sid), created and played (ms), solved (a correct Submit), more (the
+    // extra clues it can get, see extras).
     const HISTORY_KEY = 'logic-puzzles:history', LAST_KEY = 'logic-puzzles:last-played';
     function remember(changes = {}) {
       const id = encodeId(st.puzzle);
@@ -867,8 +1134,9 @@ const PuzzleShell = (() => {
       const all = Array.isArray(list) ? list : [];
       const old = all.find((e) => e?.g === cfg.id && e.id === id);
       const entry = { g: cfg.id, name: cfg.name, id, sid: encodeId(st.puzzle, st.state),
-        created: old?.created || Date.now(), played: Date.now(), solved: !!old?.solved, ...changes };
-      store.set(HISTORY_KEY, [entry, ...all.filter((e) => e !== old)].slice(0, 50));
+        created: old?.created || Date.now(), played: Date.now(), solved: !!old?.solved, more: extras.get(st.puzzle), ...changes };
+      // Only the newest ones keep their extra clues: they take space.
+      store.set(HISTORY_KEY, [entry, ...all.filter((e) => e !== old)].slice(0, 50).map((e, i) => (i < 10 ? e : { ...e, more: undefined })));
       // Last time each game was played, for "Sort: Last played" (Played in site.js).
       const times = store.get(LAST_KEY);
       store.set(LAST_KEY, { ...(times && typeof times === 'object' && !Array.isArray(times) ? times : {}), [cfg.id]: Date.now() });
@@ -900,6 +1168,8 @@ const PuzzleShell = (() => {
     }
 
     function goMenu() {
+      endAdapt();
+      $('play-btn').before($('level-settings'));  // back from the Adapt popup
       showScreen('menu-screen');
       setTopbar(false);
       showRules(st.opts);
@@ -921,8 +1191,16 @@ const PuzzleShell = (() => {
 
     startModes(cfg.modes || [], st, renderBoard);
 
+    // A puzzle that was opened again: its extra clues are in the history.
+    function findExtras(puzzle) {
+      const list = store.get(HISTORY_KEY), id = encodeId(puzzle);
+      const more = Array.isArray(list) && list.find((e) => e?.g === cfg.id && e.id === id)?.more;
+      if (Array.isArray(more?.stages) && Array.isArray(more.presets) && typeof more.plan === 'string') extras.set(puzzle, more);
+    }
+
     function startGame(puzzle, savedState) {
       st.puzzle = puzzle;
+      if (!extras.has(puzzle)) findExtras(puzzle);
       st.state = savedState != null ? cfg.loadState(puzzle, savedState) : cfg.newState(puzzle);
       st.submittedOk = null;
       st.openedAs = null;
@@ -939,21 +1217,65 @@ const PuzzleShell = (() => {
     }
 
     // --- menu ---
+    // Extra clues: the default comes from the level of this game, or else
+    // from the general one (see levels.js).
+    const levelNow = () => st.level ?? Levels.general();
+    const levelExtra = (size = st.size) => Math.min(MAX_EXTRA, Levels.extra(levelNow(), size));
+    // The settings popup of site.js.
+    const openSettings = () => $('settings-btn')?.click();
+    const extraNow = () => st.extra ?? levelExtra();
+    function refreshClues() {
+      if (!canAdd(cfg)) return;
+      $('clues-val').textContent = `+${extraNow()}`;
+      $('clues-dec').disabled = extraNow() <= 0;
+      $('clues-inc').disabled = extraNow() >= MAX_EXTRA;
+      $('clues-default').textContent = I18n.t('Default: {size}', { size: `+${levelExtra()}` });
+      Levels.show($('game-level'), levelNow());
+    }
+    function changeClues(delta) {
+      const n = extraNow() + delta;
+      st.extra = n === levelExtra() ? null : n;
+      refreshStepper();
+      saveSettings();
+    }
+    function watchClues() {
+      if (!canAdd(cfg)) return;
+      $('clues-dec').addEventListener('click', () => changeClues(-1));
+      $('clues-inc').addEventListener('click', () => changeClues(1));
+      window.addEventListener('experience-level', () => refreshStepper());
+      Levels.onPick($('game-level'), pickLevel);
+      $('level-settings-btn').addEventListener('click', openSettings);
+    }
+    watchClues();
+    // The level of this game. Null if it is the general one: then it follows
+    // the settings again. It sets the number of extra clues anew.
+    function pickLevel(n) {
+      Object.assign(st, { level: n === Levels.general() ? null : n, extra: null });
+      refreshStepper();
+      saveSettings();
+    }
+
     function refreshStepper() {
-      showRules(st.opts);
+      // In the Adapt popup the rules stay those of the open puzzle.
+      if (!st.puzzle) showRules(st.opts);
+      refreshClues();
       $('size-val').textContent = cfg.size.text ? cfg.size.text(st.size) : String(st.size);
       $('size-dec').disabled = st.size <= cfg.size.min;
       $('size-inc').disabled = st.size >= cfg.size.max;
       // Reset is greyed out while size and options are the defaults.
       const defaults = defaultOpts();
-      $('size-reset').disabled = st.size === cfg.size.def && Object.keys(defaults).every((k) => st.opts[k] === defaults[k]);
+      $('size-reset').disabled = st.size === cfg.size.def && st.extra === null && st.level === null && Object.keys(defaults).every((k) => st.opts[k] === defaults[k]);
     }
     function changeSize(delta) {
       st.size = Math.min(cfg.size.max, Math.max(cfg.size.min, st.size + delta));
       refreshStepper();
       saveSettings();
     }
-    const saveSettings = () => store.set(SETTINGS_KEY, { size: st.size, opts: st.opts });
+    // Not from the Adapt popup: that is for the open puzzle only.
+    function saveSettings() {
+      if (!oldLevel) store.set(SETTINGS_KEY, { size: st.size, opts: st.opts, extra: st.extra, level: st.level });
+    }
+    const menuExample = () => { if (!st.puzzle) showExample('menu-example'); };
     for (const o of cfg.options || []) {
       $(`opt-${o.id}`).addEventListener('change', (ev) => {
         st.opts[o.id] = ev.target.checked;
@@ -961,18 +1283,31 @@ const PuzzleShell = (() => {
         for (const x of ev.target.checked ? o.excludes || [] : []) { st.opts[x] = false; $(`opt-${x}`).checked = false; }
         saveSettings();
         refreshStepper();
-        showExample('menu-example');
+        menuExample();
       });
     }
     // Reset: default size and options again.
     $('size-reset').addEventListener('click', () => {
-      st.size = cfg.size.def;
-      st.opts = defaultOpts();
+      st.level = null;
+      setLevel({ size: cfg.size.def, opts: defaultOpts(), extra: null });
+      menuExample();
+    });
+    function setLevel({ size, opts, extra }) {
+      Object.assign(st, { size, opts, extra });
       for (const o of cfg.options || []) $(`opt-${o.id}`).checked = st.opts[o.id];
       refreshStepper();
       saveSettings();
-      showExample('menu-example');
-    });
+    }
+    // A new board with the chosen settings, or null. One more try before
+    // giving up: generators have a time limit.
+    const makeBoard = () => tryBoard(st.size, st.opts, extraNow());
+    function tryBoard(size, opts, extra) {
+      let puzzle = null;
+      for (let t = 0; t < 2 && !puzzle; t++) {
+        try { puzzle = cfg.generate(size, { ...opts, extraClues: canAdd(cfg) ? extra : 0 }); } catch (e) { console.error(e); }
+      }
+      return puzzle;
+    }
     $('size-dec').addEventListener('click', () => changeSize(-1));
     $('size-inc').addEventListener('click', () => changeSize(1));
 
@@ -980,11 +1315,7 @@ const PuzzleShell = (() => {
       $('play-btn').disabled = true;
       $('menu-status').textContent = I18n.t('Generating puzzle…');
       setTimeout(() => {
-        let puzzle = null;
-        // One more try before giving up: generators have a time limit.
-        for (let t = 0; t < 2 && !puzzle; t++) {
-          try { puzzle = cfg.generate(st.size, st.opts); } catch (e) { console.error(e); }
-        }
+        const puzzle = makeBoard();
         $('play-btn').disabled = false;
         $('menu-status').textContent = puzzle ? '' : I18n.t('Could not generate a puzzle. Try again.');
         if (puzzle) startGame(puzzle);
@@ -1242,13 +1573,10 @@ const PuzzleShell = (() => {
     // options, without the setup screen. During a game it asks first.
     const REGEN = {};
     function regenerate() {
-      const buttons = [$('btn-regen-similar'), $('modal-regen-similar')];
+      const buttons = ['btn-regen-similar', 'modal-regen-similar'].map($);
       buttons.forEach((b) => { b.disabled = true; });
       setTimeout(() => {
-        let puzzle = null;
-        for (let t = 0; t < 2 && !puzzle; t++) {
-          try { puzzle = cfg.generate(st.size, st.opts); } catch (e) { console.error(e); }
-        }
+        const puzzle = makeBoard();
         buttons.forEach((b) => { b.disabled = false; });
         if (!puzzle) return;
         for (const m of document.querySelectorAll('.modal')) m.hidden = true;
@@ -1263,6 +1591,92 @@ const PuzzleShell = (() => {
       showModal('modal-back-confirm');
     });
     $('modal-regen-similar').addEventListener('click', regenerate);
+
+    // "Adapt": what can change in the open puzzle: its extra clues, and the
+    // special rules that fit its answer. The player's entries stay. New
+    // puzzles keep their own settings.
+    const cluesNow = (p) => extras.get(p)?.at ?? 0;
+    // opts of the open puzzle.
+    const rulesOf = (p) => Object.fromEntries((cfg.options || []).map((o) => [o.id, Boolean(p[o.id] ?? o.def)]));
+    const setExtra = (n) => { st.extra = n === levelExtra() ? null : n; };
+    function openAdapt() {
+      oldLevel = { size: st.size, opts: { ...st.opts }, extra: st.extra };
+      setExtra(cluesNow(st.puzzle));
+      st.opts = rulesOf(st.puzzle);
+      for (const o of cfg.options || []) {
+        $(`opt-${o.id}`).checked = st.opts[o.id];
+        $(`opt-${o.id}`).closest('.control').classList.remove('fits');
+      }
+      $('adapt-settings').append($('level-settings'));
+      $('adapt-status').textContent = '';
+      refreshStepper();
+      showModal('modal-adapt');
+      findRules([...(cfg.options || [])], oldLevel);
+    }
+    // Shows the special rules that can be switched, one after the other, so
+    // the page does not hang. Stops when the popup was closed.
+    function findRules(list, opened) {
+      const o = list.shift();
+      if (!o) return;
+      setTimeout(() => {
+        if (oldLevel !== opened) return;
+        const now = rulesOf(st.puzzle);
+        let fits = false;
+        try { fits = Boolean(changeRules(cfg, st.puzzle, { ...now, [o.id]: !now[o.id] }, 1500)); } catch { /* does not fit */ }
+        $(`opt-${o.id}`).closest('.control').classList.toggle('fits', fits);
+        findRules(list, opened);
+      }, 20);
+    }
+    $('btn-adapt').addEventListener('click', openAdapt);
+    $('modal-adapt-btn').addEventListener('click', openAdapt);
+    $('btn-adapt-general').addEventListener('click', openSettings);
+    $('btn-adapt-start').addEventListener('click', adaptPuzzle);
+    $('btn-adapt-cancel').addEventListener('click', () => {
+      endAdapt();
+      hideModal('modal-adapt');
+    });
+    // The settings for new puzzles are back.
+    function endAdapt() {
+      const old = oldLevel;
+      oldLevel = null;
+      if (old) setLevel(old);
+    }
+
+    // The open puzzle with the chosen rules and number of extra clues.
+    function adaptPuzzle() {
+      const had = cluesNow(st.puzzle), want = extraNow(), now = rulesOf(st.puzzle);
+      let next = { puzzle: st.puzzle, state: st.state }, problem = '';
+      try {
+        if (Object.keys(now).some((id) => now[id] !== st.opts[id])) {
+          const q = changeRules(cfg, st.puzzle, st.opts);
+          if (q) next = { puzzle: q, state: carryOver(cfg, st.puzzle, q, st.state) };
+          else problem = 'This puzzle does not fit that rule.';
+        }
+        // A new rule may need more clues: keep those, unless the player chose.
+        if (!problem && want !== had && want !== cluesNow(next.puzzle)) {
+          next = adapt(cfg, next.puzzle, want, next.state);
+          if (cluesNow(next.puzzle) < want) problem = 'This puzzle can not get more clues.';
+        }
+      } catch (e) {
+        console.error(e);
+        problem = 'This puzzle needs these clues.';
+      }
+      if (next.puzzle !== st.puzzle) putBoard(next);
+      setExtra(cluesNow(st.puzzle));
+      st.opts = rulesOf(st.puzzle);
+      for (const o of cfg.options || []) $(`opt-${o.id}`).checked = st.opts[o.id];
+      refreshStepper();
+      if (problem) { $('adapt-status').textContent = I18n.t(problem); return; }
+      endAdapt();
+      for (const m of document.querySelectorAll('.modal')) m.hidden = true;
+    }
+    // The changed board takes the place of the open one, also under "My
+    // recent games".
+    function putBoard({ puzzle, state }) {
+      const oldId = encodeId(st.puzzle), list = store.get(HISTORY_KEY);
+      if (Array.isArray(list)) store.set(HISTORY_KEY, list.filter((e) => e?.g !== cfg.id || e.id !== oldId));
+      startGame(puzzle, cfg.saveState(state));
+    }
 
     // --- share + copy ---
     // The result modal opens the share modal (on top of it) too.
@@ -1471,6 +1885,9 @@ const PuzzleShell = (() => {
       const settings = store.get(SETTINGS_KEY);
       const size = settings?.size;
       if (Number.isInteger(size) && size >= cfg.size.min && size <= cfg.size.max) st.size = size;
+      const extra = settings?.extra;
+      if (Number.isInteger(extra) && extra >= 0 && extra <= MAX_EXTRA) st.extra = extra;
+      if (Levels.isLevel(settings?.level)) st.level = settings.level;
       for (const o of cfg.options || []) {
         if (typeof settings?.opts?.[o.id] === 'boolean') st.opts[o.id] = settings.opts[o.id];
         $(`opt-${o.id}`).checked = st.opts[o.id];
@@ -1502,10 +1919,7 @@ const PuzzleShell = (() => {
     function startRandom() {
       $('menu-screen').hidden = true;
       setTimeout(() => {
-        let puzzle = null;
-        for (let t = 0; t < 2 && !puzzle; t++) {
-          try { puzzle = cfg.generate(cfg.size.def, defaultOpts()); } catch (e) { console.error(e); }
-        }
+        const puzzle = tryBoard(cfg.size.def, defaultOpts(), st.extra ?? levelExtra(cfg.size.def));
         if (puzzle) { st.size = cfg.size.def; startGame(puzzle); return; }
         $('menu-screen').hidden = false;
         $('menu-status').textContent = I18n.t('Could not generate a puzzle. Try again.');
@@ -2037,13 +2451,15 @@ const PuzzleShell = (() => {
   }
 
   function dropGivens(given, unique, { keep = () => false, until = Infinity, empty = 0 } = {}) {
+    const full = given.slice();
     for (const k of shuffle([...given.keys()])) {
       if (given[k] === empty || (!empty && !given[k]) || keep(k)) continue;
       const v = given[k];
       given[k] = empty;
       if (!unique()) given[k] = v;
-      if (Date.now() > until) return;
+      if (Date.now() > until) break;
     }
+    addClues(given, full);
   }
 
   // Region tints for coloured region boards.
@@ -2725,5 +3141,5 @@ const PuzzleShell = (() => {
     return shown.filter(Boolean).join('\n');
   }
 
-  return { start, prepare, level, makeUntil, staysEasy, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, tryOthers, joinList, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, pickInput, oneTo, regionBorders, growRegions, splitRegion, moveCell, climb, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
+  return { start, prepare, level, makeUntil, staysEasy, adapt, changeRules, extrasOf: (p) => extras.get(p), giveBack, addClues, addItems, goBack, FILLED, plural, unitHint, unitWays, tooHard, listWays, waysLines, placeDetails, tryOthers, joinList, svgLabels, SVG_LABEL, resultClass, shuffle, gridBoard, colName, cellName, fitCell, digitInput, pickInput, oneTo, regionBorders, growRegions, splitRegion, moveCell, climb, sides, around, settleOptions, addGivens, dropGivens, TINTS, arrowIcon, figure, shapeFigures, graphConnected, islandDegreeStep, solveIslandGraph, growIslandNetwork, buildIslandPairs, checkCrossingPairs, shapeKey, findIslandHint, runIslandStep, settleIslandGraph, graphRegionBorders, drawRegionWalls, encodeRegions, decodeRegions };
 })();

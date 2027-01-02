@@ -693,6 +693,7 @@ const Loop = (() => {
         : 'Click between two cells to draw a line, click again for a cross, again to clear. Right click cycles the other way.',
       modes: cfg.canShade && [{ id: 'shade', label: 'Shade' }, { id: 'line', label: 'Loop' }],
       options: [...(cfg.full ? [FULL_OPTION] : []), ...(cfg.options || [])],
+      changeRules: cfg.changeRules,
       ruleNotes: (p) => [...(p.full ? [FULL_NOTE] : []), ...(cfg.ruleNotes ? cfg.ruleNotes(p) : [])],
       generate: cfg.generate,
       encode: (p) => (p.full ? { ...cfg.encode(p), f: 1 } : cfg.encode(p)),

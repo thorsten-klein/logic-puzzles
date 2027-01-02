@@ -100,7 +100,9 @@
       if (!makeUnique(p, sol)) continue;
       p.solution = sol;
       if (!byLogic(p)) continue;
+      const dirs = p.dir.slice();
       for (const k of PuzzleShell.shuffle([...sol.keys()])) thinAt(p, k);
+      PuzzleShell.addClues(p.dir, dirs, p.given, Array.from(sol, (v, k) => (p.black[k] ? p.given[k] : v)));
       return p;
     }
   }

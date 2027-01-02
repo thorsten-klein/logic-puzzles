@@ -244,6 +244,7 @@ const NumberPath = (() => {
       given[k] = 0;
       if (!byLogic(p, given, sol)) given[k] = sol[k];
     }
+    PuzzleShell.addClues(given, sol);
     return { R, C, diag, given, solution: sol };
   }
 

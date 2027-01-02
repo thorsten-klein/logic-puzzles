@@ -109,6 +109,7 @@
   // Drop circles and triangles the answer does not need.
   function dropMarks(p, deadline) {
     const { mark } = p;
+    const shown = mark.slice();
     for (const k of PuzzleShell.shuffle([...mark.keys()])) {
       if (mark[k] !== 3 && mark[k] !== 4) continue;
       const keep = mark[k];
@@ -116,6 +117,7 @@
       if (!Binary.isUnique(model(p))) mark[k] = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(mark, shown);
   }
 
   function generate(n) {

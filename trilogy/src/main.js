@@ -71,10 +71,12 @@
       const sol = fill.solutions[0];
       const given = Int8Array.from(sol);
       const solved = () => { const c = startCand(p, given); return propagate(p, c) && c.every(one); };
+      const shown = given.slice();
       for (const k of PuzzleShell.shuffle([...sol.keys()])) {
         given[k] = 0;
         if (!solved()) given[k] = sol[k];
       }
+      PuzzleShell.addClues(given, shown);
       p.given = given;
       p.solution = sol;
       return p;

@@ -88,6 +88,7 @@
 
   function dropClues(p, deadline) {
     const { clue } = p;
+    const shown = clue.slice();
     for (const k of PuzzleShell.shuffle([...clue.keys()])) {
       if (!clue[k]) continue;
       const keep = clue[k];
@@ -95,6 +96,7 @@
       if (!isUnique(p)) clue[k] = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.addClues(clue, shown);
   }
 
   function generate(n) {

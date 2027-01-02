@@ -12,6 +12,7 @@
     { id: 'history', label: 'My recent games (list on this page)', test: (k) => k === 'logic-puzzles:history' || k === 'logic-puzzles:last-played' },
     { id: 'collections', label: 'My collections', test: (k) => k === 'logic-puzzles:collections' },
     { id: 'settings', label: 'Game settings (board size and options)', test: (k) => k.endsWith('.settings') },
+    { id: 'level', label: 'Experience level', test: (k) => k === 'logic-puzzles:level' },
     { id: 'zoom', label: 'Board zoom', test: (k) => k.startsWith('zoomstep:') || k.startsWith('zoom:') },
     { id: 'hub', label: 'Main page view (view, sort and filters)', test: (k) => k === 'logic-puzzles:hub' },
     { id: 'lang', label: 'Language', test: (k) => k === 'logic-puzzles:lang' },

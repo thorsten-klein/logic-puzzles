@@ -140,6 +140,7 @@
 
   function thinLetters(p, N) {
     const { letters } = p;
+    const shown = letters.slice();
     for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
       if (!letters[k]) continue;
       const keep = letters[k];
@@ -148,6 +149,7 @@
       const t = Binary.logicSolve(model(p));
       if (!t || t.includes(UNKNOWN)) letters[k] = keep;
     }
+    PuzzleShell.addClues(letters, shown);
   }
 
   function tryOnce(n) {

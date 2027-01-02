@@ -17,6 +17,7 @@ const Generator = (() => {
     const sol = Latin.randomSquare(n);
     const p = { n, clues: Rules.cluesFor(n, sol, opts.sum), given: new Int8Array(n * n), solution: sol };
     if (opts.sum) p.sum = true;
+    const shown = p.clues.slice();
     for (let guard = 0; guard < n * n && !unique(p); guard++) {
       const other = solutions(p).solutions.find((x) => x.some((v, k) => v !== sol[k]));
       const diff = [...new Array(n * n).keys()].filter((k) => !p.given[k] && (other?.[k] !== sol[k]));
@@ -33,6 +34,8 @@ const Generator = (() => {
       p.given[k] = 0;
       if (!unique(p)) p.given[k] = sol[k];
     }
+    // Extra clues: outer numbers and cells, by turns.
+    PuzzleShell.addClues(p.clues, shown, p.given, sol);
     return p;
   }
 

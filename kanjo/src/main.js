@@ -180,15 +180,15 @@
 
   // Fewer given pieces while the hints still solve the board.
   function thin(p) {
-    const { n } = p;
-    for (const k of PuzzleShell.shuffle([...p.fixed.keys()])) {
-      for (const d of [D, R]) {
-        if (!(p.fixed[k] & d)) continue;
-        const j = d === R ? k + 1 : k + n, back = d === R ? L : U;
-        p.fixed[k] &= ~d; p.fixed[j] &= ~back;
-        if (!logicSolve(p) || !PuzzleShell.staysEasy(p)) { p.fixed[k] |= d; p.fixed[j] |= back; }
-      }
+    const { n } = p, gone = [];
+    const pieces = PuzzleShell.shuffle([...p.fixed.keys()]).flatMap((k) => [[k, D, k + n, U], [k, R, k + 1, L]]);
+    for (const [k, d, j, back] of pieces) {
+      if (!(p.fixed[k] & d)) continue;
+      p.fixed[k] &= ~d; p.fixed[j] &= ~back;
+      const put = () => { p.fixed[k] |= d; p.fixed[j] |= back; };
+      if (!logicSolve(p) || !PuzzleShell.staysEasy(p)) put(); else gone.push(put);
     }
+    PuzzleShell.giveBack(gone);
   }
 
   function edgesOf(p, t) {

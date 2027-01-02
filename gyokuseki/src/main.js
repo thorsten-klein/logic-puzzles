@@ -80,14 +80,16 @@
       prepare(p);
       const solved = () => { const c = new Int32Array(N).fill(ALL); return propagate(p, c) && c.every(one); };
       if (!solved()) continue;
+      const sides = ['left', 'right', 'top', 'bottom'], shown = sides.map((x) => p[x].slice());
       const slots = [];
-      for (const side of ['left', 'right', 'top', 'bottom']) for (let i = 0; i < n; i++) slots.push([side, i]);
+      for (const side of sides) for (let i = 0; i < n; i++) slots.push([side, i]);
       for (const [side, i] of PuzzleShell.shuffle(slots)) {
         const keep = p[side][i];
         p[side][i] = -1;
         prepare(p);
         if (!solved()) { p[side][i] = keep; prepare(p); }
       }
+      PuzzleShell.addClues(...sides.flatMap((x, i) => [p[x], shown[i]]), PuzzleShell.FILLED);
       p.solution = sol;
       return p;
     }

@@ -118,6 +118,7 @@
         if (!unique()) clues[i] = keep;
       }
       makeHumane(p, full);
+      PuzzleShell.addClues(clues, full, PuzzleShell.FILLED);
       return p;
     }
     return spare;

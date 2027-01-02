@@ -60,12 +60,14 @@
       const p = fill && roomsFor(n, fill);
       const unique = () => Binary.isUnique(model(p));
       if (!p || !unique()) continue;
+      const shown = p.clues.slice();
       for (const g of PuzzleShell.shuffle([...p.clues.keys()])) {
         const keep = p.clues[g];
         p.clues[g] = -1;
         if (!unique()) p.clues[g] = keep;
         if (Date.now() > deadline + 3000) break;
       }
+      PuzzleShell.addClues(p.clues, shown);
       p.solution = fill;
       return p;
     }

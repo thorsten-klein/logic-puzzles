@@ -58,11 +58,13 @@
       }).length) };
       const unique = () => { const r = Loop.solve(model(p), 2, 20000); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
+      const shown = p.clues.slice();
       for (const i of PuzzleShell.shuffle([...p.clues.keys()])) {
         const keep = p.clues[i];
         p.clues[i] = -1;
         if (!unique()) p.clues[i] = keep;
       }
+      PuzzleShell.addClues(p.clues, shown);
       p.solution = sol;
       return p;
     }

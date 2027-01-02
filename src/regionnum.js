@@ -161,6 +161,7 @@ const RegionNum = (() => {
         given[k] = 0;
         if (!solved()) given[k] = sol[k];
       }
+      PuzzleShell.addClues(given, sol);
       p.given = given;
       p.solution = sol;
       return p;

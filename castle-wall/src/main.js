@@ -75,7 +75,7 @@
   // Drops numbers, then the colour of walls (grey), while logic still
   // solves it. Grey walls without a number tell nothing more: dropped too.
   function thin(p, solved, until) {
-    const { wall, num } = p;
+    const { wall, num } = p, walls = wall.slice(), nums = num.slice();
     // Drops the number of wall k (if any). False if it must stay.
     const dropNumber = (k) => {
       if (num[k] < 0) return true;
@@ -97,6 +97,8 @@
       wall[k] = '';
       if (!solved()) wall[k] = 'g';
     }
+    const gone = [...wall.keys()].filter((k) => wall[k] !== walls[k] || num[k] !== nums[k]);
+    PuzzleShell.giveBack(gone.map((k) => () => { wall[k] = walls[k]; num[k] = nums[k]; }));
   }
 
   function generate(n) {

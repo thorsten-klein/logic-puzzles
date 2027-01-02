@@ -160,12 +160,14 @@
   // Hide the numbers that the answer does not need.
   function hideNumbers(p, deadline) {
     const { pieces } = p;
+    const shown = pieces.map((x) => x.num);
     for (const i of PuzzleShell.shuffle([...pieces.keys()])) {
       const keep = pieces[i].num;
       pieces[i].num = -1;
       if (!isUnique(p)) pieces[i].num = keep;
       if (Date.now() > deadline + 3000) break;
     }
+    PuzzleShell.giveBack(pieces.flatMap((x, i) => (x.num === shown[i] ? [] : [() => { x.num = shown[i]; }])));
   }
 
   function generate(n) {

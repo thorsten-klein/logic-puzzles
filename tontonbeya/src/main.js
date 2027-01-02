@@ -101,12 +101,14 @@
       const given = Int8Array.from(sol);
       const unique = () => { const r = solve(p, given, 2, 20000); return r.solutions.length === 1 && !r.capped; };
       if (!unique()) continue;
+      const shown = given.slice();
       for (const k of PuzzleShell.shuffle([...new Array(N).keys()])) {
         const keep = given[k];
         given[k] = 0;
         if (!unique()) given[k] = keep;
         if (Date.now() > deadline + 3000) break;
       }
+      PuzzleShell.addClues(given, shown);
       p.given = given;
       p.solution = sol;
       return p;

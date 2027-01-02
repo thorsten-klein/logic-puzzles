@@ -140,6 +140,7 @@
       giveUntilSolved(p, sol, deadline, N, solved);
       if (!solved()) continue;
       thinGivens(p, solved, N);
+      PuzzleShell.addClues(p.given, sol);
       p.solution = sol;
       return p;
     }

@@ -98,11 +98,13 @@
       return r.solutions.length === 1 && !r.capped;
     };
     if (!unique()) return null;
+    const shown = clues.slice();
     for (const i of PuzzleShell.shuffle([...clues.keys()])) {
       const keep = clues[i];
       clues[i] = 0;
       if (!unique()) clues[i] = keep;
     }
+    PuzzleShell.addClues(clues, shown, PuzzleShell.FILLED);
     return p;
   }
 

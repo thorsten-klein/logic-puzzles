@@ -279,10 +279,15 @@ const Parts = (() => {
     if (cfg.givenWalls) r = fixByWalls(cfg, p, regions, r, deadline);
     let sol = r.solutions.length === 1 && !r.capped ? r.solutions[0] : null;
     if (!sol) return null;
+    const clues = p.clues.slice();
     if (cfg.thin !== false) sol = thinClues(cfg, p, sol);
     p.solution = sol;
     p.walls = wallsOf(R, C, sol);
     if (cfg.givenWalls) thinWalls(cfg, p);
+    if (cfg.givenWalls) {
+      PuzzleShell.addItems(p.given, [...p.walls.keys()].filter((e) => p.walls[e]));
+      p.given.sort((a, b) => a - b);
+    } else PuzzleShell.addClues(p.clues, clues);
     return p;
   }
 

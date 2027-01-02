@@ -149,6 +149,11 @@
     canShade: (p, k) => p.clues[k] < 0,
     solvedText: 'Loop and shade in harmony — nicely done.',
     options: [{ id: 'diag', label: 'Special rule: numbers also count diagonal neighbours', def: false }],
+    changeRules(p, { diag }) {
+      const { cellEdges } = Loop.grid(p.R, p.C);
+      const black = (k) => p.clues[k] < 0 && !cellEdges[k].some((e) => e >= 0 && p.solution[e] === LINE);
+      return { ...p, diag, clues: p.clues.map((v, k) => (v < 0 ? v : around(p.R, p.C, k, diag).filter(black).length)) };
+    },
     ruleNotes: (p) => (p.diag ? ['A number counts all eight neighbours, diagonal ones too.'] : []),
     generate,
     encode: (p) => ({ r: p.R, c: p.C, g: Array.from(p.clues, (v) => (v < 0 ? '.' : v)).join(''), ...(p.diag ? { d: 1 } : {}) }),

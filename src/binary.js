@@ -936,8 +936,9 @@ const Binary = (() => {
   }
 
   // Generator helper: removes clues (clues[k] = empty) in random order
-  // while logic alone still solves the model. Returns the final state.
+  // while logic alone still solves the model. Then adds the extra clues.
   function thinClues(clues, empty, makeModel, cells) {
+    const full = clues.slice();
     const solvedBy = () => {
       const s = logicSolve(makeModel());
       return s && !s.includes(UNKNOWN);
@@ -948,6 +949,7 @@ const Binary = (() => {
       clues[k] = empty;
       if (!solvedBy()) clues[k] = keep;
     }
+    PuzzleShell.addClues(clues, full);
   }
 
   // Generator helper: true if the model has exactly one answer and the

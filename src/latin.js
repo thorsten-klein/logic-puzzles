@@ -559,6 +559,7 @@ const Latin = (() => {
       given[k] = 0;
       if (!unique()) given[k] = sol[k];
     }
+    PuzzleShell.addClues(given, sol);
     return given;
   }
 
@@ -724,6 +725,7 @@ const Latin = (() => {
         const sol = fill.solutions[0];
         const given = Int8Array.from(sol);
         reduceGivens(p, black, given);
+        PuzzleShell.addClues(given, sol);
         p.given = given;
         p.solution = sol;
         return p;
