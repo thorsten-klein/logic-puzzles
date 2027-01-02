@@ -137,7 +137,6 @@ const PuzzleShell = (() => {
       ${(cfg.options || []).map((o) => `<div class="control rule-control"><label class="toggle">
         <input type="checkbox" id="opt-${o.id}"><span>${o.label}</span></label></div>`).join('')}
       ${canAdd(cfg) ? `<fieldset id="game-level" class="level-pick"><legend>${I18n.t('Your level in this game')}</legend>${Levels.cards('../')}
-        <p><button id="level-general" type="button">Use the general level</button></p>
         <p>Note: You can adapt your general level in the settings. <button id="level-settings-btn" type="button">Open the settings</button></p></fieldset>
       <div class="control"><label>Extra clues</label>
         <div class="stepper"><button id="clues-dec" type="button" aria-label="Fewer clues">−</button>
@@ -1193,7 +1192,6 @@ const PuzzleShell = (() => {
       $('clues-inc').disabled = extraNow() >= MAX_EXTRA;
       $('clues-default').textContent = I18n.t('Default: {size}', { size: `+${levelExtra()}` });
       Levels.show($('game-level'), levelNow());
-      $('level-general').hidden = st.level === null;
     }
     function changeClues(delta) {
       const n = extraNow() + delta;
@@ -1206,13 +1204,12 @@ const PuzzleShell = (() => {
       $('clues-inc').addEventListener('click', () => changeClues(1));
       window.addEventListener('experience-level', () => refreshStepper());
       Levels.onPick($('game-level'), pickLevel);
-      $('level-general').addEventListener('click', () => pickLevel(null));
       $('level-settings-btn').addEventListener('click', () => $('settings-btn')?.click());
     }
-    // The level of this game (null: the general one). It sets the number of
-    // extra clues anew.
+    // The level of this game. Null if it is the general one: then it follows
+    // the settings again. It sets the number of extra clues anew.
     function pickLevel(n) {
-      Object.assign(st, { level: n, extra: null });
+      Object.assign(st, { level: n === Levels.general() ? null : n, extra: null });
       refreshStepper();
       saveSettings();
     }

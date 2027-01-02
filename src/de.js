@@ -10,7 +10,6 @@ const DE_TEXTS = {
   'New puzzles get extra clues for your level. Each game can have its own level: pick it on its start screen.': 'Neue Rätsel bekommen zusätzliche Hinweise passend zu deiner Erfahrung. Jedes Spiel kann eine eigene Stufe haben: Wähle sie auf seinem Startbildschirm.',
   'Your level in this game': 'Deine Erfahrung in diesem Spiel',
   'Note: You can adapt your general level in the settings.': 'Hinweis: Deine allgemeine Stufe kannst du in den Einstellungen anpassen.',
-  'Use the general level': 'Allgemeine Stufe nehmen',
   'Beginner': 'Anfänger',
   'Casual': 'Gelegentlich',
   'Skilled': 'Geübt',

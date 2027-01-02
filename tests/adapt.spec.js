@@ -41,7 +41,6 @@ test('general level: five pictures, beginner first @ui', async ({ page }) => {
 
 test('a game can have its own level, also after a reload @ui', async ({ page }) => {
   await page.goto(url('skyscrapers'));
-  await expect(page.locator('#level-general')).toBeHidden();
   // All pictures are in one line, on phones too.
   const tops = () => page.locator('#game-level .level-btn').evaluateAll((list) => new Set(list.map((b) => Math.round(b.getBoundingClientRect().top))).size);
   expect(await tops()).toBe(1);
@@ -61,9 +60,10 @@ test('a game can have its own level, also after a reload @ui', async ({ page }) 
   // The note leads to the general settings.
   await page.click('#level-settings-btn');
   await expect(page.locator('#modal-settings')).toBeVisible();
-  // Back to the general level; then the number by hand, and Reset.
+  // The general level again: the game follows the settings. Then the number by hand, and Reset.
   await page.goto(url('skyscrapers'));
-  await page.click('#level-general');
+  await level(page, '#game-level', 4).click();
+  expect(await page.evaluate(() => window.__puzzleTest.st.level)).toBeNull();
   await expect(extra(page)).toHaveText('+5');
   await page.click('#clues-inc');
   await page.click('#clues-inc');
