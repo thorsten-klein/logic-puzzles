@@ -59,7 +59,7 @@ test('a game can have its own level, also after a reload @ui', async ({ page }) 
   await expect(level(page, '#game-level', 4)).toHaveAttribute('aria-pressed', 'true');
   // The note is in the middle, and leads to the general settings.
   const note = page.locator('#game-level p');
-  await expect(note).toHaveText('Note: You can adapt your general Experience Level in the general settings.');
+  await expect(note).toHaveText('Your choice here is only for this game. To change the level for all games, open the general settings.');
   await expect(note).toHaveCSS('text-align', 'center');
   await page.click('#level-settings-btn');
   await expect(page.locator('#modal-settings')).toBeVisible();
