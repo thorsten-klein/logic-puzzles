@@ -17,7 +17,6 @@ const Levels = (() => {
   const SHARE = [0, 0.04, 0.08, 0.12, 0.2];
 
   const isLevel = (n) => LIST.some((x) => x[0] === n);
-  const nameOf = (n) => LIST.find((x) => x[0] === n)[1];
   const extra = (level, size) => Math.ceil(SHARE[level] * size * size);
 
   function general() {
@@ -40,5 +39,5 @@ const Levels = (() => {
     for (const b of buttons(el)) b.addEventListener('click', () => fn(Number(b.dataset.level)));
   }
 
-  return { isLevel, nameOf, extra, general, setGeneral, cards, show, onPick };
+  return { isLevel, extra, general, setGeneral, cards, show, onPick };
 })();

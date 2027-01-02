@@ -137,7 +137,8 @@ const PuzzleShell = (() => {
       ${(cfg.options || []).map((o) => `<div class="control rule-control"><label class="toggle">
         <input type="checkbox" id="opt-${o.id}"><span>${o.label}</span></label></div>`).join('')}
       ${canAdd(cfg) ? `<fieldset id="game-level" class="level-pick"><legend>${I18n.t('Your level in this game')}</legend>${Levels.cards('../')}
-        <p><span id="level-from"></span> <button id="level-general" type="button">Use the general level</button></p></fieldset>
+        <p><button id="level-general" type="button">Use the general level</button></p>
+        <p>Note: You can adapt your general level in the settings. <button id="level-settings-btn" type="button">Open the settings</button></p></fieldset>
       <div class="control"><label>Extra clues</label>
         <div class="stepper"><button id="clues-dec" type="button" aria-label="Fewer clues">−</button>
           <span id="clues-val"></span><button id="clues-inc" type="button" aria-label="More clues">+</button></div>
@@ -1193,9 +1194,6 @@ const PuzzleShell = (() => {
       $('clues-default').textContent = I18n.t('Default: {size}', { size: `+${levelExtra()}` });
       Levels.show($('game-level'), levelNow());
       $('level-general').hidden = st.level === null;
-      $('level-from').textContent = st.level === null
-        ? I18n.t('This is your general level from the settings.')
-        : I18n.t('Only for this game. Your general level: {level}.', { level: I18n.t(Levels.nameOf(Levels.general())) });
     }
     function changeClues(delta) {
       const n = extraNow() + delta;
@@ -1209,6 +1207,7 @@ const PuzzleShell = (() => {
       window.addEventListener('experience-level', () => refreshStepper());
       Levels.onPick($('game-level'), pickLevel);
       $('level-general').addEventListener('click', () => pickLevel(null));
+      $('level-settings-btn').addEventListener('click', () => $('settings-btn')?.click());
     }
     // The level of this game (null: the general one). It sets the number of
     // extra clues anew.

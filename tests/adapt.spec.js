@@ -58,6 +58,9 @@ test('a game can have its own level, also after a reload @ui', async ({ page }) 
   // Other games keep the general level.
   await page.goto(url('futoshiki'));
   await expect(level(page, '#game-level', 4)).toHaveAttribute('aria-pressed', 'true');
+  // The note leads to the general settings.
+  await page.click('#level-settings-btn');
+  await expect(page.locator('#modal-settings')).toBeVisible();
   // Back to the general level; then the number by hand, and Reset.
   await page.goto(url('skyscrapers'));
   await page.click('#level-general');
